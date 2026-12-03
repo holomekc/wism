@@ -221,6 +221,7 @@ fn served() -> Served {
             unit: None,
             device_class: None,
             state_class: None,
+            decimals: None,
         },
         category: None,
         enabled_by_default: true,

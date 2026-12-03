@@ -50,11 +50,14 @@ impl Topics {
         set("name", json!(e.name));
         set("state_topic", json!(self.state(device, &e.key)));
         let command = json!(self.command(device, &e.key));
+        // The display precision and the number device class are not published (yet): the
+        // discovery messages stay as they were.
         match &e.kind {
             EntityKind::Sensor {
                 unit,
                 device_class,
                 state_class,
+                decimals: _,
             } => {
                 optional(&mut set, "unit_of_measurement", unit);
                 optional(&mut set, "device_class", device_class);
@@ -62,9 +65,11 @@ impl Topics {
             }
             EntityKind::Number {
                 unit,
+                device_class: _,
                 min,
                 max,
                 step,
+                decimals: _,
             } => {
                 set("command_topic", command);
                 optional(&mut set, "unit_of_measurement", unit);

@@ -94,7 +94,9 @@ impl Entity {
     #[getter]
     fn device_class(&self) -> Option<&str> {
         match &self.described.kind {
-            EntityKind::Sensor { device_class, .. } => device_class.as_deref(),
+            EntityKind::Sensor { device_class, .. } | EntityKind::Number { device_class, .. } => {
+                device_class.as_deref()
+            }
             EntityKind::Enum { .. } => Some("enum"),
             _ => None,
         }
@@ -104,6 +106,15 @@ impl Entity {
     fn state_class(&self) -> Option<&str> {
         match &self.described.kind {
             EntityKind::Sensor { state_class, .. } => state_class.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// Digits after the decimal point to show (`suggested_display_precision`).
+    #[getter]
+    fn display_precision(&self) -> Option<u32> {
+        match &self.described.kind {
+            EntityKind::Sensor { decimals, .. } | EntityKind::Number { decimals, .. } => *decimals,
             _ => None,
         }
     }

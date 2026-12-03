@@ -45,12 +45,18 @@ pub enum EntityKind {
         unit: Option<String>,
         device_class: Option<String>,
         state_class: Option<String>,
+        /// Display precision (digits after the decimal point) from the WOLF data.
+        decimals: Option<u32>,
     },
     Number {
         unit: Option<String>,
+        /// Home Assistant number device class (same names as for sensors).
+        device_class: Option<String>,
         min: f64,
         max: f64,
         step: f64,
+        /// Display precision (digits after the decimal point) from the WOLF data.
+        decimals: Option<u32>,
     },
     /// Read-only option list.
     Enum { options: Options },
@@ -130,7 +136,7 @@ pub fn describe(catalog: &Catalog, ptid: u32, access: Access, language: &str) ->
     let tr = |german: &str| catalog.translate(german, language).to_owned();
 
     let (kind, rule) = if is_text(&converter) {
-        (sensor(None, None, None), Rule::ReadOnly)
+        (sensor(None, None, None, None), Rule::ReadOnly)
     } else if matches!(converter, Converter::BinaryReadOnly { .. }) || is_off_on(p) {
         if writable {
             (EntityKind::Switch, Rule::OnOff)
@@ -151,17 +157,23 @@ pub fn describe(catalog: &Catalog, ptid: u32, access: Access, language: &str) ->
         }
     } else {
         let unit = Unit::of(p, &template.spec);
+        // The precision belongs to the display unit, which solar statistics do not use.
+        let decimals = p
+            .decimals
+            .filter(|_| !matches!(template.spec, ConverterSpec::SolarStatistic { .. }));
         if writable {
             let (min, max, step) = (number(&p.min), number(&p.max), p.step);
             let (fallback_min, fallback_max) = bounds(&converter);
             (
                 EntityKind::Number {
                     unit: unit.unit,
+                    device_class: unit.device_class,
                     min: min.and_then(|d| d.to_f64()).unwrap_or(fallback_min),
                     max: max.and_then(|d| d.to_f64()).unwrap_or(fallback_max),
                     step: step
                         .and_then(|d| d.to_f64())
                         .unwrap_or_else(|| default_step(p)),
+                    decimals,
                 },
                 Rule::Range { min, max, step },
             )
@@ -178,7 +190,7 @@ pub fn describe(catalog: &Catalog, ptid: u32, access: Access, language: &str) ->
                 )
             });
             (
-                sensor(unit.unit, unit.device_class, state_class),
+                sensor(unit.unit, unit.device_class, state_class, decimals),
                 Rule::ReadOnly,
             )
         }
@@ -212,11 +224,13 @@ fn sensor(
     unit: Option<String>,
     device_class: Option<String>,
     state_class: Option<String>,
+    decimals: Option<u32>,
 ) -> EntityKind {
     EntityKind::Sensor {
         unit,
         device_class,
         state_class,
+        decimals,
     }
 }
 
