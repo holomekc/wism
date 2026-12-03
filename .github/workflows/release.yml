@@ -21,9 +21,11 @@ jobs:
       - id: rp
         uses: googleapis/release-please-action@v4
 
-  # release-please bumps Cargo.toml but not Cargo.lock; keep the lock file in sync on the
-  # release PR so `--locked` builds keep working after the merge.
-  sync-lockfile:
+  # release-please bumps the version in Cargo.toml and the integration's manifest.json, but
+  # not Cargo.lock nor the `wism==` pin in the manifest's requirements. Sync both on the
+  # release PR, so `--locked` builds keep working and the integration installs the package of
+  # the same release (one version for the bridge, the Python package and the integration).
+  sync-release-pr:
     needs: release-please
     if: needs.release-please.outputs.pr_branch != ''
     runs-on: ubuntu-latest
@@ -33,13 +35,33 @@ jobs:
           ref: ${{ needs.release-please.outputs.pr_branch }}
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo update --workspace
+      - name: Pin the Python package in the integration
+        run: |
+          manifest=custom_components/wism/manifest.json
+          [ -f "$manifest" ] || exit 0
+          version=$(jq -r '."."' .release-please-manifest.json)
+          sed -i -E "s/\"wism==[^\"]*\"/\"wism==$version\"/" "$manifest"
       - run: |
-          if ! git diff --quiet Cargo.lock; then
+          if ! git diff --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -am "chore: sync Cargo.lock"
+            git commit -am "chore: sync Cargo.lock and the integration's requirements"
             git push
           fi
+
+  # Pushes with the GITHUB_TOKEN (release-please, the sync above) start no workflows, so the
+  # release PR would have no checks. workflow_dispatch is the documented exception.
+  release-pr-ci:
+    needs: [release-please, sync-release-pr]
+    if: needs.release-please.outputs.pr_branch != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+        env:
+          BRANCH: ${{ needs.release-please.outputs.pr_branch }}
+          GH_TOKEN: ${{ github.token }}
 
   binaries:
     needs: release-please
@@ -76,6 +98,68 @@ jobs:
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
+
+  wheels:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # musllinux: Home Assistant OS, Container and Supervised (Alpine); manylinux: Core
+        # installs and development. Home Assistant dropped 32-bit, so no armv7.
+        include:
+          - target: x86_64-unknown-linux-musl
+            compatibility: musllinux_1_2
+          - target: aarch64-unknown-linux-musl
+            compatibility: musllinux_1_2
+          - target: x86_64-unknown-linux-gnu
+            compatibility: manylinux_2_17
+          - target: aarch64-unknown-linux-gnu
+            compatibility: manylinux_2_17
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-wheel
+        with:
+          target: ${{ matrix.target }}
+          compatibility: ${{ matrix.compatibility }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-wheel-${{ matrix.target }}
+          path: dist/*.whl
+
+  sdist:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          working-directory: crates/wism-py
+          args: --out ../../dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-sdist
+          path: dist/*.tar.gz
+
+  # Wheels and sdist go to the GitHub release. Publishing to PyPI comes later as one more job
+  # with the same artifacts: `environment: pypi`, `permissions: id-token: write` (Trusted
+  # Publishing) and `pypa/gh-action-pypi-publish@release/v1`.
+  python-release:
+    needs: [release-please, wheels, sdist]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: python-*
+          path: dist
+          merge-multiple: true
+      - name: Upload to release
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          TAG: ${{ needs.release-please.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   image:
     needs: [release-please, binaries]

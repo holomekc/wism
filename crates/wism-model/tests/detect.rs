@@ -1,6 +1,5 @@
-//! Detection against the real catalog. The catalog is generated from the official client's
-//! data and is not part of the repository: set `WISM_CATALOG` or put it at
-//! `data/catalog.json`; without it these tests print a note and pass.
+//! Detection against the real catalog, `data/catalog.json` (see docs/data.md); set
+//! `WISM_CATALOG` to check another one. Without a catalog these tests print a note and pass.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;

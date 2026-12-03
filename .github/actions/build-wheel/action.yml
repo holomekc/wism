@@ -1,0 +1,27 @@
+name: Build Python wheel
+description: >
+  Builds the wheel of the wism Python package (crates/wism-py) for one target with maturin
+  and zig (maturin-action installs it for `--zig`), like the static binaries, into dist/.
+inputs:
+  target:
+    description: Rust target triple, e.g. x86_64-unknown-linux-musl or aarch64-unknown-linux-gnu
+    required: true
+  compatibility:
+    description: Platform tag, musllinux_1_2 (Alpine, Home Assistant OS) or manylinux_2_17 (glibc)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ inputs.target }}
+    - uses: Swatinem/rust-cache@v2
+      with:
+        key: wheel-${{ inputs.target }}
+    - uses: PyO3/maturin-action@v1
+      with:
+        command: build
+        target: ${{ inputs.target }}
+        container: "off"
+        working-directory: crates/wism-py
+        args: --release --locked --zig --compatibility ${{ inputs.compatibility }} --out ../../dist

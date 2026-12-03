@@ -1,7 +1,6 @@
 //! `wism detect`: connect once, detect the installation, show what would be served, optionally
 //! read every value once. Never writes.
 
-use std::path::PathBuf;
 use std::time::Instant;
 
 use clap::Args;
@@ -11,6 +10,7 @@ use wism_bridge::serve::Gateway;
 use wism_bridge::values::ValueTracker;
 use wism_gateway::plan::{ReadItem, read_entries};
 
+use crate::catalog_args::CatalogArgs;
 use crate::connection;
 use crate::gateway_args::GatewayArgs;
 
@@ -18,8 +18,8 @@ use crate::gateway_args::GatewayArgs;
 pub struct DetectArgs {
     #[command(flatten)]
     gateway: GatewayArgs,
-    #[arg(long, env = "WISM_CATALOG", default_value = "/data/catalog.json")]
-    catalog: PathBuf,
+    #[command(flatten)]
+    catalog: CatalogArgs,
     #[arg(long, env = "WISM_LANGUAGE", default_value = "en")]
     language: String,
     /// List every entity, not only the devices.
@@ -31,7 +31,7 @@ pub struct DetectArgs {
 }
 
 pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
-    let catalog = connection::load_catalog(&args.catalog, &args.language)?;
+    let catalog = args.catalog.load(&args.language)?;
     let tls = args.gateway.tls_config()?;
     let (stop, shutdown) = watch::channel(false);
     // Ctrl-C stops between gateway requests; the session is still closed cleanly.
