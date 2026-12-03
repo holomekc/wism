@@ -427,6 +427,7 @@ Even the manual says HG parameter changes "may only be carried out by an approve
 
 - Water hardness ≥ 15 °dH (configured): WOLF recommends ≤ 50 °C against scaling [S] ([cgb2] p. 15). This conflicts with the hygiene recommendations. Report both and let the user decide, with A07 as the compromise [J].
 - **Large systems** (multi-family or commercial; tank > 400 l or > 3 l per pipe run): 60 °C at the outlet is mandatory, the circulation return must be ≥ 55 °C (drop < 5 K), and the tank must be heated fully once a day [S] ([dimplex551]). Never recommend lowering DHW below 60 °C there.
+- **Legionella testing** (Trinkwasserverordnung 2023 §31): the operator must test for Legionella when the water is supplied as part of a commercial or public activity (e.g. rented flats) and the system has a storage or central flow heater of more than 400 l, or more than 3 l in a pipe between the heater outlet and a tap (circulation not counted), has showers or other facilities that create water mist, and is not in a one- or two-family house. Commercial supply only: at least every three years; otherwise at least yearly [S] ([trinkwv31]). wism cannot know any of this, so DHW findings say that these rules take precedence.
 
 **Confidence:** high.
 
@@ -769,7 +770,8 @@ Report the value; do not propose a change.
    - resetting lockout faults
 3. **Underfloor heating / screed:** raising MI02; starting or stopping MI04 Estrichtrocknung (screed drying) (must be agreed with the screed layer [S] [mm]).
 4. **Hygiene:**
-   - DHW > 65 °C or < 50 °C
+   - Since 2026-12-03 (owner decision) the WW-01/WW-02 hygiene findings are given as information, with a no-warranty and a hygiene notice; see [heating-check.md](../heating-check.md), Tier H. The items below stay report-only.
+   - DHW > 65 °C or < 50 °C (never recommend setting either)
    - disabling A07 when the setpoint is < 60 °C
    - thermal disinfection at 70 °C
    - switching off circulation in large systems
@@ -832,6 +834,7 @@ Every Tier F recommendation must state:
 - [hf-3855]: heizungsforum.de, "MFH – CGB-2-38/55 – Häufige Taktsperre". <https://www.heizungsforum.de/threads/mfh-cgb-2-38-55-haeufige-taktsperre-seit-einbau.30986/>
 - [dimplex551]: Dimplex Projektierungshandbuch, "DVGW-Arbeitsblatt W 551". <https://dimplex.atlassian.net/wiki/spaces/PRO/pages/3348332557/DVGW-Arbeitsblatt+W+551>
 - [uba-ww]: Umweltbundesamt, "Warmwasser" (Umwelttipps). <https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/heizen-bauen/warmwasser>
+- [trinkwv31]: Trinkwasserverordnung (TrinkwV 2023) §31, Untersuchungspflichten in Bezug auf Legionella spec. <https://www.gesetze-im-internet.de/trinkwv_2023/__31.html>
 - [test-leg]: Stiftung Warentest, "Legionellen: Energiesparen mit Infektionsgefahr?" <https://www.test.de/Legionellen-Energiesparen-mit-Infektionsgefahr-6185024-0/>
 - [geg60b]: GEG §60b, Prüfung und Optimierung älterer Heizungsanlagen. <https://www.gesetze-im-internet.de/geg/__60b.html>
 - [geg60c]: GEG §60c, Hydraulischer Abgleich. <https://www.gesetze-im-internet.de/geg/__60c.html>
@@ -878,6 +881,7 @@ Every Tier F recommendation must state:
 [hf-3855]: https://www.heizungsforum.de/threads/mfh-cgb-2-38-55-haeufige-taktsperre-seit-einbau.30986/
 [dimplex551]: https://dimplex.atlassian.net/wiki/spaces/PRO/pages/3348332557/DVGW-Arbeitsblatt+W+551
 [uba-ww]: https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/heizen-bauen/warmwasser
+[trinkwv31]: https://www.gesetze-im-internet.de/trinkwv_2023/__31.html
 [test-leg]: https://www.test.de/Legionellen-Energiesparen-mit-Infektionsgefahr-6185024-0/
 [geg60b]: https://www.gesetze-im-internet.de/geg/__60b.html
 [geg60c]: https://www.gesetze-im-internet.de/geg/__60c.html

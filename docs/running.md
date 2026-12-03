@@ -108,6 +108,11 @@ variables at it:
   options before anything is sent, then read back. Refused commands are reported on
   `wism/bridge/error`. Retained commands are ignored, and commands that arrive while no
   gateway session runs are refused, never written later.
+
+  These checks only keep a value within what the WOLF data allows; they do not judge
+  whether it suits your system. wism is provided as is, without warranty, and is not
+  affiliated with WOLF: you change settings at your own risk, and settings behind the
+  installer level belong to a qualified heating installer.
 - **Reconnects:** 30 s after a failure, doubling up to 10 min; at least 5 min when the
   gateway is busy or still scanning its bus; 1 h after invalid credentials. A session that
   ran for 5 min resets the delay.
