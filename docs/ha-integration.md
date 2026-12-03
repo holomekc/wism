@@ -162,7 +162,8 @@ How it behaves:
   is busy). A reconnect detects again; if the devices changed, the integration sees
   changes for entities it does not know (a reload picks them up).
 - **Backoff and the guard**: failed connects are recorded in the process-wide guard per
-  host, and their error carries the delay as `retry_after` for
+  gateway address (a host name is resolved first, so the name and its first address share
+  the lease and the delay), and their error carries the delay as `retry_after` for
   `ConfigEntryNotReady(retry_after=…)`. `connect` itself does not wait out a recorded delay
   (Home Assistant's retries honour `retry_after`; a user who fixed a password must not wait
   an hour); a successful connect clears it, so serving starts at once.

@@ -7,6 +7,7 @@ detection with the built-in catalog, serving, supervision and the per-host guard
 import asyncio
 import gc
 import os
+import socket
 import subprocess
 import sys
 from decimal import Decimal
@@ -484,6 +485,30 @@ async def test_a_refused_tcp_connection_is_unreachable_with_wisms_backoff():
     with pytest.raises(wism.GatewayUnreachable) as err:
         await wism.Gateway.connect("127.0.0.1", PASSWORD, port=port, timeout=5)
     assert err.value.retry_after == 30.0
+
+
+async def test_a_host_name_and_its_address_share_the_lease():
+    address = socket.getaddrinfo("localhost", None, type=socket.SOCK_STREAM)[0][4][0]
+
+    writers = []
+
+    async def never_answer(reader, writer):
+        writers.append(writer)
+        await reader.read()
+
+    server = await asyncio.start_server(never_answer, address, 0)
+    port = server.sockets[0].getsockname()[1]
+    async with server:
+        first = asyncio.ensure_future(
+            wism.Gateway.connect("localhost", PASSWORD, port=port, timeout=1.5)
+        )
+        await asyncio.sleep(0.3)
+        with pytest.raises(wism.GatewayUnreachable, match="still open or closing"):
+            await wism.Gateway.connect(address, PASSWORD, port=port, timeout=0.3)
+        with pytest.raises(wism.GatewayUnreachable, match="timed out"):
+            await first
+        for writer in writers:
+            writer.close()
 
 
 async def test_a_failed_tls_handshake_is_a_tls_error():

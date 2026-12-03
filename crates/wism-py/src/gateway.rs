@@ -461,6 +461,22 @@ struct Target {
     guard: Guard,
 }
 
+impl Target {
+    /// The gateway's first address, so that a host name and its address share the lease;
+    /// the name if it does not resolve (dialing reports that).
+    async fn lease_host(&self) -> String {
+        if let Dialer::Fake(_) = self.dialer {
+            return self.host.clone();
+        }
+        match tokio::net::lookup_host((self.host.as_str(), self.port)).await {
+            Ok(mut addresses) => addresses
+                .next()
+                .map_or_else(|| self.host.clone(), |a| a.ip().to_string()),
+            Err(_) => self.host.clone(),
+        }
+    }
+}
+
 /// Resolves once `stop` turns true (or its sender is gone).
 async fn stopped(stop: &mut watch::Receiver<bool>) {
     let _ = stop.wait_for(|stop| *stop).await;
@@ -532,7 +548,10 @@ async fn attempt(
     let lease = {
         let mut stop = stop.clone();
         tokio::select! {
-            lease = target.guard.get().lease(&target.host, target.port) => lease,
+            lease = async {
+                let host = target.lease_host().await;
+                target.guard.get().lease(&host, target.port).await
+            } => lease,
             () = stopped(&mut stop) => return Err(abandoned()),
         }
     };
