@@ -176,6 +176,7 @@ fn served() -> Served {
             },
         )]),
         info: serde_json::json!({}),
+        gaps: vec![],
     }
 }
 

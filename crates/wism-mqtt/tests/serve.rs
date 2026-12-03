@@ -255,6 +255,7 @@ fn served() -> Served {
             },
         )]),
         info: serde_json::json!({"gateway": "test"}),
+        gaps: vec![],
     }
 }
 

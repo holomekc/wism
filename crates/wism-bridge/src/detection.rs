@@ -15,7 +15,7 @@ use wism_proto::system_config as proto;
 
 use crate::entities::Access;
 use crate::plan::{DetectedDevice, DetectedParameter};
-use crate::serve::{Gateway, GatewayError};
+use crate::serve::{DetectionGap, Gateway, GatewayError};
 
 /// Group shared by several devices in the user menu; it does not name a device.
 const SHARED_GROUP: &str = "Gemeinsame Einstellungen";
@@ -60,12 +60,35 @@ pub fn system_config(
     }
 }
 
+/// The detected installation, and how many of its reads the gateway left unanswered.
+#[derive(Debug, Clone)]
+pub struct Detected {
+    pub installation: Installation,
+    /// Reads answered with timeout or busy: what they decide (a device, a parameter) may be
+    /// missing. A value the device does not have is an answer.
+    pub unanswered_reads: usize,
+}
+
+/// Why a detection is incomplete; empty when it is complete. Catalog issues
+/// ([`Installation::issues`]) are left out: they are the same at every detection.
+pub fn gaps(installation: &Installation, unanswered_reads: usize) -> Vec<DetectionGap> {
+    let mut gaps = Vec::new();
+    if !installation.skipped.is_empty() {
+        gaps.push(DetectionGap::SkippedDevices(installation.skipped.len()));
+    }
+    if unanswered_reads > 0 {
+        gaps.push(DetectionGap::UnansweredReads(unanswered_reads));
+    }
+    gaps
+}
+
 /// Reads what detection needs (two rounds) and selects the parameters of every device.
 pub async fn detect<G: Gateway>(
     gateway: &mut G,
     config: &detect::SystemConfig,
     catalog: &Catalog,
-) -> Result<Installation, GatewayError> {
+) -> Result<Detected, GatewayError> {
+    let mut unanswered_reads = 0;
     let step1 = identify(config);
     for s in &step1.skipped {
         warn!(source = ?s.source, reason = ?s.reason, "device not recognised, skipped");
@@ -79,7 +102,7 @@ pub async fn detect<G: Gateway>(
             service: None,
         })
         .collect();
-    let words = read(gateway, &items).await?;
+    let words = read(gateway, &items, &mut unanswered_reads).await?;
     let mut preflight = PreflightValues::new();
     for r in &step1.preflight {
         let Some(raw) = bytes(&words, r.read_bus_address, None, &[r.infonumber]) else {
@@ -106,7 +129,7 @@ pub async fn detect<G: Gateway>(
             service: service(r.ptid),
         })
         .collect();
-    let words = read(gateway, &items).await?;
+    let words = read(gateway, &items, &mut unanswered_reads).await?;
     let mut preload = PreloadValues::new();
     for r in &step2.preload {
         let Some(raw) = bytes(&words, r.read_bus_address, service(r.ptid), &r.telegrams) else {
@@ -125,16 +148,34 @@ pub async fn detect<G: Gateway>(
     for issue in &installation.issues {
         debug!(?issue, "detection issue");
     }
-    Ok(installation)
+    if unanswered_reads > 0 {
+        warn!(
+            reads = unanswered_reads,
+            "the gateway did not answer every detection read; devices or values may be missing"
+        );
+    }
+    Ok(Detected {
+        installation,
+        unanswered_reads,
+    })
 }
 
 type Words = HashMap<(u8, Option<u16>, u16), u16>;
 
-async fn read<G: Gateway>(gateway: &mut G, items: &[ReadItem]) -> Result<Words, GatewayError> {
+/// Reads the items; counts the answers that came back with timeout or busy in `unanswered`.
+async fn read<G: Gateway>(
+    gateway: &mut G,
+    items: &[ReadItem],
+    unanswered: &mut usize,
+) -> Result<Words, GatewayError> {
     if items.is_empty() {
         return Ok(Words::new());
     }
     let answers: Vec<ResponseEntry> = gateway.pull(read_entries(items, None)).await?;
+    *unanswered += answers
+        .iter()
+        .filter(|e| matches!(e.state, EntryState::Timeout | EntryState::Busy))
+        .count();
     Ok(answers
         .into_iter()
         .filter(|e| e.state == EntryState::Ok)

@@ -52,7 +52,8 @@ pub trait Sink: Send + Sync {
 #[derive(Debug, Clone, PartialEq)]
 pub enum SessionEvent {
     /// The devices and entities served (again after [`Input::Resync`]). Always followed by
-    /// [`SessionEvent::Online`].
+    /// [`SessionEvent::Online`]. Every session announces its own `Served`; a resync announces
+    /// the same `Arc` again, so `Arc::ptr_eq` tells a new detection from a repetition.
     Announce(Arc<Served>),
     /// Connected and serving.
     Online,
@@ -174,6 +175,27 @@ pub struct Served {
     pub targets: HashMap<(String, String), Target>,
     /// Facts about the gateway and the data (published to `bridge/info` by MQTT).
     pub info: serde_json::Value,
+    /// Why the detection may have missed devices or parameters; empty when it is complete.
+    /// What is missing from an incomplete detection must not be taken as gone.
+    pub gaps: Vec<DetectionGap>,
+}
+
+/// Something that makes a detection incomplete.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DetectionGap {
+    /// Bus or Modbus devices that were not recognised.
+    SkippedDevices(usize),
+    /// Reads the gateway did not answer (timeout, busy); what they decide is unknown.
+    UnansweredReads(usize),
+}
+
+impl std::fmt::Display for DetectionGap {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SkippedDevices(n) => write!(f, "{n} devices not recognised"),
+            Self::UnansweredReads(n) => write!(f, "{n} reads not answered"),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

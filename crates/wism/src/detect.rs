@@ -61,6 +61,12 @@ pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
     for i in &installation.issues {
         println!("  issue {i:?}");
     }
+    if opened.unanswered_reads > 0 {
+        println!(
+            "  {} detection reads not answered (timeout, busy): devices or parameters may be missing",
+            opened.unanswered_reads
+        );
+    }
 
     let devices = detection::detected_devices(installation);
     let served = wism_bridge::plan::plan(
