@@ -1,7 +1,7 @@
 """Shared fixtures: a tiny hand-written catalog in the format `wism-datagen` produces.
 
-The real catalog is generated from the official WOLF client and is not part of the
-repository; these entries only mirror its shape.
+The real catalog (`data/catalog.json`, built in as `Catalog.default()`) is large;
+these entries only mirror its shape.
 """
 
 import json

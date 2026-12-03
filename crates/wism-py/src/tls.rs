@@ -33,6 +33,13 @@ pub fn load_identity(pkcs12: Vec<u8>, password: String) -> PyResult<String> {
         .ok_or_else(|| TlsError::new_err("certificate has no common name"))
 }
 
+/// The client certificate of the official WOLF client, built into wism, and its password:
+/// `(pkcs12, password)`. The gateways only accept clients that present it.
+#[pyfunction]
+pub fn default_client_cert() -> (&'static [u8], &'static str) {
+    (wism_data::CLIENT_CERT, wism_data::CLIENT_CERT_PASSWORD)
+}
+
 /// Version of the OpenSSL linked into the extension.
 #[pyfunction]
 pub fn openssl_version() -> &'static str {

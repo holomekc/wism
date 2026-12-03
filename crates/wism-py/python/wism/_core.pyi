@@ -19,6 +19,9 @@ class Catalog:
     @staticmethod
     def load(path: str | PathLike[str]) -> Catalog:
         """Blocking; run it in an executor."""
+    @staticmethod
+    def default() -> Catalog:
+        """The catalog built into wism. Blocking; run it in an executor."""
     @property
     def source(self) -> str: ...
     @property
@@ -69,5 +72,7 @@ class Entity:
         """`(info number, word)` pairs, to write with `write_service`."""
 
 def load_identity(pkcs12: bytes, password: str) -> str: ...
+def default_client_cert() -> tuple[bytes, str]:
+    """The official client certificate built into wism: `(pkcs12, password)`."""
 def openssl_version() -> str: ...
 async def handshake(host: str, port: int, pkcs12: bytes, password: str) -> str: ...
