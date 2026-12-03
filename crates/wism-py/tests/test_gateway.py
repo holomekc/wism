@@ -7,13 +7,15 @@ detection with the built-in catalog, serving, supervision and the per-host guard
 import asyncio
 import gc
 import os
+import pickle
 import socket
 import subprocess
 import sys
+from collections.abc import Callable, Sequence
 from decimal import Decimal
+from typing import Any
 
 import pytest
-
 import wism
 from wism.testing import FakeGateway
 
@@ -30,7 +32,7 @@ def fake() -> FakeGateway:
     return FakeGateway.reference(password=PASSWORD)
 
 
-async def eventually(condition, timeout: float = 5.0) -> None:
+async def eventually(condition: Callable[[], object], timeout: float = 5.0) -> None:
     deadline = asyncio.get_running_loop().time() + timeout
     while not condition():
         if asyncio.get_running_loop().time() > deadline:
@@ -38,11 +40,13 @@ async def eventually(condition, timeout: float = 5.0) -> None:
         await asyncio.sleep(0.01)
 
 
-async def connect(fake: FakeGateway, **kwargs) -> wism.Gateway:
+async def connect(fake: FakeGateway, **kwargs: Any) -> wism.Gateway:
     return await wism.Gateway.connect(fake.host, PASSWORD, port=fake.port, **kwargs)
 
 
-async def started(fake: FakeGateway, catalog, **detect) -> tuple[wism.Gateway, object]:
+async def started(
+    fake: FakeGateway, catalog: wism.Catalog, **detect: Any
+) -> tuple[wism.Gateway, wism.Installation]:
     gw = await connect(fake)
     installation = await gw.detect(
         catalog, language=detect.get("language", "en"), expert=detect.get("expert", False)
@@ -51,7 +55,9 @@ async def started(fake: FakeGateway, catalog, **detect) -> tuple[wism.Gateway, o
     return gw, installation
 
 
-def entity(installation, platform: str, **where):
+def entity(
+    installation: wism.Installation, platform: str, **where: object
+) -> tuple[wism.Device, wism.Entity]:
     for device in installation.devices:
         for e in device.entities:
             if e.platform == platform and all(getattr(e, k) == v for k, v in where.items()):
@@ -62,7 +68,7 @@ def entity(installation, platform: str, **where):
 # Connecting
 
 
-async def test_connects_and_reports_what_the_gateway_is(fake):
+async def test_connects_and_reports_what_the_gateway_is(fake: FakeGateway) -> None:
     gw = await connect(fake)
     try:
         assert gw.info.type == "ISM7"
@@ -73,7 +79,7 @@ async def test_connects_and_reports_what_the_gateway_is(fake):
         await gw.close()
 
 
-async def test_the_identity_is_stable_private_and_unique(fake):
+async def test_the_identity_is_stable_private_and_unique(fake: FakeGateway) -> None:
     first = await connect(fake)
     identity = first.info.identity
     await first.close()
@@ -89,7 +95,7 @@ async def test_the_identity_is_stable_private_and_unique(fake):
     await gw.close()
 
 
-async def test_without_a_serial_number_the_lan_mac_address_identifies_the_gateway():
+async def test_without_a_serial_number_the_lan_mac_address_identifies_the_gateway() -> None:
     by_mac = FakeGateway.reference(
         password=PASSWORD, serial_number=None, mac_address="02:00:00:00:00:01"
     )
@@ -102,14 +108,14 @@ async def test_without_a_serial_number_the_lan_mac_address_identifies_the_gatewa
     assert identities[0] == identities[1]
 
 
-async def test_a_gateway_without_serial_number_and_mac_address_is_refused():
+async def test_a_gateway_without_serial_number_and_mac_address_is_refused() -> None:
     fake = FakeGateway.reference(password=PASSWORD, serial_number=None, mac_address=None)
     with pytest.raises(wism.GatewayError, match="neither a serial number nor a MAC address"):
         await connect(fake)
     await eventually(lambda: fake.stats()["open"] == 0)
 
 
-async def test_a_wrong_password_is_refused(fake):
+async def test_a_wrong_password_is_refused(fake: FakeGateway) -> None:
     with pytest.raises(wism.LogonRefused) as err:
         await wism.Gateway.connect(fake.host, "wrong", port=fake.port)
     assert err.value.reason == "invalid_credentials"
@@ -117,7 +123,7 @@ async def test_a_wrong_password_is_refused(fake):
     await eventually(lambda: fake.stats()["open"] == 0)
 
 
-async def test_a_busy_gateway_is_refused_with_a_retry_delay(fake):
+async def test_a_busy_gateway_is_refused_with_a_retry_delay(fake: FakeGateway) -> None:
     fake.refuse_logon("busy")
     with pytest.raises(wism.LogonRefused) as err:
         await connect(fake)
@@ -125,7 +131,7 @@ async def test_a_busy_gateway_is_refused_with_a_retry_delay(fake):
     assert err.value.retry_after is not None and err.value.retry_after > 0
 
 
-async def test_an_unreachable_gateway(fake):
+async def test_an_unreachable_gateway(fake: FakeGateway) -> None:
     fake.set_unreachable(True)
     with pytest.raises(wism.GatewayUnreachable) as err:
         await connect(fake)
@@ -133,26 +139,39 @@ async def test_an_unreachable_gateway(fake):
     assert err.value.retry_after <= 1.0, "the fake's reconnect delay"
 
 
-async def test_errors_without_a_delay_have_retry_after_none():
+async def test_errors_without_a_delay_have_retry_after_none() -> None:
     assert wism.WismError("x").retry_after is None
     assert wism.CommandError("x").retry_after is None
 
 
-def test_errors_carry_their_message_delay_and_reason():
+def test_errors_carry_their_message_delay_and_reason() -> None:
     err = wism.LogonRefused("refused", 5.0, "busy")
     assert (str(err), err.retry_after, err.reason) == ("refused", 5.0, "busy")
     assert wism.LogonRefused("refused").reason is None
     assert str(wism.GatewayUnreachable("gone", retry_after=30.0)) == "gone"
 
 
-def test_wrong_use_raises_wism_errors_of_the_builtin_kinds():
+def test_errors_survive_pickling() -> None:
+    for err in (
+        wism.LogonRefused("refused", 5.0, "busy"),
+        wism.GatewayUnreachable("gone", retry_after=30.0),
+        wism.UsageError("twice"),
+    ):
+        copy = pickle.loads(pickle.dumps(err))
+        assert type(copy) is type(err)
+        assert str(copy) == str(err)
+        assert copy.retry_after == err.retry_after
+        assert getattr(copy, "reason", None) == getattr(err, "reason", None)
+
+
+def test_wrong_use_raises_wism_errors_of_the_builtin_kinds() -> None:
     assert issubclass(wism.UsageError, wism.WismError)
     assert issubclass(wism.UsageError, RuntimeError)
     assert issubclass(wism.InvalidValueError, wism.WismError)
     assert issubclass(wism.InvalidValueError, ValueError)
 
 
-async def test_a_connect_timeout_leaves_the_gateway_clean(fake):
+async def test_a_connect_timeout_leaves_the_gateway_clean(fake: FakeGateway) -> None:
     fake.pause(True)
     with pytest.raises(wism.GatewayUnreachable, match="timed out") as err:
         await connect(fake, timeout=0.2)
@@ -166,7 +185,7 @@ async def test_a_connect_timeout_leaves_the_gateway_clean(fake):
     assert fake.stats()["max_open"] == 1
 
 
-async def test_a_cancelled_connect_closes_its_session(fake):
+async def test_a_cancelled_connect_closes_its_session(fake: FakeGateway) -> None:
     fake.pause(True)
     task = asyncio.create_task(connect(fake))
     await eventually(lambda: fake.stats()["open"] == 1)
@@ -179,7 +198,7 @@ async def test_a_cancelled_connect_closes_its_session(fake):
     assert fake.stats()["clean_closes"] == 1
 
 
-async def test_one_connection_per_gateway_at_a_time(fake):
+async def test_one_connection_per_gateway_at_a_time(fake: FakeGateway) -> None:
     first = await connect(fake)
     # not refused by the gateway: the earlier session of this process holds it
     with pytest.raises(wism.GatewayUnreachable, match="still open or closing") as err:
@@ -194,7 +213,7 @@ async def test_one_connection_per_gateway_at_a_time(fake):
     assert fake.stats()["logons"] == 2
 
 
-async def test_the_event_loop_keeps_running_while_rust_waits(fake):
+async def test_the_event_loop_keeps_running_while_rust_waits(fake: FakeGateway) -> None:
     fake.pause(True)
     task = asyncio.create_task(connect(fake))
     ticks = 0
@@ -209,7 +228,7 @@ async def test_the_event_loop_keeps_running_while_rust_waits(fake):
 # Detection
 
 
-async def test_detects_the_installation(fake, catalog):
+async def test_detects_the_installation(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw = await connect(fake)
     installation = await gw.detect(catalog, language="en", expert=False)
     await gw.close()
@@ -238,7 +257,7 @@ async def test_detects_the_installation(fake, catalog):
     assert all(isinstance(k, int) and isinstance(v, str) for k, v in select.options.items())
 
 
-async def test_installer_parameters_and_language(fake, catalog):
+async def test_installer_parameters_and_language(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw = await connect(fake)
     expert = await gw.detect(catalog, language="de", expert=True)
     await gw.close()
@@ -249,7 +268,9 @@ async def test_installer_parameters_and_language(fake, catalog):
     assert expert.devices[0].name != ""
 
 
-async def test_a_cancelled_detect_does_not_drop_the_session(fake, catalog):
+async def test_a_cancelled_detect_does_not_drop_the_session(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
     gw = await connect(fake)
     fake.pause(True)
     task = asyncio.ensure_future(gw.detect(catalog, language="en", expert=False))
@@ -268,7 +289,7 @@ async def test_a_cancelled_detect_does_not_drop_the_session(fake, catalog):
 # Serving
 
 
-async def test_the_first_read_is_the_first_batch(fake, catalog):
+async def test_the_first_read_is_the_first_batch(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw, installation = await started(fake, catalog)
     # Nothing is lost between start and the first iteration.
     await asyncio.sleep(0.2)
@@ -283,7 +304,9 @@ async def test_the_first_read_is_the_first_batch(fake, catalog):
     await gw.close()
 
 
-async def test_a_late_consumer_gets_the_whole_first_read(fake, catalog):
+async def test_a_late_consumer_gets_the_whole_first_read(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
     # The polled values are read, the push subscription is not answered yet.
     fake.hold_subscriptions(True)
     gw, _ = await started(fake, catalog, expert=True)
@@ -304,8 +327,8 @@ async def test_a_late_consumer_gets_the_whole_first_read(fake, catalog):
     assert {(c.device, c.key) for c in batch} == {(c.device, c.key) for c in complete}
 
 
-async def test_pushed_values_arrive_as_changes(fake, catalog):
-    gw, installation = await started(fake, catalog)
+async def test_pushed_values_arrive_as_changes(fake: FakeGateway, catalog: wism.Catalog) -> None:
+    gw, _ = await started(fake, catalog)
     changes = gw.changes()
     await anext(changes)
     bus_address, infonumber = fake.subscribed()[0]
@@ -316,7 +339,7 @@ async def test_pushed_values_arrive_as_changes(fake, catalog):
     await gw.close()
 
 
-async def test_writes_return_the_state_read_back(fake, catalog):
+async def test_writes_return_the_state_read_back(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw, installation = await started(fake, catalog)
     changes = gw.changes()
     await anext(changes)
@@ -327,7 +350,9 @@ async def test_writes_return_the_state_read_back(fake, catalog):
     await gw.close()
 
 
-async def test_invalid_writes_are_refused_before_anything_is_sent(fake, catalog):
+async def test_invalid_writes_are_refused_before_anything_is_sent(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
     gw, installation = await started(fake, catalog)
     await anext(gw.changes())
     device, number = entity(installation, "number")
@@ -340,7 +365,9 @@ async def test_invalid_writes_are_refused_before_anything_is_sent(fake, catalog)
     await gw.close()
 
 
-async def test_a_rejected_write_raises_gateway_error(fake, catalog):
+async def test_a_rejected_write_raises_gateway_error(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
     gw, installation = await started(fake, catalog)
     await anext(gw.changes())
     fake.reject_writes(True)
@@ -350,14 +377,16 @@ async def test_a_rejected_write_raises_gateway_error(fake, catalog):
     await gw.close()
 
 
-async def test_writing_before_start_raises_gateway_error(fake, catalog):
+async def test_writing_before_start_raises_gateway_error(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
     gw = await connect(fake)
     with pytest.raises(wism.GatewayError):
         await gw.write(device="bm_2_0", key="1", payload="1")
     await gw.close()
 
 
-async def test_reconnects_after_a_lost_connection(fake, catalog):
+async def test_reconnects_after_a_lost_connection(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw, _ = await started(fake, catalog)
     changes = gw.changes()
     await anext(changes)
@@ -374,7 +403,9 @@ async def test_reconnects_after_a_lost_connection(fake, catalog):
     await gw.close()
 
 
-async def test_supervision_gives_up_on_a_changed_password(fake, catalog):
+async def test_supervision_gives_up_on_a_changed_password(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
     gw, _ = await started(fake, catalog)
     changes = gw.changes()
     await anext(changes)
@@ -397,8 +428,12 @@ async def test_supervision_gives_up_on_a_changed_password(fake, catalog):
     ],
 )
 async def test_supervision_gives_up_when_the_gateway_is_not_the_same(
-    fake, catalog, serial_number, mac_address, message
-):
+    fake: FakeGateway,
+    catalog: wism.Catalog,
+    serial_number: str | None,
+    mac_address: str | None,
+    message: str,
+) -> None:
     gw, _ = await started(fake, catalog)
     changes = gw.changes()
     await anext(changes)
@@ -411,11 +446,11 @@ async def test_supervision_gives_up_when_the_gateway_is_not_the_same(
     await eventually(lambda: fake.stats()["open"] == 0)
 
 
-async def test_changes_end_after_close(fake, catalog):
+async def test_changes_end_after_close(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw, _ = await started(fake, catalog)
-    batches = []
+    batches: list[Sequence[wism.Change]] = []
 
-    async def consume():
+    async def consume() -> None:
         async for batch in gw.changes():
             batches.append(batch)
 
@@ -427,7 +462,7 @@ async def test_changes_end_after_close(fake, catalog):
     assert (stats["open"], stats["subscriptions"], stats["clean_closes"]) == (0, 0, 1)
 
 
-async def test_changes_can_be_consumed_once(fake, catalog):
+async def test_changes_can_be_consumed_once(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw, _ = await started(fake, catalog)
     gw.changes()
     with pytest.raises(wism.UsageError):
@@ -435,7 +470,7 @@ async def test_changes_can_be_consumed_once(fake, catalog):
     await gw.close()
 
 
-async def test_close_is_idempotent_and_bounded(fake, catalog):
+async def test_close_is_idempotent_and_bounded(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw, _ = await started(fake, catalog)
     await anext(gw.changes())
     fake.pause(True)
@@ -448,14 +483,16 @@ async def test_close_is_idempotent_and_bounded(fake, catalog):
     await eventually(lambda: fake.stats()["open"] == 0)
 
 
-async def test_operations_after_close_raise_gateway_error(fake, catalog):
+async def test_operations_after_close_raise_gateway_error(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
     gw = await connect(fake)
     await gw.close()
     with pytest.raises(wism.GatewayError):
         await gw.detect(catalog, language="en", expert=False)
 
 
-async def test_a_dropped_gateway_closes_its_session(fake):
+async def test_a_dropped_gateway_closes_its_session(fake: FakeGateway) -> None:
     gw = await connect(fake)
     del gw
     gc.collect()
@@ -463,7 +500,9 @@ async def test_a_dropped_gateway_closes_its_session(fake):
     assert fake.stats()["clean_closes"] == 1
 
 
-async def test_start_needs_an_installation_of_this_gateway(fake, catalog):
+async def test_start_needs_an_installation_of_this_gateway(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
     first = await connect(fake)
     installation = await first.detect(catalog, language="en", expert=False)
     await first.close()
@@ -478,25 +517,24 @@ async def test_start_needs_an_installation_of_this_gateway(fake, catalog):
 
 async def free_port() -> int:
     server = await asyncio.start_server(lambda r, w: None, "127.0.0.1", 0)
-    port = server.sockets[0].getsockname()[1]
+    port: int = server.sockets[0].getsockname()[1]
     server.close()
     await server.wait_closed()
     return port
 
 
-async def test_a_refused_tcp_connection_is_unreachable_with_wisms_backoff():
+async def test_a_refused_tcp_connection_is_unreachable_with_wisms_backoff() -> None:
     port = await free_port()
     with pytest.raises(wism.GatewayUnreachable) as err:
         await wism.Gateway.connect("127.0.0.1", PASSWORD, port=port, timeout=5)
     assert err.value.retry_after == 30.0
 
 
-async def test_a_host_name_and_its_address_share_the_lease():
-    address = socket.getaddrinfo("localhost", None, type=socket.SOCK_STREAM)[0][4][0]
+async def test_a_host_name_and_its_address_share_the_lease() -> None:
+    address = str(socket.getaddrinfo("localhost", None, type=socket.SOCK_STREAM)[0][4][0])
+    writers: list[asyncio.StreamWriter] = []
 
-    writers = []
-
-    async def never_answer(reader, writer):
+    async def never_answer(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         writers.append(writer)
         await reader.read()
 
@@ -515,8 +553,8 @@ async def test_a_host_name_and_its_address_share_the_lease():
             writer.close()
 
 
-async def test_a_failed_tls_handshake_is_a_tls_error():
-    async def hang_up(_reader, writer):
+async def test_a_failed_tls_handshake_is_a_tls_error() -> None:
+    async def hang_up(_reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         writer.close()
 
     server = await asyncio.start_server(hang_up, "127.0.0.1", 0)
@@ -526,7 +564,7 @@ async def test_a_failed_tls_handshake_is_a_tls_error():
             await wism.Gateway.connect("127.0.0.1", PASSWORD, port=port, timeout=5)
 
 
-async def test_an_unreadable_client_certificate_is_a_tls_error():
+async def test_an_unreadable_client_certificate_is_a_tls_error() -> None:
     port = await free_port()
     with pytest.raises(wism.TlsError):
         await wism.Gateway.connect(
@@ -534,9 +572,9 @@ async def test_an_unreadable_client_certificate_is_a_tls_error():
         )
 
 
-def test_a_certificate_password_needs_a_certificate():
+def test_a_certificate_password_needs_a_certificate() -> None:
     with pytest.raises(wism.InvalidValueError):
-        wism.Gateway.connect("127.0.0.1", PASSWORD, cert_password="x")
+        _ = wism.Gateway.connect("127.0.0.1", PASSWORD, cert_password="x")
 
 
 THREADS = """
@@ -561,7 +599,9 @@ asyncio.run(main())
 
 
 @pytest.mark.skipif(not os.path.isdir("/proc/self/task"), reason="needs Linux /proc")
-def test_wism_runs_on_two_worker_threads():
+def test_wism_runs_on_two_worker_threads() -> None:
     # in a fresh process, which has no blocking threads yet
-    out = subprocess.run([sys.executable, "-c", THREADS], capture_output=True, text=True, check=True)
+    out = subprocess.run(
+        [sys.executable, "-c", THREADS], capture_output=True, text=True, check=True
+    )
     assert out.stdout.strip() == "2"

@@ -1,0 +1,20 @@
+# wism (Python)
+
+The core of wism for the native Home Assistant integration: the WOLF ISM7 / WOLF Link gateway
+protocol, device detection and value conversion, implemented in Rust.
+
+```python
+import wism
+
+catalog = wism.Catalog.default()
+gw = await wism.Gateway.connect(host, password)
+installation = await gw.detect(catalog, language="en", expert=False)
+await gw.start(installation, poll_interval=60)
+async for changes in gw.changes():
+    ...
+await gw.close()
+```
+
+`wism.testing.FakeGateway` runs the same code against an in-memory gateway, for tests.
+The API is described in
+[docs/ha-integration.md](https://github.com/holomekc/wism/blob/main/docs/ha-integration.md).

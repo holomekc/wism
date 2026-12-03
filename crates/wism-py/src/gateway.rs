@@ -34,9 +34,6 @@ use crate::installation::{Change, Installation, PyState};
 use crate::testing;
 use crate::tls::SERVER_NAME;
 
-/// How long `close` waits by default for the session to end cleanly.
-const CLOSE_TIMEOUT: f64 = 10.0;
-
 /// A connected gateway session.
 #[pyclass(frozen, module = "wism")]
 pub struct Gateway {
@@ -236,7 +233,7 @@ impl Gateway {
 
     /// Removes the subscriptions and closes the session cleanly; waits at most `timeout`
     /// seconds for it (the close goes on in the background after that). Idempotent.
-    #[pyo3(signature = (*, timeout = CLOSE_TIMEOUT))]
+    #[pyo3(signature = (*, timeout = 10.0))]
     fn close<'py>(&self, py: Python<'py>, timeout: f64) -> PyResult<Bound<'py, PyAny>> {
         let timeout = seconds(timeout, "timeout")?;
         let shared = self.handle.shared.clone();

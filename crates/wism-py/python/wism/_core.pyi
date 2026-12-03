@@ -1,15 +1,29 @@
 """Type stubs of the Rust extension module."""
 
 from collections.abc import AsyncIterator, Mapping, Sequence
-from decimal import Decimal
 from os import PathLike
-from typing import Self
+from typing import Self, final
+
+from wism._types import State
 
 __version__: str
-__all__: list[str]
+__all__ = [
+    "Catalog",
+    "Change",
+    "ChangeStream",
+    "Device",
+    "Entity",
+    "Gateway",
+    "GatewayInfo",
+    "Installation",
+    "Parameter",
+    "default_client_cert",
+    "handshake",
+    "load_identity",
+    "openssl_version",
+]
 
-type State = Decimal | int | bool | str
-
+@final
 class Catalog:
     @staticmethod
     def from_json(json: str) -> Catalog: ...
@@ -33,6 +47,7 @@ class Catalog:
         language: str = "de",
     ) -> Parameter | None: ...
 
+@final
 class Parameter:
     """A WOLF parameter as an entity would show it, with decoder and write rules."""
 
@@ -72,6 +87,7 @@ class Parameter:
     def encode(self, payload: str) -> list[tuple[int, int]]:
         """`(info number, word)` pairs, to write with `write_service`."""
 
+@final
 class GatewayInfo:
     @property
     def identity(self) -> str:
@@ -82,6 +98,7 @@ class GatewayInfo:
     @property
     def firmware(self) -> str | None: ...
 
+@final
 class Entity:
     """A WOLF parameter served as a Home Assistant entity."""
 
@@ -115,6 +132,7 @@ class Entity:
     @property
     def display_precision(self) -> int | None: ...
 
+@final
 class Device:
     @property
     def slug(self) -> str: ...
@@ -130,10 +148,12 @@ class Device:
     @property
     def entities(self) -> Sequence[Entity]: ...
 
+@final
 class Installation:
     @property
     def devices(self) -> Sequence[Device]: ...
 
+@final
 class Change:
     @property
     def device(self) -> str: ...
@@ -142,10 +162,12 @@ class Change:
     @property
     def state(self) -> State | None: ...
 
+@final
 class ChangeStream(AsyncIterator[Sequence[Change]]):
     def __aiter__(self) -> Self: ...
     async def __anext__(self) -> Sequence[Change]: ...
 
+@final
 class Gateway:
     @staticmethod
     async def connect(
@@ -175,8 +197,9 @@ class Gateway:
     async def close(self, *, timeout: float = 10.0) -> None:
         """Idempotent; waits at most `timeout` seconds."""
 
+@final
 class FakeGateway:
-    """Only through `wism.testing`."""
+    """Only through `wism.testing`. Hosts end in `.invalid`."""
 
     def __new__(
         cls,
@@ -236,5 +259,6 @@ class FakeGateway:
 def load_identity(pkcs12: bytes, password: str) -> str: ...
 def default_client_cert() -> tuple[bytes, str]:
     """The official client certificate built into wism: `(pkcs12, password)`."""
+
 def openssl_version() -> str: ...
 async def handshake(host: str, port: int, pkcs12: bytes, password: str) -> str: ...

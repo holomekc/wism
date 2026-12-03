@@ -5,16 +5,16 @@ it hands over the arguments, and Python builds the exception when it is raised.
 """
 
 __all__ = [
-    "WismError",
     "CatalogError",
-    "ConvertError",
     "CommandError",
-    "TlsError",
-    "GatewayUnreachable",
-    "LogonRefused",
+    "ConvertError",
     "GatewayError",
-    "UsageError",
+    "GatewayUnreachable",
     "InvalidValueError",
+    "LogonRefused",
+    "TlsError",
+    "UsageError",
+    "WismError",
 ]
 
 
