@@ -1,12 +1,8 @@
 # WOLF data
 
 wism knows devices, parameters, value conversion, visibility rules and translations from a
-**catalog** generated out of the data files of the official WOLF Smartset PC software. The data
-belongs to WOLF. The catalog (`data/catalog.json`) and the client certificate of the official
-client (`data/client.pfx`) are shipped with wism and built into the binary and the Python
-extension. Both are already public: other open-source WOLF projects publish the WOLF data
-files the catalog is generated from (zivillian/ism7mqtt ships the XML files) and the certificate.
-Sources, fingerprints and the exact upstream URL of the certificate are in [data/README.md](../data/README.md).
+**catalog** generated from the data files of the WOLF Smartset PC software. The catalog and the
+client certificate are built in (see [data/README.md](../data/README.md)).
 
 `--catalog` / `WISM_CATALOG` replaces the built-in catalog, for example with one generated from
 a newer WOLF release.

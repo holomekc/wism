@@ -60,13 +60,11 @@ as 21.11 °C), and wism refuses values that are off the parameter's step. MQTT n
 display precision option either; Home Assistant shows them with the precision of their step.
 Solar statistics have no display precision, as they are not published in their display unit.
 
-Only parameters that exist for the detected devices are published (the same selection as
-the official client), and each device appears once per instance, so installations with two
-mixer modules or a boiler cascade work.
+Only parameters that exist for the detected devices are published, and each device appears
+once per instance, so installations with two mixer modules or a boiler cascade work.
 
-A parameter is writable when the installer can edit it in the official client in at least one
-menu. Many parameters appear in several menus, display-only in one and editable in another
-(for example the heating curve of a mixer circuit in the BM-2 installer menu).
+A parameter is writable when the installer may edit it in at least one menu of the WOLF data
+(for example the heating curve of a mixer circuit, editable in the BM-2 installer menu).
 
 ## Removing entities
 
@@ -97,8 +95,7 @@ wism therefore remembers what it announced and removes what is gone for good:
     answer makes it incomplete;
   - every bus device was recognised, and the gateway firmware is known;
   - the gateway refused the same reads as at the detection before. `ER` usually means a
-    device does not have a value, but the official client treats it like busy, and a refusal
-    that comes and goes (a firmware read, say) changes what is selected. A changed set of
+    device does not have a value, but a refusal that comes and goes (a firmware read, say) changes what is selected. A changed set of
     refused reads is recorded and counts from the next detection on, so the first detection
     after an update only records;
   - the system clock is set (a Raspberry Pi without a real-time clock starts in 1970 until NTP
