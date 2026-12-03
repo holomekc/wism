@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: maturin develop + pytest
         working-directory: crates/wism-py
         run: |
@@ -96,6 +96,7 @@ jobs:
             pip install --quiet --root-user-action=ignore pytest pytest-asyncio /src/dist/*.whl
             PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider tests
           '
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Build the sdist
         working-directory: crates/wism-py
         run: |
