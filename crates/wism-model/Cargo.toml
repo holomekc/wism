@@ -4,6 +4,7 @@ description = "WOLF data model: devices, parameters and value conversion (no I/O
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
 rust_decimal.workspace = true

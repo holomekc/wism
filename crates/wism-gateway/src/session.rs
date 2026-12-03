@@ -73,6 +73,9 @@ pub enum SessionError {
     Closed(CloseReason),
     #[error("no answer from the gateway in time")]
     Timeout,
+    /// Shutdown was requested; the request stopped before its next bundle.
+    #[error("stopped for shutdown")]
+    Stopped,
     #[error("gateway refused logon: {0:?}")]
     LogonRefused(LogonState),
     #[error(transparent)]
@@ -138,6 +141,7 @@ pub struct Session {
     request_lock: tokio::sync::Mutex<()>,
     next_bundle_id: AtomicU32,
     config: SessionConfig,
+    stop: Option<watch::Receiver<bool>>,
 }
 
 impl Session {
@@ -171,8 +175,22 @@ impl Session {
             request_lock: tokio::sync::Mutex::new(()),
             next_bundle_id: AtomicU32::new(1000),
             config,
+            stop: None,
         };
         (session, events_rx)
+    }
+
+    /// Long requests (many bundles) stop before their next bundle once `stop` turns true, so a
+    /// shutdown can close the session cleanly within a few seconds. A bundle already sent is
+    /// still awaited.
+    pub fn stop_on(&mut self, stop: watch::Receiver<bool>) {
+        self.stop = Some(stop);
+    }
+
+    /// Why the session ended, once it did. Unlike [`Event::Closed`] this cannot be missed when
+    /// the event channel is full.
+    pub fn closed(&self) -> watch::Receiver<Option<CloseReason>> {
+        self.shared.closed.subscribe()
     }
 
     pub async fn logon(&self, password: &str) -> Result<LogonResponse, SessionError> {
@@ -270,6 +288,9 @@ impl Session {
         let _guard = self.request_lock.lock().await;
         let mut results = Vec::with_capacity(entries.len());
         for chunk in entries.chunks(self.config.max_entries_per_bundle.max(1)) {
+            if self.stop.as_ref().is_some_and(|s| *s.borrow()) {
+                return Err(SessionError::Stopped);
+            }
             let id = self.next_bundle_id.fetch_add(1, Ordering::Relaxed);
             let req = BundleRequest {
                 id,

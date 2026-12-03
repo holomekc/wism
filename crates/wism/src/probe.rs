@@ -40,7 +40,16 @@ pub async fn run(args: ProbeArgs) -> anyhow::Result<()> {
         started.elapsed(),
         cipher(&stream)
     );
-    let (session, mut events) = Session::start(stream, SessionConfig::default());
+    let (mut session, mut events) = Session::start(stream, SessionConfig::default());
+    // Ctrl-C stops between gateway requests; the session is still closed cleanly.
+    let (stop, mut stopped) = tokio::sync::watch::channel(false);
+    session.stop_on(stopped.clone());
+    tokio::spawn(async move {
+        if tokio::signal::ctrl_c().await.is_ok() {
+            eprintln!("stopping after the current request ...");
+            let _ = stop.send(true);
+        }
+    });
 
     let outcome = async {
         let t = Instant::now();
@@ -101,7 +110,7 @@ pub async fn run(args: ProbeArgs) -> anyhow::Result<()> {
             loop {
                 tokio::select! {
                     _ = &mut deadline => break,
-                    _ = tokio::signal::ctrl_c() => break,
+                    _ = stopped.wait_for(|s| *s) => break,
                     event = events.recv() => match event {
                         Some(Event::Push(values)) => { println!("push:"); print_entries(&values); }
                         Some(Event::Closed(reason)) => bail!("session closed by {reason:?}"),

@@ -21,12 +21,15 @@ use wism_proto::bundle::{EntryKind, EntryState, RequestEntry, ResponseEntry};
 struct Log {
     requests: Vec<(&'static str, Vec<RequestEntry>)>,
     closed: bool,
+    /// Gateway close and MQTT offline, in the order they happened.
+    order: Vec<&'static str>,
 }
 
 /// Gateway that answers reads from a value table and applies writes to it.
 struct FakeGateway {
     values: HashMap<(u8, u16), u16>,
-    /// Answer writes with this state instead of applying them.
+    /// How writes are answered: `Ok` applies and acknowledges them, another state rejects
+    /// them, `None` leaves them unanswered.
     write_state: Option<EntryState>,
     events: mpsc::Receiver<Event>,
     log: Arc<Mutex<Log>>,
@@ -102,22 +105,26 @@ impl Gateway for FakeGateway {
             .unwrap()
             .requests
             .push(("write", entries.clone()));
-        if let Some(state) = &self.write_state {
-            return Ok(entries
-                .iter()
-                .filter_map(|e| match e {
-                    RequestEntry::Write {
-                        bus_address,
-                        infonumber,
-                        ..
-                    } => Some(ResponseEntry {
-                        kind: EntryKind::WriteAck,
-                        state: state.clone(),
-                        ..resp(*bus_address, *infonumber, None)
-                    }),
-                    RequestEntry::Read { .. } => None,
-                })
-                .collect());
+        let Some(state) = &self.write_state else {
+            return Ok(vec![]);
+        };
+        let acks: Vec<ResponseEntry> = entries
+            .iter()
+            .filter_map(|e| match e {
+                RequestEntry::Write {
+                    bus_address,
+                    infonumber,
+                    ..
+                } => Some(ResponseEntry {
+                    kind: EntryKind::WriteAck,
+                    state: state.clone(),
+                    ..resp(*bus_address, *infonumber, None)
+                }),
+                RequestEntry::Read { .. } => None,
+            })
+            .collect();
+        if *state != EntryState::Ok {
+            return Ok(acks);
         }
         for e in &entries {
             if let RequestEntry::Write {
@@ -128,13 +135,15 @@ impl Gateway for FakeGateway {
                 self.values.insert((0x35, *infonumber), *value);
             }
         }
-        Ok(vec![])
+        Ok(acks)
     }
     async fn next_event(&mut self) -> Option<Event> {
         self.events.recv().await
     }
     async fn close(self) {
-        self.log.lock().unwrap().closed = true;
+        let mut log = self.log.lock().unwrap();
+        log.closed = true;
+        log.order.push("close");
     }
 }
 
@@ -142,10 +151,16 @@ impl Gateway for FakeGateway {
 type Published = Arc<Mutex<Vec<(String, Option<String>, bool)>>>;
 
 #[derive(Clone, Default)]
-struct FakeMqtt(Published);
+struct FakeMqtt(Published, Option<Arc<Mutex<Log>>>);
 
 impl Publisher for FakeMqtt {
     async fn publish(&self, topic: String, payload: String, retain: bool) {
+        if let Some(log) = &self.1
+            && topic.ends_with("bridge/state")
+            && payload == "offline"
+        {
+            log.lock().unwrap().order.push("offline");
+        }
         self.0.lock().unwrap().push((topic, Some(payload), retain));
     }
     async fn clear(&self, topic: String) {
@@ -251,7 +266,7 @@ struct Harness {
 }
 
 fn start() -> Harness {
-    start_with(None, Duration::from_secs(600))
+    start_with(Some(EntryState::Ok), Duration::from_secs(600))
 }
 
 fn start_with(write_state: Option<EntryState>, poll_interval: Duration) -> Harness {
@@ -265,7 +280,7 @@ fn start_with(write_state: Option<EntryState>, poll_interval: Duration) -> Harne
         events,
         log: log.clone(),
     };
-    let mqtt = FakeMqtt::default();
+    let mqtt = FakeMqtt(Published::default(), Some(log.clone()));
     let topics = Topics::new("wism", "homeassistant", "ism7");
     let publisher = mqtt.clone();
     let task = tokio::spawn(async move {
@@ -319,8 +334,21 @@ async fn publishes_discovery_availability_and_initial_values() {
     assert_eq!(
         kinds,
         vec!["pull", "subscribe"],
-        "initial pull of everything, then the push subscription"
+        "initial pull of the polled values, then the push subscription"
     );
+    // the subscription answers with the current values, so pushed values are not read twice
+    let infonumbers = |i: usize| -> Vec<u16> {
+        log.requests[i]
+            .1
+            .iter()
+            .flat_map(|e| match e {
+                RequestEntry::Read { infonumbers, .. } => infonumbers.clone(),
+                RequestEntry::Write { .. } => vec![],
+            })
+            .collect()
+    };
+    assert_eq!(infonumbers(0), [30]);
+    assert_eq!(infonumbers(1), [10, 20]);
 }
 
 #[tokio::test]
@@ -511,7 +539,7 @@ async fn commands_sent_while_starting_are_refused_not_written_late() {
 
 #[tokio::test(start_paused = true)]
 async fn a_zero_poll_interval_disables_polling() {
-    let h = start_with(None, Duration::ZERO);
+    let h = start_with(Some(EntryState::Ok), Duration::ZERO);
     tokio::time::sleep(Duration::from_secs(3600)).await;
     let pulls = h
         .log
@@ -523,4 +551,34 @@ async fn a_zero_poll_interval_disables_polling() {
         .count();
     assert_eq!(pulls, 1);
     assert!(!h.task.is_finished());
+}
+
+#[tokio::test]
+async fn reports_writes_the_gateway_does_not_acknowledge() {
+    let h = start_with(None, Duration::from_secs(600));
+    settle().await;
+    h.commands
+        .send(Incoming::Command {
+            device: "bm_2_0".into(),
+            key: "2".into(),
+            payload: "22.5".into(),
+        })
+        .await
+        .unwrap();
+    settle().await;
+    let errors = h.mqtt.all("wism/bridge/error");
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].as_deref().unwrap().contains("not acknowledged"));
+}
+
+#[tokio::test]
+async fn shutdown_closes_the_gateway_before_reporting_offline() {
+    let h = start();
+    settle().await;
+    h.shutdown.send(true).unwrap();
+    settle().await;
+    let order = h.log.lock().unwrap().order.clone();
+    let close = order.iter().position(|e| *e == "close").expect("closed");
+    let offline = order.iter().position(|e| *e == "offline").expect("offline");
+    assert!(close < offline, "{order:?}");
 }

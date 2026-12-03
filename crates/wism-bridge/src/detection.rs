@@ -26,12 +26,13 @@ pub fn system_config(
     config: &proto::SystemConfig,
     logon_software: Option<&str>,
 ) -> detect::SystemConfig {
+    let parse = |v: &str| v.replace('.', "").trim().parse::<u32>().ok();
     let firmware = config
         .gateway
         .as_ref()
         .and_then(|g| g.software_version.as_deref())
-        .or(logon_software)
-        .and_then(|v| v.replace('.', "").trim().parse().ok());
+        .and_then(parse)
+        .or_else(|| logon_software.and_then(parse));
     if firmware.is_none() {
         warn!("gateway firmware unknown; parameters that need a newer gateway stay hidden");
     }

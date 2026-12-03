@@ -4,6 +4,7 @@ description = "WOLF ISM7 wire protocol: framing and messages (no I/O)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
 bytes.workspace = true

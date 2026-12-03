@@ -4,6 +4,7 @@ description = "WOLF ISM7 / WOLF Link to MQTT and Home Assistant bridge"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
 anyhow.workspace = true

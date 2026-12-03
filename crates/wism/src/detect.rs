@@ -33,7 +33,14 @@ pub struct DetectArgs {
 pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
     let catalog = connection::load_catalog(&args.catalog, &args.language)?;
     let tls = args.gateway.tls_config()?;
-    let (_stop, shutdown) = watch::channel(false);
+    let (stop, shutdown) = watch::channel(false);
+    // Ctrl-C stops between gateway requests; the session is still closed cleanly.
+    tokio::spawn(async move {
+        if tokio::signal::ctrl_c().await.is_ok() {
+            eprintln!("stopping after the current request ...");
+            let _ = stop.send(true);
+        }
+    });
 
     let started = Instant::now();
     let opened = connection::open(&args.gateway, &tls, &catalog, &shutdown).await?;

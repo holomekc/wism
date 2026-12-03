@@ -30,8 +30,10 @@ pub async fn open(
     let stream = tls::connect(&args.host, args.port, tls)
         .await
         .map_err(|e| ConnectError::Unreachable(e.to_string()))?;
-    let (session, events) = Session::start(stream, SessionConfig::default());
-    let mut gateway = SessionGateway { session, events };
+    let (mut session, events) = Session::start(stream, SessionConfig::default());
+    // Long reads stop between bundles on shutdown, so the session can still close cleanly.
+    session.stop_on(shutdown.clone());
+    let mut gateway = SessionGateway::new(session, events);
     match logon_and_detect(&mut gateway, &args.password, catalog, shutdown).await {
         Ok((logon, installation)) => Ok(Opened {
             gateway,

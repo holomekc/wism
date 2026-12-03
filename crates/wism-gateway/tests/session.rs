@@ -47,7 +47,12 @@ impl FakeGateway {
     /// Answers a tbreq with every requested info number set to `value`.
     async fn answer_bundle(&mut self, value: u8) -> String {
         let req = self.expect(MessageType::BundleRequest).await;
-        let bn = attr(&req, "bn");
+        self.answer(&req, value).await;
+        req
+    }
+
+    async fn answer(&mut self, req: &str, value: u8) {
+        let bn = attr(req, "bn");
         let entries: String = req
             .split("<ird ")
             .skip(1)
@@ -65,7 +70,6 @@ impl FakeGateway {
             &format!(r#"<tbres bn="{bn}" gw="1" st="OK">{entries}</tbres>"#),
         )
         .await;
-        req
     }
 }
 
@@ -289,4 +293,39 @@ async fn close_removes_push_subscriptions_before_disconnecting() {
     session.subscribe(vec![read(7)]).await.unwrap();
     session.close().await.unwrap();
     gateway.await.unwrap();
+}
+
+#[tokio::test]
+async fn a_stop_request_ends_long_requests_between_bundles() {
+    let (stop, stopped) = tokio::sync::watch::channel(false);
+    let (mut session, _events, mut gw) = start(SessionConfig::default());
+    session.stop_on(stopped);
+    let gateway = tokio::spawn(async move {
+        let first = gw.expect(MessageType::BundleRequest).await;
+        // shutdown is requested while the first bundle is being answered
+        stop.send(true).unwrap();
+        gw.answer(&first, 1).await;
+        // no second bundle follows
+        let next = tokio::time::timeout(Duration::from_millis(200), gw.0.next()).await;
+        assert!(next.is_err(), "unexpected frame after stop: {next:?}");
+        gw
+    });
+    assert!(matches!(
+        session.pull((0..25).map(read).collect()).await,
+        Err(SessionError::Stopped)
+    ));
+    drop(gateway.await.unwrap());
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_close_reason_is_observable_even_when_events_are_not_read() {
+    let (session, _events, gw) = start(SessionConfig::default());
+    let mut closed = session.closed();
+    assert_eq!(*closed.borrow(), None);
+    drop(gw);
+    closed.changed().await.unwrap();
+    assert!(matches!(
+        *closed.borrow(),
+        Some(CloseReason::ConnectionLost(_))
+    ));
 }

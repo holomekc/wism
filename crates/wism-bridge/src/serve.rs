@@ -101,9 +101,10 @@ pub async fn serve<G: Gateway, P: Publisher>(
     let end = session
         .run(&mut gateway, commands, shutdown, poll_interval)
         .await;
+    // Close first: a slow broker must not eat the time the gateway needs for a clean close.
+    gateway.close().await;
     mqtt.publish(topics.bridge_state(), "offline".into(), true)
         .await;
-    gateway.close().await;
     info!(?end, "session ended");
     end
 }
@@ -124,26 +125,29 @@ impl<P: Publisher> Serving<'_, P> {
         poll_interval: Duration,
     ) -> End {
         self.announce().await;
-        let all: Vec<ReadItem> = self
-            .served
-            .push
-            .iter()
-            .chain(&self.served.poll)
-            .cloned()
-            .collect();
-        match gateway.pull(read_entries(&all, None)).await {
-            Ok(values) => self.apply(&values).await,
-            Err(e) => return End::Failed(e.to_string()),
+        // The subscription answers with the current values, so only polled values are pulled.
+        let failed = |e: GatewayError, shutdown: &watch::Receiver<bool>| {
+            if *shutdown.borrow() {
+                End::Shutdown
+            } else {
+                End::Failed(e.to_string())
+            }
+        };
+        let poll = read_entries(&self.served.poll, None);
+        if !poll.is_empty() {
+            match gateway.pull(poll.clone()).await {
+                Ok(values) => self.apply(&values).await,
+                Err(e) => return failed(e, shutdown),
+            }
         }
         let push = read_entries(&self.served.push, Some(PUSH_SAMPLING_SECS));
         if !push.is_empty() {
             match gateway.subscribe(push).await {
                 Ok(values) => self.apply(&values).await,
-                Err(e) => return End::Failed(e.to_string()),
+                Err(e) => return failed(e, shutdown),
             }
         }
 
-        let poll = read_entries(&self.served.poll, None);
         // The first reads can take a minute; what was asked meanwhile is not written late.
         while let Ok(incoming) = commands.try_recv() {
             match incoming {
@@ -265,17 +269,28 @@ impl<P: Publisher> Serving<'_, P> {
             }
         };
         info!(device, key, payload, "writing");
+        let written: Vec<u16> = entries
+            .iter()
+            .filter_map(|e| match e {
+                RequestEntry::Write { infonumber, .. } => Some(*infonumber),
+                RequestEntry::Read { .. } => None,
+            })
+            .collect();
         let acks = gateway
             .write(entries)
             .await
             .map_err(|e| End::Failed(e.to_string()))?;
-        let rejected: Vec<String> = acks
+        // Every written telegram needs an OK acknowledgement, as in the official client.
+        let problems: Vec<String> = written
             .iter()
-            .filter(|a| a.state != EntryState::Ok)
-            .map(|a| format!("{}: {:?}", a.infonumber, a.state))
+            .filter_map(|n| match acks.iter().find(|a| a.infonumber == *n) {
+                Some(a) if a.state == EntryState::Ok => None,
+                Some(a) => Some(format!("{n}: rejected ({:?})", a.state)),
+                None => Some(format!("{n}: not acknowledged")),
+            })
             .collect();
-        if !rejected.is_empty() {
-            let error = format!("rejected by the gateway ({})", rejected.join(", "));
+        if !problems.is_empty() {
+            let error = format!("write failed: {}", problems.join(", "));
             self.refuse(device, key, payload, &error).await;
         }
         let read_back: Vec<ReadItem> = self

@@ -4,6 +4,7 @@ description = "Heating check: KPIs and rules over WOLF time series (pure)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
 rust_decimal.workspace = true

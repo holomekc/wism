@@ -52,6 +52,18 @@ fn maps_the_gateway_system_configuration() {
     };
     assert_eq!(system_config(&without, Some("4.50")).gateway_firmware, 450);
     assert_eq!(system_config(&without, None).gateway_firmware, 0);
+    // an unreadable value in the system configuration falls back as well
+    let unreadable = proto::SystemConfig {
+        gateway: Some(proto::GatewayInfo {
+            gateway_type: None,
+            software_version: Some(String::new()),
+        }),
+        ..without
+    };
+    assert_eq!(
+        system_config(&unreadable, Some("4.50")).gateway_firmware,
+        450
+    );
 }
 
 fn device(template: &str, device_type: DeviceType, dtid: u32, index: u8) -> Device {
