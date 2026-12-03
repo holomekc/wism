@@ -81,6 +81,7 @@ fn read(n: u16) -> RequestEntry {
         bus_address: 0x08,
         infonumbers: vec![n],
         sampling_secs: Some(60),
+        service: None,
     }
 }
 

@@ -157,6 +157,7 @@ fn parse_read(index: usize, spec: &str) -> anyhow::Result<RequestEntry> {
         bus_address,
         infonumbers: vec![infonumber],
         sampling_secs: Some(60),
+        service: None,
     })
 }
 

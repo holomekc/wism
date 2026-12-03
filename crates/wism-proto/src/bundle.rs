@@ -36,6 +36,8 @@ pub enum RequestEntry {
         bus_address: u8,
         infonumbers: Vec<u16>,
         sampling_secs: Option<u16>,
+        /// Service number (`snr`) for values that are read through a special service.
+        service: Option<u16>,
     },
     /// `iwr`: write a 16-bit value to one info number.
     Write {
@@ -43,6 +45,8 @@ pub enum RequestEntry {
         bus_address: u8,
         infonumber: u16,
         value: u16,
+        /// Service number (`snr`) for values that are written through a special service.
+        service: Option<u16>,
     },
 }
 
@@ -97,6 +101,7 @@ fn write_entry(xml: &mut String, entry: &RequestEntry) {
             bus_address,
             infonumbers,
             sampling_secs,
+            service,
         } => {
             let numbers: Vec<String> = infonumbers.iter().map(u16::to_string).collect();
             let _ = write!(
@@ -109,6 +114,9 @@ fn write_entry(xml: &mut String, entry: &RequestEntry) {
             if let Some(secs) = sampling_secs {
                 let _ = write!(xml, r#" is="{secs}""#);
             }
+            if let Some(snr) = service {
+                let _ = write!(xml, r#" snr="{snr}""#);
+            }
             xml.push_str("/>");
         }
         RequestEntry::Write {
@@ -116,17 +124,22 @@ fn write_entry(xml: &mut String, entry: &RequestEntry) {
             bus_address,
             infonumber,
             value,
+            service,
         } => {
             let [high, low] = value.to_be_bytes();
             let _ = write!(
                 xml,
-                r#"<iwr se="{}" ba="{}" in="{}" dl="{}" dh="{}"/>"#,
+                r#"<iwr se="{}" ba="{}" in="{}" dl="{}" dh="{}""#,
                 escape(seq),
                 hex::format_u8(*bus_address),
                 infonumber,
                 hex::format_u8(low),
                 hex::format_u8(high)
             );
+            if let Some(snr) = service {
+                let _ = write!(xml, r#" snr="{snr}""#);
+            }
+            xml.push_str("/>");
         }
     }
 }
@@ -171,6 +184,8 @@ pub struct ResponseEntry {
     /// Raw 16-bit value, `dh << 8 | dl`; `None` if the gateway sent no data.
     pub value: Option<u16>,
     pub state: EntryState,
+    /// Service number (`snr`) echoed by the gateway.
+    pub service: Option<u16>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -254,6 +269,10 @@ fn parse_entry(kind: EntryKind, e: &BytesStart) -> Result<ResponseEntry, ProtoEr
         infonumber: a.number("in")?,
         value,
         state: EntryState::from_wire(a.get("st").unwrap_or_default()),
+        service: match a.get("snr").filter(|s| !s.is_empty()) {
+            Some(_) => Some(a.number("snr")?),
+            None => None,
+        },
     })
 }
 
@@ -301,6 +320,51 @@ mod tests {
     use super::*;
 
     #[test]
+    fn serializes_service_numbers() {
+        let req = BundleRequest {
+            id: 7,
+            gateway: "1".into(),
+            abort_on_error: false,
+            kind: BundleKind::Pull,
+            entries: vec![
+                RequestEntry::Read {
+                    seq: "A;1".into(),
+                    bus_address: 0x08,
+                    infonumbers: vec![5],
+                    sampling_secs: Some(60),
+                    service: Some(5023),
+                },
+                RequestEntry::Write {
+                    seq: "A;2".into(),
+                    bus_address: 0x03,
+                    infonumber: 5,
+                    value: 1,
+                    service: Some(5024),
+                },
+            ],
+        };
+        let xml = req.to_xml().unwrap();
+        assert!(
+            xml.contains(r#"<ird se="A;1" ba="0x08" in="5" is="60" snr="5023"/>"#),
+            "{xml}"
+        );
+        assert!(
+            xml.contains(r#"<iwr se="A;2" ba="0x03" in="5" dl="0x01" dh="0x00" snr="5024"/>"#),
+            "{xml}"
+        );
+    }
+
+    #[test]
+    fn parses_service_numbers() {
+        let res = BundleResponse::parse(
+            r#"<tbres bn="1" gw="1" st="OK"><iac se="A;2" ba="0x3" in="5" st="OK" snr="5024"/><irs se="A;1" ba="0x8" in="5" dl="0x1" dh="0x0" st="OK"/></tbres>"#,
+        )
+        .unwrap();
+        assert_eq!(res.entries[0].service, Some(5024));
+        assert_eq!(res.entries[1].service, None);
+    }
+
+    #[test]
     fn serializes_push_request_like_the_official_client() {
         let req = BundleRequest {
             id: 1000,
@@ -313,12 +377,14 @@ mod tests {
                     bus_address: 0x08,
                     infonumbers: vec![3101],
                     sampling_secs: Some(60),
+                    service: None,
                 },
                 RequestEntry::Read {
                     seq: "B;18;19".into(),
                     bus_address: 0x35,
                     infonumbers: vec![4001, 4002],
                     sampling_secs: None,
+                    service: None,
                 },
             ],
         };
@@ -346,6 +412,7 @@ mod tests {
                 bus_address: 0x0C,
                 infonumber: 10101,
                 value: 0x012C,
+                service: None,
             }],
         };
         assert!(
@@ -386,7 +453,8 @@ mod tests {
                 bus_address: 0x35,
                 infonumber: 10185,
                 value: Some(0x014A),
-                state: EntryState::Ok
+                state: EntryState::Ok,
+                service: None,
             }
         );
         assert_eq!(res.entries[3].state, EntryState::Timeout);
@@ -451,6 +519,7 @@ mod tests {
                 bus_address: 8,
                 infonumbers: vec![],
                 sampling_secs: None,
+                service: None,
             }],
         };
         assert!(req.to_xml().is_err());
