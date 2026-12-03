@@ -7,6 +7,7 @@ Prefix `wism` (configurable). One wism instance serves one gateway; its `bridge 
 |---|---|---|
 | `wism/bridge/state` | `online` while the gateway connection is up and values flow, else `offline`; also the MQTT last will | yes |
 | `wism/bridge/info` | JSON: wism version, catalog source, gateway type and firmware, detected devices | yes |
+| `wism/bridge/inventory` | JSON: the entities announced to Home Assistant, see [Removing entities](#removing-entities) | yes |
 | `wism/<device>/<parameter>` | current value, language neutral (see below) | yes |
 | `wism/<device>/<parameter>/set` | value to write | no |
 | `homeassistant/device/wism_<bridge>_<device>/config` | Home Assistant device discovery | yes |
@@ -65,3 +66,43 @@ mixer modules or a boiler cascade work.
 A parameter is writable when the installer can edit it in the official client in at least one
 menu. Many parameters appear in several menus, display-only in one and editable in another
 (for example the heating curve of a mixer circuit in the BM-2 installer menu).
+
+## Removing entities
+
+The entities of a device can change: a firmware update, a changed configuration of the
+heating, or a new release of the WOLF data. Home Assistant keeps an entity that is left out of
+a device discovery message; only a component that carries nothing but its `platform` removes
+it ([Home Assistant: device discovery](https://www.home-assistant.io/integrations/mqtt/#device-discovery-payload)).
+wism therefore remembers what it announced and removes what is gone for good:
+
+- The inventory is kept on the broker itself (retained on `wism/bridge/inventory`), so wism
+  needs no storage of its own. It is read once at startup.
+- Every complete detection (one per gateway session) counts the entities of a detected device
+  that are no longer served. After 3 such detections in a row (`WISM_DISCOVERY_CLEANUP_MISSES`)
+  the entity is announced as `{"platform": "<platform>"}`, which removes it from Home
+  Assistant, and its retained value is cleared. From the next complete detection on, it is
+  left out. An entity that is served again starts counting from zero.
+- **A device that is not detected at all is never removed**: a bus device that did not answer
+  at startup must not wipe its entities and their settings in Home Assistant. wism logs a
+  warning and leaves its discovery and values as they are. If it is gone for good, remove
+  the device in Home Assistant and reset the inventory (below) to silence the warning.
+- Nothing counts while a detection is incomplete: a bus device that was not recognised, or a
+  detection read that the gateway answered with timeout or busy.
+- Nothing is removed while the inventory cannot be read (no broker connection, subscription
+  refused, no answer in time); wism tries again at the next reconnect. A missing inventory
+  starts a new one, as does one that is not readable JSON.
+
+Removal reaches Home Assistant only while it runs: an entity removed while Home Assistant is
+down stays there as "no longer provided" and can be deleted by hand. Entities that vanished
+before wism kept an inventory are not known to it either.
+
+Format (stable, `format` is raised on incompatible changes):
+
+```json
+{"format": 1, "devices": {"bm_2_0": {"3101": {"platform": "sensor"},
+  "3102": {"platform": "number", "misses": 2}, "3103": {"platform": "select", "removed": true}}}}
+```
+
+To start the count over, stop wism and clear the topic
+(`mosquitto_pub -r -n -t wism/bridge/inventory`). `WISM_DISCOVERY_CLEANUP=false` switches
+removal off; the inventory is then neither read nor written.
