@@ -29,8 +29,11 @@ wism-proto.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 futures.workspace = true
 tokio-util.workspace = true
-wism-data = { path = "../../data" }
+wism-data.workspace = true
 
 [[test]]
 name = "fake_gateway"
 required-features = ["testing"]
+
+[lints]
+workspace = true

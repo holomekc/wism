@@ -19,7 +19,10 @@ It must work for any WOLF installation, not a single house.
 - **WOLF knowledge comes from the official app's data**, not from hand-written tables. Where
   the official client behaves oddly, match it on decode; on encode be stricter and document
   each deviation next to the test that covers it.
-- No `unwrap`/`expect` outside tests; library errors are typed with `thiserror`.
+- No `unwrap`/`expect`/`panic!` outside tests; library errors are typed with `thiserror`.
+- Lints are set for the workspace (`Cargo.toml`, clippy pedantic); justify an exception with
+  `#[expect(clippy::…, reason = "…")]` on the item. Integration tests may allow
+  `unwrap_used`/`expect_used`/`panic` per file for their helpers.
 - `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` must pass.
 
 ## Safety with real heating systems

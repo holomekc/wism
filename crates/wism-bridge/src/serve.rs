@@ -407,7 +407,7 @@ impl<S: Sink> Serving<'_, S> {
             .collect();
         let acks = match gateway.write(entries).await {
             Ok(acks) => acks,
-            Err(e) => return Err(fail(command, e)),
+            Err(e) => return Err(fail(command, &e)),
         };
         // Every written telegram needs an OK acknowledgement, as in the official client.
         let problems: Vec<String> = written
@@ -435,7 +435,7 @@ impl<S: Sink> Serving<'_, S> {
             .collect();
         let values = match gateway.pull(read_entries(&read_back, None)).await {
             Ok(values) => values,
-            Err(e) => return Err(fail(command, e)),
+            Err(e) => return Err(fail(command, &e)),
         };
         self.apply(&values).await;
         command.answer(match rejected {
@@ -457,7 +457,7 @@ impl<S: Sink> Serving<'_, S> {
 }
 
 /// The session failed during a write: answer the command, end the session.
-fn fail(command: &mut Command, e: GatewayError) -> End {
+fn fail(command: &mut Command, e: &GatewayError) -> End {
     command.answer(Err(WriteError::Failed(e.to_string())));
     End::Failed(e.to_string())
 }

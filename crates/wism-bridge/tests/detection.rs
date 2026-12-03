@@ -1,5 +1,7 @@
 //! Driving the detection over a gateway, and what it yields for the planner.
 
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -86,6 +88,7 @@ fn device(template: &str, device_type: DeviceType, dtid: u32, index: u8) -> Devi
     }
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "an optional placement")]
 fn view(menu: &str, sub_menu: Option<&str>, group: &str) -> Option<ViewPlacement> {
     Some(ViewPlacement {
         view_id: "v".into(),

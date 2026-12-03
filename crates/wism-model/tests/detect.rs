@@ -1,6 +1,8 @@
 //! Detection against the real catalog, `data/catalog.json` (see docs/data.md); set
 //! `WISM_CATALOG` to check another one. Without a catalog these tests print a note and pass.
 
+#![allow(clippy::expect_used)]
+
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 

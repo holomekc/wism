@@ -1,6 +1,8 @@
 //! Removing entities that are no longer served: the MQTT sink with a fake broker that holds
 //! the stored inventory.
 
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
@@ -57,6 +59,10 @@ impl Broker {
         broker
     }
 
+    #[expect(
+        clippy::option_option,
+        reason = "never published / cleared / a payload"
+    )]
     fn last(&self, topic: &str) -> Option<Option<String>> {
         self.published
             .lock()
@@ -122,7 +128,7 @@ fn served(devices: Vec<ServedDevice>, gaps: Vec<DetectionGap>) -> Arc<Served> {
         targets: HashMap::new(),
         info: json!({}),
         gaps,
-        refused_reads: Default::default(),
+        refused_reads: std::collections::BTreeSet::default(),
     })
 }
 

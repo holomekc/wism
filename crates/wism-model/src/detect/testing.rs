@@ -14,7 +14,7 @@ use crate::detect::{BusDevice, SystemConfig};
 /// - Preload parameters: 40001 (also a busconfig value), 40002 (firmware), 180010 (serial),
 ///   180011 (production year), 360001 (9024, cooling).
 /// - Views: see the `views` array.
-pub(crate) const CATALOG: &str = r##"{
+pub(crate) const CATALOG: &str = r#"{
   "format": 1,
   "source": "test",
   "devices": [
@@ -165,7 +165,7 @@ pub(crate) const CATALOG: &str = r##"{
     "C_MI_9": "This.CfgIdx() == 9",
     "C_MASTER": "Busconfig.IsBM0Master()"
   }
-}"##;
+}"#;
 
 pub(crate) fn catalog() -> Catalog {
     Catalog::from_json(CATALOG).expect("test catalog")

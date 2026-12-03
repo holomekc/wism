@@ -1,6 +1,8 @@
 //! The serving loop as seen on MQTT: discovery, availability, values, pushes, polls and writes,
 //! with a fake gateway and a fake MQTT publisher behind the MQTT sink.
 
+#![allow(clippy::unwrap_used)]
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -172,6 +174,10 @@ impl Publisher for FakeMqtt {
 }
 
 impl FakeMqtt {
+    #[expect(
+        clippy::option_option,
+        reason = "never published / cleared / a payload"
+    )]
     fn last(&self, topic: &str) -> Option<Option<String>> {
         self.0
             .lock()
@@ -259,7 +265,7 @@ fn served() -> Served {
         )]),
         info: serde_json::json!({"gateway": "test"}),
         gaps: vec![],
-        refused_reads: Default::default(),
+        refused_reads: std::collections::BTreeSet::default(),
     }
 }
 

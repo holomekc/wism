@@ -15,6 +15,7 @@ use crate::kind;
 
 /// The WOLF data set generated from the official client (`wism-datagen`).
 #[pyclass(frozen, module = "wism")]
+#[derive(Debug)]
 pub struct Catalog {
     pub(crate) inner: Arc<wism_model::catalog::Catalog>,
 }
@@ -85,6 +86,7 @@ impl Catalog {
 /// A WOLF parameter as a Home Assistant entity would show it, with its decoder and write rules
 /// (a building block; the integration uses `Gateway.detect`).
 #[pyclass(frozen, module = "wism")]
+#[derive(Debug)]
 pub struct Parameter {
     described: Described,
 }

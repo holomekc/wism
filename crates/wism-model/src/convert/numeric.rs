@@ -89,7 +89,7 @@ pub(super) fn decode16(kind: Numeric16Kind, b: &[u8]) -> Result<Option<Value>, C
             return Ok(None);
         }
         if kind.signed() {
-            i32::from(bytes[0] as i8)
+            i32::from(bytes[0].cast_signed())
         } else {
             i32::from(bytes[0])
         }
@@ -100,7 +100,7 @@ pub(super) fn decode16(kind: Numeric16Kind, b: &[u8]) -> Result<Option<Value>, C
         }
         let word = u16::from_be_bytes(bytes);
         if kind.signed() {
-            i32::from(word as i16)
+            i32::from(word.cast_signed())
         } else {
             i32::from(word)
         }
@@ -195,13 +195,7 @@ pub(super) fn decode_binary(
 
 pub(super) fn decode_mixer(b: &[u8]) -> Result<Option<Value>, ConvertError> {
     let [_, open, _, close] = fixed::<4>(b)?;
-    let state: u8 = if open != 0 {
-        2
-    } else if close != 0 {
-        1
-    } else {
-        0
-    };
+    let state: u8 = if open != 0 { 2 } else { u8::from(close != 0) };
     Ok(Some(Value::Number(state.into())))
 }
 

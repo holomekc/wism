@@ -36,6 +36,12 @@ pub struct FakeGateway {
     inner: Arc<Inner>,
 }
 
+impl std::fmt::Debug for FakeGateway {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FakeGateway").finish_non_exhaustive()
+    }
+}
+
 struct Inner {
     state: Mutex<State>,
     /// Telegrams whose value changed: (bus address, info number).
@@ -311,11 +317,11 @@ impl FakeGateway {
                     "fake gateway unreachable",
                 ));
             }
-            let stats = &mut state.stats;
-            stats.connections += 1;
-            let id = stats.connections;
-            stats.open += 1;
-            stats.max_open = stats.max_open.max(stats.open);
+            let counts = &mut state.stats;
+            counts.connections += 1;
+            let id = counts.connections;
+            counts.open += 1;
+            counts.max_open = counts.max_open.max(counts.open);
             id
         };
         let (client, server) = tokio::io::duplex(BUFFER);
@@ -412,11 +418,13 @@ impl Connection {
         };
         let mut state = self.inner.state();
         state.subscribed.remove(&self.id);
-        let stats = &mut state.stats;
-        stats.open = stats.open.saturating_sub(1);
-        stats.subscriptions = stats.subscriptions.saturating_sub(self.subscriptions.len());
+        let counts = &mut state.stats;
+        counts.open = counts.open.saturating_sub(1);
+        counts.subscriptions = counts
+            .subscriptions
+            .saturating_sub(self.subscriptions.len());
         if matches!(end, End::ClosedByClient) && self.subscriptions.is_empty() {
-            stats.clean_closes += 1;
+            counts.clean_closes += 1;
         }
     }
 

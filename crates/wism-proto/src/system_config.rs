@@ -147,27 +147,25 @@ pub fn parse_response(xml: &str) -> Result<SystemConfig, ProtoError> {
     })
 }
 
-fn required<'a>(value: &'a Option<String>, name: &str) -> Result<&'a str, ProtoError> {
-    value
-        .as_deref()
-        .ok_or_else(|| ProtoError::Malformed(format!("missing attribute {name}")))
+fn required<'a>(value: Option<&'a str>, name: &str) -> Result<&'a str, ProtoError> {
+    value.ok_or_else(|| ProtoError::Malformed(format!("missing attribute {name}")))
 }
 
 fn bus_device(d: &WireBusDevice) -> Result<BusDevice, ProtoError> {
     Ok(BusDevice {
-        bus_address: hex::parse_u8(required(&d.ba, "ba")?)?,
-        software_version: hex::parse_u8(required(&d.sv, "sv")?)?,
-        software_revision: hex::parse_u8(required(&d.sr, "sr")?)?,
-        config: hex::parse_u16(required(&d.cfg, "cfg")?)?,
-        device_id: hex::parse_u8(required(&d.did, "did")?)?,
+        bus_address: hex::parse_u8(required(d.ba.as_deref(), "ba")?)?,
+        software_version: hex::parse_u8(required(d.sv.as_deref(), "sv")?)?,
+        software_revision: hex::parse_u8(required(d.sr.as_deref(), "sr")?)?,
+        config: hex::parse_u16(required(d.cfg.as_deref(), "cfg")?)?,
+        device_id: hex::parse_u8(required(d.did.as_deref(), "did")?)?,
     })
 }
 
 fn modbus_device(d: &WireModbusDevice) -> Result<ModbusDevice, ProtoError> {
     Ok(ModbusDevice {
-        bus_address: hex::parse_u8(required(&d.ba, "ba")?)?,
-        software_version: hex::parse_u8(required(&d.sv, "sv")?)?,
-        device_type: hex::parse_u8(required(&d.ty, "ty")?)?,
+        bus_address: hex::parse_u8(required(d.ba.as_deref(), "ba")?)?,
+        software_version: hex::parse_u8(required(d.sv.as_deref(), "sv")?)?,
+        device_type: hex::parse_u8(required(d.ty.as_deref(), "ty")?)?,
     })
 }
 

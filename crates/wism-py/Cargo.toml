@@ -30,3 +30,6 @@ wism-data.workspace = true
 wism-gateway.workspace = true
 wism-model.workspace = true
 wism-proto.workspace = true
+
+[lints]
+workspace = true

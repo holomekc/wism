@@ -1,6 +1,6 @@
 //! What to serve for the detected devices: HA devices and entities, reads, writes.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use wism_gateway::plan::ReadItem;
 use wism_model::catalog::Catalog;
@@ -54,7 +54,7 @@ pub fn plan(
         targets: HashMap::new(),
         info,
         gaps: vec![],
-        refused_reads: Default::default(),
+        refused_reads: BTreeSet::default(),
     };
     for detected in devices {
         // Devices of the same name (e.g. two heat generators) get their index.
@@ -81,7 +81,7 @@ pub fn plan(
                 continue;
             };
             let key = p.ptid.to_string();
-            served.add(&slug, &key, detected, p, &described);
+            served.add(&slug, &key, detected, *p, &described);
             entities.push(Entity {
                 unique_id: format!("{unique_id_prefix}_{slug}_{key}"),
                 key,
@@ -123,7 +123,7 @@ impl Served {
         slug: &str,
         key: &str,
         device: &DetectedDevice,
-        parameter: &DetectedParameter,
+        parameter: DetectedParameter,
         described: &Described,
     ) {
         self.points.push(Point {

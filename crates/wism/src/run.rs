@@ -20,7 +20,7 @@ use crate::catalog_args::CatalogArgs;
 use crate::gateway_args::GatewayArgs;
 
 #[derive(Args)]
-pub struct RunArgs {
+pub(crate) struct RunArgs {
     #[command(flatten)]
     gateway: GatewayArgs,
     #[command(flatten)]
@@ -81,7 +81,7 @@ impl RunArgs {
     }
 }
 
-pub async fn run(args: RunArgs) -> anyhow::Result<()> {
+pub(crate) async fn run(args: RunArgs) -> anyhow::Result<()> {
     let catalog = Arc::new(args.catalog.load(&args.language)?);
     let config = args.gateway.config()?;
     // Fail early on a wrong certificate password instead of retrying forever.

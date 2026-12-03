@@ -12,3 +12,6 @@ publish.workspace = true
 rust_decimal.workspace = true
 thiserror.workspace = true
 wism-model.workspace = true
+
+[lints]
+workspace = true

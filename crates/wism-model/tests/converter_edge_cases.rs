@@ -2,6 +2,10 @@
 
 use wism_model::convert::{BinaryWidth, ConvertError, Converter, DateTimeKind, Numeric16Kind};
 
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "reads like `enc(Converter::X, input)`"
+)]
 fn enc(c: Converter, input: &str) -> Result<Vec<u8>, ConvertError> {
     c.encode(input)
 }

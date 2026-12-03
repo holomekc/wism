@@ -131,7 +131,7 @@ pub fn identify(config: &SystemConfig) -> Identification {
                 error_state_bus_address: info.error_state_bus_address,
                 infonumber_value: info.infonumber_value,
                 installation_config_index: info.installation_config_index,
-                firmware_computed: info.firmware_computed.then(|| initial_firmware(bus)),
+                firmware_computed: info.firmware_computed.then(|| initial_firmware(*bus)),
             }),
             Err(reason) => skipped.push(Skipped {
                 source: Source::Bus(*bus),
@@ -199,7 +199,7 @@ pub fn identify(config: &SystemConfig) -> Identification {
 
 /// `(sv * 1000 + sr) * 100000`, computed in the 32-bit integer of the official client, which
 /// wraps for software versions from 22 on.
-fn initial_firmware(bus: &BusDevice) -> i64 {
+fn initial_firmware(bus: BusDevice) -> i64 {
     let base = i32::from(bus.software_version) * 1000 + i32::from(bus.software_revision);
     i64::from(base.wrapping_mul(100_000))
 }

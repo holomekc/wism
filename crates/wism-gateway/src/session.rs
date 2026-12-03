@@ -108,7 +108,7 @@ struct InFlight {
 
 enum Outgoing {
     Frame(Frame),
-    /// Flush, shut down the write side (TLS close_notify) and confirm.
+    /// Flush, shut down the write side (TLS `close_notify`) and confirm.
     Shutdown(oneshot::Sender<()>),
 }
 
@@ -160,6 +160,14 @@ pub struct Session {
     next_bundle_id: AtomicU32,
     config: SessionConfig,
     stop: Option<watch::Receiver<bool>>,
+}
+
+impl std::fmt::Debug for Session {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Session")
+            .field("config", &self.config)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Session {
@@ -504,7 +512,7 @@ impl Session {
 
 /// A session dropped without [`Session::close`] (an aborted task, a cancelled caller, a panic)
 /// still ends its connection: all session tasks stop, so the gateway's only LAN slot is not kept
-/// busy by keep-alives. close_notify and FIN are sent only while the runtime keeps running
+/// busy by keep-alives. `close_notify` and FIN are sent only while the runtime keeps running
 /// (not when the session is dropped by a runtime shutting down). Push subscriptions are not
 /// removed.
 impl Drop for Session {

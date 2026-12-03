@@ -1,6 +1,8 @@
 //! The session engine as any sink sees it: neutral events, and writes answered with the value
 //! read back or the reason they were refused.
 
+#![allow(clippy::unwrap_used)]
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -186,7 +188,7 @@ fn served() -> Served {
         )]),
         info: serde_json::json!({}),
         gaps: vec![],
-        refused_reads: Default::default(),
+        refused_reads: std::collections::BTreeSet::default(),
     }
 }
 

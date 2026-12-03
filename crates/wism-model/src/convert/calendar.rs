@@ -27,7 +27,8 @@ pub(super) fn encode_bm2_date(input: &str) -> Result<Vec<u8>, ConvertError> {
         return Err(ConvertError::OutOfRange(input.to_owned()));
     }
     let w = ((year - 2000) << 9) | ((month - 1) << 5) | (day - 1);
-    Ok((w as u16).to_be_bytes().to_vec())
+    let w = u16::try_from(w).map_err(|_| ConvertError::OutOfRange(input.to_owned()))?;
+    Ok(w.to_be_bytes().to_vec())
 }
 
 pub(super) fn decode_bm2_time(b: &[u8]) -> Result<Option<Value>, ConvertError> {
@@ -40,7 +41,11 @@ pub(super) fn decode_bm2_time(b: &[u8]) -> Result<Option<Value>, ConvertError> {
 
 pub(super) fn encode_bm2_time(input: &str) -> Result<Vec<u8>, ConvertError> {
     let (hour, minute) = parse_time(input)?;
-    Ok(vec![hour as u8, minute as u8])
+    let out_of_range = |_| ConvertError::OutOfRange(input.to_owned());
+    Ok(vec![
+        u8::try_from(hour).map_err(out_of_range)?,
+        u8::try_from(minute).map_err(out_of_range)?,
+    ])
 }
 
 pub(super) fn decode_date_time(

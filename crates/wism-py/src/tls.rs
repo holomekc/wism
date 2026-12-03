@@ -17,7 +17,7 @@ const CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Reads a PKCS#12 client certificate and returns its subject common name.
 #[pyfunction]
-pub fn load_identity(pkcs12: Vec<u8>, password: String) -> PyResult<String> {
+pub(crate) fn load_identity(pkcs12: Vec<u8>, password: String) -> PyResult<String> {
     let identity = ClientIdentity {
         pkcs12_der: pkcs12,
         password,
@@ -36,13 +36,13 @@ pub fn load_identity(pkcs12: Vec<u8>, password: String) -> PyResult<String> {
 /// The client certificate of the official WOLF client, built into wism, and its password:
 /// `(pkcs12, password)`. The gateways only accept clients that present it.
 #[pyfunction]
-pub fn default_client_cert() -> (&'static [u8], &'static str) {
+pub(crate) fn default_client_cert() -> (&'static [u8], &'static str) {
     (wism_data::CLIENT_CERT, wism_data::CLIENT_CERT_PASSWORD)
 }
 
 /// Version of the OpenSSL linked into the extension.
 #[pyfunction]
-pub fn openssl_version() -> &'static str {
+pub(crate) fn openssl_version() -> &'static str {
     openssl::version::version()
 }
 
@@ -52,7 +52,7 @@ pub fn openssl_version() -> &'static str {
 /// The connection runs in its own task: cancelling the Python await (timeouts, unloads) only
 /// stops waiting, while the task still closes the connection cleanly.
 #[pyfunction]
-pub fn handshake(
+pub(crate) fn handshake(
     py: Python<'_>,
     host: String,
     port: u16,

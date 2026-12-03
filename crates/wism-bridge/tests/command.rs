@@ -1,6 +1,8 @@
 //! Validating and encoding writes received over MQTT. Nothing reaches the heating unless it
 //! is within what the WOLF data allows.
 
+#![allow(clippy::panic, clippy::unwrap_used)]
+
 use rust_decimal::Decimal;
 use wism_bridge::command::{CommandError, Rule, Target};
 use wism_model::convert::{Converter, Numeric16Kind};

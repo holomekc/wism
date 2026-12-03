@@ -26,8 +26,9 @@ pub fn encode(frame: &Frame, out: &mut BytesMut) -> Result<(), FrameError> {
     if len > MAX_PAYLOAD_LEN {
         return Err(FrameError::TooLarge(len));
     }
+    let len32 = u32::try_from(len).map_err(|_| FrameError::TooLarge(len))?;
     out.reserve(HEADER_LEN + len);
-    out.put_u32(len as u32);
+    out.put_u32(len32);
     out.put_u16(frame.msg_type);
     out.put_slice(&frame.payload);
     Ok(())

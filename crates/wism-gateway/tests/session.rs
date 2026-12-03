@@ -1,5 +1,8 @@
 //! Session behaviour against a scripted fake gateway.
 
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
+use std::fmt::Write as _;
 use std::time::Duration;
 
 use futures::{SinkExt, StreamExt};
@@ -53,18 +56,16 @@ impl FakeGateway {
 
     async fn answer(&mut self, req: &str, value: u8) {
         let bn = attr(req, "bn");
-        let entries: String = req
-            .split("<ird ")
-            .skip(1)
-            .map(|e| {
-                format!(
-                    r#"<irs se="{}" ba="{}" in="{}" dl="0x{value:02X}" dh="0x0" st="OK"/>"#,
-                    attr(e, "se"),
-                    attr(e, "ba"),
-                    attr(e, "in")
-                )
-            })
-            .collect();
+        let entries = req.split("<ird ").skip(1).fold(String::new(), |mut s, e| {
+            let _ = write!(
+                s,
+                r#"<irs se="{}" ba="{}" in="{}" dl="0x{value:02X}" dh="0x0" st="OK"/>"#,
+                attr(e, "se"),
+                attr(e, "ba"),
+                attr(e, "in")
+            );
+            s
+        });
         self.reply(
             MessageType::BundleResponse,
             &format!(r#"<tbres bn="{bn}" gw="1" st="OK">{entries}</tbres>"#),
@@ -549,7 +550,7 @@ async fn unread_pushes_do_not_stall_the_answers_to_requests() {
                 pushes += 1;
             }
             Event::Overflow => overflow = true,
-            other => panic!("unexpected {other:?}"),
+            other @ Event::Closed(_) => panic!("unexpected {other:?}"),
         }
     }
     assert!(overflow, "dropped pushes were not reported");

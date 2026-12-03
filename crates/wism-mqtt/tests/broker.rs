@@ -3,6 +3,8 @@
 //! will do: `docker run --rm -p 127.0.0.1:1883:1883 eclipse-mosquitto:2 mosquitto -c
 //! /mosquitto-no-auth.conf`. Without it the tests are skipped.
 
+#![allow(clippy::unwrap_used)]
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -126,7 +128,7 @@ fn served(keys: &[&str]) -> Arc<Served> {
         targets: HashMap::new(),
         info: json!({}),
         gaps: vec![],
-        refused_reads: Default::default(),
+        refused_reads: std::collections::BTreeSet::default(),
     })
 }
 
@@ -188,7 +190,6 @@ async fn removes_an_entity_after_three_restarts_without_it() {
         let component = &message["components"]["2"];
         match run {
             0 => assert_eq!(component["platform"], "binary_sensor"),
-            1 | 2 => assert!(component.is_null(), "run {run}: {message}"),
             3 => assert_eq!(*component, json!({"platform": "binary_sensor"})),
             _ => assert!(component.is_null(), "run {run}: {message}"),
         }

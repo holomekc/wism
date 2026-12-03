@@ -482,5 +482,8 @@ fn any_on(series: &[Series<bool>]) -> Option<Series<bool>> {
 
 /// A raw list value; samples of list parameters are whole numbers.
 fn raw_value(raw: f64) -> Option<i64> {
-    (raw.is_finite() && raw.fract() == 0.0).then_some(raw as i64)
+    let whole = raw.is_finite() && raw.fract() == 0.0;
+    #[expect(clippy::cast_possible_truncation, reason = "used only when whole")]
+    let value = raw as i64;
+    whole.then_some(value)
 }

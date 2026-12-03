@@ -11,7 +11,7 @@ use wism_proto::bundle::{RequestEntry, ResponseEntry};
 use crate::gateway_args::GatewayArgs;
 
 #[derive(Args)]
-pub struct ProbeArgs {
+pub(crate) struct ProbeArgs {
     #[command(flatten)]
     gateway: GatewayArgs,
     /// Values to read as `<bus address>:<info number>`, e.g. `0x08:10033`.
@@ -22,7 +22,7 @@ pub struct ProbeArgs {
     subscribe_secs: u64,
 }
 
-pub async fn run(args: ProbeArgs) -> anyhow::Result<()> {
+pub(crate) async fn run(args: ProbeArgs) -> anyhow::Result<()> {
     let entries = args
         .reads
         .iter()
@@ -109,7 +109,7 @@ pub async fn run(args: ProbeArgs) -> anyhow::Result<()> {
             tokio::pin!(deadline);
             loop {
                 tokio::select! {
-                    _ = &mut deadline => break,
+                    () = &mut deadline => break,
                     _ = stopped.wait_for(|s| *s) => break,
                     event = events.recv() => match event {
                         Some(Event::Push(values)) => { println!("push:"); print_entries(&values); }
@@ -153,8 +153,7 @@ fn print_entries(values: &[ResponseEntry]) {
     for v in values {
         let raw = v
             .value
-            .map(|x| format!("0x{x:04X} ({x})"))
-            .unwrap_or_else(|| "-".into());
+            .map_or_else(|| "-".into(), |x| format!("0x{x:04X} ({x})"));
         println!(
             "  ba=0x{:02X} in={:>5} {:?} raw={raw}",
             v.bus_address, v.infonumber, v.state

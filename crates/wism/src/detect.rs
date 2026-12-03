@@ -16,7 +16,7 @@ use crate::catalog_args::CatalogArgs;
 use crate::gateway_args::GatewayArgs;
 
 #[derive(Args)]
-pub struct DetectArgs {
+pub(crate) struct DetectArgs {
     #[command(flatten)]
     gateway: GatewayArgs,
     #[command(flatten)]
@@ -31,7 +31,7 @@ pub struct DetectArgs {
     values: bool,
 }
 
-pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
+pub(crate) async fn run(args: DetectArgs) -> anyhow::Result<()> {
     let catalog = args.catalog.load(&args.language)?;
     let config = args.gateway.config()?;
     let (stop, shutdown) = watch::channel(false);

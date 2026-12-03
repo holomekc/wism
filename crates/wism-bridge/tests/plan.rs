@@ -1,5 +1,7 @@
 //! From detected devices to what the bridge serves.
 
+#![allow(clippy::unwrap_used)]
+
 use wism_bridge::command::Rule;
 use wism_bridge::entities::Access;
 use wism_bridge::entities::EntityKind;

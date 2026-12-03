@@ -75,7 +75,7 @@ fn median(sorted: &[u64]) -> Option<u64> {
     match n {
         0 => None,
         _ if n % 2 == 1 => Some(sorted[n / 2]),
-        _ => Some((sorted[n / 2 - 1] + sorted[n / 2]) / 2),
+        _ => Some(u64::midpoint(sorted[n / 2 - 1], sorted[n / 2])),
     }
 }
 

@@ -1,5 +1,7 @@
 //! The value tracker turns gateway entries into typed state changes.
 
+#![allow(clippy::unwrap_used)]
+
 use rust_decimal::Decimal;
 use wism_bridge::values::{Change, Point, State, StateKind, ValueTracker};
 use wism_model::convert::{Converter, Numeric16Kind};

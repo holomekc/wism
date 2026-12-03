@@ -21,7 +21,7 @@ use crate::errors::Error;
 
 /// Where `Gateway.connect` finds a fake.
 #[derive(Clone)]
-pub struct Route {
+pub(crate) struct Route {
     pub fake: testing::FakeGateway,
     pub guard: Arc<HostGuard>,
 }
@@ -41,7 +41,7 @@ fn is_fake_host(host: &str) -> bool {
 }
 
 /// The fake registered for this address, if any.
-pub fn route(host: &str, port: u16) -> Option<Route> {
+pub(crate) fn route(host: &str, port: u16) -> Option<Route> {
     if !is_fake_host(host) {
         return None;
     }
@@ -52,6 +52,7 @@ pub fn route(host: &str, port: u16) -> Option<Route> {
 /// A fake ISM7 / WOLF Link gateway. Values are raw 16-bit telegram words per bus address and
 /// info number, as on the wire.
 #[pyclass(frozen, module = "wism.testing")]
+#[derive(Debug)]
 pub struct FakeGateway {
     fake: testing::FakeGateway,
     host: String,

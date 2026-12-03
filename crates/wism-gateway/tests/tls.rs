@@ -1,6 +1,8 @@
 //! The TLS client must speak what the gateway speaks: TLS 1.2 with static RSA key exchange
 //! (`AES256-SHA256`) and a client certificate.
 
+#![allow(clippy::unwrap_used)]
+
 use openssl::asn1::Asn1Time;
 use openssl::hash::MessageDigest;
 use openssl::pkcs12::Pkcs12;
@@ -19,7 +21,7 @@ fn cert(cn: &str, key: &PKey<Private>, issuer: Option<(&X509, &PKey<Private>)>) 
     let mut b = X509::builder().unwrap();
     b.set_version(2).unwrap();
     b.set_subject_name(&name).unwrap();
-    b.set_issuer_name(issuer.map(|(c, _)| c.subject_name()).unwrap_or(&name))
+    b.set_issuer_name(issuer.map_or(&*name, |(c, _)| c.subject_name()))
         .unwrap();
     b.set_pubkey(key).unwrap();
     b.set_not_before(&Asn1Time::days_from_now(0).unwrap())
@@ -39,11 +41,8 @@ fn cert(cn: &str, key: &PKey<Private>, issuer: Option<(&X509, &PKey<Private>)>) 
             b.append_extension(san).unwrap();
         }
     }
-    b.sign(
-        issuer.map(|(_, k)| k).unwrap_or(key),
-        MessageDigest::sha256(),
-    )
-    .unwrap();
+    b.sign(issuer.map_or(key, |(_, k)| k), MessageDigest::sha256())
+        .unwrap();
     b.build()
 }
 

@@ -2,6 +2,8 @@
 //! bus topology (`Busconfig`), the current device (`This`), the user and parameter values.
 //! They are parsed once and evaluated with C# nullable ("lifted") semantics.
 
+#![allow(clippy::panic)]
+
 use std::collections::HashMap;
 
 use rust_decimal::Decimal;
@@ -20,18 +22,20 @@ impl Environment for Env {
         self.bus
             .get(&(method, args.to_vec()))
             .cloned()
-            .unwrap_or(match method.returns_number() {
-                true => Val::Number(None),
-                false => Val::Bool(false),
+            .unwrap_or(if method.returns_number() {
+                Val::Number(None)
+            } else {
+                Val::Bool(false)
             })
     }
     fn this(&self, method: ThisMethod, args: &[Arg]) -> Val {
         self.this
             .get(&(method, args.to_vec()))
             .cloned()
-            .unwrap_or(match method.returns_number() {
-                true => Val::Number(None),
-                false => Val::Bool(false),
+            .unwrap_or(if method.returns_number() {
+                Val::Number(None)
+            } else {
+                Val::Bool(false)
             })
     }
     fn user(&self) -> Option<User> {

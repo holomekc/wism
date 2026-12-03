@@ -103,9 +103,9 @@ fn descriptor(p: Node, ptid: u32, sort: Option<u32>) -> Result<ParameterDescript
             .context("no ControlType")?
             .to_owned(),
         app: child_bool(p, "App"),
-        remove_condition: condition_id(p, "RemoveConditionId")?,
-        read_only_condition: condition_id(p, "ReadOnlyConditionId")?,
-        inactive_condition: condition_id(p, "InactiveConditionId")?,
+        remove_condition: condition_id(p, "RemoveConditionId"),
+        read_only_condition: condition_id(p, "ReadOnlyConditionId"),
+        inactive_condition: condition_id(p, "InactiveConditionId"),
         client_choose_condition: text("ClientChooseCondition"),
         min: text("MinValueCondition").or_else(|| text("MinValue")),
         max: text("MaxValueCondition").or_else(|| text("MaxValue")),
@@ -146,8 +146,8 @@ fn options(list: &str) -> Result<Vec<ListOption>> {
 }
 
 /// The ids default to `False` when absent.
-fn condition_id(p: Node, name: &str) -> Result<String> {
-    Ok(child_text(p, name).unwrap_or("False").to_owned())
+fn condition_id(p: Node, name: &str) -> String {
+    child_text(p, name).unwrap_or("False").to_owned()
 }
 
 pub fn converters(xml: &str) -> Result<Vec<ConverterTemplate>> {

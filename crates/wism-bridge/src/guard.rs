@@ -20,6 +20,7 @@ use wism_gateway::backoff::{Backoff, Outcome};
 pub const RELEASE_PAUSE: Duration = Duration::from_secs(2);
 
 /// Leases per gateway (`host:port`).
+#[derive(Debug)]
 pub struct HostGuard {
     backoff: Backoff,
     release_pause: Duration,
@@ -27,6 +28,7 @@ pub struct HostGuard {
 }
 
 /// What is remembered about a gateway between leases.
+#[derive(Debug)]
 struct Memory {
     backoff: Backoff,
     /// No connection attempt before this time.
@@ -37,6 +39,7 @@ struct Memory {
 
 /// The right to connect to one gateway. Dropping it lets the next lease for the gateway
 /// proceed; drop it only after the session is closed.
+#[derive(Debug)]
 pub struct HostLease {
     memory: OwnedMutexGuard<Memory>,
 }
@@ -52,6 +55,7 @@ impl HostGuard {
     }
 
     /// A different pause after a release than [`RELEASE_PAUSE`] (tests with fake gateways).
+    #[must_use]
     pub fn with_release_pause(mut self, pause: Duration) -> Self {
         self.release_pause = pause;
         self
@@ -111,10 +115,9 @@ impl Drop for HostLease {
 impl HostLease {
     /// How long to wait before the next connection attempt; zero: connect now.
     pub fn wait_time(&self) -> Duration {
-        self.memory
-            .not_before
-            .map(|t| t.saturating_duration_since(Instant::now()))
-            .unwrap_or(Duration::ZERO)
+        self.memory.not_before.map_or(Duration::ZERO, |t| {
+            t.saturating_duration_since(Instant::now())
+        })
     }
 
     /// Records how an attempt ended; returns the delay before the next one, which is also
