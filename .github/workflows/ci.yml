@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release.yml dispatches this workflow on the release PR branch: pushes made with the
+  # GITHUB_TOKEN (release-please, the lock file sync) do not trigger workflows themselves.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -61,6 +64,63 @@ jobs:
           path: dist/${{ matrix.asset }}
           retention-days: 14
 
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: astral-sh/setup-uv@v10
+      - name: maturin develop + pytest
+        working-directory: crates/wism-py
+        run: |
+          uv venv -p 3.13 .venv
+          uv pip install -p .venv maturin pytest pytest-asyncio
+          .venv/bin/maturin develop --locked
+          .venv/bin/pytest
+
+  # One wheel as in the release (release.yml builds all of them), tested on Alpine like Home
+  # Assistant OS, plus the sdist, which must carry the built-in data (data/).
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-wheel
+        with:
+          target: x86_64-unknown-linux-musl
+          compatibility: musllinux_1_2
+      - name: Test the wheel on Alpine
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src/crates/wism-py python:3.13-alpine sh -euc '
+            apk add --no-cache openssl >/dev/null
+            pip install --quiet --root-user-action=ignore pytest pytest-asyncio /src/dist/*.whl
+            PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider tests
+          '
+      - name: Build the sdist
+        working-directory: crates/wism-py
+        run: |
+          uvx maturin sdist --out ../../dist
+          tar tzf ../../dist/*.tar.gz | grep -q '/data/catalog.json$'
+          tar tzf ../../dist/*.tar.gz | grep -q '/data/client.pfx$'
+
+  # The Home Assistant integration (custom_components/wism), once it exists.
+  home-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - if: hashFiles('custom_components/wism/manifest.json') != ''
+        uses: home-assistant/actions/hassfest@master
+      # HACS validates through the GitHub API and expects a public repository with a
+      # description and topics; it may fail while the repository is private. Not blocking
+      # until then. `brands`: the domain is not in home-assistant/brands yet.
+      - if: hashFiles('custom_components/wism/manifest.json') != ''
+        uses: hacs/action@main
+        continue-on-error: true
+        with:
+          category: integration
+          ignore: brands
+          comment: false
+
   # Every green push to main is published as `edge` for testing before a release.
   # `latest` and version tags are set by release.yml only.
   edge-image:
@@ -95,7 +155,7 @@ jobs:
   # Dependabot PRs are merged once every check above is green (no branch protection on
   # this plan, so the gate is the `needs` list). Major updates are left for review.
   automerge:
-    needs: [lint, test, build, pr-title]
+    needs: [lint, test, build, python, wheel, home-assistant, pr-title]
     if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
