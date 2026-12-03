@@ -66,3 +66,18 @@ fn other_logon_errors_are_failures() {
         S(60)
     );
 }
+
+#[test]
+fn a_uniform_policy_waits_the_same_after_everything() {
+    let d = Duration::from_millis(50);
+    let mut b = Backoff::uniform(d);
+    for outcome in [
+        Outcome::ConnectFailed,
+        Outcome::ConnectFailed,
+        Outcome::LogonRefused(LogonState::Busy),
+        Outcome::LogonRefused(LogonState::InvalidCredentials),
+        Outcome::SessionEnded { lasted: S(1) },
+    ] {
+        assert_eq!(b.next(outcome), d);
+    }
+}

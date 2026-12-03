@@ -42,6 +42,18 @@ impl Default for Backoff {
 }
 
 impl Backoff {
+    /// The same delay after every outcome; for tests against fake gateways.
+    pub fn uniform(delay: Duration) -> Self {
+        Self {
+            initial: delay,
+            max: delay,
+            busy: delay,
+            invalid_credentials: delay,
+            healthy_session: Duration::ZERO,
+            failures: 0,
+        }
+    }
+
     /// Delay before the next attempt.
     pub fn next(&mut self, outcome: Outcome) -> Duration {
         match outcome {
