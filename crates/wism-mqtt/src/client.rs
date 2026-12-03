@@ -106,7 +106,7 @@ impl Client {
     }
 
     /// The retained message on the inventory topic: `None` when the broker holds none. Waits
-    /// for the broker connection, at most [`INVENTORY_TIMEOUT`].
+    /// for the broker connection, at most 10 seconds.
     pub async fn stored_inventory(&self) -> Result<Option<String>, MqttError> {
         let mut inventory = self.inventory.clone();
         let known = inventory.wait_for(|s| s.value != Retained::Unknown);
