@@ -174,7 +174,12 @@ fn converter(c: Node) -> Result<ConverterSpec> {
     let tag = c.tag_name().name();
     let num = |name| child_num::<u16>(c, name)?.with_context(|| format!("no {name}"));
     let format = || child_text(c, "Type").unwrap_or_default().to_owned();
-    let telegrams = || ints::<u16>(c, "TelegramNumbers");
+    // The official client sorts telegram lists ascending when it loads them.
+    let telegrams = || -> Result<Vec<u16>> {
+        let mut t = ints::<u16>(c, "TelegramNumbers")?;
+        t.sort_unstable();
+        Ok(t)
+    };
     let gateway = |c: Node| {
         child_text(c, "XMLName").map(|field| ConverterSpec::Gateway {
             field: field.to_owned(),
@@ -182,7 +187,9 @@ fn converter(c: Node) -> Result<ConverterSpec> {
         })
     };
     let spec = match tag {
-        "NumericConverter16Template" => match gateway(c) {
+        "NumericConverter16Template"
+        | "READONLY_Bit0to3ConverterTemplate"
+        | "READONLY_Bit4to7ConverterTemplate" => match gateway(c) {
             Some(g) => g,
             None => ConverterSpec::Numeric16 {
                 telegram: num("TelegramNr")?,
@@ -198,8 +205,9 @@ fn converter(c: Node) -> Result<ConverterSpec> {
         },
         "BinaryReadOnlyConverterTemplate" => ConverterSpec::Bit {
             telegram: num("TelegramNr")?,
-            bit: child_num(c, "Bitnumber")?.context("no Bitnumber")?,
+            bit: child_num(c, "Bitnumber")?,
             on_value: child_num(c, "OnValue")?.unwrap_or(1),
+            format: format(),
         },
         "MixerStateConverterTemplate" => ConverterSpec::Mixer {
             open: num("TelegramNrOpen")?,
@@ -336,19 +344,35 @@ fn unmark(s: &str) -> &str {
 
 /// The boolean expression of a decompiled condition class (`if (<expr>) { return true; }`).
 pub fn condition_source(cs: &str) -> Result<String> {
-    let body = cs
-        .split_once("public bool Met(")
-        .map(|(_, rest)| rest)
-        .context("no Met method")?;
-    let line = body
+    let (_, after) = cs.split_once("public bool Met(").context("no Met method")?;
+    // Skip the rest of the signature, then expect exactly
+    // `{ if (<expr>) { return true; } return false; }`.
+    let lines: Vec<&str> = after
         .lines()
+        .skip(1)
         .map(str::trim)
-        .find(|l| l.starts_with("if ("))
-        .context("no if statement")?;
-    let expr = line
+        .filter(|l| !l.is_empty())
+        .take(7)
+        .collect();
+    let [
+        open,
+        condition,
+        "{",
+        "return true;",
+        "}",
+        "return false;",
+        close,
+    ] = lines[..]
+    else {
+        bail!("unexpected Met body {lines:?}");
+    };
+    if open != "{" || close != "}" {
+        bail!("unexpected Met body {lines:?}");
+    }
+    let expr = condition
         .strip_prefix("if (")
         .and_then(|l| l.strip_suffix(')'))
-        .ok_or_else(|| anyhow!("unexpected if statement {line:?}"))?;
+        .ok_or_else(|| anyhow!("unexpected if statement {condition:?}"))?;
     Ok(expr.to_owned())
 }
 

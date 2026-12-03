@@ -26,7 +26,7 @@ const SAMPLE: &str = r#"{
   "converters": [
     { "ctid": 180001, "kind": "numeric16", "telegram": 5, "format": "SS10", "service_read": 7 },
     { "ctid": 180002, "kind": "numeric32", "low": 552, "high": 553, "processing": "Firmware" },
-    { "ctid": 180003, "kind": "bit", "telegram": 370, "bit": 3, "on_value": 1 },
+    { "ctid": 180003, "kind": "bit", "telegram": 370, "bit": 3, "on_value": 1, "format": "US" },
     { "ctid": 180004, "kind": "mixer", "open": 86, "close": 87 },
     { "ctid": 180005, "kind": "timeprog", "telegrams": [5248, 5249, 5250] },
     { "ctid": 180006, "kind": "unsupported", "template": "ModbusNumericConverterTemplate" },
@@ -154,4 +154,38 @@ fn translates_with_german_fallback() {
         "Kesseltemperatur"
     );
     assert_eq!(catalog.translate("Unbekannt", "en"), "Unbekannt");
+}
+
+#[test]
+fn rejects_duplicate_ids() {
+    let dup_param = SAMPLE.replace(
+        "\"ptid\": 180002, \"kind\": \"list\"",
+        "\"ptid\": 180001, \"kind\": \"list\"",
+    );
+    assert!(matches!(
+        Catalog::from_json(&dup_param),
+        Err(CatalogError::Duplicate { .. })
+    ));
+    let dup_converter = SAMPLE.replace("\"ctid\": 180002", "\"ctid\": 180001");
+    assert!(matches!(
+        Catalog::from_json(&dup_converter),
+        Err(CatalogError::Duplicate { .. })
+    ));
+}
+
+#[test]
+fn binary_converter_width_follows_the_format() {
+    let json = SAMPLE.replace(
+        r#"{ "ctid": 180003, "kind": "bit", "telegram": 370, "bit": 3, "on_value": 1, "format": "US" }"#,
+        r#"{ "ctid": 180003, "kind": "bit", "telegram": 370, "on_value": 2, "format": "UC" }"#,
+    );
+    let catalog = Catalog::from_json(&json).unwrap();
+    assert_eq!(
+        catalog.converter(180003).unwrap().spec.converter(),
+        Some(Converter::BinaryReadOnly {
+            width: BinaryWidth::Byte,
+            bit: None,
+            on_value: 2
+        })
+    );
 }

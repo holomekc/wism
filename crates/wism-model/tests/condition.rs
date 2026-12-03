@@ -195,3 +195,21 @@ fn reports_value_dependencies() {
     .unwrap();
     assert_eq!(c.value_dependencies(), vec![10, 20]);
 }
+
+#[test]
+fn integer_arguments_must_be_numbers() {
+    assert!(Condition::parse("Busconfig.HasMK(null)").is_err());
+    assert!(Condition::parse("Busconfig.HasMK(\"1\")").is_err());
+    assert!(
+        Condition::parse("Busconfig.HasMK(resolveValueFunc(1))").is_err(),
+        "nullable values are not integers"
+    );
+}
+
+#[test]
+fn errors_point_at_the_offending_input() {
+    let e = Condition::parse("True && This.CfgIdx()").unwrap_err();
+    assert_eq!(e.position, 8);
+    let e = Condition::parse("Busconfig.HasMK(1) && Busconfig.HasMK(\"x\")").unwrap_err();
+    assert_eq!(e.position, 38);
+}

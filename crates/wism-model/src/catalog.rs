@@ -155,10 +155,15 @@ pub enum ConverterSpec {
         low: u16,
         high: u16,
     },
+    /// A bit (or, without `bit`, the whole value) compared with `on_value`.
     Bit {
         telegram: u16,
-        bit: u8,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        bit: Option<u8>,
         on_value: u16,
+        /// `UC` for a single byte, otherwise a word.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        format: String,
     },
     Mixer {
         open: u16,
@@ -229,9 +234,18 @@ impl ConverterSpec {
                 other => Converter::Numeric16(Numeric16Kind::from_type(other)?),
             },
             Self::Numeric32 { .. } => Converter::Numeric32,
-            Self::Bit { bit, on_value, .. } => Converter::BinaryReadOnly {
-                width: BinaryWidth::Word,
-                bit: Some(*bit),
+            Self::Bit {
+                bit,
+                on_value,
+                format,
+                ..
+            } => Converter::BinaryReadOnly {
+                width: if format == "UC" {
+                    BinaryWidth::Byte
+                } else {
+                    BinaryWidth::Word
+                },
+                bit: *bit,
                 on_value: *on_value,
             },
             Self::Mixer { .. } => Converter::MixerState,
@@ -301,6 +315,8 @@ pub enum CatalogError {
     },
     #[error("{owner} refers to unknown condition {id}")]
     UnknownCondition { owner: String, id: String },
+    #[error("duplicate {kind} id {id}")]
+    Duplicate { kind: &'static str, id: u32 },
 }
 
 /// The catalog, indexed for lookups, with compiled conditions.
@@ -356,7 +372,9 @@ impl Catalog {
             }
         }
 
-        let index = |ids: Vec<u32>| ids.into_iter().enumerate().map(|(i, id)| (id, i)).collect();
+        let devices = unique_index("device", data.devices.iter().map(|d| d.dtid))?;
+        let parameters = unique_index("parameter", data.parameters.iter().map(|p| p.ptid))?;
+        let converters = unique_index("converter", data.converters.iter().map(|c| c.ctid))?;
         let mut views_by_device: HashMap<u32, Vec<usize>> = HashMap::new();
         for (i, v) in data.views.iter().enumerate() {
             let mut dtids: Vec<u32> = v.refs.iter().map(|r| r.dtid).collect();
@@ -367,9 +385,9 @@ impl Catalog {
             }
         }
         Ok(Self {
-            devices: index(data.devices.iter().map(|d| d.dtid).collect()),
-            parameters: index(data.parameters.iter().map(|p| p.ptid).collect()),
-            converters: index(data.converters.iter().map(|c| c.ctid).collect()),
+            devices,
+            parameters,
+            converters,
             views_by_device,
             conditions,
             data,
@@ -447,6 +465,20 @@ impl Catalog {
         out.dedup();
         out
     }
+}
+
+/// Maps ids to their position, rejecting duplicates.
+fn unique_index(
+    kind: &'static str,
+    ids: impl Iterator<Item = u32>,
+) -> Result<HashMap<u32, usize>, CatalogError> {
+    let mut out = HashMap::new();
+    for (i, id) in ids.enumerate() {
+        if out.insert(id, i).is_some() {
+            return Err(CatalogError::Duplicate { kind, id });
+        }
+    }
+    Ok(out)
 }
 
 fn parse_condition(id: &str, src: &str) -> Result<Condition, CatalogError> {

@@ -461,25 +461,28 @@ impl Parser {
     }
 
     fn or(&mut self) -> Result<Expr, ConditionError> {
-        let mut left = self.and()?;
-        while self.eat(&Tok::Or) {
-            let at = self.at();
-            let right = self.and()?;
-            expect_ty(&left, Ty::Bool, at)?;
-            expect_ty(&right, Ty::Bool, at)?;
-            left = Expr::Or(Box::new(left), Box::new(right));
-        }
-        Ok(left)
+        self.logical(&Tok::Or, Self::and, Expr::Or)
     }
 
     fn and(&mut self) -> Result<Expr, ConditionError> {
-        let mut left = self.comparison()?;
-        while self.eat(&Tok::And) {
+        self.logical(&Tok::And, Self::comparison, Expr::And)
+    }
+
+    /// A left-associative chain of boolean operands joined by `op`.
+    fn logical(
+        &mut self,
+        op: &Tok,
+        operand: fn(&mut Self) -> Result<Expr, ConditionError>,
+        join: fn(Box<Expr>, Box<Expr>) -> Expr,
+    ) -> Result<Expr, ConditionError> {
+        let start = self.at();
+        let mut left = operand(self)?;
+        while self.eat(op) {
+            expect_ty(&left, Ty::Bool, start)?;
             let at = self.at();
-            let right = self.comparison()?;
-            expect_ty(&left, Ty::Bool, at)?;
+            let right = operand(self)?;
             expect_ty(&right, Ty::Bool, at)?;
-            left = Expr::And(Box::new(left), Box::new(right));
+            left = join(Box::new(left), Box::new(right));
         }
         Ok(left)
     }
@@ -509,14 +512,15 @@ impl Parser {
             });
         }
 
+        let start = self.at();
         let left = self.unary()?;
         let Some(Tok::Cmp(op)) = self.peek().cloned() else {
             return Ok(left);
         };
-        let at = self.at();
         self.pos += 1;
+        expect_ty(&left, Ty::Num, start)?;
+        let at = self.at();
         let right = self.unary()?;
-        expect_ty(&left, Ty::Num, at)?;
         expect_ty(&right, Ty::Num, at)?;
         Ok(Expr::Compare(op, Box::new(left), Box::new(right)))
     }
@@ -602,7 +606,7 @@ impl Parser {
         let mut args = Vec::new();
         if !self.eat(&Tok::Close) {
             loop {
-                args.push(self.or()?);
+                args.push((self.at(), self.or()?));
                 if self.eat(&Tok::Close) {
                     break;
                 }
@@ -635,15 +639,22 @@ impl Parser {
                 at,
             ));
         }
-        for (arg, kind) in args.iter().zip(params) {
+        for ((arg_at, arg), kind) in args.iter().zip(params) {
             let ok = match kind {
                 ArgKind::Text => matches!(arg, Expr::Text(_)),
-                ArgKind::Int => ty_of(arg) == Some(Ty::Num),
+                // Integer arguments are literals or integer-valued methods, never null.
+                ArgKind::Int => match arg {
+                    Expr::Number(n) => n.is_some(),
+                    Expr::Bus(m, _) => m.returns_number(),
+                    Expr::This(m, _) => m.returns_number(),
+                    _ => false,
+                },
             };
             if !ok {
-                return Err(err(format!("bad argument for {target}.{method}"), at));
+                return Err(err(format!("bad argument for {target}.{method}"), *arg_at));
             }
         }
+        let args: Vec<Expr> = args.into_iter().map(|(_, a)| a).collect();
         Ok(match expr {
             Expr::Bus(m, _) => Expr::Bus(m, args),
             Expr::This(m, _) => Expr::This(m, args),

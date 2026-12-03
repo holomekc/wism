@@ -203,8 +203,9 @@ fn converter_templates() {
         spec(5),
         ConverterSpec::Bit {
             telegram: 370,
-            bit: 3,
-            on_value: 0
+            bit: Some(3),
+            on_value: 0,
+            format: "US".into()
         }
     );
     assert_eq!(
@@ -270,8 +271,9 @@ fn converter_templates() {
         spec(17),
         ConverterSpec::Bit {
             telegram: 370,
-            bit: 2,
-            on_value: 1
+            bit: Some(2),
+            on_value: 1,
+            format: "US".into()
         }
     );
 }
@@ -371,4 +373,105 @@ fn condition_sources() {
         "Busconfig.HasMK(1) && (!Busconfig.HasBM(1))"
     );
     assert!(condition_source("public class X {}").is_err());
+}
+
+#[test]
+fn nibble_converters() {
+    let xml = format!(
+        r#"<ConverterTemplateConfig {NS}><ConverterTemplates>
+  <READONLY_Bit0to3ConverterTemplate CTID="1"><TelegramNr>101</TelegramNr><Type>READONLY_Bit0to3</Type></READONLY_Bit0to3ConverterTemplate>
+  <READONLY_Bit4to7ConverterTemplate CTID="2"><TelegramNr>101</TelegramNr><Type>READONLY_Bit4to7</Type></READONLY_Bit4to7ConverterTemplate>
+</ConverterTemplates></ConverterTemplateConfig>"#
+    );
+    let c = converters(&xml).unwrap();
+    assert_eq!(
+        c[0].spec,
+        ConverterSpec::Numeric16 {
+            telegram: 101,
+            format: "READONLY_Bit0to3".into()
+        }
+    );
+    assert_eq!(
+        c[1].spec,
+        ConverterSpec::Numeric16 {
+            telegram: 101,
+            format: "READONLY_Bit4to7".into()
+        }
+    );
+}
+
+#[test]
+fn binary_converters_keep_width_and_optional_bit() {
+    let xml = format!(
+        r#"<ConverterTemplateConfig {NS}><ConverterTemplates>
+  <BinaryReadOnlyConverterTemplate CTID="1"><TelegramNr>7</TelegramNr><Type>UC</Type><OnValue>3</OnValue></BinaryReadOnlyConverterTemplate>
+</ConverterTemplates></ConverterTemplateConfig>"#
+    );
+    let c = converters(&xml).unwrap();
+    assert_eq!(
+        c[0].spec,
+        ConverterSpec::Bit {
+            telegram: 7,
+            bit: None,
+            on_value: 3,
+            format: "UC".into()
+        }
+    );
+}
+
+#[test]
+fn telegram_lists_are_sorted_like_the_official_client_does() {
+    let xml = format!(
+        r#"<ConverterTemplateConfig {NS}><ConverterTemplates>
+  <SolarStatisticConverterTemplate CTID="1"><Type>SolarertragW_kW</Type><TelegramNumbers><unsignedShort>134</unsignedShort><unsignedShort>133</unsignedShort></TelegramNumbers></SolarStatisticConverterTemplate>
+  <MixerStateConverterTemplate CTID="2"><Type>Mischer</Type><TelegramNrOpen>87</TelegramNrOpen><TelegramNrClose>86</TelegramNrClose></MixerStateConverterTemplate>
+</ConverterTemplates></ConverterTemplateConfig>"#
+    );
+    let c = converters(&xml).unwrap();
+    assert_eq!(
+        c[0].spec,
+        ConverterSpec::SolarStatistic {
+            telegrams: vec![133, 134]
+        }
+    );
+    // fields with a meaning keep their meaning
+    assert_eq!(
+        c[1].spec,
+        ConverterSpec::Mixer {
+            open: 87,
+            close: 86
+        }
+    );
+}
+
+#[test]
+fn condition_sources_must_have_the_expected_shape() {
+    let wrap = |body: &str| {
+        format!(
+            "public class C_1 : ICondition\n{{\n\tpublic bool Met(IBusconfig Busconfig, IUser User, IThis This, GetValueDelegate resolveValueFunc)\n\t{{\n{body}\n\t}}\n}}\n"
+        )
+    };
+    // inverted branches would silently negate the condition
+    assert!(
+        condition_source(&wrap(
+            "\t\tif (Busconfig.HasHK())\n\t\t{\n\t\t\treturn false;\n\t\t}\n\t\treturn true;"
+        ))
+        .is_err()
+    );
+    // anything before the if is unexpected
+    assert!(condition_source(&wrap("\t\tvar x = 1;\n\t\tif (Busconfig.HasHK())\n\t\t{\n\t\t\treturn true;\n\t\t}\n\t\treturn false;")).is_err());
+    // an if after the method must not be picked up
+    assert!(
+        condition_source(
+            "public bool Met()\n\t{\n\t\treturn true;\n\t}\n\tvoid X() { if (a) { } }"
+        )
+        .is_err()
+    );
+    assert_eq!(
+        condition_source(&wrap(
+            "\t\tif (Busconfig.HasHK())\n\t\t{\n\t\t\treturn true;\n\t\t}\n\t\treturn false;"
+        ))
+        .unwrap(),
+        "Busconfig.HasHK()"
+    );
 }
