@@ -46,6 +46,8 @@ fn topics_follow_the_schema() {
         "homeassistant/device/wism_ism7_cgb_2_1/config"
     );
     assert_eq!(t.command_subscription(), "wism/+/+/set");
+    // per bridge: two bridges on one prefix must not count each other's entities
+    assert_eq!(t.bridge_inventory(), "wism/bridge/ism7/inventory");
     assert_eq!(
         t.parse_command("wism/cgb_2_1/180012/set"),
         Some(("cgb_2_1", "180012"))

@@ -12,6 +12,7 @@ use tokio::sync::mpsc;
 use wism_bridge::entities::{Device, Entity, EntityKind};
 use wism_bridge::serve::{Input, Served, ServedDevice, SessionEvent, Sink};
 use wism_mqtt::client::{Client, MqttConfig};
+use wism_mqtt::inventory::Rules;
 use wism_mqtt::sink::{Cleanup, MqttSink, Publisher, Unreadable};
 use wism_mqtt::topics::Topics;
 
@@ -166,8 +167,12 @@ async fn removes_an_entity_after_three_restarts_without_it() {
         .enumerate()
     {
         let (client, _inputs) = connect(&topics).await;
-        let sink = MqttSink::new(Through(client.clone()), topics.clone())
-            .with_cleanup(Cleanup::AfterMisses(3));
+        let sink = MqttSink::new(Through(client.clone()), topics.clone()).with_cleanup(
+            Cleanup::On(Rules {
+                misses: 3,
+                min_age_secs: 0,
+            }),
+        );
         if run == 0 {
             client
                 .publish(topics.state("bm_2_0", "2"), "1".into(), true)

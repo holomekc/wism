@@ -39,11 +39,12 @@ Every option is a command line flag and an environment variable.
 | `WISM_MQTT_HOST` | `localhost` | |
 | `WISM_MQTT_PORT` | `1883` | |
 | `WISM_MQTT_USERNAME` / `WISM_MQTT_PASSWORD` | | |
-| `WISM_MQTT_PREFIX` | `wism` | root of state and command topics |
+| `WISM_MQTT_PREFIX` | `wism` | root of state and command topics; give every wism instance its own |
 | `WISM_DISCOVERY_PREFIX` | `homeassistant` | |
 | `WISM_BRIDGE_ID` | `ism7` | distinguishes several bridges on one broker; part of every unique id |
 | `WISM_DISCOVERY_CLEANUP` | `true` | remove entities that are no longer served from Home Assistant, see [mqtt.md](mqtt.md#removing-entities) |
-| `WISM_DISCOVERY_CLEANUP_MISSES` | `3` | complete detections in a row without an entity before it is removed |
+| `WISM_DISCOVERY_CLEANUP_MISSES` | `3` | counted detections in a row without an entity before it is removed |
+| `WISM_DISCOVERY_CLEANUP_MIN_AGE_SECS` | `86400` | and seconds since the first of these misses (24 h) |
 | `RUST_LOG` | `info` | log filter, e.g. `wism=debug` |
 
 ## Docker
@@ -106,13 +107,14 @@ variables at it:
 - **Availability:** `wism/bridge/state` is `online` while a gateway session runs and
   `offline` otherwise (also as the MQTT last will), so Home Assistant marks the entities
   unavailable instead of showing stale values.
-- **Vanished entities:** an entity that several complete detections in a row (gateway sessions;
-  `WISM_DISCOVERY_CLEANUP_MISSES`, default 3) no longer serve is removed from Home Assistant and its value is cleared. A device that is
-  not detected at all is never removed, only logged, and an incomplete detection (a device
-  not recognised, reads not answered) counts nothing. What was announced is remembered in
-  the retained topic `wism/bridge/inventory`, so the container needs no volume for it.
-  At startup wism waits up to 10 s for the MQTT broker to read it. Details in
-  [mqtt.md](mqtt.md#removing-entities).
+- **Vanished entities:** an entity that the detection no longer finds is removed from Home
+  Assistant and its value is cleared, once 3 counted detections in a row (gateway sessions)
+  missed it and the first miss is at least 24 h old. A device that is not detected at all is
+  never removed, only logged, and an incomplete or unstable detection (a device not
+  recognised, reads without data, other reads refused than before) counts nothing. What was
+  announced is remembered in the retained topic `wism/bridge/<bridge id>/inventory`, so the
+  container needs no volume for it. At startup wism waits up to 10 s for the MQTT broker to
+  read it. Details in [mqtt.md](mqtt.md#removing-entities).
 - **Writes:** `wism/<device>/<key>/set` is checked against the parameter's range, step and
   options before anything is sent, then read back. Refused commands are reported on
   `wism/bridge/error`. Retained commands are ignored, and commands that arrive while no

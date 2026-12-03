@@ -3,6 +3,7 @@
 
 use std::future::Future;
 use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
 use tokio::sync::Mutex;
@@ -10,7 +11,7 @@ use tracing::{info, warn};
 use wism_bridge::serve::{Served, SessionEvent, Sink};
 
 use crate::discovery::mark_removed;
-use crate::inventory::Inventory;
+use crate::inventory::{Inventory, NotCounted, Rules};
 use crate::topics::Topics;
 
 /// MQTT as the sink needs it. Failures are handled (logged, retried) by the adapter.
@@ -37,8 +38,16 @@ pub struct Unreadable(pub String);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cleanup {
     Off,
-    /// After this many complete detections in a row without the entity (at least 1).
-    AfterMisses(u32),
+    On(Rules),
+}
+
+/// Unix time in seconds.
+pub type Clock = fn() -> u64;
+
+fn system_time() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
 }
 
 /// Renders session events on the topics of `docs/mqtt.md`.
@@ -46,6 +55,7 @@ pub struct MqttSink<P> {
     publisher: P,
     topics: Topics,
     cleanup: Cleanup,
+    clock: Clock,
     memory: Mutex<Memory>,
 }
 
@@ -53,9 +63,9 @@ pub struct MqttSink<P> {
 struct Memory {
     /// The inventory as stored on the broker, once read.
     inventory: Option<Inventory>,
-    /// The detection announced last, and whether the inventory counted it.
+    /// The detection announced last, and whether the inventory recorded it.
     announced: Option<Arc<Served>>,
-    counted: bool,
+    recorded: bool,
 }
 
 impl<P: Publisher> MqttSink<P> {
@@ -65,12 +75,19 @@ impl<P: Publisher> MqttSink<P> {
             publisher,
             topics,
             cleanup: Cleanup::Off,
+            clock: system_time,
             memory: Mutex::default(),
         }
     }
 
     pub fn with_cleanup(mut self, cleanup: Cleanup) -> Self {
         self.cleanup = cleanup;
+        self
+    }
+
+    /// Another clock than the system time, for tests.
+    pub fn with_clock(mut self, clock: Clock) -> Self {
+        self.clock = clock;
         self
     }
 
@@ -83,21 +100,35 @@ impl<P: Publisher> MqttSink<P> {
         let mut memory = self.memory.lock().await;
         let removed = match self.cleanup {
             Cleanup::Off => Vec::new(),
-            Cleanup::AfterMisses(misses) => self.count(&mut memory, &served, misses).await,
+            Cleanup::On(rules) => self.record(&mut memory, &served, rules).await,
         };
         let version = env!("CARGO_PKG_VERSION");
         for d in &served.devices {
+            let slug = &d.device.slug;
+            let topic = t.discovery(slug);
+            if let Some(inventory) = &memory.inventory {
+                // The component of the old platform first: it has the key of the new one, so
+                // both cannot be in one message.
+                let replaced = inventory.replaced(slug);
+                if !replaced.is_empty() {
+                    let mut message = t.device_discovery(&d.device, &[], version);
+                    mark_removed(&mut message, &replaced);
+                    p.publish(topic.clone(), message.to_string(), true).await;
+                }
+            }
             let mut message = t.device_discovery(&d.device, &d.entities, version);
             if let Some(inventory) = &memory.inventory {
-                mark_removed(&mut message, &inventory.tombstones(&d.device.slug));
+                mark_removed(&mut message, &inventory.tombstones(slug));
             }
-            p.publish(t.discovery(&d.device.slug), message.to_string(), true)
-                .await;
+            p.publish(topic, message.to_string(), true).await;
         }
         for (device, key) in removed {
             p.clear(t.state(&device, &key)).await;
         }
-        // After the discovery: a removal is recorded as done only once Home Assistant got it.
+        // Queued after the discovery, so the broker gets a removal before the inventory that
+        // records it as done. Publishing does not wait for delivery: if the connection drops
+        // in between, the inventory may still say "removed" for a removal Home Assistant never
+        // got; the tombstone is then announced again until the next counted detection.
         if let Some(inventory) = &memory.inventory {
             p.publish(t.bridge_inventory(), inventory.to_json(), true)
                 .await;
@@ -106,13 +137,13 @@ impl<P: Publisher> MqttSink<P> {
             .await;
     }
 
-    /// Counts a new detection once the stored inventory is known; returns `(device, key)` of
+    /// Records a new detection once the stored inventory is known; returns `(device, key)` of
     /// the entities it removes.
-    async fn count(
+    async fn record(
         &self,
         memory: &mut Memory,
         served: &Arc<Served>,
-        misses: u32,
+        rules: Rules,
     ) -> Vec<(String, String)> {
         let repeated = memory
             .announced
@@ -120,9 +151,9 @@ impl<P: Publisher> MqttSink<P> {
             .is_some_and(|a| Arc::ptr_eq(a, served));
         if !repeated {
             memory.announced = Some(served.clone());
-            memory.counted = false;
+            memory.recorded = false;
         }
-        if memory.counted {
+        if memory.recorded {
             return Vec::new();
         }
         if memory.inventory.is_none() {
@@ -131,26 +162,36 @@ impl<P: Publisher> MqttSink<P> {
         let Some(inventory) = &memory.inventory else {
             return Vec::new();
         };
-        let complete = served.gaps.is_empty();
-        if !complete {
-            let gaps: Vec<String> = served.gaps.iter().map(ToString::to_string).collect();
-            warn!(
-                gaps = gaps.join(", "),
-                "detection incomplete; no entity counts as gone"
-            );
+        let reconciled = inventory.reconcile(served, (self.clock)(), rules);
+        match reconciled.not_counted {
+            None => {}
+            // Expected at the first detection, and whenever a device starts or stops refusing.
+            Some(why @ NotCounted::RefusedReadsChanged) => {
+                info!(reason = %why, "this detection does not count; no entity counts as gone");
+            }
+            Some(why) => {
+                let gaps: Vec<String> = served.gaps.iter().map(ToString::to_string).collect();
+                warn!(
+                    reason = %why,
+                    gaps = gaps.join(", "),
+                    "this detection does not count; no entity counts as gone"
+                );
+            }
         }
-        let reconciled = inventory.reconcile(&served.devices, complete, misses.max(1));
         for device in &reconciled.missing_devices {
             warn!(
                 %device,
                 "device not detected; its entities stay in Home Assistant (remove the device there if it is gone for good)"
             );
         }
+        for (device, key, platform) in &reconciled.replaced {
+            info!(%device, %key, %platform, "removing the old platform of an entity");
+        }
         for (device, key) in &reconciled.removed {
             info!(%device, %key, "removing an entity that is no longer served");
         }
         memory.inventory = Some(reconciled.inventory);
-        memory.counted = true;
+        memory.recorded = true;
         reconciled.removed
     }
 

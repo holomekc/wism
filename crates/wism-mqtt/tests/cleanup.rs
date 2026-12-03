@@ -7,11 +7,18 @@ use std::sync::{Arc, Mutex};
 use serde_json::{Value, json};
 use wism_bridge::entities::{Device, Entity, EntityKind};
 use wism_bridge::serve::{DetectionGap, Served, ServedDevice, SessionEvent, Sink};
-use wism_mqtt::inventory::Inventory;
+use wism_mqtt::inventory::{Inventory, Rules};
 use wism_mqtt::sink::{Cleanup, MqttSink, Publisher, Unreadable};
 use wism_mqtt::topics::Topics;
 
-const INVENTORY: &str = "wism/bridge/inventory";
+const INVENTORY: &str = "wism/bridge/ism7/inventory";
+const DAY: u64 = 24 * 3600;
+/// The time the sink sees: some day in 2027.
+const NOW: u64 = 1_800_000_000;
+const RULES: Rules = Rules {
+    misses: 3,
+    min_age_secs: DAY,
+};
 const BM: &str = "homeassistant/device/wism_ism7_bm_2_0/config";
 const MM: &str = "homeassistant/device/wism_ism7_mm_1/config";
 
@@ -134,18 +141,27 @@ fn without_2() -> Arc<Served> {
     )
 }
 
-/// The inventory after `all()` and then `missed` complete detections without `2`.
-fn stored(missed: usize) -> String {
-    let mut r = Inventory::default().reconcile(&all().devices, true, 3);
-    for _ in 0..missed {
-        r = r.inventory.reconcile(&without_2().devices, true, 3);
+/// The inventory after `all()` and then `missed` complete detections without `2`, the first
+/// of them `age` seconds ago and one every quarter of `age`.
+fn stored_since(missed: u64, age: u64) -> String {
+    let mut r = Inventory::default().reconcile(&all(), NOW - age - 1, RULES);
+    for i in 0..missed {
+        r = r
+            .inventory
+            .reconcile(&without_2(), NOW - age + i * age / 4, RULES);
     }
     r.inventory.to_json()
 }
 
+/// As [`stored_since`], the first miss two days ago.
+fn stored(missed: u64) -> String {
+    stored_since(missed, 2 * DAY)
+}
+
 fn sink(broker: &Broker) -> MqttSink<Broker> {
     MqttSink::new(broker.clone(), Topics::new("wism", "homeassistant", "ism7"))
-        .with_cleanup(Cleanup::AfterMisses(3))
+        .with_cleanup(Cleanup::On(RULES))
+        .with_clock(|| NOW)
 }
 
 async fn announce(sink: &MqttSink<Broker>, served: &Arc<Served>) {
@@ -158,9 +174,7 @@ async fn the_first_detection_starts_the_inventory() {
     announce(&sink(&broker), &all()).await;
     assert_eq!(
         broker.inventory(),
-        Inventory::default()
-            .reconcile(&all().devices, true, 3)
-            .inventory
+        Inventory::default().reconcile(&all(), NOW, RULES).inventory
     );
     let retained = broker
         .published
@@ -295,7 +309,7 @@ async fn a_garbled_inventory_starts_over() {
     assert_eq!(
         broker.inventory(),
         Inventory::default()
-            .reconcile(&without_2().devices, true, 3)
+            .reconcile(&without_2(), NOW, RULES)
             .inventory
     );
 }
@@ -309,4 +323,40 @@ async fn without_cleanup_there_is_no_inventory() {
     assert_eq!(broker.last(INVENTORY), None);
     assert!(broker.json(BM)["components"].get("2").is_none());
     assert_eq!(broker.last("wism/bm_2_0/2"), None);
+}
+
+/// Three misses within an hour (a reconnect burst, a restart loop) remove nothing.
+#[tokio::test]
+async fn recent_misses_remove_nothing() {
+    let broker = Broker::storing(Ok(Some(stored_since(2, 3600))));
+    announce(&sink(&broker), &without_2()).await;
+    assert!(broker.json(BM)["components"].get("2").is_none());
+    assert_eq!(broker.last("wism/bm_2_0/2"), None);
+    assert_eq!(broker.inventory().misses("bm_2_0", "2"), Some(3));
+}
+
+/// Home Assistant keeps the component of the old platform next to the new one; it is removed
+/// in a message of its own first, as both have the same key.
+#[tokio::test]
+async fn the_old_platform_of_a_changed_entity_is_removed_first() {
+    let broker = Broker::storing(Ok(Some(stored(0))));
+    let mut bm = device("bm_2_0", &["1", "2"]);
+    bm.entities[1].kind = EntityKind::Switch;
+    let changed = served(vec![bm, device("mm_1", &["3"])], vec![]);
+    announce(&sink(&broker), &changed).await;
+    let messages: Vec<Value> = broker
+        .published
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(t, ..)| t == BM)
+        .map(|(_, p, _)| serde_json::from_str(p.as_deref().unwrap()).unwrap())
+        .collect();
+    assert_eq!(messages.len(), 2);
+    assert_eq!(
+        messages[0]["components"],
+        json!({"2": {"platform": "binary_sensor"}})
+    );
+    assert_eq!(messages[1]["components"]["2"]["platform"], "switch");
+    assert!(messages[1]["components"]["2"]["unique_id"].is_string());
 }

@@ -11,6 +11,7 @@ use wism_bridge::connect::GatewayConnector;
 use wism_bridge::guard::HostGuard;
 use wism_bridge::supervise::supervise;
 use wism_mqtt::client::{Client, MqttConfig};
+use wism_mqtt::inventory::Rules;
 use wism_mqtt::sink::{Cleanup, MqttSink};
 use wism_mqtt::topics::Topics;
 
@@ -55,15 +56,25 @@ pub struct RunArgs {
         value_parser = clap::builder::BoolishValueParser::new(),
     )]
     discovery_cleanup: bool,
-    /// Complete detections in a row without an entity before it is removed.
+    /// Counted detections in a row without an entity before it is removed.
     #[arg(long, env = "WISM_DISCOVERY_CLEANUP_MISSES", default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..))]
     discovery_cleanup_misses: u32,
+    /// Seconds since the first of these misses before an entity is removed.
+    #[arg(
+        long,
+        env = "WISM_DISCOVERY_CLEANUP_MIN_AGE_SECS",
+        default_value_t = 86400
+    )]
+    discovery_cleanup_min_age_secs: u64,
 }
 
 impl RunArgs {
     fn cleanup(&self) -> Cleanup {
         if self.discovery_cleanup {
-            Cleanup::AfterMisses(self.discovery_cleanup_misses)
+            Cleanup::On(Rules {
+                misses: self.discovery_cleanup_misses,
+                min_age_secs: self.discovery_cleanup_min_age_secs,
+            })
         } else {
             Cleanup::Off
         }
@@ -156,10 +167,22 @@ mod tests {
     }
 
     #[test]
-    fn removes_entities_after_three_missed_detections_by_default() {
-        assert_eq!(parse(&[]).unwrap().cleanup(), Cleanup::AfterMisses(3));
-        let args = parse(&["--discovery-cleanup-misses", "5"]).unwrap();
-        assert_eq!(args.cleanup(), Cleanup::AfterMisses(5));
+    fn removes_entities_after_three_missed_detections_over_a_day_by_default() {
+        let rules = |misses, min_age_secs| {
+            Cleanup::On(Rules {
+                misses,
+                min_age_secs,
+            })
+        };
+        assert_eq!(parse(&[]).unwrap().cleanup(), rules(3, 86400));
+        let args = parse(&[
+            "--discovery-cleanup-misses",
+            "5",
+            "--discovery-cleanup-min-age-secs",
+            "0",
+        ])
+        .unwrap();
+        assert_eq!(args.cleanup(), rules(5, 0));
     }
 
     #[test]
@@ -169,7 +192,7 @@ mod tests {
             assert_eq!(args.cleanup(), Cleanup::Off, "{off}");
         }
         let args = parse(&["--discovery-cleanup", "true"]).unwrap();
-        assert_eq!(args.cleanup(), Cleanup::AfterMisses(3));
+        assert!(matches!(args.cleanup(), Cleanup::On(_)));
     }
 
     #[test]
