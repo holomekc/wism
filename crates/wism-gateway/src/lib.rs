@@ -7,5 +7,6 @@
 
 pub mod backoff;
 pub mod codec;
+pub mod plan;
 pub mod session;
 pub mod tls;
