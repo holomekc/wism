@@ -96,7 +96,8 @@ catalog.languages                                # ["cs", "de", "en", ...]
 #   wism.GatewayUnreachable  TCP failed, or timed out while connecting or logging on (the
 #                            timeout counts as a failed attempt; retry_after: wism's backoff),
 #                            or an earlier session of this process to the same gateway was
-#                            still open or closing when the timeout passed (retry_after None)
+#                            still open or closing when the timeout passed, or the host name
+#                            did not resolve in time (retry_after None)
 #   wism.LogonRefused        reason="invalid_credentials" | "busy" | "pending" | "error" | ...
 #   wism.TlsError            certificate unreadable, wrong certificate password, handshake failed
 #   wism.GatewayError        system configuration unreadable, neither serial number nor MAC
@@ -161,19 +162,23 @@ How it behaves:
   language, `expert`), with the existing backoff (30 s up to 10 min, 5 min when the gateway
   is busy). A reconnect detects again; if the devices changed, the integration sees
   changes for entities it does not know (a reload picks them up).
-- **Backoff and the guard**: failed connects are recorded in the process-wide guard per
-  gateway address (a host name is resolved first, so the name and its first address share
-  the lease and the delay), and their error carries the delay as `retry_after` for
+- **Backoff and the guard**: failed connects (including a failed identification) are
+  recorded in the process-wide guard per gateway address, and their error carries the delay
+  as `retry_after` for
   `ConfigEntryNotReady(retry_after=…)`. `connect` itself does not wait out a recorded delay
   (Home Assistant's retries honour `retry_after`; a user who fixed a password must not wait
   an hour); a successful connect clears it, so serving starts at once.
+  The host name is resolved once per attempt (IPv4 preferred); that address is both the
+  guard's key and where the connection goes, so a name and its address share the lease.
 - **Identity**: the logon answer's serial number (often the MAC address); if it has none, the
   LAN MAC address of the ISM configuration (`<ism-config-request>`, read only then).
   `identity` is the first 96 bits of SHA-256 over `wism-gateway:` + that id (alphanumerics,
   upper case), in hex, so the id is not shown in clear text; it is no secret, since MAC
   addresses are few enough to try them all. It is stable across addresses and firmware, and
   a serial number that is the MAC address gives the same identity as the MAC address. A
-  gateway that reports neither is refused (`GatewayError`).
+  gateway that reports neither is refused (`GatewayError`). A reconnect checks the id the
+  gateway was known by: a gateway known by its MAC address is read for it again, so a
+  firmware update that adds a serial number keeps it the same gateway (and `identity`).
 - **States are typed and ready for Home Assistant**: numbers are `decimal.Decimal`
   (exact, like the official client), on/off values `bool`, option lists the option key
   (`int`), dates/times/programs `str`, no value `None`. The mapping is in Rust

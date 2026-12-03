@@ -8,7 +8,6 @@ import asyncio
 import gc
 import os
 import pickle
-import socket
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
@@ -446,6 +445,31 @@ async def test_supervision_gives_up_when_the_gateway_is_not_the_same(
     await eventually(lambda: fake.stats()["open"] == 0)
 
 
+async def test_a_gateway_known_by_its_mac_address_may_start_to_report_a_serial_number(
+    catalog: wism.Catalog,
+) -> None:
+    fake = FakeGateway.reference(password=PASSWORD, serial_number=None)
+    gw, _ = await started(fake, catalog)
+    identity = gw.info.identity
+    changes = gw.changes()
+    await anext(changes)
+    fake.set_identity(serial_number="FAKE00000009", mac_address="02:00:00:00:00:01")
+    fake.disconnect()
+    while gw.online:
+        await asyncio.wait_for(anext(changes), 5)
+    while not gw.online:
+        await asyncio.wait_for(anext(changes), 5)
+    assert fake.stats()["logons"] == 2
+    assert gw.info.identity == identity
+    # but not another MAC address
+    fake.set_identity(serial_number="FAKE00000009", mac_address="02:00:00:00:00:02")
+    fake.disconnect()
+    with pytest.raises(wism.GatewayError, match="a different gateway answers"):
+        async for _ in changes:
+            pass
+    await gw.close()
+
+
 async def test_changes_end_after_close(fake: FakeGateway, catalog: wism.Catalog) -> None:
     gw, _ = await started(fake, catalog)
     batches: list[Sequence[wism.Change]] = []
@@ -531,7 +555,8 @@ async def test_a_refused_tcp_connection_is_unreachable_with_wisms_backoff() -> N
 
 
 async def test_a_host_name_and_its_address_share_the_lease() -> None:
-    address = str(socket.getaddrinfo("localhost", None, type=socket.SOCK_STREAM)[0][4][0])
+    # IPv4 is preferred where a name has both, for the lease and for the connection alike
+    address = "127.0.0.1"
     writers: list[asyncio.StreamWriter] = []
 
     async def never_answer(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
@@ -545,6 +570,7 @@ async def test_a_host_name_and_its_address_share_the_lease() -> None:
             wism.Gateway.connect("localhost", PASSWORD, port=port, timeout=1.5)
         )
         await asyncio.sleep(0.3)
+        assert writers, "the name was dialed at its IPv4 address"
         with pytest.raises(wism.GatewayUnreachable, match="still open or closing"):
             await wism.Gateway.connect(address, PASSWORD, port=port, timeout=0.3)
         with pytest.raises(wism.GatewayUnreachable, match="timed out"):

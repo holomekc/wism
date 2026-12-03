@@ -30,7 +30,7 @@ static ROUTES: LazyLock<Mutex<HashMap<(String, u16), Route>>> = LazyLock::new(Mu
 static NEXT_HOST: AtomicU64 = AtomicU64::new(1);
 
 fn key(host: &str, port: u16) -> (String, u16) {
-    (host.trim().to_ascii_lowercase(), port)
+    (host.trim().trim_end_matches('.').to_ascii_lowercase(), port)
 }
 
 /// Fakes live under `.invalid` (RFC 6761), a name no real gateway can have, so a fake can

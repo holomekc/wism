@@ -100,3 +100,10 @@ async def test_dropping_a_replaced_fake_keeps_its_successor() -> None:
     gw = await wism.Gateway.connect("replaced.invalid", "y", timeout=5)
     await gw.close()
     second.close()
+
+
+async def test_a_trailing_dot_names_the_same_fake() -> None:
+    fake = FakeGateway(password="x", host="dot.invalid")
+    gw = await wism.Gateway.connect("Dot.invalid.", "x", timeout=5)
+    await gw.close()
+    fake.close()

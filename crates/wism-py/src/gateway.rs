@@ -7,7 +7,9 @@
 //! as well. The per-host lease is held by that task and released only after the session is
 //! closed.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
+use std::net::SocketAddr;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -16,7 +18,7 @@ use std::time::Duration;
 use pyo3::exceptions::PyStopAsyncIteration;
 use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::{future_into_py, get_runtime};
-use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
 use tokio::sync::{Notify, mpsc, oneshot, watch};
 use wism_bridge::connect::{LoggedOn, PlanOptions, SessionGateway, log_on, plan_detected};
 use wism_bridge::guard::{HostGuard, HostLease};
@@ -320,21 +322,67 @@ fn identity(hardware_id: &str) -> String {
     digest[..12].iter().map(|b| format!("{b:02x}")).collect()
 }
 
-async fn gateway_info(logged_on: &LoggedOn) -> Result<GatewayInfo, Error> {
-    let identity = match logged_on.hardware_id().await {
-        Ok(Some(id)) => identity(&id),
-        Ok(None) => {
-            return Err(Error::Gateway(
-                "the gateway reports neither a serial number nor a MAC address, so it cannot be \
-                 told apart from others"
-                    .into(),
-            ));
+/// What a gateway was identified by when `connect` reached it, hashed with [`identity`].
+#[derive(Clone)]
+struct Known {
+    serial: Option<String>,
+    /// Read only if the logon answer had no serial number.
+    mac: Option<String>,
+}
+
+/// How a reconnect compares with [`Known`].
+enum Sameness {
+    Same,
+    Different,
+    /// Nothing to compare: the id it was known by is gone.
+    Unknown,
+}
+
+impl Known {
+    /// The serial number, else the MAC address; `None` if the gateway reports neither.
+    async fn of(logged_on: &LoggedOn) -> Result<Option<Self>, ConnectError> {
+        let serial = logged_on.serial_number().map(|s| identity(&s));
+        let mac = match serial {
+            Some(_) => None,
+            None => logged_on.mac_address().await?.map(|m| identity(&m)),
+        };
+        Ok((serial.is_some() || mac.is_some()).then_some(Self { serial, mac }))
+    }
+
+    /// `GatewayInfo.identity`: stays what it was at connect.
+    fn identity(&self) -> &str {
+        self.serial
+            .as_deref()
+            .or(self.mac.as_deref())
+            .unwrap_or_default()
+    }
+
+    /// Either id it was known by must match: a gateway known by its MAC address stays the same
+    /// when a firmware update adds a serial number.
+    async fn compare(&self, logged_on: &LoggedOn) -> Result<Sameness, ConnectError> {
+        let serial = logged_on.serial_number().map(|s| identity(&s));
+        if let (Some(known), Some(now)) = (&self.serial, &serial) {
+            return Ok(if known == now {
+                Sameness::Same
+            } else {
+                Sameness::Different
+            });
         }
-        Err(e) => return Err(connect_error(e, None)),
-    };
+        let Some(known) = &self.mac else {
+            return Ok(Sameness::Unknown);
+        };
+        Ok(match logged_on.mac_address().await?.map(|m| identity(&m)) {
+            Some(now) if now == *known => Sameness::Same,
+            Some(_) => Sameness::Different,
+            None => Sameness::Unknown,
+        })
+    }
+}
+
+fn gateway_info(logged_on: &LoggedOn, known: &Known) -> GatewayInfo {
     let system = logged_on.system.gateway.as_ref();
-    Ok(GatewayInfo {
-        identity,
+    GatewayInfo {
+        identity: known.identity().to_owned(),
         gateway_type: logged_on
             .logon
             .gateway_type
@@ -346,7 +394,7 @@ async fn gateway_info(logged_on: &LoggedOn) -> Result<GatewayInfo, Error> {
             .software_version
             .clone()
             .or_else(|| system.and_then(|g| g.software_version.clone())),
-    })
+    }
 }
 
 fn reason(state: &LogonState) -> String {
@@ -415,20 +463,63 @@ impl DialError {
     }
 }
 
-impl Dialer {
-    async fn dial(&self) -> Result<Pin<Box<dyn Stream>>, DialError> {
+/// Where a connection goes, resolved once: the lease is keyed by it and the connection made
+/// to it, so the two cannot diverge.
+enum Address {
+    Resolved(SocketAddr),
+    /// The host name does not resolve; the error says why.
+    Unresolved(String),
+    Fake,
+}
+
+impl Address {
+    /// The guard's key for this address.
+    fn lease_host<'a>(&'a self, host: &'a str) -> Cow<'a, str> {
         match self {
-            Self::Tls { host, port, tls } => match tls::connect(host, *port, tls).await {
-                Ok(stream) => Ok(Box::pin(stream)),
-                Err(e @ (tls::TlsError::Connect(_) | tls::TlsError::ConnectTimeout)) => {
-                    Err(DialError::Unreachable(e.to_string()))
+            Self::Resolved(address) => Cow::Owned(address.ip().to_string()),
+            Self::Unresolved(_) | Self::Fake => Cow::Borrowed(host),
+        }
+    }
+}
+
+impl Dialer {
+    /// The first IPv4 address of the host, else its first address.
+    async fn resolve(&self) -> Address {
+        let Self::Tls { host, port, .. } = self else {
+            return Address::Fake;
+        };
+        match tokio::net::lookup_host((host.as_str(), *port)).await {
+            Ok(addresses) => {
+                let addresses: Vec<SocketAddr> = addresses.collect();
+                match addresses.iter().find(|a| a.is_ipv4()).or(addresses.first()) {
+                    Some(address) => Address::Resolved(*address),
+                    None => Address::Unresolved(format!("{host} has no address")),
                 }
-                Err(e) => Err(DialError::Tls(e.to_string())),
-            },
-            Self::Fake(fake) => match fake.connect() {
+            }
+            Err(e) => Address::Unresolved(format!("resolving {host}: {e}")),
+        }
+    }
+
+    async fn dial(&self, address: &Address) -> Result<Pin<Box<dyn Stream>>, DialError> {
+        match (self, address) {
+            (Self::Tls { tls, .. }, Address::Resolved(address)) => {
+                let ip = address.ip().to_string();
+                match tls::connect(&ip, address.port(), tls).await {
+                    Ok(stream) => Ok(Box::pin(stream)),
+                    Err(e @ (tls::TlsError::Connect(_) | tls::TlsError::ConnectTimeout)) => {
+                        Err(DialError::Unreachable(e.to_string()))
+                    }
+                    Err(e) => Err(DialError::Tls(e.to_string())),
+                }
+            }
+            (Self::Tls { .. }, Address::Unresolved(e)) => Err(DialError::Unreachable(e.clone())),
+            (Self::Fake(fake), _) => match fake.connect() {
                 Ok(stream) => Ok(Box::pin(stream)),
                 Err(e) => Err(DialError::Unreachable(e.to_string())),
             },
+            (Self::Tls { .. }, Address::Fake) => {
+                Err(DialError::Unreachable("no address for this gateway".into()))
+            }
         }
     }
 }
@@ -458,22 +549,6 @@ struct Target {
     guard: Guard,
 }
 
-impl Target {
-    /// The gateway's first address, so that a host name and its address share the lease;
-    /// the name if it does not resolve (dialing reports that).
-    async fn lease_host(&self) -> String {
-        if let Dialer::Fake(_) = self.dialer {
-            return self.host.clone();
-        }
-        match tokio::net::lookup_host((self.host.as_str(), self.port)).await {
-            Ok(mut addresses) => addresses
-                .next()
-                .map_or_else(|| self.host.clone(), |a| a.ip().to_string()),
-            Err(_) => self.host.clone(),
-        }
-    }
-}
-
 /// Resolves once `stop` turns true (or its sender is gone).
 async fn stopped(stop: &mut watch::Receiver<bool>) {
     let _ = stop.wait_for(|stop| *stop).await;
@@ -485,6 +560,7 @@ struct LeaseSlot(Mutex<SlotState>);
 
 #[derive(Default)]
 struct SlotState {
+    resolved: bool,
     lease: Option<HostLease>,
     timed_out: bool,
 }
@@ -492,6 +568,10 @@ struct SlotState {
 impl LeaseSlot {
     fn state(&self) -> MutexGuard<'_, SlotState> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn resolved(&self) {
+        self.state().resolved = true;
     }
 
     fn fill(&self, lease: HostLease) {
@@ -514,72 +594,99 @@ impl LeaseSlot {
 
     /// The attempt is late. While connecting it counts as failed, with wism's reconnect
     /// delay; while waiting for the lease, an earlier session of this process still holds it
-    /// (or has just released it).
-    fn time_out(&self, timeout: Duration) -> Error {
+    /// (or has just released it); or the host name is still being resolved.
+    fn time_out(&self, timeout: Duration, host: &str) -> Error {
         let mut state = self.state();
         state.timed_out = true;
-        match state.lease.as_mut() {
-            Some(lease) => Error::Unreachable {
-                message: format!("timed out after {} s", timeout.as_secs_f64()),
-                retry_after: Some(lease.record(Outcome::ConnectFailed)),
-            },
-            None => Error::Unreachable {
-                message: "an earlier session of this process to the gateway is still open or \
-                          closing"
-                    .into(),
-                retry_after: None,
-            },
+        let secs = timeout.as_secs_f64();
+        let (message, retry_after) = match (state.resolved, state.lease.as_mut()) {
+            (_, Some(lease)) => (
+                format!("timed out after {secs} s"),
+                Some(lease.record(Outcome::ConnectFailed)),
+            ),
+            (true, None) => (
+                "an earlier session of this process to the gateway is still open or closing"
+                    .to_owned(),
+                None,
+            ),
+            (false, None) => (format!("timed out after {secs} s resolving {host}"), None),
+        };
+        Error::Unreachable {
+            message,
+            retry_after,
         }
     }
 }
 
-/// Takes the lease, dials, logs on and tells which gateway answers. A failed attempt counts
-/// for the reconnect delay; a successful one clears it. The lease is in `slot` while
-/// connecting.
+/// How long an abandoned attempt waits for its TLS connection to close before logging on.
+const DIAL_CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// What a successful attempt hands on.
+type Connected = (LoggedOn, HostLease, GatewayInfo, Known);
+
+/// Resolves the host, takes the lease, dials, logs on and tells which gateway answers. A failed
+/// attempt counts for the reconnect delay; a successful one clears it. The lease is in `slot`
+/// while connecting.
 async fn attempt(
     target: &Target,
     stop: &watch::Receiver<bool>,
     slot: &LeaseSlot,
-) -> Result<(LoggedOn, HostLease, GatewayInfo), Error> {
+) -> Result<Connected, Error> {
     let abandoned = || Error::Gateway("connecting was abandoned".into());
-    let lease = {
+    let (address, lease) = {
         let mut stop = stop.clone();
         tokio::select! {
-            lease = async {
-                let host = target.lease_host().await;
-                target.guard.get().lease(&host, target.port).await
-            } => lease,
+            leased = async {
+                let address = target.dialer.resolve().await;
+                slot.resolved();
+                let host = address.lease_host(&target.host);
+                let lease = target.guard.get().lease(&host, target.port).await;
+                (address, lease)
+            } => leased,
             () = stopped(&mut stop) => return Err(abandoned()),
         }
     };
     slot.fill(lease);
-    let stream = match target.dialer.dial().await {
+    let mut stream = match target.dialer.dial(&address).await {
         Ok(stream) => stream,
         Err(e) => return Err(e.into_error(slot.record(Outcome::ConnectFailed))),
     };
-    match log_on(stream, &target.password, stop).await {
-        Ok(logged_on) => {
-            let info = gateway_info(&logged_on).await;
-            match (info, slot.take()) {
-                (Ok(info), Some(mut lease)) => {
-                    lease.succeeded();
-                    Ok((logged_on, lease, info))
-                }
-                (info, _) => {
-                    logged_on.gateway.close().await;
-                    match info {
-                        Err(e) if !*stop.borrow() => Err(e),
-                        _ => Err(abandoned()),
-                    }
-                }
-            }
-        }
-        Err(_) if *stop.borrow() => Err(abandoned()),
+    if *stop.borrow() {
+        // Not logged on yet: the gateway only sees a TLS connection come and go.
+        let _ = tokio::time::timeout(DIAL_CLOSE_TIMEOUT, stream.shutdown()).await;
+        return Err(abandoned());
+    }
+    let logged_on = match log_on(stream, &target.password, stop).await {
+        Ok(logged_on) => logged_on,
+        Err(_) if *stop.borrow() => return Err(abandoned()),
         Err(e) => {
             let delay = slot.record(e.outcome());
-            Err(connect_error(e, delay))
+            return Err(connect_error(e, delay));
         }
-    }
+    };
+    let known = Known::of(&logged_on).await;
+    let error = match known {
+        _ if *stop.borrow() => abandoned(),
+        Ok(Some(known)) => match slot.take() {
+            Some(mut lease) => {
+                lease.succeeded();
+                let info = gateway_info(&logged_on, &known);
+                return Ok((logged_on, lease, info, known));
+            }
+            None => abandoned(),
+        },
+        Ok(None) => Error::Gateway(
+            "the gateway reports neither a serial number nor a MAC address, so it cannot be told \
+             apart from others"
+                .into(),
+        ),
+        Err(e) => {
+            let delay = slot.record(e.outcome());
+            connect_error(e, delay)
+        }
+    };
+    logged_on.gateway.close().await;
+    Err(error)
 }
 
 /// The task behind one `Gateway`: connects, hands a handle to the caller, then serves until
@@ -604,9 +711,9 @@ async fn connect_and_serve(
                 attempt.await
             }
             () = tokio::time::sleep(timeout) => {
-                let _ = reply.send(Err(slot.time_out(timeout)));
+                let _ = reply.send(Err(slot.time_out(timeout, &target.host)));
                 stop.send_replace(true);
-                if let Ok((logged_on, lease, _)) = attempt.await {
+                if let Ok((logged_on, lease, _, _)) = attempt.await {
                     logged_on.gateway.close().await;
                     drop(lease);
                 }
@@ -614,7 +721,7 @@ async fn connect_and_serve(
             }
         }
     };
-    let (logged_on, lease, info) = match result {
+    let (logged_on, lease, info, known) = match result {
         Ok(connected) => connected,
         Err(e) => {
             let _ = reply.send(Err(e));
@@ -627,7 +734,6 @@ async fn connect_and_serve(
         requests,
         shared: shared.clone(),
     };
-    let identity = info.identity.clone();
     // If the caller is gone, the handle is dropped here, which stops the session below.
     let _ = reply.send(Ok((handle, info)));
     let session = Session {
@@ -636,7 +742,7 @@ async fn connect_and_serve(
         requests: requests_rx,
         shared,
         target,
-        identity,
+        known,
     };
     session.run().await;
 }
@@ -696,7 +802,7 @@ struct Session {
     requests: mpsc::Receiver<Request>,
     shared: Arc<Shared>,
     target: Target,
-    identity: String,
+    known: Known,
 }
 
 impl Session {
@@ -707,9 +813,9 @@ impl Session {
             mut requests,
             shared,
             target,
-            identity,
+            known,
         } = self;
-        let prefix = format!("wism_{identity}");
+        let prefix = format!("wism_{}", known.identity());
         let mut stop = shared.stop.subscribe();
         let mut detected: Option<Detected> = None;
         let start = loop {
@@ -780,7 +886,7 @@ impl Session {
         let connector = Reconnect {
             first: Some((logged_on.gateway, (*detected.served).clone())),
             target,
-            identity,
+            known,
             prefix,
             detected,
             shared: shared.clone(),
@@ -820,7 +926,7 @@ impl Session {
 struct Reconnect {
     first: Option<(SessionGateway, Served)>,
     target: Target,
-    identity: String,
+    known: Known,
     prefix: String,
     detected: Detected,
     shared: Arc<Shared>,
@@ -836,9 +942,15 @@ impl Connector for Reconnect {
         if let Some(first) = self.first.take() {
             return Ok(first);
         }
-        let stream = self.target.dialer.dial().await.map_err(|e| match e {
-            DialError::Unreachable(m) | DialError::Tls(m) => ConnectError::Unreachable(m),
-        })?;
+        let address = self.target.dialer.resolve().await;
+        let stream = self
+            .target
+            .dialer
+            .dial(&address)
+            .await
+            .map_err(|e| match e {
+                DialError::Unreachable(m) | DialError::Tls(m) => ConnectError::Unreachable(m),
+            })?;
         let mut logged_on = match log_on(stream, &self.target.password, &shutdown).await {
             Ok(logged_on) => logged_on,
             Err(ConnectError::LogonRefused(LogonState::InvalidCredentials)) => {
@@ -851,23 +963,22 @@ impl Connector for Reconnect {
             }
             Err(e) => return Err(e),
         };
-        match logged_on.hardware_id().await {
-            Ok(Some(id)) if identity(&id) == self.identity => {}
-            Ok(found) => {
-                logged_on.gateway.close().await;
-                let message = if found.is_some() {
-                    "a different gateway answers at this address"
-                } else {
-                    "the gateway no longer reports a serial number or MAC address, so it cannot \
-                     be told apart from others"
-                };
-                self.shared.give_up(Error::Gateway(message.into()));
-                return Err(ConnectError::Failed(message.into()));
-            }
+        let message = match self.known.compare(&logged_on).await {
+            Ok(Sameness::Same) => None,
+            Ok(Sameness::Different) => Some("a different gateway answers at this address"),
+            Ok(Sameness::Unknown) => Some(
+                "the gateway no longer reports a serial number or MAC address, so it cannot be \
+                 told apart from others",
+            ),
             Err(e) => {
                 logged_on.gateway.close().await;
                 return Err(e);
             }
+        };
+        if let Some(message) = message {
+            logged_on.gateway.close().await;
+            self.shared.give_up(Error::Gateway(message.into()));
+            return Err(ConnectError::Failed(message.into()));
         }
         let d = &self.detected;
         match logged_on.detect(&d.catalog, &shutdown).await {
