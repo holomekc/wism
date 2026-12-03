@@ -15,7 +15,8 @@ use wism_model::catalog::Catalog;
 use wism_model::value::Value;
 
 /// Hand-written, shaped like the WOLF data: a modern condensing boiler (1), an older boiler
-/// with other names (2), a heat pump (3) and a controller without a burner signal (4).
+/// with other names (2), a heat pump (3), a controller without a burner signal (4) and a
+/// control module with the anti-legionella function (5).
 const CATALOG: &str = r#"{
   "format": 1, "source": "test", "views": [], "conditions": {}, "converters": [],
   "devices": [
@@ -23,14 +24,17 @@ const CATALOG: &str = r#"{
       { "ptid": 101 }, { "ptid": 102 }, { "ptid": 103 }, { "ptid": 104 }, { "ptid": 105 },
       { "ptid": 106 }, { "ptid": 107 }, { "ptid": 116 }, { "ptid": 108 }, { "ptid": 109 },
       { "ptid": 110 }, { "ptid": 111 }, { "ptid": 112 }, { "ptid": 113 }, { "ptid": 114 },
-      { "ptid": 115 }, { "ptid": 117 }, { "ptid": 118 }, { "ptid": 119 } ] },
+      { "ptid": 115 }, { "ptid": 117 }, { "ptid": 118 }, { "ptid": 119 }, { "ptid": 120 },
+      { "ptid": 121 }, { "ptid": 122 } ] },
     { "dtid": 2, "name": "OldBoiler", "parameters": [
       { "ptid": 201 }, { "ptid": 202 }, { "ptid": 203 }, { "ptid": 204 }, { "ptid": 205 },
-      { "ptid": 206 }, { "ptid": 207 } ] },
+      { "ptid": 206 }, { "ptid": 207 }, { "ptid": 208 } ] },
     { "dtid": 3, "name": "HeatPump", "parameters": [
       { "ptid": 301 }, { "ptid": 302 }, { "ptid": 303 } ] },
     { "dtid": 4, "name": "Controller", "parameters": [
-      { "ptid": 401 }, { "ptid": 402 }, { "ptid": 403 } ] }
+      { "ptid": 401 }, { "ptid": 402 }, { "ptid": 403 }, { "ptid": 404 }, { "ptid": 405 } ] },
+    { "dtid": 5, "name": "ControlModule", "parameters": [
+      { "ptid": 501 }, { "ptid": 502 } ] }
   ],
   "parameters": [
     { "ptid": 101, "kind": "list", "name": "Brennerstatus", "control": "ComboBoxText",
@@ -81,6 +85,12 @@ const CATALOG: &str = r#"{
     { "ptid": 119, "kind": "list", "name": "Anforderung", "control": "ComboBoxText",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
       "options": [ { "value": 0, "text": "Heizung" }, { "value": 1, "text": "Warmwasser" } ] },
+    { "ptid": 120, "kind": "numeric", "name": "Auslauftemperatur Warmwasser", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+    { "ptid": 121, "kind": "numeric", "name": "Warmwassertemperatur", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+    { "ptid": 122, "kind": "numeric", "name": "Warmwassermaximaltemperatur", "service_code": "HG23", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
 
     { "ptid": 201, "kind": "list", "name": "Flamme", "control": "ComboBoxText",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
@@ -98,6 +108,8 @@ const CATALOG: &str = r#"{
       "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False" },
     { "ptid": 207, "kind": "numeric", "name": "Kesselübertemperatur bei Speicherladung", "service_code": "HG25", "unit": "K", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False" },
+    { "ptid": 208, "kind": "numeric", "name": "Speichertemperatur", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
 
     { "ptid": 301, "kind": "list", "name": "Verdichter", "control": "ComboBoxText",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
@@ -115,7 +127,18 @@ const CATALOG: &str = r#"{
       "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False" },
     { "ptid": 403, "kind": "list", "name": "Geräteleistung", "service_code": "HG12", "control": "ComboBoxText",
       "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False",
-      "options": [ { "value": 1, "text": "18 KW" }, { "value": 2, "text": "24 KW" } ] }
+      "options": [ { "value": 1, "text": "18 KW" }, { "value": 2, "text": "24 KW" } ] },
+    { "ptid": 404, "kind": "list", "name": "Antilegionellenfunktion", "service_code": "A07", "control": "ComboBoxText",
+      "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False",
+      "options": [ { "value": 1, "text": "Montag" }, { "value": 8, "text": "Täglich" } ] },
+    { "ptid": 405, "kind": "numeric", "name": "Warmwassermaximaltemperatur", "service_code": "HG23", "unit": "%", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False" },
+
+    { "ptid": 501, "kind": "list", "name": "Antilegionellenfunktion", "service_code": "A07", "control": "ComboBoxText",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
+      "options": [ { "value": 0, "text": "Aus" }, { "value": 1, "text": "Montag" }, { "value": 7, "text": "Sonntag" }, { "value": 8, "text": "Täglich" } ] },
+    { "ptid": 502, "kind": "other", "name": "Startzeit Antilegionellenfunktion", "service_code": "A23", "unit": "Uhr", "control": "TimeInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" }
   ]
 }"#;
 
@@ -168,6 +191,14 @@ fn modern_boiler_maps_every_role() {
     assert_eq!(r.hg25, Some(112));
     assert_eq!(r.hg40.as_ref().map(|h| h.ptid), Some(113));
     assert_eq!(
+        r.dhw_temp,
+        Some(121),
+        "the storage temperature, not the outlet temperature of a combi boiler"
+    );
+    assert_eq!(r.hg23, Some(122));
+    assert_eq!(r.anti_legionella, None, "lives on the control module");
+    assert_eq!(r.anti_legionella_start, None);
+    assert_eq!(
         r.gas_type,
         vec![
             GasType {
@@ -195,6 +226,8 @@ fn older_boiler_names_are_recognised() {
     assert_eq!(r.dhw_setpoint, Some(204));
     assert_eq!(r.dhw_charging, vec![switch(205, &[1])]);
     assert_eq!(r.hg25, Some(207), "a difference in K is fine");
+    assert_eq!(r.dhw_temp, Some(208));
+    assert_eq!(r.hg23, None);
     assert_eq!(r.hg40, None);
     assert!(
         r.gas_type.is_empty(),
@@ -225,6 +258,31 @@ fn template_without_burner_signal_is_no_heat_generator() {
         r.gas_type.is_empty(),
         "HG12 means device output here, not gas type"
     );
+    assert_eq!(r.anti_legionella, None, "no \"Aus\" option: off is unknown");
+    assert_eq!(r.hg23, None, "HG23 is a temperature");
+}
+
+#[test]
+fn control_module_has_the_anti_legionella_function() {
+    let r = roles(5);
+    assert_eq!(r.generator, None);
+    assert_eq!(
+        r.anti_legionella,
+        Some(switch(501, &[1, 7, 8])),
+        "on for every weekday and daily"
+    );
+    assert_eq!(r.anti_legionella_start, Some(502));
+}
+
+#[test]
+fn a_heat_generator_takes_the_anti_legionella_roles_of_its_control_module() {
+    let boiler = roles(1).with_dhw_controller(&roles(5));
+    assert_eq!(boiler.anti_legionella, Some(switch(501, &[1, 7, 8])));
+    assert_eq!(boiler.anti_legionella_start, Some(502));
+    assert_eq!(boiler.burner, roles(1).burner, "nothing else changes");
+    assert_eq!(boiler.hg23, Some(122));
+    // a control module without the function changes nothing
+    assert_eq!(roles(1).with_dhw_controller(&roles(4)), roles(1));
 }
 
 const HOUR: u64 = 3600;
@@ -258,6 +316,8 @@ fn inputs_translate_raw_values() {
         (112, &[(0, 10.0)]),
         (113, &[(0, 6.0)]),
         (114, &[(0, 1.0)]),
+        (121, &[(0, 52.0), (10 * HOUR, 58.5)]),
+        (122, &[(0, 60.0)]),
     ]);
     let i = inputs(&r, window(1), &s).unwrap();
     assert_eq!(i.window, window(1));
@@ -283,6 +343,25 @@ fn inputs_translate_raw_values() {
     assert_eq!(i.settings.hg25, Some(10.0));
     assert_eq!(i.settings.hg40, Some(12), "raw 6 is configuration 12");
     assert_eq!(i.settings.dew_point, 52.0, "LPG");
+    assert_eq!(
+        i.dhw_temp.unwrap().samples(),
+        &[(0, 52.0), (10 * HOUR, 58.5)]
+    );
+    assert_eq!(i.settings.hg23, Some(60.0));
+}
+
+#[test]
+fn anti_legionella_comes_from_the_control_module_samples() {
+    let r = roles(1).with_dhw_controller(&roles(5));
+    let s = samples(&[
+        (102, &[(0, 0.0)]),
+        (501, &[(0, 0.0), (HOUR, 7.0), (2 * HOUR, 8.0)]),
+    ]);
+    let i = inputs(&r, window(1), &s).unwrap();
+    assert_eq!(
+        i.anti_legionella.unwrap().samples(),
+        &[(0, false), (HOUR, true), (2 * HOUR, true)]
+    );
 }
 
 #[test]
@@ -294,6 +373,9 @@ fn missing_values_stay_unknown() {
     assert!(i.modulation.is_none());
     assert!(i.dhw_setpoint.is_none());
     assert!(i.dhw_charging.is_none());
+    assert!(i.dhw_temp.is_none());
+    assert!(i.anti_legionella.is_none());
+    assert_eq!(i.settings.hg23, None);
     assert_eq!(i.settings.hg25, None);
     assert_eq!(i.settings.hg40, None);
     assert_eq!(

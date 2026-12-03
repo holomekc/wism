@@ -108,3 +108,34 @@ pub fn mean_while(runs: &[Run], values: &Series<f64>) -> Option<f64> {
     }
     (known > 0).then(|| sum / known as f64)
 }
+
+/// Seconds of the window in which `values` is known.
+pub fn known_secs(values: &Series<f64>, window: Window) -> u64 {
+    values
+        .pieces(window.start, window.end)
+        .iter()
+        .map(|(s, e, _)| e - s)
+        .sum()
+}
+
+/// Highest value inside the window; `None` without data. Values that are not numbers do not
+/// count.
+pub fn max_over(values: &Series<f64>, window: Window) -> Option<f64> {
+    values
+        .pieces(window.start, window.end)
+        .into_iter()
+        .map(|(_, _, v)| v)
+        .filter(|v| v.is_finite())
+        .max_by(f64::total_cmp)
+}
+
+/// Longest uninterrupted time in the window during which `values` is at least `level`.
+pub fn longest_at_or_above(values: &Series<f64>, window: Window, level: f64) -> u64 {
+    // The pieces of a step series follow each other without gaps.
+    let (mut longest, mut current) = (0, 0);
+    for (s, e, v) in values.pieces(window.start, window.end) {
+        current = if v >= level { current + (e - s) } else { 0 };
+        longest = longest.max(current);
+    }
+    longest
+}
