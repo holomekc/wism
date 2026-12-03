@@ -5,6 +5,7 @@
 //! considered dead after 240 s without any frame, and a clean shutdown that removes push
 //! subscriptions before closing.
 
+pub mod backoff;
 pub mod codec;
 pub mod session;
 pub mod tls;
