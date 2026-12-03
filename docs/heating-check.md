@@ -41,13 +41,17 @@ counter is implausible).
 ## Roles: from WOLF parameters to check inputs
 
 `wism_analysis::roles::resolve(&Catalog, &DeviceTemplate)` finds, for a detected device
-template, which parameter (ptid) plays which role; `roles::inputs` turns numeric samples per
-ptid (raw list values for lists, see `roles::numeric`) into the `rules::Inputs` of the check.
-Everything is derived from the catalog (names, service codes, units, option texts), never from
+template, which parameter (ptid) plays which role. `roles::boiler_inputs` and
+`roles::hygiene_inputs` turn numeric samples per ptid (raw list values for lists, see
+`roles::numeric`) into the inputs of the two rule groups (`rules::BoilerInputs`,
+`rules::HygieneInputs`); `check::run` does both and applies the
+[configuration](#configuration). Everything is derived from the catalog (names, service codes, units, option texts), never from
 tables per installation or per template.
 
-Live values are read-only and carry no service code; settings carry one. The rules, in order
-of preference:
+Live values are read-only and carry no service code; settings carry one. Only a template's
+own parameters count: dependent references (the DHW system views `WWSystem_BM-2` and
+`WWSystem_RM-2` list the storage temperatures of every heat generator) are values of other
+devices and would report each storage twice. The rules, in order of preference:
 
 | Role | Rule |
 |---|---|
@@ -55,12 +59,12 @@ of preference:
 | flow | °C, no service code: `Kesseltemperatur`, else `Vorlauftemperatur`, else `Vorlauftemperatur 1` |
 | return | °C, no service code: `Rücklauftemperatur` |
 | modulation | %, no service code: `Modulationsgrad`, `Aktuelle Brennerleistung`, `Aktuelle Leistungsvorgabe Verdichter`, `Aktuelle angeforderte Geräteleistung`. HG02/HG04 (also %) are settings and never match. |
-| DHW setpoint | °C, no service code: `Warmwassersolltemperatur`, else `Speichersolltemperatur` (the effective setpoint, not `… eingestellt`) |
-| DHW temperature | °C, no service code: `Warmwassertemperatur`, else `Speichertemperatur` (the storage sensor; not `Auslauftemperatur Warmwasser`, the outlet of a combi boiler) |
+| DHW setpoint | °C, no service code: `Warmwassersolltemperatur`, else `Speichersolltemperatur`, else `T_WWasser soll` (older heat pumps) (the effective setpoint, not `… eingestellt`) |
+| DHW temperature | °C, no service code: `Warmwassertemperatur`, else `Speichertemperatur`, else `T_WWasser` (older heat pumps) (the storage sensor; not `Auslauftemperatur Warmwasser`, the outlet of a combi boiler) |
 | DHW charging | on while **any** of these is on: a two-option list named `…ventil…` with a `Warmwasser` option (the 3-way valve; the heating/cooling valve of heat pumps has no such option) and the charging pumps `Speicherladepumpe`, `Ladepumpe`, `Schichtladepumpe`, `Schichtenladepumpe` with an `Ein` option. Exact names, because `Speicherentladepumpe` (discharge pump) also ends in `ladepumpe`. Charging is known from the time every one of these signals has a value. |
 | HG23 | service code `HG23` with unit °C (maximum DHW temperature) |
 | HG25 | service code `HG25` with unit °C or K (a temperature difference; both occur) |
-| HG40 | service code `HG40`, a list whose option texts are all numbers. **The raw value is not the configuration number:** on CGB-2 raw 6 shows `12`, on FGB raw 1 shows `1`. `inputs` decodes it before the rules see it. |
+| HG40 | service code `HG40`, a list whose option texts are all numbers. **The raw value is not the configuration number:** on CGB-2 raw 6 shows `12`, on FGB raw 1 shows `1`. `boiler_inputs` decodes it before the rules see it. |
 | gas type (dew point) | service code `HG12` named `Gasart`, LPG = options with `LPG`, `Flüssiggas`, `Propan` or the word `FG` (FGB: `28KW FG`). Variants of a template (FGB has two, chosen by firmware) read the same telegram; a variant that does not know the raw value has no say. LPG gives a dew point of 52 °C; natural gas, an unknown value or variants that disagree give 55 °C. |
 | anti-legionella (A07) | service code `A07`, a list with an `Aus` option; on = every other option (a weekday or `Täglich`). Without `Aus` the role does not resolve, as off would be unknown. |
 | anti-legionella start (A23) | service code `A23` with control `TimeInput`. A time of day, not a sample: the ptid lets a client show the start time next to the anti-legionella findings (they name `A23`). |
@@ -72,13 +76,16 @@ CGB and CGG-2. Every setting is therefore also checked for its expected shape.
 A07 and A23 live on the control module (BM, BM-2), a device of its own, not on the heat
 generator. `Roles::with_dhw_controller(&controller_roles)` takes them over into the roles of
 the heat generator (only where the generator has none); the samples of both devices then go
-into the one map passed to `roles::inputs` (ptids are unique across templates).
+into the one map passed to `roles::hygiene_inputs` (ptids are unique across templates).
 
-Settings take the value in force at the end of the window. Only boilers feed the check:
-`inputs` refuses heat pumps (`Unsupported::HeatPump`, the thresholds are for boilers, see
-research §6), devices without a burner signal (`Unsupported::NoBurnerSignal`) and a burner
-signal without samples (`Unsupported::NoBurnerSamples`), so "no data" never reads as "the
-burner did not run".
+Settings take the value in force at the end of the window. The rules come in two groups, each
+with its own inputs and its own reasons (`roles::Unsupported`) not to run, so "no data" never
+reads as "fine":
+
+| Group | Rules | Runs for | Refused with |
+|---|---|---|---|
+| `boiler` | cycling, condensing, spread, DHW charges, HG25 | boilers with samples of their burner signal | `HeatPump` (the thresholds are for boilers, research §6), `NoBurnerSignal`, `NoBurnerSamples` |
+| `dhw_hygiene` | `dhw_temperature_*`, `anti_legionella_*` | every device with samples of a DHW storage temperature: boilers, heat pumps, boiler controllers, modules that charge a storage | `NoDhwTemperature` (no storage sensor in the template, e.g. control modules), `NoDhwSamples` (also a combi boiler whose storage sensor is removed) |
 
 ### Coverage (WOLF Smartset 4.0.7 catalog)
 
@@ -99,22 +106,44 @@ Control modules (no heat generator): A07 resolves on **BM** and **BM-2**, A23 on
 only. The RM-2 has an anti-legionella switch under service code `P11` (`Aus`/`Ein`),
 which is not a role yet.
 
-Not covered:
+#### DHW hygiene coverage
+
+Every template with a DHW storage temperature feeds the `dhw_hygiene` group. What each rule
+needs besides it: the setpoint rules (`dhw_temperature_high`, `anti_legionella_off` and the
+setpoint part of `dhw_temperature_low`) the DHW setpoint **and** DHW charging (the setpoint
+is the one the storage is charged to); `anti_legionella_hg23` A07 and HG23;
+`anti_legionella_not_reached` A07. A07 comes from the BM/BM-2 (`with_dhw_controller`).
+
+| Template | heat source | DHW temperature | DHW setpoint | DHW charging | HG23 | rules that can speak |
+|---|---|---|---|---|---|---|
+| CGB-2, CGB-2-3855, CGB-2-75100, MGK-2, TGB-2, TOB, COB-2, CGB | boiler | Warmwasser-/Speichertemperatur | ✓ | ✓ | – | all but `anti_legionella_hg23` |
+| CGG-3, FGB, CGG-2, CGU-2, COB | boiler | Warmwasser-/Speichertemperatur | ✓ | ✓ | ✓ | all |
+| CHA, FHA, BWL-1S | heat pump | Warmwassertemperatur | ✓ | ✓ | – | all but `anti_legionella_hg23` |
+| BWS-1, BWL-1, BWW-1 | heat pump (no on/off signal) | T_WWasser | ✓ | – | – | `dhw_temperature_low` (measured), `anti_legionella_not_reached` |
+| R1-2, R3, R21 | boiler controller | Speichertemperatur | ✓ | – | ✓ | `dhw_temperature_low` (measured), `anti_legionella_hg23`, `anti_legionella_not_reached` |
+| MM | mixer module charging a storage | Warmwassertemperatur | ✓ | Speicherladepumpe | – (MI21 is its own maximum) | all but `anti_legionella_hg23` |
+| KM | cascade module | Warmwassertemperatur | – | Speicherladepumpe | – | `dhw_temperature_low` (measured), `anti_legionella_not_reached` |
+
+DHW charging does not resolve on R1-2/R3/R21 and BWS-1/BWL-1/BWW-1: their only hint is a state
+list (`HG Status` states such as `15 - Speicherbetrieb`, `Betriebsart` `WW Ladung`), and which
+states mean "charging" would be guesswork; `3WUV HZ/WW` on the older heat pumps has no options.
+
+Not covered by the boiler rules:
 
 - **R1-2, R3, R21** (boiler controllers): no burner on/off signal, only `HG Status`, whose
   states describe demand, not the flame. Flow, DHW setpoint and HG25 resolve.
 - **BWS-1, BWL-1, BWW-1** (older heat pumps): abbreviated names (`T_Vorlauf`, `T_Rücklauf`,
-  `3WUV HZ/WW`) and only a state list (`Status Wärmepumpe`).
+  `3WUV HZ/WW`) and only a state list (`Status Wärmepumpe`); heat pumps are refused anyway.
 - Modules (BM, BM-2, MM, KM, SM1/2, …), ventilation (CWL, CWL-2), WRS controllers (Modbus,
   not supported) and the CHP module: no heat generator. Their parameters may still match
   single roles (MM has a flow temperature and charging pumps), which is harmless because the
-  check runs only for templates with a generator.
+  boiler rules run only for boilers.
 
 Where a rule's input is missing, the rule stays silent (e.g. no condensing share on COB-2).
 Expert-only parameters are polled, not pushed, so on CGG-3 and FGB the burner runs are only as
 precise as the poll interval.
 
-The coverage table is asserted by `crates/wism-analysis/tests/roles_catalog.rs` against the
+The coverage tables are asserted by `crates/wism-analysis/tests/roles_catalog.rs` against the
 committed `data/catalog.json` (`WISM_CATALOG=…` checks another catalog).
 
 Open points:
@@ -134,8 +163,13 @@ Open points:
 - The DHW hygiene rules assume a storage when its temperature sensor reports values. On
   CGB-2 and FGB the WOLF data removes the storage temperature in combi configurations, but
   the bridge does not evaluate remove conditions yet (see above).
-- Heat pumps are refused as a whole (`Unsupported::HeatPump`), so they get no DHW hygiene
-  findings either, although their DHW temperatures are often lower.
+- Heat pumps get the hygiene rules with the same thresholds as boilers. Their DHW is often
+  set to 45–50 °C for efficiency, so expect `dhw_temperature_low` and `anti_legionella_off`
+  more often there; the findings stay information with the `hygiene` notice.
+- MM and KM charge a storage only in some configurations (their DHW parameters have remove
+  conditions). Until the bridge evaluates remove conditions, a module whose storage
+  parameters are removed must give no samples (`NoDhwSamples`), or it would be judged on
+  whatever the gateway answers.
 
 ## KPIs (rolling 24 h and 7 d)
 
@@ -152,6 +186,11 @@ Open points:
 
 ## Rules (first set)
 
+The rows from short cycling to frequent DHW charges are the `boiler` group (boilers only), the
+DHW temperature and anti-legionella rows the `dhw_hygiene` group (any device with a DHW
+storage, heat pumps included; see [Roles](#roles-from-wolf-parameters-to-check-inputs)).
+Oversized at part load, heating curve and summer/winter are not implemented yet.
+
 | Finding | Condition (defaults) | Recommendation |
 |---|---|---|
 | Short cycling | median run < 10 min or > 3 starts per burner hour in heating mode | lower the heating curve first, raise HG09 (cycle lock) only if the off periods are bound by it, lower HG04 (max heating output) if mostly at minimum modulation, check HG60/HG01/HG33 hysteresis |
@@ -166,12 +205,15 @@ Open points:
 | Anti-legionella off (`anti_legionella_off`, info, WW-02) | A07 = `Aus` and DHW setpoint < 60 °C | information: A07 weekly at a time with little draw (A23, e.g. Sunday 14:00); the household needs to know the time (scalding) |
 | Anti-legionella cannot reach 65 °C (`anti_legionella_hg23`, warning, WW-02/OT-07) | A07 on and HG23 < 65 °C | the function heats to 65 °C only with HG23 ≥ 65 °C: raise HG23 to 65 °C (installer) |
 | Anti-legionella without effect (`anti_legionella_not_reached`, warning, WW-02) | A07 on throughout the last 7 days, storage temperature known throughout, and never ≥ 60 °C for 60 min in a row | the function did not complete (BM-2: it holds 65 °C until the storage was at 60 °C for an hour): check HG23, the A07/A23 time, the DHW time programme and the sensor (installer) |
+| Heating curve too high | mixer flow regularly at TV-max or rooms above setpoint (Home Assistant only) | lower the curve in 2–3 °C steps: Temperaturanpassung −1 (user level), or flow temperature at design outdoor temperature −3 °C; lower the base temperature if too warm in all weather, the design-point flow temperature if too warm only in cold weather |
+| Summer/winter threshold | burner heats on days with mean outdoor temp above the summer switch | check summer/winter changeover and ECO/ABS |
 
 DHW hygiene details (`rules::dhw_hygiene`):
 
 - **Storage only.** The rules speak only when the storage temperature (`dhw_temp`) is known
-  for at least 3 days of the window. A combi boiler has no storage temperature in the WOLF
-  data, and its setpoint is an outlet temperature, which W 551 and A07 are not about.
+  for at least 3 days of the window; what heats the storage does not matter. A combi boiler
+  has no storage temperature in the WOLF data, and its setpoint is an outlet temperature,
+  which W 551 and A07 are not about.
 - **The setpoint is the one the storage is charged to**: the median over the DHW charges of
   the highest setpoint during each charge, from at least 3 charges and 3 days of setpoint
   data. The effective setpoint drops outside the DHW time programme and rises to 65 °C during
@@ -185,8 +227,6 @@ DHW hygiene details (`rules::dhw_hygiene`):
   > 3 l in a pipe run) DVGW W 551 requires 60 °C at the outlet, and the Trinkwasserverordnung
   requires Legionella testing when the water is supplied commercially or publicly. The
   findings do not cover these; `Notice::Hygiene` tells the user that they take precedence.
-| Heating curve too high | mixer flow regularly at TV-max or rooms above setpoint (Home Assistant only) | lower the curve in 2–3 °C steps: Temperaturanpassung −1 (user level), or flow temperature at design outdoor temperature −3 °C; lower the base temperature if too warm in all weather, the design-point flow temperature if too warm only in cold weather |
-| Summer/winter threshold | burner heats on days with mean outdoor temp above the summer switch | check summer/winter changeover and ECO/ABS |
 
 The BM-2 heating curve is defined by four points, not by a slope: base temperature
 (Sockeltemperatur, default 20 °C), curve start point (default 18 °C outdoor), design outdoor
@@ -199,7 +239,7 @@ HG38 is the flow/return spread setpoint and is only used when HG37 (pump control
 to spread control ("Spreizung"). Its default is 15 °C on CGB-2-14/20/24 and 20 °C on
 CGB-2-38/55.
 
-Every rule has: id, inputs, window, minimum data (e.g. ≥ 3 days, ≥ 10 burner starts),
+Every rule has: id, group, inputs, window, minimum data (e.g. ≥ 3 days, ≥ 10 burner starts),
 severity (info/warning), the evidence numbers, the recommendation tier, the parameter(s)
 concerned with their current value and allowed range from the WOLF data, and its notices.
 
@@ -259,13 +299,90 @@ Rendering:
   and always carry the `hygiene` notice: local regulations and the installer take
   precedence, and there is no warranty. They never recommend lowering a temperature.
 
+## Configuration
+
+Recommendations can be switched off: the check as a whole, single rules by id, and everything
+below a minimum severity. `wism_analysis::check::Config` holds this; the default runs every
+rule from severity `info` on. Rules that are off give no findings, and a rule group without an
+active rule is not computed. `check::run(&config, &roles, window, &samples)` returns a `Report`
+with the findings and the rule groups that were skipped on the device, with their reason.
+
+Rule ids (stable; `rules::RULES`):
+
+| Group | Id | Severity |
+|---|---|---|
+| `boiler` | `short_cycling`, `poor_condensing`, `spread_too_small`, `dhw_overheating`, `frequent_dhw_charges` | warning |
+| `boiler` | `hg25_optimisation` | info |
+| `dhw_hygiene` | `dhw_temperature_low`, `dhw_temperature_high`, `anti_legionella_hg23`, `anti_legionella_not_reached` | warning |
+| `dhw_hygiene` | `anti_legionella_off` | info |
+
+Skip reasons (`Unsupported::key`): `heat_pump`, `no_burner_signal`, `no_burner_samples`,
+`no_dhw_temperature`, `no_dhw_samples`.
+
+### MQTT bridge (planned)
+
+| Variable | Default | |
+|---|---|---|
+| `WISM_HEATING_CHECK` | `on` | `on`/`off` (also `true`/`false`, `yes`/`no`, `1`/`0`) |
+| `WISM_HEATING_CHECK_DISABLED_RULES` | empty | rule ids separated by commas, e.g. `anti_legionella_off,hg25_optimisation` |
+| `WISM_HEATING_CHECK_MIN_SEVERITY` | `info` | `info` or `warning` |
+
+`Config::parse` reads exactly this text form (case and spaces do not matter); a malformed
+value stops the bridge at startup. Unknown rule ids are kept and logged as a warning
+(`Config::unknown_rules`), so a configuration survives a renamed rule.
+
+The bridge also offers a **"Heating check" switch** in Home Assistant, so the check can be
+turned off in the UI:
+
+- `wism/analysis/enabled`: `1`/`0`, retained. `WISM_HEATING_CHECK` sets it at the first
+  start; afterwards the retained state wins, so a change in Home Assistant survives restarts.
+- `wism/analysis/enabled/set`: `1`/`0`. The **only command that wism accepts retained**: it
+  changes nothing on the heating, so a replayed message is harmless. Every other `/set` stays
+  non-retained only (see [mqtt.md](mqtt.md)).
+
+### Home Assistant integration (planned)
+
+The options flow offers the same settings: heating check on/off, the rules to switch off (a
+multi-select of the rule ids, translated names) and the minimum severity. Changing them
+re-runs the check; issues and entities of rules that are now off are removed.
+
 ## Output
 
-- MQTT: `wism/analysis/<device>/<kpi>` and `wism/analysis/findings` (JSON list, each with
-  its notices, see [Notices](#notices)).
-- Home Assistant: KPI sensors (diagnostic) and a "Heating check" sensor whose state is the
-  number of open findings with the findings as attributes; the native integration later
-  maps findings to HA Repairs issues.
+Per analysed device (`<device>` as in [mqtt.md](mqtt.md)); with the check off nothing is
+published and the entities are unavailable, never "0 findings".
+
+**MQTT bridge (planned):**
+
+| Topic | Payload | Retained |
+|---|---|---|
+| `wism/analysis/<device>/findings` | JSON: `{"findings": [...], "skipped": [{"group": "boiler", "reason": "heat_pump"}]}`; each finding as in [Notices](#notices) | yes |
+| `wism/analysis/<device>/<rule id>` | `1` while the rule has a finding, else `0`; cleared when its group is skipped | yes |
+| `wism/analysis/<device>/<kpi>` | key figures | yes |
+
+Discovered entities (on the device, `entity_category: diagnostic`, available while the bridge
+is online and the check is on):
+
+- **"Heating check"** `sensor`: state = number of open findings; attributes `findings` (with
+  evidence, parameters and notice keys), `notices` (the English texts of the keys used) and
+  `skipped`.
+- One **`binary_sensor`** per active rule (`device_class: problem`), so users can build their
+  own notifications with automations. Rules that are off have no entity.
+- The "Heating check" `switch` (above), on the bridge device.
+
+**Home Assistant integration (planned):**
+
+- Each finding becomes a **Repairs issue**: `ir.async_create_issue(hass, DOMAIN,
+  f"{device}_{rule_id}", is_fixable=False, is_persistent=False, severity=…,
+  translation_key=rule_id, translation_placeholders=…)` with the evidence, the parameters
+  and the notices in the description (finding first, `no_warranty` last). Repairs has no
+  info level: `warning` and `info` findings both map to `IssueSeverity.WARNING`, and the
+  description states the finding's own severity. The issue is deleted
+  (`ir.async_delete_issue`) when the finding goes away, its rule is switched off or the check
+  is turned off. Users can **Ignore** single issues in the Repairs UI.
+- No persistent notifications: Home Assistant discourages them for integrations; Repairs is
+  the place for this.
+- The same entities as the bridge, all `diagnostic`: the "Heating check" sensor (enabled by
+  default) and one `binary_sensor` (`problem`) per active rule (disabled by default).
 
 ## Testing
 
