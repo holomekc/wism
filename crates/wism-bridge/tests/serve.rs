@@ -234,15 +234,20 @@ fn start() -> Harness {
     };
     let mqtt = FakeMqtt::default();
     let topics = Topics::new("wism", "homeassistant", "ism7");
-    let task = tokio::spawn(serve(
-        gateway,
-        served(),
-        mqtt.clone(),
-        topics,
-        commands_rx,
-        shutdown_rx,
-        Duration::from_secs(600),
-    ));
+    let publisher = mqtt.clone();
+    let task = tokio::spawn(async move {
+        let (mut commands_rx, mut shutdown_rx) = (commands_rx, shutdown_rx);
+        serve(
+            gateway,
+            served(),
+            &publisher,
+            &topics,
+            &mut commands_rx,
+            &mut shutdown_rx,
+            Duration::from_secs(600),
+        )
+        .await
+    });
     Harness {
         events: events_tx,
         commands,

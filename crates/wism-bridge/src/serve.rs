@@ -86,21 +86,20 @@ pub enum End {
 pub async fn serve<G: Gateway, P: Publisher>(
     mut gateway: G,
     served: Served,
-    mqtt: P,
-    topics: Topics,
-    mut commands: mpsc::Receiver<Incoming>,
-    mut shutdown: watch::Receiver<bool>,
+    mqtt: &P,
+    topics: &Topics,
+    commands: &mut mpsc::Receiver<Incoming>,
+    shutdown: &mut watch::Receiver<bool>,
     poll_interval: Duration,
 ) -> End {
     let mut session = Serving {
+        tracker: ValueTracker::new(served.points.clone()),
         served,
-        mqtt: &mqtt,
-        topics: &topics,
-        tracker: None,
+        mqtt,
+        topics,
     };
-    session.tracker = Some(ValueTracker::new(session.served.points.clone()));
     let end = session
-        .run(&mut gateway, &mut commands, &mut shutdown, poll_interval)
+        .run(&mut gateway, commands, shutdown, poll_interval)
         .await;
     mqtt.publish(topics.bridge_state(), "offline".into(), true)
         .await;
@@ -113,7 +112,7 @@ struct Serving<'a, P> {
     served: Served,
     mqtt: &'a P,
     topics: &'a Topics,
-    tracker: Option<ValueTracker>,
+    tracker: ValueTracker,
 }
 
 impl<P: Publisher> Serving<'_, P> {
@@ -206,19 +205,13 @@ impl<P: Publisher> Serving<'_, P> {
 
     async fn republish(&self) {
         self.announce().await;
-        if let Some(tracker) = &self.tracker {
-            for change in tracker.current() {
-                self.publish_change(change).await;
-            }
+        for change in self.tracker.current() {
+            self.publish_change(change).await;
         }
     }
 
     async fn apply(&mut self, values: &[ResponseEntry]) {
-        let changes = self
-            .tracker
-            .as_mut()
-            .map(|t| t.apply(values))
-            .unwrap_or_default();
+        let changes = self.tracker.apply(values);
         for change in changes {
             self.publish_change(change).await;
         }
