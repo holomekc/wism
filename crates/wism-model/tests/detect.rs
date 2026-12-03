@@ -1,0 +1,235 @@
+//! Detection against the real catalog. The catalog is generated from the official client's
+//! data and is not part of the repository: set `WISM_CATALOG` or put it at
+//! `data/catalog.json`; without it these tests print a note and pass.
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use rust_decimal::Decimal;
+use wism_model::catalog::Catalog;
+use wism_model::detect::template::dtid;
+use wism_model::detect::{
+    BusDevice, Installation, Issue, PreflightValues, PreloadValues, Refresh, SystemConfig,
+    build_topology, finish, identify,
+};
+use wism_model::value::Value;
+
+fn catalog() -> Option<Catalog> {
+    let path = std::env::var_os("WISM_CATALOG").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/catalog.json"),
+        PathBuf::from,
+    );
+    let Ok(json) = std::fs::read_to_string(&path) else {
+        eprintln!("note: no catalog at {}, skipping", path.display());
+        return None;
+    };
+    Some(Catalog::from_json(&json).expect("catalog"))
+}
+
+fn bus(ba: u8, did: u8, sv: u8, sr: u8, cfg: u16) -> BusDevice {
+    BusDevice {
+        bus_address: ba,
+        device_id: did,
+        software_version: sv,
+        software_revision: sr,
+        config: cfg,
+    }
+}
+
+/// The reference installation of the research notes: CGB-2, BM-2 and one mixer module.
+fn reference_devices() -> Vec<BusDevice> {
+    vec![
+        bus(0x08, 0x21, 0x70, 0x01, 0x405A),
+        bus(0x35, 0x20, 0x02, 0x04, 0xC000),
+        bus(0x51, 0x14, 0x02, 0x08, 0x10),
+    ]
+}
+
+const REFERENCE_VALUES: &[(u8, u16, i64)] = &[
+    (0x08, 10033, 1),
+    (0x08, 10075, 3),
+    (0x08, 2751, 0),
+    (0x08, 10804, 0),
+    (0x08, 10805, 0),
+    (0x51, 2593, 8),
+    (0x35, 10185, 330),
+    (0x35, 10165, 0),
+    (0x35, 10163, 258),
+    (0x35, 10162, 0),
+    (0x35, 10920, 0),
+    (0x35, 10812, 0),
+    (0x35, 10130, 1),
+];
+
+fn detect(catalog: &Catalog, devices: Vec<BusDevice>, values: &[(u8, u16, i64)]) -> Installation {
+    let step1 = identify(&SystemConfig {
+        gateway_firmware: 450,
+        bus_devices: devices,
+        modbus_devices: vec![],
+    });
+    let preflight: PreflightValues = values
+        .iter()
+        .map(|&(ba, inf, v)| ((ba, inf), Value::Number(Decimal::from(v))))
+        .collect();
+    let step2 = build_topology(&step1, &preflight, catalog);
+    assert!(step2.issues.is_empty(), "{:?}", step2.issues);
+    // No preload values: conditions on them see "no value", as for a device that does not
+    // answer.
+    finish(step2, &PreloadValues::new(), catalog)
+}
+
+/// Per device ("template/index"): all selected parameters, and those the official GUI shows
+/// (neither `NO_DISPLAY` nor `Client_NO_DISPLAY`).
+fn counts(c: &Catalog, i: &Installation) -> BTreeMap<String, (usize, usize)> {
+    let mut out = BTreeMap::new();
+    for d in &i.devices {
+        let selected: Vec<_> = i.parameters.iter().filter(|p| p.device == d.key).collect();
+        let shown = selected
+            .iter()
+            .filter(|p| {
+                c.parameter(p.ptid)
+                    .is_some_and(|x| x.control != "NO_DISPLAY" && x.control != "Client_NO_DISPLAY")
+            })
+            .count();
+        out.insert(
+            format!("{}/{}", d.template, d.key.index),
+            (selected.len(), shown),
+        );
+    }
+    out
+}
+
+fn print(name: &str, c: &Catalog, i: &Installation) {
+    let refresh = |r: Refresh| i.parameters.iter().filter(|p| p.refresh == r).count();
+    eprintln!(
+        "{name}: {} parameters (push {}, poll {}, none {}), {} writable, {} issues",
+        i.parameters.len(),
+        refresh(Refresh::Push),
+        refresh(Refresh::Poll),
+        refresh(Refresh::None),
+        i.parameters.iter().filter(|p| p.writable).count(),
+        i.issues.len()
+    );
+    for (device, (all, shown)) in counts(c, i) {
+        eprintln!("  {device}: {all} selected, {shown} shown");
+    }
+}
+
+#[test]
+fn reference_installation() {
+    let Some(c) = catalog() else { return };
+    let i = detect(&c, reference_devices(), REFERENCE_VALUES);
+    print("reference", &c, &i);
+
+    let devices: Vec<(&str, u8)> = i
+        .devices
+        .iter()
+        .map(|d| (d.template.as_str(), d.key.index))
+        .collect();
+    assert_eq!(
+        devices,
+        vec![
+            ("CGB-2", 1),
+            ("BM-2", 0),
+            ("MM", 1),
+            ("ISM", 0),
+            ("MK_BM-2", 1),
+            ("WWSystem_BM-2", 0),
+        ]
+    );
+    assert!(i.bm0_master);
+    let mk = i
+        .devices
+        .iter()
+        .find(|d| d.key.dtid == dtid::MK_BM_2)
+        .expect("MK_BM-2");
+    assert_eq!((mk.read_bus_address, mk.write_bus_address), (0x85, 0x85));
+
+    // Exactly one of the four MI03 variants survives.
+    let mi03: Vec<u32> = i
+        .parameters
+        .iter()
+        .map(|p| p.ptid)
+        .filter(|p| [40007, 40038, 40060, 40089].contains(p))
+        .collect();
+    assert_eq!(mi03, vec![40007]);
+
+    // The research simulation counted the parameters the GUI shows: 158 in total. The server
+    // also registers hidden ones (preload values, busconfig values, client-hidden variants).
+    let shown: BTreeMap<String, usize> = counts(&c, &i)
+        .into_iter()
+        .map(|(d, (_, shown))| (d, shown))
+        .collect();
+    let expected: BTreeMap<String, usize> = [
+        ("ISM/0", 14),
+        ("BM-2/0", 25),
+        ("CGB-2/1", 77),
+        ("MM/1", 13),
+        ("MK_BM-2/1", 25),
+        ("WWSystem_BM-2/0", 4),
+    ]
+    .into_iter()
+    .map(|(d, n)| (d.to_owned(), n))
+    .collect();
+    assert_eq!(shown, expected);
+    let n = i.parameters.len();
+    assert!((158..=200).contains(&n), "{n} parameters");
+
+    // Only the dependents of time programs and similar dialogs are missing.
+    assert!(
+        i.issues
+            .iter()
+            .all(|x| matches!(x, Issue::UnportedDependents { .. })),
+        "{:?}",
+        i.issues
+    );
+    let mi03 = i.parameters.iter().find(|p| p.ptid == 40007).expect("MI03");
+    assert!(mi03.writable && mi03.expert_only);
+    assert_eq!(mi03.refresh, Refresh::Poll);
+    assert_eq!(
+        (mi03.read_bus_address, mi03.telegrams.as_slice()),
+        (0x51, &[273][..])
+    );
+}
+
+#[test]
+fn two_mixer_modules() {
+    let Some(c) = catalog() else { return };
+    let mut devices = reference_devices();
+    devices.push(bus(0x52, 0x14, 0x02, 0x08, 0x10));
+    let mut values = REFERENCE_VALUES.to_vec();
+    values.push((0x52, 2593, 8));
+    let i = detect(&c, devices, &values);
+    print("two mixer modules", &c, &i);
+
+    // The research notes estimated 25 shown parameters per mixed circuit and 21 per mixer
+    // module. The conditions give the second circuit fewer: eight parameters of the BM0
+    // master mode exist for circuit 1 only (`!This.IsDeviceIndex1()` in their remove
+    // conditions), four views exist for circuit 2 only. Both mixer modules match the
+    // reference installation.
+    let counts = counts(&c, &i);
+    assert_eq!(counts["MK_BM-2/1"], (31, 25));
+    assert_eq!(counts["MK_BM-2/2"], (27, 21));
+    assert_eq!(counts["MM/1"], (14, 13));
+    assert_eq!(counts["MM/2"], (14, 13));
+    let mi03: Vec<(u32, u8)> = i
+        .parameters
+        .iter()
+        .filter(|p| [40007, 40038, 40060, 40089].contains(&p.ptid))
+        .map(|p| (p.ptid, p.device.index))
+        .collect();
+    assert_eq!(mi03, vec![(40007, 1), (40007, 2)]);
+    let mk2 = i
+        .devices
+        .iter()
+        .find(|d| d.key.dtid == dtid::MK_BM_2 && d.key.index == 2)
+        .expect("MK_BM-2/2");
+    assert_eq!((mk2.read_bus_address, mk2.write_bus_address), (0x86, 0x86));
+    // Parameters of the second circuit are addressed to it.
+    assert!(
+        i.parameters
+            .iter()
+            .filter(|p| p.device == mk2.key)
+            .all(|p| p.read_bus_address == 0x86 && p.instance_id % 100_000 == 2)
+    );
+}
