@@ -158,24 +158,26 @@ impl LoggedOn {
     /// serial number of the logon answer, else the LAN MAC address of the ISM configuration
     /// (read only then). `None` if the gateway reports neither.
     pub async fn hardware_id(&self) -> Result<Option<String>, ConnectError> {
-        let normalize = |id: &str| -> Option<String> {
-            let id: String = id
-                .chars()
-                .filter(char::is_ascii_alphanumeric)
-                .map(|c| c.to_ascii_uppercase())
-                .collect();
-            (!id.is_empty()).then_some(id)
-        };
-        if let Some(serial) = self.logon.serial_number.as_deref().and_then(normalize) {
-            return Ok(Some(serial));
+        match self.serial_number() {
+            Some(serial) => Ok(Some(serial)),
+            None => self.mac_address().await,
         }
+    }
+
+    /// The serial number of the logon answer, normalized.
+    pub fn serial_number(&self) -> Option<String> {
+        self.logon.serial_number.as_deref().and_then(normalize_id)
+    }
+
+    /// The LAN MAC address of the ISM configuration (one request), normalized.
+    pub async fn mac_address(&self) -> Result<Option<String>, ConnectError> {
         let config = self
             .gateway
             .session
             .ism_config()
             .await
             .map_err(|e| ConnectError::Failed(format!("reading the ISM configuration: {e}")))?;
-        Ok(config.mac_address_lan.as_deref().and_then(normalize))
+        Ok(config.mac_address_lan.as_deref().and_then(normalize_id))
     }
 
     /// Detects the devices (three read phases, as the official client). The session stays
@@ -380,4 +382,14 @@ impl Gateway for SessionGateway {
             warn!(error = %e, "closing the gateway session failed");
         }
     }
+}
+
+/// Alphanumerics in upper case; `None` if nothing is left.
+fn normalize_id(id: &str) -> Option<String> {
+    let id: String = id
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    (!id.is_empty()).then_some(id)
 }

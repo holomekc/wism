@@ -84,7 +84,10 @@ impl HostGuard {
     }
 
     fn memory(&self, host: &str, port: u16) -> Arc<AsyncMutex<Memory>> {
-        let key = format!("{}:{port}", host.trim().to_ascii_lowercase());
+        let key = format!(
+            "{}:{port}",
+            host.trim().trim_end_matches('.').to_ascii_lowercase()
+        );
         let mut hosts = self.hosts.lock().unwrap_or_else(PoisonError::into_inner);
         hosts
             .entry(key)
