@@ -6,8 +6,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+publish.workspace = true
 
 [dependencies]
 rust_decimal.workspace = true
 thiserror.workspace = true
-wism-model = { path = "../wism-model" }
+wism-model.workspace = true
