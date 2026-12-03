@@ -1,0 +1,112 @@
+//! TLS transport to the gateway.
+//!
+//! ISM7 and WOLF Link gateways only offer TLS 1.2 with static RSA key exchange
+//! (`TLS_RSA_WITH_AES_256_CBC_SHA256`) and require a client certificate. rustls does not
+//! implement static RSA, hence OpenSSL.
+
+use std::pin::Pin;
+use std::time::Duration;
+
+use openssl::pkcs12::Pkcs12;
+use openssl::ssl::{SslConnector, SslMethod, SslVerifyMode, SslVersion};
+use openssl::x509::X509;
+use tokio::net::TcpStream;
+use tokio_openssl::SslStream;
+
+/// Client certificate presented to the gateway.
+#[derive(Clone)]
+pub struct ClientIdentity {
+    pub pkcs12_der: Vec<u8>,
+    pub password: String,
+}
+
+impl std::fmt::Debug for ClientIdentity {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ClientIdentity").finish_non_exhaustive()
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct TlsConfig {
+    pub identity: ClientIdentity,
+    /// Name the gateway certificate is issued for (`ism7.server`), also sent as SNI.
+    pub server_name: String,
+    /// Root CA the gateway certificate must chain to; `None` disables verification.
+    pub trusted_root_pem: Option<Vec<u8>>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum TlsError {
+    #[error("connect failed: {0}")]
+    Connect(#[from] std::io::Error),
+    #[error("connect timed out")]
+    ConnectTimeout,
+    #[error("TLS setup failed: {0}")]
+    Setup(#[from] openssl::error::ErrorStack),
+    #[error("TLS handshake failed: {0}")]
+    Handshake(#[from] openssl::ssl::Error),
+    #[error("client certificate has no {0}")]
+    Identity(&'static str),
+}
+
+/// Timeout for TCP connect and TLS handshake each, as in the official client.
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+
+pub async fn connect(
+    host: &str,
+    port: u16,
+    config: &TlsConfig,
+) -> Result<SslStream<TcpStream>, TlsError> {
+    let connector = connector(config)?;
+    let tcp = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect((host, port)))
+        .await
+        .map_err(|_| TlsError::ConnectTimeout)??;
+    tcp.set_nodelay(true)?;
+    let mut ssl = connector.configure()?;
+    ssl.set_use_server_name_indication(true);
+    ssl.set_verify_hostname(config.trusted_root_pem.is_some());
+    let ssl = ssl.into_ssl(&config.server_name)?;
+    let mut stream = SslStream::new(ssl, tcp)?;
+    tokio::time::timeout(CONNECT_TIMEOUT, Pin::new(&mut stream).connect())
+        .await
+        .map_err(|_| TlsError::ConnectTimeout)??;
+    Ok(stream)
+}
+
+fn connector(config: &TlsConfig) -> Result<SslConnector, TlsError> {
+    let mut b = SslConnector::builder(SslMethod::tls_client())?;
+    b.set_min_proto_version(Some(SslVersion::TLS1_2))?;
+    b.set_max_proto_version(Some(SslVersion::TLS1_2))?;
+    // Static RSA is below OpenSSL's default security level.
+    b.set_cipher_list("AES256-SHA256:@SECLEVEL=0")?;
+
+    let identity =
+        Pkcs12::from_der(&config.identity.pkcs12_der)?.parse2(&config.identity.password)?;
+    b.set_private_key(
+        identity
+            .pkey
+            .as_deref()
+            .ok_or(TlsError::Identity("private key"))?,
+    )?;
+    b.set_certificate(
+        identity
+            .cert
+            .as_deref()
+            .ok_or(TlsError::Identity("certificate"))?,
+    )?;
+    for extra in identity.ca.into_iter().flatten() {
+        b.add_extra_chain_cert(extra)?;
+    }
+
+    match &config.trusted_root_pem {
+        Some(pem) => {
+            let store = b.cert_store_mut();
+            for root in X509::stack_from_pem(pem)? {
+                store.add_cert(root)?;
+            }
+            b.set_verify(SslVerifyMode::PEER);
+        }
+        None => b.set_verify(SslVerifyMode::NONE),
+    }
+    Ok(b.build())
+}
