@@ -27,7 +27,9 @@ fn ins(entries: &[RequestEntry]) -> Vec<(u8, Vec<u16>, Option<u16>)> {
 }
 
 #[test]
-fn one_entry_per_value_with_all_its_telegrams() {
+fn one_entry_per_telegram_as_the_official_client_sends_them() {
+    // Several info numbers in one `ird` would be the eBus five-info-number service, which
+    // the official client does not use over LAN.
     let e = read_entries(
         &[
             item(0x08, &[553, 552], None),
@@ -38,10 +40,20 @@ fn one_entry_per_value_with_all_its_telegrams() {
     assert_eq!(
         ins(&e),
         vec![
-            (0x08, vec![553, 552], None),
+            (0x08, vec![552], None),
+            (0x08, vec![553], None),
             (0x35, vec![10185], Some(5023))
         ]
     );
+    let seqs: Vec<&str> = e
+        .iter()
+        .map(|e| match e {
+            RequestEntry::Read { seq, .. } => seq.as_str(),
+            RequestEntry::Write { .. } => panic!("write"),
+        })
+        .collect();
+    // the parts of one value share a sequence that lists them, sorted
+    assert_eq!(seqs, ["C;0;552;553", "C;0;552;553", "A;1"]);
     assert!(matches!(
         &e[0],
         RequestEntry::Read {
@@ -65,7 +77,11 @@ fn reads_every_telegram_only_once() {
     );
     assert_eq!(
         ins(&e),
-        vec![(0x51, vec![273], None), (0x08, vec![553, 552], None)]
+        vec![
+            (0x51, vec![273], None),
+            (0x08, vec![552], None),
+            (0x08, vec![553], None)
+        ]
     );
 }
 
