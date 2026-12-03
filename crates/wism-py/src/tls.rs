@@ -10,7 +10,7 @@ use wism_gateway::tls::{self, ClientIdentity, TlsConfig};
 use crate::errors::TlsError;
 
 /// Name the gateway certificates are issued for, also sent as SNI.
-const SERVER_NAME: &str = "ism7.server";
+pub(crate) const SERVER_NAME: &str = "ism7.server";
 
 /// How long closing waits for the gateway, as `SessionConfig::close_timeout`.
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(5);

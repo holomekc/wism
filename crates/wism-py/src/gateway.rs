@@ -1,0 +1,967 @@
+//! `Gateway`: one gateway session, owned by Rust and driven from asyncio.
+//!
+//! Cancellation rule (see `docs/ha-integration.md`): gateway work always runs in a tokio task
+//! that owns the session; Python only awaits answers from it. A cancelled await stops the
+//! waiting, never the session, because dropping a session mid-request can lock a gateway.
+//! Closing is explicit (`close`) and bounded; a `Gateway` that is dropped closes its session
+//! as well. The per-host lease is held by that task and released only after the session is
+//! closed.
+
+use std::collections::HashMap;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
+
+use pyo3::exceptions::{PyStopAsyncIteration, PyValueError};
+use pyo3::prelude::*;
+use pyo3_async_runtimes::tokio::{future_into_py, get_runtime};
+use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::sync::{Notify, mpsc, oneshot, watch};
+use wism_bridge::connect::{LoggedOn, PlanOptions, SessionGateway, log_on, plan_detected};
+use wism_bridge::guard::{HostGuard, HostLease};
+use wism_bridge::serve::{Command, Gateway as _, Input, Served, SessionEvent, Sink, WriteError};
+use wism_bridge::supervise::{ConnectError, Connector, supervise};
+use wism_bridge::values;
+use wism_gateway::backoff::Outcome;
+use wism_gateway::tls::{self, ClientIdentity, TlsConfig};
+use wism_model::catalog::Catalog as CatalogData;
+use wism_proto::logon::{LogonResponse, LogonState};
+
+use crate::catalog::Catalog;
+use crate::errors::Error;
+use crate::installation::{Change, Installation, PyState};
+use crate::testing;
+use crate::tls::SERVER_NAME;
+
+/// How long `close` waits by default for the session to end cleanly.
+const CLOSE_TIMEOUT: f64 = 10.0;
+
+/// A connected gateway session.
+#[pyclass(frozen, module = "wism")]
+pub struct Gateway {
+    handle: Handle,
+    info: GatewayInfo,
+}
+
+/// What the gateway reports about itself.
+#[pyclass(frozen, module = "wism")]
+#[derive(Clone)]
+pub struct GatewayInfo {
+    /// Stable per gateway, never the address: a hash of its serial number.
+    #[pyo3(get)]
+    identity: String,
+    /// Gateway type, e.g. `ISM7` or `Link`.
+    #[pyo3(get, name = "type")]
+    gateway_type: String,
+    #[pyo3(get)]
+    firmware: Option<String>,
+}
+
+#[pymethods]
+impl GatewayInfo {
+    fn __repr__(&self) -> String {
+        format!(
+            "GatewayInfo(type={:?}, firmware={:?})",
+            self.gateway_type, self.firmware
+        )
+    }
+}
+
+#[pymethods]
+impl Gateway {
+    /// Connects (TCP, TLS with the built-in client certificate unless `cert` is given), logs
+    /// on and reads the system configuration, all within `timeout` seconds. Waits for an
+    /// earlier connection to the same gateway in this process to close first.
+    #[staticmethod]
+    #[pyo3(signature = (host, password, *, port = 9092, timeout = 30.0, cert = None, cert_password = None))]
+    fn connect<'py>(
+        py: Python<'py>,
+        host: String,
+        password: String,
+        port: u16,
+        timeout: f64,
+        cert: Option<Vec<u8>>,
+        cert_password: Option<String>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let timeout = seconds(timeout, "timeout")?;
+        let (dialer, guard) = match testing::route(&host, port) {
+            Some(route) => (Dialer::Fake(route.fake), Guard::Own(route.guard)),
+            None => (
+                Dialer::Tls {
+                    host: host.clone(),
+                    port,
+                    tls: tls_config(cert, cert_password)?,
+                },
+                Guard::Global,
+            ),
+        };
+        let target = Target {
+            host,
+            port,
+            password,
+            dialer,
+            guard,
+        };
+        let (reply, answer) = oneshot::channel();
+        let leased = Arc::new(AtomicBool::new(false));
+        get_runtime().spawn(connect_and_serve(target, reply, leased.clone()));
+        future_into_py(py, async move {
+            match tokio::time::timeout(timeout, answer).await {
+                Ok(Ok(Ok((handle, info)))) => Ok(Gateway { handle, info }),
+                Ok(Ok(Err(e))) => Err(e.into()),
+                Ok(Err(_)) => Err(Error::Gateway("connecting failed unexpectedly".into()).into()),
+                // The attempt goes on in its task and closes its session when it finds no
+                // one waiting.
+                Err(_) if !leased.load(Ordering::Acquire) => Err(Error::LogonRefused {
+                    reason: "busy".into(),
+                    message: "another connection to this gateway is open in this process".into(),
+                    retry_after: None,
+                }
+                .into()),
+                Err(_) => Err(Error::Unreachable {
+                    message: format!("timed out after {} s", timeout.as_secs_f64()),
+                    retry_after: None,
+                }
+                .into()),
+            }
+        })
+    }
+
+    #[getter]
+    fn info(&self) -> GatewayInfo {
+        self.info.clone()
+    }
+
+    /// True while a session serves values (after the first read); false while connecting,
+    /// reconnecting and after close.
+    #[getter]
+    fn online(&self) -> bool {
+        self.handle.shared.feed().online
+    }
+
+    /// Detects the devices on the open session, with names in `language`; installer
+    /// parameters only if `expert`.
+    #[pyo3(signature = (catalog, *, language, expert))]
+    fn detect<'py>(
+        &self,
+        py: Python<'py>,
+        catalog: PyRef<'py, Catalog>,
+        language: String,
+        expert: bool,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let catalog = catalog.inner.clone();
+        let requests = self.handle.requests.clone();
+        let id = self.handle.shared.id;
+        future_into_py(py, async move {
+            let (reply, answer) = oneshot::channel();
+            let request = Request::Detect {
+                catalog,
+                language,
+                expert,
+                reply,
+            };
+            requests.send(request).await.map_err(|_| closed())?;
+            let served = answer.await.map_err(|_| closed())??;
+            Ok(Installation::new(served, id))
+        })
+    }
+
+    /// Starts serving the installation `detect` returned: first read, push subscriptions,
+    /// polling every `poll_interval` seconds, reconnects. Returns once serving has begun;
+    /// the values arrive through `changes()`.
+    #[pyo3(signature = (installation, *, poll_interval))]
+    fn start<'py>(
+        &self,
+        py: Python<'py>,
+        installation: PyRef<'py, Installation>,
+        poll_interval: f64,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        if installation.gateway != self.handle.shared.id {
+            return Err(PyValueError::new_err(
+                "the installation was detected by another gateway session",
+            ));
+        }
+        let poll_interval = seconds(poll_interval, "poll_interval")?;
+        let served = installation.served.clone();
+        let requests = self.handle.requests.clone();
+        future_into_py(py, async move {
+            let (reply, answer) = oneshot::channel();
+            let request = Request::Start {
+                served,
+                poll_interval,
+                reply,
+            };
+            requests.send(request).await.map_err(|_| closed())?;
+            answer.await.map_err(|_| closed())??;
+            Ok(())
+        })
+    }
+
+    /// Batches of changes: the first read as the first batch, then pushes and polls, and a
+    /// (possibly empty) batch whenever `online` flips. Ends after `close()`; raises
+    /// `LogonRefused` when supervision gives up (the password changed). Consumed once.
+    fn changes(&self) -> PyResult<ChangeStream> {
+        if self
+            .handle
+            .shared
+            .changes_taken
+            .swap(true, Ordering::AcqRel)
+        {
+            return Err(Error::Usage("changes() can be consumed only once".into()).into());
+        }
+        Ok(ChangeStream {
+            shared: self.handle.shared.clone(),
+        })
+    }
+
+    /// Validates, writes and returns the state read back. `payload` is a number, an option
+    /// key or text, or `on`/`off`. A write whose await is cancelled may still be carried out.
+    #[pyo3(signature = (*, device, key, payload))]
+    fn write<'py>(
+        &self,
+        py: Python<'py>,
+        device: String,
+        key: String,
+        payload: String,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let inputs = self.handle.shared.inputs().clone();
+        future_into_py(py, async move {
+            let inputs =
+                inputs.ok_or_else(|| Error::Gateway("the gateway is not serving".into()))?;
+            let (command, reply) = Command::with_reply(device, key, payload);
+            inputs
+                .send(Input::Command(command))
+                .await
+                .map_err(|_| closed())?;
+            match reply.await {
+                Ok(Ok(state)) => Ok(PyState(state)),
+                Ok(Err(e @ (WriteError::Invalid(_) | WriteError::NotWritable))) => {
+                    Err(Error::Command(e.to_string()).into())
+                }
+                Ok(Err(e)) => Err(Error::Gateway(e.to_string()).into()),
+                Err(_) => Err(Error::Gateway("the session ended before the write".into()).into()),
+            }
+        })
+    }
+
+    /// Removes the subscriptions and closes the session cleanly; waits at most `timeout`
+    /// seconds for it (the close goes on in the background after that). Idempotent.
+    #[pyo3(signature = (*, timeout = CLOSE_TIMEOUT))]
+    fn close<'py>(&self, py: Python<'py>, timeout: f64) -> PyResult<Bound<'py, PyAny>> {
+        let timeout = seconds(timeout, "timeout")?;
+        let shared = self.handle.shared.clone();
+        shared.close();
+        let mut done = shared.done.subscribe();
+        future_into_py(py, async move {
+            // Timing out is fine: the task finishes the close on its own.
+            let _ = tokio::time::timeout(timeout, done.wait_for(|done| *done)).await;
+            Ok(())
+        })
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "Gateway(type={:?}, online={})",
+            self.info.gateway_type,
+            self.online()
+        )
+    }
+}
+
+/// The async iterator returned by `Gateway.changes()`.
+#[pyclass(frozen, module = "wism")]
+pub struct ChangeStream {
+    shared: Arc<Shared>,
+}
+
+#[pymethods]
+impl ChangeStream {
+    fn __aiter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {
+        slf
+    }
+
+    fn __anext__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let shared = self.shared.clone();
+        future_into_py(py, async move {
+            match shared.next_batch().await {
+                Next::Batch(changes) => Ok(changes.into_iter().map(Change).collect::<Vec<_>>()),
+                Next::Failed(e) => Err(e.into()),
+                Next::End => Err(PyStopAsyncIteration::new_err(())),
+            }
+        })
+    }
+}
+
+fn closed() -> Error {
+    Error::Gateway("the gateway session is closed".into())
+}
+
+fn seconds(value: f64, name: &str) -> PyResult<Duration> {
+    Duration::try_from_secs_f64(value)
+        .map_err(|_| PyValueError::new_err(format!("{name} must be a non-negative number")))
+}
+
+fn tls_config(cert: Option<Vec<u8>>, cert_password: Option<String>) -> PyResult<TlsConfig> {
+    let identity = match cert {
+        Some(pkcs12_der) => ClientIdentity {
+            pkcs12_der,
+            password: cert_password.unwrap_or_default(),
+        },
+        None if cert_password.is_some() => {
+            return Err(PyValueError::new_err(
+                "cert_password needs cert: the built-in certificate has its own",
+            ));
+        }
+        None => ClientIdentity {
+            pkcs12_der: wism_data::CLIENT_CERT.to_vec(),
+            password: wism_data::CLIENT_CERT_PASSWORD.to_owned(),
+        },
+    };
+    Ok(TlsConfig {
+        identity,
+        server_name: SERVER_NAME.to_owned(),
+        trusted_root_pem: None,
+    })
+}
+
+/// A stable id for the gateway that does not reveal its serial number (often its MAC
+/// address): the first 96 bits of SHA-256 over the normalized serial, hex.
+fn identity(logon: &LogonResponse) -> Result<String, Error> {
+    let serial: String = logon
+        .serial_number
+        .as_deref()
+        .unwrap_or_default()
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    if serial.is_empty() {
+        return Err(Error::Gateway(
+            "the gateway reports no serial number, so it cannot be told apart from others".into(),
+        ));
+    }
+    let digest = openssl::sha::sha256(format!("wism-gateway:{serial}").as_bytes());
+    Ok(digest[..12].iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn gateway_info(logged_on: &LoggedOn) -> Result<GatewayInfo, Error> {
+    let system = logged_on.system.gateway.as_ref();
+    Ok(GatewayInfo {
+        identity: identity(&logged_on.logon)?,
+        gateway_type: logged_on
+            .logon
+            .gateway_type
+            .clone()
+            .or_else(|| system.and_then(|g| g.gateway_type.clone()))
+            .unwrap_or_else(|| "unknown".into()),
+        firmware: logged_on
+            .logon
+            .software_version
+            .clone()
+            .or_else(|| system.and_then(|g| g.software_version.clone())),
+    })
+}
+
+fn reason(state: &LogonState) -> String {
+    match state {
+        LogonState::Ok => "ok",
+        LogonState::Pending => "pending",
+        LogonState::Busy => "busy",
+        LogonState::InvalidCredentials => "invalid_credentials",
+        LogonState::Error => "error",
+        LogonState::Other(other) => other,
+    }
+    .to_owned()
+}
+
+fn connect_error(e: ConnectError, retry_after: Option<Duration>) -> Error {
+    match e {
+        ConnectError::Unreachable(message) => Error::Unreachable {
+            message,
+            retry_after,
+        },
+        ConnectError::LogonRefused(state) => {
+            let reason = reason(&state);
+            Error::LogonRefused {
+                message: format!("the gateway refused the logon: {reason}"),
+                reason,
+                retry_after,
+            }
+        }
+        ConnectError::Failed(message) => Error::Gateway(message),
+    }
+}
+
+// Reaching the gateway.
+
+trait Stream: AsyncRead + AsyncWrite + Send {}
+impl<T: AsyncRead + AsyncWrite + Send> Stream for T {}
+
+/// TLS to a real gateway, or an in-memory connection to a `wism.testing.FakeGateway`.
+#[derive(Clone)]
+enum Dialer {
+    Tls {
+        host: String,
+        port: u16,
+        tls: TlsConfig,
+    },
+    Fake(wism_bridge::testing::FakeGateway),
+}
+
+enum DialError {
+    Unreachable(String),
+    Tls(String),
+}
+
+impl DialError {
+    fn into_error(self, retry_after: Option<Duration>) -> Error {
+        match self {
+            Self::Unreachable(message) => Error::Unreachable {
+                message,
+                retry_after,
+            },
+            Self::Tls(message) => Error::Tls {
+                message,
+                retry_after,
+            },
+        }
+    }
+}
+
+impl Dialer {
+    async fn dial(&self) -> Result<Pin<Box<dyn Stream>>, DialError> {
+        match self {
+            Self::Tls { host, port, tls } => match tls::connect(host, *port, tls).await {
+                Ok(stream) => Ok(Box::pin(stream)),
+                Err(e @ (tls::TlsError::Connect(_) | tls::TlsError::ConnectTimeout)) => {
+                    Err(DialError::Unreachable(e.to_string()))
+                }
+                Err(e) => Err(DialError::Tls(e.to_string())),
+            },
+            Self::Fake(fake) => match fake.connect() {
+                Ok(stream) => Ok(Box::pin(stream)),
+                Err(e) => Err(DialError::Unreachable(e.to_string())),
+            },
+        }
+    }
+}
+
+/// The process-wide guard, or the own guard of a fake gateway (with its short delays).
+#[derive(Clone)]
+enum Guard {
+    Global,
+    Own(Arc<HostGuard>),
+}
+
+impl Guard {
+    fn get(&self) -> &HostGuard {
+        match self {
+            Self::Global => HostGuard::global(),
+            Self::Own(guard) => guard,
+        }
+    }
+}
+
+#[derive(Clone)]
+struct Target {
+    host: String,
+    port: u16,
+    password: String,
+    dialer: Dialer,
+    guard: Guard,
+}
+
+/// Resolves once `stop` turns true (or its sender is gone).
+async fn stopped(stop: &mut watch::Receiver<bool>) {
+    let _ = stop.wait_for(|stop| *stop).await;
+}
+
+/// Takes the lease, dials and logs on. A failed attempt counts for the reconnect delay;
+/// a successful one clears it.
+async fn attempt(
+    target: &Target,
+    stop: &watch::Receiver<bool>,
+    leased: &AtomicBool,
+) -> Result<(LoggedOn, HostLease), Error> {
+    let abandoned = || Error::Gateway("connecting was abandoned".into());
+    let mut lease = {
+        let mut stop = stop.clone();
+        tokio::select! {
+            lease = target.guard.get().lease(&target.host, target.port) => lease,
+            () = stopped(&mut stop) => return Err(abandoned()),
+        }
+    };
+    leased.store(true, Ordering::Release);
+    let stream = match target.dialer.dial().await {
+        Ok(stream) => stream,
+        Err(e) => {
+            let delay = lease.record(Outcome::ConnectFailed);
+            return Err(e.into_error(Some(delay)));
+        }
+    };
+    match log_on(stream, &target.password, stop).await {
+        Ok(logged_on) => {
+            lease.succeeded();
+            Ok((logged_on, lease))
+        }
+        Err(_) if *stop.borrow() => Err(abandoned()),
+        Err(e) => {
+            let delay = lease.record(e.outcome());
+            Err(connect_error(e, Some(delay)))
+        }
+    }
+}
+
+/// The task behind one `Gateway`: connects, hands a handle to the caller, then serves until
+/// closed. If the caller gave up (timeout, cancellation), the session is closed cleanly.
+async fn connect_and_serve(
+    target: Target,
+    mut reply: oneshot::Sender<Result<(Handle, GatewayInfo), Error>>,
+    leased: Arc<AtomicBool>,
+) {
+    let (stop, stop_rx) = watch::channel(false);
+    let result = {
+        let attempt = attempt(&target, &stop_rx, &leased);
+        tokio::pin!(attempt);
+        tokio::select! {
+            result = &mut attempt => result,
+            () = reply.closed() => {
+                // Nobody waits any more: stop between requests, then close cleanly.
+                stop.send_replace(true);
+                attempt.await
+            }
+        }
+    };
+    let (logged_on, lease) = match result {
+        Ok(connected) => connected,
+        Err(e) => {
+            let _ = reply.send(Err(e));
+            return;
+        }
+    };
+    let info = match gateway_info(&logged_on) {
+        Ok(info) => info,
+        Err(e) => {
+            logged_on.gateway.close().await;
+            drop(lease);
+            let _ = reply.send(Err(e));
+            return;
+        }
+    };
+    let shared = Arc::new(Shared::new(stop));
+    let (requests, requests_rx) = mpsc::channel(8);
+    let handle = Handle {
+        requests,
+        shared: shared.clone(),
+    };
+    let identity = info.identity.clone();
+    // If the caller is gone, the handle is dropped here, which stops the session below.
+    let _ = reply.send(Ok((handle, info)));
+    let session = Session {
+        logged_on,
+        lease,
+        requests: requests_rx,
+        shared,
+        target,
+        identity,
+    };
+    session.run().await;
+}
+
+// The session task.
+
+/// What Python holds: the way to the session task. Dropping it closes the session.
+struct Handle {
+    requests: mpsc::Sender<Request>,
+    shared: Arc<Shared>,
+}
+
+impl Drop for Handle {
+    fn drop(&mut self) {
+        self.shared.stop.send_replace(true);
+    }
+}
+
+enum Request {
+    Detect {
+        catalog: Arc<CatalogData>,
+        language: String,
+        expert: bool,
+        reply: oneshot::Sender<Result<Arc<Served>, Error>>,
+    },
+    Start {
+        served: Arc<Served>,
+        poll_interval: Duration,
+        reply: oneshot::Sender<Result<(), Error>>,
+    },
+}
+
+impl Request {
+    fn refuse(self, error: Error) {
+        // The asker may be gone; nothing to do then.
+        let _ = match self {
+            Self::Detect { reply, .. } => reply.send(Err(error)).is_ok(),
+            Self::Start { reply, .. } => reply.send(Err(error)).is_ok(),
+        };
+    }
+}
+
+struct Detected {
+    served: Arc<Served>,
+    catalog: Arc<CatalogData>,
+    language: String,
+    expert: bool,
+}
+
+struct Session {
+    logged_on: LoggedOn,
+    lease: HostLease,
+    requests: mpsc::Receiver<Request>,
+    shared: Arc<Shared>,
+    target: Target,
+    identity: String,
+}
+
+impl Session {
+    async fn run(self) {
+        let Self {
+            mut logged_on,
+            lease,
+            mut requests,
+            shared,
+            target,
+            identity,
+        } = self;
+        let prefix = format!("wism_{identity}");
+        let mut stop = shared.stop.subscribe();
+        let mut detected: Option<Detected> = None;
+        let start = loop {
+            let request = tokio::select! {
+                biased;
+                () = stopped(&mut stop) => break None,
+                request = requests.recv() => match request {
+                    Some(request) => request,
+                    None => break None,
+                },
+            };
+            match request {
+                Request::Detect {
+                    catalog,
+                    language,
+                    expert,
+                    reply,
+                } => match logged_on.detect(&catalog, &stop).await {
+                    Ok(found) => {
+                        let options = PlanOptions {
+                            language: &language,
+                            unique_id_prefix: &prefix,
+                            expert,
+                        };
+                        let served =
+                            Arc::new(plan_detected(&catalog, &logged_on.logon, &found, &options));
+                        detected = Some(Detected {
+                            served: served.clone(),
+                            catalog,
+                            language,
+                            expert,
+                        });
+                        let _ = reply.send(Ok(served));
+                    }
+                    Err(e) => {
+                        // The session is unusable (or stopping): close it.
+                        let _ = reply.send(Err(Error::Gateway(e.to_string())));
+                        break None;
+                    }
+                },
+                Request::Start {
+                    served,
+                    poll_interval,
+                    reply,
+                } => match detected.take() {
+                    Some(d) if Arc::ptr_eq(&d.served, &served) => {
+                        break Some((d, poll_interval, reply));
+                    }
+                    other => {
+                        detected = other;
+                        let _ = reply.send(Err(Error::Value(
+                            "start needs the installation of the latest detect".into(),
+                        )));
+                    }
+                },
+            }
+        };
+        let Some((detected, poll_interval, reply)) = start else {
+            logged_on.gateway.close().await;
+            drop(lease);
+            shared.finish();
+            return;
+        };
+
+        let (inputs, mut inputs_rx) = mpsc::channel(16);
+        *shared.inputs() = Some(inputs);
+        let _ = reply.send(Ok(()));
+        let connector = Reconnect {
+            first: Some((logged_on.gateway, (*detected.served).clone())),
+            target,
+            identity,
+            prefix,
+            detected,
+            shared: shared.clone(),
+        };
+        let sink = FeedSink(shared.clone());
+        {
+            let supervising = supervise(
+                connector,
+                &sink,
+                &mut inputs_rx,
+                &mut stop,
+                poll_interval,
+                lease,
+            );
+            tokio::pin!(supervising);
+            let mut open = true;
+            loop {
+                tokio::select! {
+                    () = &mut supervising => break,
+                    request = requests.recv(), if open => match request {
+                        Some(request) => request.refuse(Error::Usage(
+                            "the gateway is serving already".into(),
+                        )),
+                        None => open = false,
+                    },
+                }
+            }
+        }
+        shared.inputs().take();
+        shared.finish();
+    }
+}
+
+/// Hands the session opened by `Gateway.connect` to supervision, then reconnects on its own
+/// (same password, catalog, language and expert switch). Gives up when the gateway refuses
+/// the password or a different gateway answers: retrying cannot help.
+struct Reconnect {
+    first: Option<(SessionGateway, Served)>,
+    target: Target,
+    identity: String,
+    prefix: String,
+    detected: Detected,
+    shared: Arc<Shared>,
+}
+
+impl Connector for Reconnect {
+    type Gateway = SessionGateway;
+
+    async fn connect(
+        &mut self,
+        shutdown: watch::Receiver<bool>,
+    ) -> Result<(SessionGateway, Served), ConnectError> {
+        if let Some(first) = self.first.take() {
+            return Ok(first);
+        }
+        let stream = self.target.dialer.dial().await.map_err(|e| match e {
+            DialError::Unreachable(m) | DialError::Tls(m) => ConnectError::Unreachable(m),
+        })?;
+        let mut logged_on = match log_on(stream, &self.target.password, &shutdown).await {
+            Ok(logged_on) => logged_on,
+            Err(ConnectError::LogonRefused(LogonState::InvalidCredentials)) => {
+                let state = LogonState::InvalidCredentials;
+                self.shared.give_up(connect_error(
+                    ConnectError::LogonRefused(state.clone()),
+                    None,
+                ));
+                return Err(ConnectError::LogonRefused(state));
+            }
+            Err(e) => return Err(e),
+        };
+        if identity(&logged_on.logon).ok().as_deref() != Some(self.identity.as_str()) {
+            logged_on.gateway.close().await;
+            let message = "a different gateway answers at this address".to_owned();
+            self.shared.give_up(Error::Gateway(message.clone()));
+            return Err(ConnectError::Failed(message));
+        }
+        let d = &self.detected;
+        match logged_on.detect(&d.catalog, &shutdown).await {
+            Ok(found) => {
+                let options = PlanOptions {
+                    language: &d.language,
+                    unique_id_prefix: &self.prefix,
+                    expert: d.expert,
+                };
+                let served = plan_detected(&d.catalog, &logged_on.logon, &found, &options);
+                Ok((logged_on.gateway, served))
+            }
+            Err(e) => {
+                logged_on.gateway.close().await;
+                Err(e)
+            }
+        }
+    }
+}
+
+// What Python sees of the session.
+
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+
+/// State shared by the session task, the `Gateway` and its `ChangeStream`.
+struct Shared {
+    /// Tells installations of different sessions apart.
+    id: u64,
+    stop: watch::Sender<bool>,
+    /// The session is closed and the lease released.
+    done: watch::Sender<bool>,
+    feed: Mutex<Feed>,
+    notify: Notify,
+    inputs: Mutex<Option<mpsc::Sender<Input>>>,
+    changes_taken: AtomicBool,
+}
+
+/// Changes not yet taken by Python, at most one per entity (the latest).
+#[derive(Default)]
+struct Feed {
+    changes: Vec<values::Change>,
+    index: HashMap<(String, String), usize>,
+    /// `online` changed since the last batch.
+    flipped: bool,
+    online: bool,
+    end: Option<Ending>,
+}
+
+enum Ending {
+    Closed,
+    Failed(Error),
+}
+
+enum Next {
+    Batch(Vec<values::Change>),
+    Failed(Error),
+    End,
+}
+
+impl Shared {
+    fn new(stop: watch::Sender<bool>) -> Self {
+        Self {
+            id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
+            stop,
+            done: watch::Sender::new(false),
+            feed: Mutex::new(Feed::default()),
+            notify: Notify::new(),
+            inputs: Mutex::new(None),
+            changes_taken: AtomicBool::new(false),
+        }
+    }
+
+    fn feed(&self) -> MutexGuard<'_, Feed> {
+        self.feed.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn inputs(&self) -> MutexGuard<'_, Option<mpsc::Sender<Input>>> {
+        self.inputs.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn add(&self, changes: Vec<values::Change>) {
+        let mut feed = self.feed();
+        if feed.end.is_some() {
+            return;
+        }
+        for change in changes {
+            let key = (change.device.clone(), change.key.clone());
+            match feed.index.get(&key) {
+                Some(&i) => feed.changes[i] = change,
+                None => {
+                    let i = feed.changes.len();
+                    feed.index.insert(key, i);
+                    feed.changes.push(change);
+                }
+            }
+        }
+        // Before the first read is complete, changes wait for it.
+        let wake = feed.online;
+        drop(feed);
+        if wake {
+            self.notify.notify_waiters();
+        }
+    }
+
+    fn set_online(&self, online: bool) {
+        let mut feed = self.feed();
+        if feed.end.is_some() || feed.online == online {
+            return;
+        }
+        feed.online = online;
+        feed.flipped = true;
+        drop(feed);
+        self.notify.notify_waiters();
+    }
+
+    /// Supervision cannot go on: `changes()` raises `error` after the pending changes.
+    fn give_up(&self, error: Error) {
+        let mut feed = self.feed();
+        feed.end.get_or_insert(Ending::Failed(error));
+        feed.online = false;
+        drop(feed);
+        self.stop.send_replace(true);
+        self.notify.notify_waiters();
+    }
+
+    /// `close()` was called: `changes()` ends now.
+    fn close(&self) {
+        self.stop.send_replace(true);
+        let mut feed = self.feed();
+        feed.changes.clear();
+        feed.index.clear();
+        feed.flipped = false;
+        feed.online = false;
+        feed.end.get_or_insert(Ending::Closed);
+        drop(feed);
+        self.notify.notify_waiters();
+    }
+
+    /// The session task ended: the session is closed and the lease released.
+    fn finish(&self) {
+        let mut feed = self.feed();
+        feed.online = false;
+        feed.end.get_or_insert(Ending::Closed);
+        drop(feed);
+        self.notify.notify_waiters();
+        self.done.send_replace(true);
+    }
+
+    async fn next_batch(&self) -> Next {
+        loop {
+            let notified = self.notify.notified();
+            tokio::pin!(notified);
+            notified.as_mut().enable();
+            {
+                let mut feed = self.feed();
+                if !feed.changes.is_empty() || feed.flipped {
+                    feed.flipped = false;
+                    feed.index.clear();
+                    return Next::Batch(std::mem::take(&mut feed.changes));
+                }
+                match feed.end.replace(Ending::Closed) {
+                    Some(Ending::Failed(e)) => return Next::Failed(e),
+                    Some(Ending::Closed) => return Next::End,
+                    None => feed.end = None,
+                }
+            }
+            notified.await;
+        }
+    }
+}
+
+/// Session events into the feed of `changes()`.
+struct FeedSink(Arc<Shared>);
+
+impl Sink for FeedSink {
+    async fn emit(&self, event: SessionEvent) {
+        match event {
+            SessionEvent::Ready => self.0.set_online(true),
+            SessionEvent::Offline => self.0.set_online(false),
+            SessionEvent::Changed(changes) => self.0.add(changes),
+            // Detection result and writes are answered directly; online counts from Ready.
+            SessionEvent::Announce(_) | SessionEvent::Online | SessionEvent::Refused(_) => {}
+        }
+    }
+}
