@@ -1,0 +1,20 @@
+[package]
+name = "wism-data"
+description = "The WOLF catalog and the client certificate of the official client, built in"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+miniz_oxide = "0.9"
+thiserror.workspace = true
+wism-model = { path = "../crates/wism-model" }
+
+[build-dependencies]
+miniz_oxide = "0.9"
+
+[dev-dependencies]
+openssl.workspace = true
+wism-gateway = { path = "../crates/wism-gateway" }

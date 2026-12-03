@@ -30,6 +30,7 @@ tested without network; thin adapter crates do I/O.
 |---|---|---|
 | `wism-proto` | frame codec, message types, request/response XML | none |
 | `wism-model` | WOLF data set (generated from the official app), device templates, parameters, value conversion raw ↔ value, device detection, parameter availability | none |
+| `wism-data` (in `data/`) | the WOLF catalog and the official client certificate, built in (see [data.md](data.md)) | none |
 | `wism-gateway` | TLS connection, login, keep-alive, clean shutdown, request correlation, read scheduling (push + chunked poll) | network |
 | `wism-analysis` | KPIs and heating-check rules over time series | none |
 | `wism-mqtt` | topic schema, Home Assistant discovery, write commands | network |
