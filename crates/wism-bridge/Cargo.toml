@@ -6,11 +6,18 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+# A scripted fake gateway (`wism_bridge::testing`) for tests of this crate and its users.
+testing = ["dep:futures", "dep:quick-xml", "dep:tokio-util"]
+
 [dependencies]
+futures = { workspace = true, optional = true }
+quick-xml = { workspace = true, optional = true }
 rust_decimal.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
+tokio-util = { workspace = true, optional = true }
 tracing.workspace = true
 wism-gateway = { path = "../wism-gateway" }
 wism-model = { path = "../wism-model" }
@@ -20,3 +27,8 @@ wism-proto = { path = "../wism-proto" }
 tokio = { workspace = true, features = ["test-util"] }
 futures.workspace = true
 tokio-util.workspace = true
+wism-data = { path = "../../data" }
+
+[[test]]
+name = "fake_gateway"
+required-features = ["testing"]
