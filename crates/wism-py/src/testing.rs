@@ -198,6 +198,12 @@ impl FakeGateway {
         self.fake.pause(paused);
     }
 
+    /// While held, push subscription requests are received but not answered: the session
+    /// stays between its first poll and its subscription.
+    fn hold_subscriptions(&self, held: bool) {
+        self.fake.hold_subscriptions(held);
+    }
+
     /// Drops every open connection, as if the network failed.
     fn disconnect(&self) {
         self.fake.disconnect();

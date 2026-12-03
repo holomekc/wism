@@ -41,6 +41,8 @@ struct Inner {
     /// Telegrams whose value changed: (bus address, info number).
     changed: broadcast::Sender<(u8, u16)>,
     paused: watch::Sender<bool>,
+    /// Push subscription requests wait unanswered while set.
+    held: watch::Sender<bool>,
     /// Bumped to drop every open connection.
     kick: watch::Sender<u64>,
 }
@@ -153,6 +155,7 @@ impl FakeGateway {
                 }),
                 changed: broadcast::channel(1024).0,
                 paused: watch::Sender::new(false),
+                held: watch::Sender::new(false),
                 kick: watch::Sender::new(0),
             }),
         }
@@ -279,6 +282,12 @@ impl FakeGateway {
         self.inner.paused.send_replace(paused);
     }
 
+    /// While held, push subscription requests are received but not answered; other requests
+    /// are. Shows a session between its first poll and its subscription.
+    pub fn hold_subscriptions(&self, held: bool) {
+        self.inner.held.send_replace(held);
+    }
+
     /// Drops every open connection, as if the network failed.
     pub fn disconnect(&self) {
         self.inner.kick.send_modify(|n| *n += 1);
@@ -355,6 +364,7 @@ impl Connection {
         let mut changed = self.inner.changed.subscribe();
         let mut kick = self.inner.kick.subscribe();
         let mut paused = self.inner.paused.subscribe();
+        let mut held = self.inner.held.subscribe();
         let end = loop {
             tokio::select! {
                 _ = kick.changed() => break End::Dropped,
@@ -363,6 +373,12 @@ impl Connection {
                     if *paused.borrow_and_update() {
                         tokio::select! {
                             _ = paused.wait_for(|p| !*p) => {}
+                            _ = kick.changed() => break End::Dropped,
+                        }
+                    }
+                    if *held.borrow_and_update() && is_subscription(&frame) {
+                        tokio::select! {
+                            _ = held.wait_for(|h| !*h) => {}
                             _ = kick.changed() => break End::Dropped,
                         }
                     }
@@ -639,6 +655,13 @@ fn password(xml: &str) -> Option<String> {
 }
 
 /// Bundle id, kind and entries of a `tbreq`.
+/// A request that subscribes to pushes.
+fn is_subscription(frame: &Frame) -> bool {
+    frame.msg_type == u16::from(MessageType::BundleRequest)
+        && parse_bundle(String::from_utf8_lossy(&frame.payload).trim_start_matches('\u{feff}'))
+            .is_some_and(|(_, kind, _)| kind == "push")
+}
+
 fn parse_bundle(xml: &str) -> Option<(u32, String, Vec<Entry>)> {
     let mut reader = quick_xml::Reader::from_str(xml);
     let mut head = None;
