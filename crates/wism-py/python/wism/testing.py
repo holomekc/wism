@@ -2,7 +2,7 @@
 
 `FakeGateway` speaks the gateway protocol in memory: `wism.Gateway.connect(fake.host,
 password, port=fake.port)` runs the real session, detection, serving and supervision
-against it.
+against it, with short reconnect delays (`reconnect_delay`).
 """
 
 from wism._core import FakeGateway
