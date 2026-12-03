@@ -8,3 +8,5 @@ license.workspace = true
 [dependencies]
 bytes.workspace = true
 thiserror.workspace = true
+quick-xml.workspace = true
+serde.workspace = true

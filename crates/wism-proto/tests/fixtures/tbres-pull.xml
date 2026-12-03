@@ -1,0 +1,6 @@
+<tbres bn="17625" gw="1" st="OK" ts="2026-12-03T16:15:32" emsg="">
+  <irs se="A;18149" ba="0x8" in="10033" dl="0x1" dh="0x0" st="OK"/>
+  <irs se="A;4009" ba="0x51" in="2593" dl="0x8" dh="0x0" st="OK"/>
+  <irs se="A;22045" ba="0x35" in="10185" dl="0x4A" dh="0x1" st="OK"/>
+  <irs se="A;22043" ba="0x35" in="10163" dl="0x2" dh="0x1" st="TO"/>
+</tbres>

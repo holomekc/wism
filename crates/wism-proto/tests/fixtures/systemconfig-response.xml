@@ -1,0 +1,14 @@
+<read-systemconfig-response sid="1">
+  <gateway type="Link" softwareNumber="0" softwareVersion="450" wlan="true" g3="false"/>
+  <errormsg></errormsg>
+  <busconfig type="ebus">
+    <busDevices>
+      <busDevice ba="0x8" sv="0x70" sr="0x1" cfg="0x405A" did="0x21"/>
+      <busDevice ba="0x35" sv="0x2" sr="0x4" cfg="0xC000" did="0x20"/>
+      <busDevice ba="0x51" sv="0x2" sr="0x8" cfg="0x10" did="0x14"/>
+    </busDevices>
+  </busconfig>
+  <modbusconfig>
+    <busDevices/>
+  </modbusconfig>
+</read-systemconfig-response>

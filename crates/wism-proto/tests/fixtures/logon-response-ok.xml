@@ -1,0 +1,9 @@
+<direct-logon-response state="ok">
+  <installationname>Wolf Link</installationname>
+  <serialnumber>001122334455</serialnumber>
+  <date-time>2026-12-03T16:15:26</date-time>
+  <ism-softwareversion>4.50</ism-softwareversion>
+  <ism-hardwareversion>linkr-0</ism-hardwareversion>
+  <wlan-connected>false</wlan-connected>
+  <type>Link</type>
+</direct-logon-response>
