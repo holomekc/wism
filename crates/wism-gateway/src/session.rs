@@ -105,6 +105,9 @@ struct Shared {
     last_rx: Mutex<Instant>,
     closed: watch::Sender<Option<CloseReason>>,
     events: mpsc::Sender<Event>,
+    /// Set once `close()` has sent our shutdown: the gateway closing its side is then the
+    /// expected end, not a lost connection.
+    closing: std::sync::atomic::AtomicBool,
 }
 
 impl Shared {
@@ -156,6 +159,7 @@ impl Session {
             push_bundles: Mutex::new(BTreeSet::new()),
             last_rx: Mutex::new(Instant::now()),
             closed: watch::Sender::new(None),
+            closing: std::sync::atomic::AtomicBool::new(false),
             events: events_tx,
         });
         let (outgoing, outgoing_rx) = mpsc::channel(16);
@@ -272,9 +276,19 @@ impl Session {
             }
             Shared::lock(&self.shared.push_bundles).remove(&id);
         }
+        // Send close_notify and FIN, then wait (bounded) until the gateway has closed its side
+        // too. Dropping the socket earlier would answer the gateway's close_notify with a
+        // reset, and a reconnect right after close() could reach a gateway that is still
+        // tearing down this connection.
+        let deadline = tokio::time::Instant::now() + self.config.close_timeout;
+        self.shared
+            .closing
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+        let mut closed = self.shared.closed.subscribe();
         let (ack, done) = oneshot::channel();
         if self.outgoing.send(Outgoing::Shutdown(ack)).await.is_ok() {
-            let _ = tokio::time::timeout(self.config.close_timeout, done).await;
+            let _ = tokio::time::timeout_at(deadline, done).await;
+            let _ = tokio::time::timeout_at(deadline, closed.wait_for(Option::is_some)).await;
         }
         self.shared.close(CloseReason::ClosedByClient);
         Ok(())
@@ -416,6 +430,11 @@ where
         };
         let frame = match item {
             Some(Ok(frame)) => frame,
+            // After our shutdown, the gateway closing its side (cleanly or not) ends the
+            // session as intended.
+            Some(Err(_)) | None if shared.closing.load(std::sync::atomic::Ordering::SeqCst) => {
+                return shared.close(CloseReason::ClosedByClient);
+            }
             Some(Err(e)) => return shared.close(CloseReason::ProtocolError(e.to_string())),
             None => return shared.close(CloseReason::ConnectionLost("closed by gateway".into())),
         };

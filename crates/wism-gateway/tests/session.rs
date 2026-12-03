@@ -329,3 +329,44 @@ async fn the_close_reason_is_observable_even_when_events_are_not_read() {
         Some(CloseReason::ConnectionLost(_))
     ));
 }
+
+#[tokio::test(start_paused = true)]
+async fn close_waits_until_the_gateway_has_closed_its_side() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let gateway = tokio::spawn(async move {
+        assert!(gw.0.next().await.is_none(), "client side still open");
+        // the gateway needs a moment before it closes its side
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        drop(gw);
+    });
+    let started = tokio::time::Instant::now();
+    session.close().await.unwrap();
+    // a new connection right after close() must not reach a gateway still busy with this one
+    assert!(started.elapsed() >= Duration::from_secs(2));
+    assert!(matches!(
+        *session.closed().borrow(),
+        Some(CloseReason::ClosedByClient)
+    ));
+    gateway.await.unwrap();
+}
+
+#[tokio::test(start_paused = true)]
+async fn close_stops_waiting_for_the_gateway_after_the_close_timeout() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let gateway = tokio::spawn(async move {
+        assert!(gw.0.next().await.is_none(), "client side still open");
+        gw // never closes its side
+    });
+    let started = tokio::time::Instant::now();
+    session.close().await.unwrap();
+    let took = started.elapsed();
+    assert!(
+        (Duration::from_secs(5)..Duration::from_secs(6)).contains(&took),
+        "{took:?}"
+    );
+    assert!(matches!(
+        *session.closed().borrow(),
+        Some(CloseReason::ClosedByClient)
+    ));
+    drop(gateway.await.unwrap());
+}
