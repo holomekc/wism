@@ -67,3 +67,18 @@ async fn the_process_wide_guard_is_shared() {
     drop(lease);
     assert!(HostGuard::global().try_lease(host, 1).is_some());
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_successful_attempt_needs_no_wait_before_the_next_one() {
+    let guard = HostGuard::new(Backoff::default());
+    let mut lease = guard.lease("gateway.local", 9092).await;
+    lease.record(Outcome::ConnectFailed);
+    assert_eq!(lease.wait_time(), Duration::from_secs(30));
+    lease.succeeded();
+    assert_eq!(lease.wait_time(), Duration::ZERO);
+    // only a healthy session resets the failures
+    assert_eq!(
+        lease.record(Outcome::ConnectFailed),
+        Duration::from_secs(60)
+    );
+}

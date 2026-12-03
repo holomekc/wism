@@ -93,4 +93,11 @@ impl HostLease {
         self.memory.not_before = Some(Instant::now() + delay);
         delay
     }
+
+    /// An attempt succeeded (its session is handed on, e.g. from a Home Assistant config flow
+    /// to supervision): the next attempt need not wait. The failure count stays until a
+    /// healthy session resets it.
+    pub fn succeeded(&mut self) {
+        self.memory.not_before = None;
+    }
 }
