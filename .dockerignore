@@ -1,0 +1,3 @@
+# The image only needs the prebuilt binaries (see docker/Dockerfile).
+*
+!dist/wism-linux-*

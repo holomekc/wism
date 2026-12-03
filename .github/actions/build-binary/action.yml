@@ -1,8 +1,15 @@
 name: Build static binary
-description: Cross-compiles the wism binary as a static musl executable with cargo-zigbuild.
+description: >
+  Cross-compiles the wism binary as a static musl executable with cargo-zigbuild and stages it
+  as dist/<asset>.
 inputs:
   target:
-    description: Rust target triple (x86_64-unknown-linux-musl or aarch64-unknown-linux-musl)
+    description: >
+      Rust target triple (x86_64-unknown-linux-musl, aarch64-unknown-linux-musl,
+      armv7-unknown-linux-musleabihf or arm-unknown-linux-musleabihf)
+    required: true
+  asset:
+    description: File name under dist/, named after the Docker platform (e.g. wism-linux-arm-v7)
     required: true
 runs:
   using: composite
@@ -17,4 +24,11 @@ runs:
     - shell: bash
       run: cargo install --locked cargo-zigbuild
     - shell: bash
-      run: cargo zigbuild --release --locked --bin wism --target ${{ inputs.target }}
+      run: cargo zigbuild --release --locked --bin wism --target "$TARGET"
+      env:
+        TARGET: ${{ inputs.target }}
+    - shell: bash
+      run: mkdir -p dist && cp "target/$TARGET/release/wism" "dist/$ASSET"
+      env:
+        TARGET: ${{ inputs.target }}
+        ASSET: ${{ inputs.asset }}
