@@ -664,9 +664,9 @@ fn password(xml: &str) -> Option<String> {
     let mut inside = false;
     loop {
         match reader.read_event().ok()? {
-            Xml::Start(e) if e.name().as_ref() == b"password" => inside = true,
-            Xml::Text(t) if inside => return t.unescape().ok().map(|s| s.into_owned()),
-            Xml::End(e) if e.name().as_ref() == b"password" => return Some(String::new()),
+            Xml::Start(e) if e.name().as_ref() == "password" => inside = true,
+            Xml::Text(t) if inside => return Some(t.xml10_content().into_owned()),
+            Xml::End(e) if e.name().as_ref() == "password" => return Some(String::new()),
             Xml::Eof => return None,
             _ => {}
         }
@@ -694,8 +694,8 @@ fn parse_bundle(xml: &str) -> Option<(u32, String, Vec<Entry>)> {
         let a = attributes(&element)?;
         let get = |key: &str| a.get(key).map(String::as_str);
         match element.name().as_ref() {
-            b"tbreq" => head = Some((get("bn")?.parse().ok()?, get("ty")?.to_owned())),
-            b"ird" => entries.push(Entry::Read(Read {
+            "tbreq" => head = Some((get("bn")?.parse().ok()?, get("ty")?.to_owned())),
+            "ird" => entries.push(Entry::Read(Read {
                 seq: get("se")?.to_owned(),
                 bus_address: hex::parse_u8(get("ba")?).ok()?,
                 infonumbers: get("in")?
@@ -705,7 +705,7 @@ fn parse_bundle(xml: &str) -> Option<(u32, String, Vec<Entry>)> {
                     .ok()?,
                 service: get("snr").map(str::parse).transpose().ok()?,
             })),
-            b"iwr" => {
+            "iwr" => {
                 let low = hex::parse_u8(get("dl")?).ok()?;
                 let high = hex::parse_u8(get("dh")?).ok()?;
                 entries.push(Entry::Write(
@@ -730,8 +730,10 @@ fn attributes(e: &BytesStart) -> Option<HashMap<String, String>> {
         .map(|attr| {
             let attr = attr.ok()?;
             Some((
-                String::from_utf8_lossy(attr.key.as_ref()).into_owned(),
-                attr.unescape_value().ok()?.into_owned(),
+                attr.key.as_ref().to_owned(),
+                attr.normalized_value(quick_xml::XmlVersion::Implicit1_0)
+                    .ok()?
+                    .into_owned(),
             ))
         })
         .collect()

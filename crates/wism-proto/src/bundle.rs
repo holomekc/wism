@@ -2,6 +2,7 @@
 
 use std::fmt::Write as _;
 
+use quick_xml::XmlVersion;
 use quick_xml::escape::escape;
 use quick_xml::events::{BytesStart, Event};
 
@@ -207,7 +208,7 @@ impl BundleResponse {
             let (element, is_empty) = match reader.read_event().map_err(malformed)? {
                 Event::Start(e) => (e, false),
                 Event::Empty(e) => (e, true),
-                Event::End(e) if e.name().as_ref() == b"tbres" => {
+                Event::End(e) if e.name().as_ref() == "tbres" => {
                     open = false;
                     continue;
                 }
@@ -215,19 +216,19 @@ impl BundleResponse {
                 _ => continue,
             };
             match element.name().as_ref() {
-                b"tbres" => {
+                "tbres" => {
                     if response.is_some() {
                         return Err(ProtoError::Malformed("more than one tbres".into()));
                     }
                     response = Some(Self::from_root(&element)?);
                     open = !is_empty;
                 }
-                name @ (b"irs" | b"iac") => {
+                name @ ("irs" | "iac") => {
                     let target = response
                         .as_mut()
                         .filter(|_| open)
                         .ok_or_else(|| ProtoError::Malformed("entry outside tbres".into()))?;
-                    let kind = if name == b"irs" {
+                    let kind = if name == "irs" {
                         EntryKind::Read
                     } else {
                         EntryKind::WriteAck
@@ -288,8 +289,11 @@ impl Attributes {
         e.attributes()
             .map(|attr| {
                 let attr = attr.map_err(malformed)?;
-                let key = String::from_utf8_lossy(attr.key.as_ref()).into_owned();
-                let value = attr.unescape_value().map_err(malformed)?.into_owned();
+                let key = attr.key.as_ref().to_owned();
+                let value = attr
+                    .normalized_value(XmlVersion::Implicit1_0)
+                    .map_err(malformed)?
+                    .into_owned();
                 Ok((key, value))
             })
             .collect::<Result<_, ProtoError>>()
