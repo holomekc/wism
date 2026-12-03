@@ -12,3 +12,6 @@ tracing.workspace = true
 wism-model = { path = "../wism-model" }
 wism-mqtt = { path = "../wism-mqtt" }
 wism-proto = { path = "../wism-proto" }
+
+[dev-dependencies]
+serde_json.workspace = true

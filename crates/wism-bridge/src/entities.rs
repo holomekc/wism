@@ -1,0 +1,249 @@
+//! How a WOLF parameter appears in Home Assistant, and what writing it accepts.
+
+use rust_decimal::Decimal;
+use rust_decimal::prelude::ToPrimitive;
+use wism_model::catalog::{Catalog, ConverterSpec, DescriptorKind, ParameterDescriptor};
+use wism_model::convert::Converter;
+use wism_mqtt::discovery::{Category, EntityKind, Options};
+
+use crate::command::Rule;
+
+/// What the detected installation allows for a parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Access {
+    pub writable: bool,
+    /// Installer parameter (`ExpertOnly`).
+    pub expert: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Described {
+    /// Translated name.
+    pub name: String,
+    pub kind: EntityKind,
+    pub rule: Rule,
+    pub converter: Converter,
+    /// Telegrams in converter order.
+    pub telegrams: Vec<u16>,
+    pub read_service: Option<u16>,
+    pub write_service: Option<u16>,
+    pub category: Option<Category>,
+    pub enabled_by_default: bool,
+}
+
+/// `None` for parameters the official client does not show or wism cannot decode.
+pub fn describe(catalog: &Catalog, ptid: u32, access: Access, language: &str) -> Option<Described> {
+    let p = catalog.parameter(ptid)?;
+    if matches!(p.control.as_str(), "NO_DISPLAY" | "Client_NO_DISPLAY") || p.no_data_point {
+        return None;
+    }
+    let template = catalog.converter(ptid)?;
+    let converter = template.spec.converter()?;
+    let telegrams = template.spec.telegrams();
+    if telegrams.is_empty() {
+        return None;
+    }
+    let writable = access.writable && can_encode(&converter);
+    let tr = |german: &str| catalog.translate(german, language).to_owned();
+
+    let (kind, rule) = if is_text(&converter) {
+        (sensor(None, None, None), Rule::ReadOnly)
+    } else if matches!(converter, Converter::BinaryReadOnly { .. }) || is_off_on(p) {
+        if writable {
+            (EntityKind::Switch, Rule::OnOff)
+        } else {
+            (EntityKind::BinarySensor, Rule::ReadOnly)
+        }
+    } else if p.kind == DescriptorKind::List && !p.options.is_empty() {
+        let options = Options(p.options.iter().map(|o| (o.value, tr(&o.text))).collect());
+        if writable {
+            let names = p
+                .options
+                .iter()
+                .map(|o| (o.value, vec![o.text.clone(), tr(&o.text)]))
+                .collect();
+            (EntityKind::Select { options }, Rule::Options(names))
+        } else {
+            (EntityKind::Enum { options }, Rule::ReadOnly)
+        }
+    } else {
+        let unit = Unit::of(p, &template.spec);
+        if writable {
+            let (min, max, step) = (number(&p.min), number(&p.max), p.step);
+            let (fallback_min, fallback_max) = bounds(&converter);
+            (
+                EntityKind::Number {
+                    unit: unit.unit,
+                    min: min.and_then(|d| d.to_f64()).unwrap_or(fallback_min),
+                    max: max.and_then(|d| d.to_f64()).unwrap_or(fallback_max),
+                    step: step
+                        .and_then(|d| d.to_f64())
+                        .unwrap_or_else(|| default_step(p)),
+                },
+                Rule::Range { min, max, step },
+            )
+        } else {
+            let state_class = unit.state_class.or_else(|| {
+                // 32-bit values without a unit are counters (burner starts, ...)
+                Some(
+                    if matches!(converter, Converter::Numeric32) {
+                        "total_increasing"
+                    } else {
+                        "measurement"
+                    }
+                    .to_owned(),
+                )
+            });
+            (
+                sensor(unit.unit, unit.device_class, state_class),
+                Rule::ReadOnly,
+            )
+        }
+    };
+
+    let mut name = tr(&p.name);
+    if access.expert
+        && let Some(code) = &p.service_code
+    {
+        name = format!("{name} ({code})");
+    }
+    let category = access.expert.then_some(if writable {
+        Category::Config
+    } else {
+        Category::Diagnostic
+    });
+    Some(Described {
+        name,
+        kind,
+        rule,
+        converter,
+        telegrams,
+        read_service: template.service_read,
+        write_service: template.service_write,
+        category,
+        enabled_by_default: !access.expert,
+    })
+}
+
+fn sensor(
+    unit: Option<String>,
+    device_class: Option<String>,
+    state_class: Option<String>,
+) -> EntityKind {
+    EntityKind::Sensor {
+        unit,
+        device_class,
+        state_class,
+    }
+}
+
+fn can_encode(c: &Converter) -> bool {
+    !matches!(
+        c,
+        Converter::BinaryReadOnly { .. }
+            | Converter::MixerState
+            | Converter::LowNibble
+            | Converter::HighNibble
+            | Converter::Null
+    )
+}
+
+/// Values published as formatted text (dates, times, programs).
+fn is_text(c: &Converter) -> bool {
+    matches!(
+        c,
+        Converter::Bm2Date
+            | Converter::Bm2Time
+            | Converter::DateTime(_)
+            | Converter::Timespan
+            | Converter::Timeprog
+            | Converter::UnicodeText { .. }
+    )
+}
+
+/// Two-option lists `0 = Aus`, `1 = Ein`.
+fn is_off_on(p: &ParameterDescriptor) -> bool {
+    matches!(
+        p.options.as_slice(),
+        [a, b] if a.value == 0 && b.value == 1 && a.text == "Aus" && b.text == "Ein"
+    )
+}
+
+fn number(s: &Option<String>) -> Option<Decimal> {
+    s.as_deref()?.trim().parse().ok()
+}
+
+fn default_step(p: &ParameterDescriptor) -> f64 {
+    10f64.powi(-(p.decimals.unwrap_or(0) as i32))
+}
+
+/// Widest range a converter can write, for numbers without bounds in the data.
+fn bounds(c: &Converter) -> (f64, f64) {
+    match c {
+        Converter::Numeric32 => (0.0, f64::from(u32::MAX)),
+        _ => (-32767.0, 65534.0),
+    }
+}
+
+struct Unit {
+    unit: Option<String>,
+    device_class: Option<String>,
+    state_class: Option<String>,
+}
+
+impl Unit {
+    fn of(p: &ParameterDescriptor, spec: &ConverterSpec) -> Self {
+        // Solar statistics are decoded in Wh whatever the display unit says.
+        let wolf = if matches!(spec, ConverterSpec::SolarStatistic { .. }) {
+            "Wh"
+        } else {
+            match p.unit.as_deref() {
+                Some(u) => u,
+                None => {
+                    return Self {
+                        unit: None,
+                        device_class: None,
+                        state_class: None,
+                    };
+                }
+            }
+        };
+        let (unit, class, state) = match wolf {
+            "°C" => ("°C", Some("temperature"), "measurement"),
+            // Temperature differences: shown in °C, but not as a temperature (no conversion).
+            "K" => ("°C", None, "measurement"),
+            "%r.H." | "%rH" => ("%", Some("humidity"), "measurement"),
+            "bar" => ("bar", Some("pressure"), "measurement"),
+            "Pa" => ("Pa", Some("pressure"), "measurement"),
+            "kW" => ("kW", Some("power"), "measurement"),
+            "Wh" | "kWh" | "MWh" | "GWh" => (wolf, Some("energy"), "total_increasing"),
+            "Std" | "h" => ("h", Some("duration"), "total_increasing"),
+            "min" => ("min", Some("duration"), "measurement"),
+            "s" | "sec" => ("s", Some("duration"), "measurement"),
+            "Tage" => ("d", Some("duration"), "measurement"),
+            "l/min" | "L/min" => ("L/min", Some("volume_flow_rate"), "measurement"),
+            "m³/h" | "m3/h" => ("m³/h", Some("volume_flow_rate"), "measurement"),
+            "V" => ("V", Some("voltage"), "measurement"),
+            "A" => ("A", Some("current"), "measurement"),
+            "mA" => ("mA", Some("current"), "measurement"),
+            "Hz" => ("Hz", Some("frequency"), "measurement"),
+            "kVA" => ("kVA", Some("apparent_power"), "measurement"),
+            "kVAr" => ("kvar", Some("reactive_power"), "measurement"),
+            "U/min" => ("rpm", None, "measurement"),
+            // Clock times are text, not a unit.
+            "Uhr" => {
+                return Self {
+                    unit: None,
+                    device_class: None,
+                    state_class: None,
+                };
+            }
+            other => (other, None, "measurement"),
+        };
+        Self {
+            unit: Some(unit.to_owned()),
+            device_class: class.map(str::to_owned),
+            state_class: Some(state.to_owned()),
+        }
+    }
+}
