@@ -8,6 +8,7 @@ use std::pin::Pin;
 use std::time::Duration;
 
 use openssl::pkcs12::Pkcs12;
+use openssl::pkey::{PKey, Private};
 use openssl::ssl::{SslConnector, SslMethod, SslVerifyMode, SslVersion};
 use openssl::x509::X509;
 use tokio::net::TcpStream;
@@ -18,6 +19,31 @@ use tokio_openssl::SslStream;
 pub struct ClientIdentity {
     pub pkcs12_der: Vec<u8>,
     pub password: String,
+}
+
+/// Private key and certificates read from a [`ClientIdentity`].
+pub struct LoadedIdentity {
+    pub key: PKey<Private>,
+    pub cert: X509,
+    pub chain: Vec<X509>,
+}
+
+impl ClientIdentity {
+    pub fn load(&self) -> Result<LoadedIdentity, TlsError> {
+        let pkcs12 = Pkcs12::from_der(&self.pkcs12_der)?;
+        let parsed = match pkcs12.parse2(&self.password) {
+            Ok(parsed) => parsed,
+            // Older exports (also the official WOLF client certificate) use RC2-40, which
+            // OpenSSL 3 only decrypts with the legacy provider. Load it on demand only.
+            Err(_) if enable_legacy_algorithms() => pkcs12.parse2(&self.password)?,
+            Err(e) => return Err(e.into()),
+        };
+        Ok(LoadedIdentity {
+            key: parsed.pkey.ok_or(TlsError::Identity("private key"))?,
+            cert: parsed.cert.ok_or(TlsError::Identity("certificate"))?,
+            chain: parsed.ca.into_iter().flatten().collect(),
+        })
+    }
 }
 
 impl std::fmt::Debug for ClientIdentity {
@@ -80,21 +106,10 @@ fn connector(config: &TlsConfig) -> Result<SslConnector, TlsError> {
     // Static RSA is below OpenSSL's default security level.
     b.set_cipher_list("AES256-SHA256:@SECLEVEL=0")?;
 
-    let identity =
-        Pkcs12::from_der(&config.identity.pkcs12_der)?.parse2(&config.identity.password)?;
-    b.set_private_key(
-        identity
-            .pkey
-            .as_deref()
-            .ok_or(TlsError::Identity("private key"))?,
-    )?;
-    b.set_certificate(
-        identity
-            .cert
-            .as_deref()
-            .ok_or(TlsError::Identity("certificate"))?,
-    )?;
-    for extra in identity.ca.into_iter().flatten() {
+    let identity = config.identity.load()?;
+    b.set_private_key(&identity.key)?;
+    b.set_certificate(&identity.cert)?;
+    for extra in identity.chain {
         b.add_extra_chain_cert(extra)?;
     }
 
@@ -109,4 +124,15 @@ fn connector(config: &TlsConfig) -> Result<SslConnector, TlsError> {
         None => b.set_verify(SslVerifyMode::NONE),
     }
     Ok(b.build())
+}
+
+/// Loads OpenSSL's legacy provider (keeping the default one) once per process.
+/// Returns whether it is available.
+fn enable_legacy_algorithms() -> bool {
+    use openssl::provider::Provider;
+    use std::sync::OnceLock;
+    static LEGACY: OnceLock<Option<Provider>> = OnceLock::new();
+    LEGACY
+        .get_or_init(|| Provider::try_load(None, "legacy", true).ok())
+        .is_some()
 }
