@@ -239,7 +239,7 @@ impl FakeGateway {
         });
         let route = Route {
             fake: fake.clone(),
-            guard: Arc::new(HostGuard::new(Backoff::uniform(delay))),
+            guard: Arc::new(HostGuard::new(Backoff::uniform(delay)).with_release_pause(delay)),
         };
         ROUTES
             .lock()
