@@ -8,3 +8,5 @@ ARG TARGETVARIANT
 COPY --chmod=0755 dist/wism-linux-${TARGETARCH}${TARGETVARIANT:+-${TARGETVARIANT}} /wism
 USER 65534:65534
 ENTRYPOINT ["/wism"]
+# `docker run <image>` starts the bridge; `docker run <image> detect` runs another command.
+CMD ["run"]
