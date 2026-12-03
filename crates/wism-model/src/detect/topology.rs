@@ -47,7 +47,8 @@ pub struct TopologyDevice {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Topology {
     pub gateway_firmware: u32,
-    /// All devices, invisible ones included; virtual devices last.
+    /// All devices, invisible ones included; virtual devices last. One device per read
+    /// address, type and template, like the official client.
     pub devices: Vec<TopologyDevice>,
     /// `SystemHasBM0Master`.
     pub bm0_master: bool,
@@ -59,6 +60,30 @@ impl Topology {
     pub fn visible(&self) -> impl Iterator<Item = &TopologyDevice> {
         self.devices.iter().filter(|d| d.visible)
     }
+}
+
+/// `BusconfigWriter.FinishBusconfig`: devices with the same read address, type and template
+/// are one device. Virtual devices can be created twice, e.g. a direct heating circuit by the
+/// heat generator and again by a mixer module. The merged device keeps the position of the
+/// first copy and takes every property of the last one (`DeviceBo.AssignPropertiesFrom`
+/// copies all but the id and the matched key).
+///
+/// The official client merges after phase D, which sets firmware, serial number and
+/// production date on the first copy only. Merging here is the same as long as only physical
+/// devices get those values: no virtual template has such a preload parameter.
+fn merge(devices: Vec<TopologyDevice>) -> Vec<TopologyDevice> {
+    let mut merged: Vec<TopologyDevice> = Vec::with_capacity(devices.len());
+    for device in devices {
+        match merged.iter_mut().find(|m| {
+            m.read_bus_address == device.read_bus_address
+                && m.device_type == device.device_type
+                && m.dtid == device.dtid
+        }) {
+            Some(first) => *first = device,
+            None => merged.push(device),
+        }
+    }
+    merged
 }
 
 /// Phase C.
@@ -471,7 +496,7 @@ impl<'a> Builder<'a> {
         self.devices.append(&mut self.added);
         Topology {
             gateway_firmware: self.gateway_firmware,
-            devices: self.devices,
+            devices: merge(self.devices),
             bm0_master: self.bm0_master,
             dfb0: self.dfb0,
         }
@@ -1253,6 +1278,30 @@ pub(crate) mod tests {
             );
             assert_eq!(t.visible().any(|d| d.dtid == dtid::MK_BM_2), mk, "{value}");
         }
+    }
+
+    #[test]
+    fn virtual_device_added_twice_is_merged_into_the_last_copy() {
+        // CGB-2 with 0/5 adds the direct heating circuit, MM configuration 9 adds it again.
+        // `FinishBusconfig` keeps one device per (read address, type, template) at the
+        // position of the first copy, with the properties of the last one.
+        let v = [
+            (0x08, 10033, 0),
+            (0x08, 10075, 5),
+            (0x51, 2593, 9),
+            (0x35, 10185, 330),
+        ];
+        let t = topology(&reference_devices(), &v);
+        let dhk: Vec<_> = t
+            .devices
+            .iter()
+            .filter(|d| d.dtid == dtid::DHK_BM_2)
+            .collect();
+        assert_eq!(dhk.len(), 1);
+        assert_eq!((dhk[0].host_dtid, dhk[0].host_index), (Some(dtid::MM), 1));
+        // The DHK came before the hot-water device of the heat generator and stays there.
+        let position = |template| t.devices.iter().position(|d| d.dtid == template);
+        assert!(position(dtid::DHK_BM_2) < position(dtid::WWSYSTEM_BM_2));
     }
 
     #[test]

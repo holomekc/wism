@@ -233,3 +233,66 @@ fn two_mixer_modules() {
             .all(|p| p.read_bus_address == 0x86 && p.instance_id % 100_000 == 2)
     );
 }
+
+#[test]
+fn direct_circuit_added_by_heat_generator_and_mixer_module() {
+    let Some(c) = catalog() else { return };
+    // CGB-2 with 0/5 adds the direct heating circuit, the mixer module with configuration 9
+    // adds it again. The official client keeps one device with the properties of the last
+    // copy: the mixer module hosts it.
+    let values: Vec<(u8, u16, i64)> = REFERENCE_VALUES
+        .iter()
+        .map(|&(ba, inf, v)| match (ba, inf) {
+            (0x08, 10033) => (ba, inf, 0),
+            (0x08, 10075) => (ba, inf, 5),
+            (0x51, 2593) => (ba, inf, 9),
+            _ => (ba, inf, v),
+        })
+        .collect();
+    let i = detect(&c, reference_devices(), &values);
+    print("direct circuit twice", &c, &i);
+
+    let devices: Vec<(&str, u8)> = i
+        .devices
+        .iter()
+        .map(|d| (d.template.as_str(), d.key.index))
+        .collect();
+    assert_eq!(
+        devices,
+        vec![
+            ("CGB-2", 1),
+            ("BM-2", 0),
+            ("MM", 1),
+            ("ISM", 0),
+            ("DHK_BM-2", 0),
+            ("WWSystem_BM-2", 0),
+        ]
+    );
+    let dhk = i
+        .devices
+        .iter()
+        .find(|d| d.key.dtid == dtid::DHK_BM_2)
+        .expect("DHK_BM-2");
+    assert_eq!(dhk.host.map(|h| (h.dtid, h.index)), Some((dtid::MM, 1)));
+
+    // The installer views of the circuit are those of the mixer module, not those of the
+    // heat generator (`This.IsHostHG()` is false).
+    let views: BTreeMap<&str, usize> = i
+        .parameters
+        .iter()
+        .filter(|p| p.device == dhk.key)
+        .filter_map(|p| p.view.as_ref())
+        .fold(BTreeMap::new(), |mut m, v| {
+            *m.entry(v.view_id.as_str()).or_insert(0) += 1;
+            m
+        });
+    assert_eq!(
+        views.get("Fachmann_Mischermodul_MM1_Mischermodul_MM1_Direkter_Heizkreis"),
+        Some(&11)
+    );
+    assert!(
+        !views.keys().any(|v| v.starts_with("Fachmann_Heizgerät")),
+        "{views:?}"
+    );
+    assert_eq!(views.values().sum::<usize>(), 27);
+}

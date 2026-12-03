@@ -219,6 +219,11 @@ MM  (:1398-1458):
 | WWSystem_BM-2 / _RM-2 | HG cfg & 0x40 and BM-2/RM-2@0 | 0 | 0x35/0x30 |
 | ZirkSol | SM2 with circulation and BM-2@0 | 1 | 0x85 |
 
+A virtual device can be created twice, e.g. a DHK by the heat generator table and again by
+a mixer or cascade module. `FinishBusconfig` (:429-462) keeps one device per
+(read address, device type, template): the first copy's position with every property of the
+last copy (`DeviceBo.AssignPropertiesFrom`), so the module that added it last is the host.
+
 Defaults (`DeviceBo`):
 - `HotWaterStorageIndex = −1`, `SystemHotWaterStorageIndex = −1`, `HostDeviceTemplateId = −1`.
 - Hosted devices carry `HostDeviceTemplateId` and `HostDeviceIndex`. These are used by conditions and naming.
@@ -234,7 +239,7 @@ Defaults (`DeviceBo`):
    - Applies to BM, CGB, COB, CGG-2, CGU-2, R1-2, R3, R21, MM, KM, SM1 and SM2.
    - For DFB the 10185 value appears to be added twice **(inferred)**.
 3. **9024 override** (:140): if any device reports 9024 ∈ {1,2} (a cooling circuit), set `BM0Master = false`.
-4. **Then** `CreateAllParameters` (§4) and `FinishBusconfig` (:429).
+4. **Then** `FinishBusconfig` (:429; merges devices created twice, see §2.3) and `CreateAllParameters` (§4).
 5. **Error-state subscription** goes to `ErrorStateBusAddress` (`PatchErrorStateBusAddress` :371, `SubscribeErrorState` :380-405).
 
 ---

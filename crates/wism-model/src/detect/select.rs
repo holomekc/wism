@@ -59,16 +59,11 @@ pub fn finish(detection: Detection, preload: &PreloadValues, catalog: &Catalog) 
     let mut parameters = selector.parameters;
     copy_maintenance(&mut parameters, catalog);
 
-    let mut devices: Vec<Device> = Vec::new();
-    for &i in &order {
-        let d = &topology.devices[i];
-        let key = DeviceKey::of(d);
-        // Virtual devices can be created twice; they share their parameters.
-        if devices.iter().any(|x| x.key == key) {
-            continue;
-        }
-        devices.push(Device {
-            key,
+    let devices = order
+        .iter()
+        .map(|&i| &topology.devices[i])
+        .map(|d| Device {
+            key: DeviceKey::of(d),
             template: catalog
                 .device(d.dtid)
                 .map(|t| t.name.clone())
@@ -89,8 +84,8 @@ pub fn finish(detection: Detection, preload: &PreloadValues, catalog: &Catalog) 
             serial_number: d.serial_number.clone(),
             production_year: d.production_year,
             production_week: d.production_week,
-        });
-    }
+        })
+        .collect();
 
     Installation {
         gateway_firmware: topology.gateway_firmware,
@@ -434,7 +429,10 @@ mod tests {
 
     use super::*;
     use crate::detect::preload::build_topology;
-    use crate::detect::testing::{catalog, reference_identification, reference_preflight};
+    use crate::detect::testing::{
+        catalog, identification, reference_identification, reference_preflight,
+    };
+    use crate::detect::topology::tests::{bus, values};
 
     fn num(v: i64) -> Value {
         Value::Number(Decimal::from(v))
@@ -496,6 +494,33 @@ mod tests {
         assert_eq!(mk.source, None);
         assert_eq!(i.devices[3].host, None);
         assert!(i.bm0_master);
+    }
+
+    #[test]
+    fn a_circuit_added_twice_is_one_device_hosted_by_the_last_module() {
+        // The cascade module and the mixer module 1 both add the mixed circuit 1.
+        let c = catalog();
+        let id = identification(vec![
+            bus(0x35, 0x20, 2, 4, 0),
+            bus(0x15, 0x31, 1, 0, 0),
+            bus(0x51, 0x14, 2, 8, 0),
+        ]);
+        let preflight = values(&[(0x15, 2593, 2), (0x51, 2593, 2), (0x35, 10185, 150)]);
+        let i = finish(
+            build_topology(&id, &preflight, &c),
+            &PreloadValues::new(),
+            &c,
+        );
+        let mk: Vec<&Device> = i
+            .devices
+            .iter()
+            .filter(|d| d.key == key(dtid::MK_BM_2, 1))
+            .collect();
+        assert_eq!(mk.len(), 1);
+        assert_eq!(mk[0].host, Some(key(dtid::MM, 1)));
+        let mixer: Vec<&SelectedParameter> =
+            i.parameters.iter().filter(|p| p.ptid == 360002).collect();
+        assert_eq!(mixer.len(), 1);
     }
 
     #[test]

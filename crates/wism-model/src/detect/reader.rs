@@ -264,6 +264,30 @@ mod tests {
     }
 
     #[test]
+    fn a_circuit_added_by_two_modules_counts_once() {
+        // The cascade module (configuration 2) and the mixer module 1 (configuration 2) both
+        // add the mixed circuit 1; the official client keeps one device, hosted by the mixer
+        // module that added it last.
+        let t = topology(
+            &[
+                bus(0x35, 0x20, 2, 4, 0),
+                bus(0x15, 0x31, 1, 0, 0),
+                bus(0x51, 0x14, 2, 8, 0),
+            ],
+            &[(0x15, 2593, 2), (0x51, 2593, 2), (0x35, 10185, 150)],
+        );
+        let none = ParameterValues::new();
+        let mk = (dtid::MK_BM_2, 1);
+        for (src, expected) in [
+            ("Busconfig.HasOneMK()", true),
+            ("Busconfig.HasSeveralMK()", false),
+            ("This.IsHostMM() && !This.IsHostKM()", true),
+        ] {
+            assert_eq!(eval(&t, mk, &none, src), expected, "{src}");
+        }
+    }
+
+    #[test]
     fn topology_predicates_of_the_reference_installation() {
         let t = reference();
         let none = ParameterValues::new();
