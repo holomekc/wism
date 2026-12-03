@@ -1,7 +1,10 @@
 //! Key figures over time series. A series is a list of `(time in seconds, value)` samples; a
 //! value holds until the next sample (step function), as values arrive as changes.
 
-use wism_analysis::kpi::{Run, Window, burner_runs, mean_while, run_stats, share_while};
+use wism_analysis::kpi::{
+    Run, Window, burner_runs, known_secs, longest_at_or_above, max_over, mean_while, run_stats,
+    share_while,
+};
 use wism_analysis::series::Series;
 
 const MIN: u64 = 60;
@@ -193,4 +196,54 @@ fn time_weighted_mean_while_running() {
     );
     // (30 min × 20 + 30 min × 40 + 60 min × 100) / 120 min = 65
     assert_eq!(mean_while(&runs, &modulation), Some(65.0));
+}
+
+fn temps(samples: &[(u64, f64)]) -> Series<f64> {
+    Series::from(samples.to_vec())
+}
+
+const DAY: Window = Window {
+    start: 0,
+    end: 24 * HOUR,
+};
+
+#[test]
+fn known_time_starts_with_the_first_sample() {
+    assert_eq!(known_secs(&temps(&[(6 * HOUR, 50.0)]), DAY), 18 * HOUR);
+    assert_eq!(known_secs(&Series::default(), DAY), 0);
+}
+
+#[test]
+fn maximum_inside_the_window() {
+    let t = temps(&[(0, 50.0), (HOUR, 62.0), (2 * HOUR, 48.0), (25 * HOUR, 70.0)]);
+    assert_eq!(max_over(&t, DAY), Some(62.0));
+    assert_eq!(max_over(&Series::default(), DAY), None);
+}
+
+#[test]
+fn values_that_are_not_numbers_are_ignored() {
+    let t = temps(&[(0, 50.0), (HOUR, f64::NAN), (2 * HOUR, 48.0)]);
+    assert_eq!(max_over(&t, DAY), Some(50.0));
+    assert_eq!(longest_at_or_above(&t, DAY, 49.0), HOUR);
+}
+
+#[test]
+fn longest_stretch_at_or_above_a_level() {
+    // 62 °C for 30 min, then 60, 61 °C for 50 min in all, then 59 °C
+    let t = temps(&[
+        (0, 50.0),
+        (HOUR, 62.0),
+        (HOUR + 30 * MIN, 50.0),
+        (5 * HOUR, 60.0),
+        (5 * HOUR + 20 * MIN, 61.0),
+        (5 * HOUR + 50 * MIN, 59.0),
+    ]);
+    assert_eq!(longest_at_or_above(&t, DAY, 60.0), 50 * MIN);
+    assert_eq!(longest_at_or_above(&t, DAY, 63.0), 0);
+    // clipped to the window
+    let late = Window {
+        start: 5 * HOUR + 30 * MIN,
+        end: DAY.end,
+    };
+    assert_eq!(longest_at_or_above(&t, late, 60.0), 20 * MIN);
 }

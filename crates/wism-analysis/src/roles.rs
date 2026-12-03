@@ -67,12 +67,38 @@ pub struct Roles {
     /// Modulation in percent.
     pub modulation: Option<u32>,
     pub dhw_setpoint: Option<u32>,
+    /// Measured DHW (storage) temperature.
+    pub dhw_temp: Option<u32>,
+    /// HG23: maximum DHW temperature.
+    pub hg23: Option<u32>,
     /// HG25: boiler overtemperature during DHW charging.
     pub hg25: Option<u32>,
     /// HG40: system configuration.
     pub hg40: Option<Coded>,
     /// HG12 gas type, one per device variant (all read the same value).
     pub gas_type: Vec<GasType>,
+    /// A07 anti-legionella function: on for every option but `Aus` (a weekday or daily). On
+    /// the control module (BM, BM-2), see [`Roles::with_dhw_controller`].
+    pub anti_legionella: Option<Switch>,
+    /// A23 start time of the anti-legionella function (a time of day, not a sample: for
+    /// showing the current setting with a finding).
+    pub anti_legionella_start: Option<u32>,
+}
+
+impl Roles {
+    /// Takes the DHW roles that live on the control module (A07, A23) from `controller`
+    /// where this template has none. A heat generator and its control module are separate
+    /// devices; their samples go into the same map for [`inputs`] (ptids are unique).
+    #[must_use]
+    pub fn with_dhw_controller(mut self, controller: &Roles) -> Self {
+        if self.anti_legionella.is_none() {
+            self.anti_legionella.clone_from(&controller.anti_legionella);
+        }
+        if self.anti_legionella_start.is_none() {
+            self.anti_legionella_start = controller.anti_legionella_start;
+        }
+        self
+    }
 }
 
 /// A gas type list: which raw values mean liquefied petroleum gas, which another gas.
@@ -100,6 +126,8 @@ const MODULATION: [&str; 4] = [
     "Aktuelle angeforderte Geräteleistung",
 ];
 const DHW_SETPOINT: [&str; 2] = ["Warmwassersolltemperatur", "Speichersolltemperatur"];
+/// Measured storage temperature. Not `Auslauftemperatur Warmwasser` (combi boiler outlet).
+const DHW_TEMP: [&str; 2] = ["Warmwassertemperatur", "Speichertemperatur"];
 /// DHW storage charging pumps. Not a suffix match: `Speicherentladepumpe` (discharge) and
 /// solar or buffer charging pumps also end in "ladepumpe".
 const CHARGING_PUMP: [&str; 4] = [
@@ -111,6 +139,7 @@ const CHARGING_PUMP: [&str; 4] = [
 /// Part of the name of the 3-way diverter valve.
 const VALVE: &str = "ventil";
 const ON: &str = "Ein";
+const OFF: &str = "Aus";
 const DHW: &str = "Warmwasser";
 
 pub fn resolve(catalog: &Catalog, device: &DeviceTemplate) -> Roles {
@@ -150,17 +179,34 @@ pub fn resolve(catalog: &Catalog, device: &DeviceTemplate) -> Roles {
         return_temp: named(&status, &RETURN, "°C"),
         modulation: named(&status, &MODULATION, "%"),
         dhw_setpoint: named(&status, &DHW_SETPOINT, "°C"),
+        dhw_temp: named(&status, &DHW_TEMP, "°C"),
         // Service codes are reused with other meanings (HG12 is the device output on some
         // templates), so each setting is also checked for its expected shape.
         hg25: setting("HG25")
             .find(|p| matches!(p.unit.as_deref(), Some("°C" | "K")))
+            .map(|p| p.ptid),
+        hg23: setting("HG23")
+            .find(|p| p.unit.as_deref() == Some("°C"))
             .map(|p| p.ptid),
         hg40: setting("HG40").find_map(coded),
         gas_type: setting("HG12")
             .filter(|p| p.name == "Gasart")
             .filter_map(gas_type)
             .collect(),
+        anti_legionella: setting("A07").find_map(off_switch),
+        anti_legionella_start: setting("A23")
+            .find(|p| p.control == "TimeInput")
+            .map(|p| p.ptid),
     }
+}
+
+/// A list with an `Aus` option, on for every other option; `None` without `Aus`, as off
+/// would be unknown.
+fn off_switch(p: &ParameterDescriptor) -> Option<Switch> {
+    if !p.options.iter().any(|o| o.text == OFF) {
+        return None;
+    }
+    switch(p, |t| t != OFF)
 }
 
 /// First list parameter (by name preference) with an "Ein" option.
@@ -302,12 +348,18 @@ pub fn inputs(
         return_temp: series(roles.return_temp),
         modulation: series(roles.modulation),
         dhw_setpoint: series(roles.dhw_setpoint),
+        dhw_temp: series(roles.dhw_temp),
+        anti_legionella: roles
+            .anti_legionella
+            .as_ref()
+            .and_then(|s| switched(s, samples)),
         settings: Settings {
             dew_point: if lpg && !other {
                 DEW_POINT_LPG
             } else {
                 defaults.dew_point
             },
+            hg23: roles.hg23.and_then(last),
             hg25: roles.hg25.and_then(last),
             hg40: roles
                 .hg40

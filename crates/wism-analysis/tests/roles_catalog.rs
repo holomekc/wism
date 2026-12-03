@@ -25,7 +25,9 @@ struct Coverage {
     return_temp: bool,
     modulation: bool,
     dhw_setpoint: bool,
+    dhw_temp: bool,
     dhw_charging: bool,
+    hg23: bool,
     hg25: bool,
     hg40: bool,
     gas_type: bool,
@@ -39,7 +41,9 @@ impl From<&Roles> for Coverage {
             return_temp: r.return_temp.is_some(),
             modulation: r.modulation.is_some(),
             dhw_setpoint: r.dhw_setpoint.is_some(),
+            dhw_temp: r.dhw_temp.is_some(),
             dhw_charging: !r.dhw_charging.is_empty(),
+            hg23: r.hg23.is_some(),
             hg25: r.hg25.is_some(),
             hg40: r.hg40.is_some(),
             gas_type: !r.gas_type.is_empty(),
@@ -47,15 +51,18 @@ impl From<&Roles> for Coverage {
     }
 }
 
-/// `[burner, flow, return, modulation, DHW setpoint, DHW charging, HG25, HG40, gas type]`
-fn coverage(c: [u8; 9]) -> Coverage {
+/// `[burner, flow, return, modulation, DHW setpoint, DHW temperature, DHW charging, HG23, HG25,
+/// HG40, gas type]`
+fn coverage(c: [u8; 11]) -> Coverage {
     let [
         burner,
         flow,
         return_temp,
         modulation,
         dhw_setpoint,
+        dhw_temp,
         dhw_charging,
+        hg23,
         hg25,
         hg40,
         gas_type,
@@ -66,7 +73,9 @@ fn coverage(c: [u8; 9]) -> Coverage {
         return_temp,
         modulation,
         dhw_setpoint,
+        dhw_temp,
         dhw_charging,
+        hg23,
         hg25,
         hg40,
         gas_type,
@@ -77,23 +86,23 @@ const BOILER: Option<Generator> = Some(Generator::Boiler);
 const HEAT_PUMP: Option<Generator> = Some(Generator::HeatPump);
 
 /// The coverage table of docs/heating-check.md.
-const TABLE: [(&str, Option<Generator>, [u8; 9]); 16] = [
-    ("CGB-2", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
-    ("CGB-2-3855", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 0]),
-    ("CGB-2-75100", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 0]),
-    ("MGK-2", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 0]),
-    ("TGB-2", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 0]),
-    ("TOB", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 0]),
-    ("CGG-3", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 0]),
-    ("FGB", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
-    ("COB-2", BOILER, [1, 1, 0, 0, 1, 1, 1, 1, 0]),
-    ("CGG-2", BOILER, [1, 1, 0, 1, 1, 1, 1, 0, 0]),
-    ("CGU-2", BOILER, [1, 1, 0, 1, 1, 1, 1, 0, 0]),
-    ("CGB", BOILER, [1, 1, 1, 0, 1, 1, 0, 0, 0]),
-    ("COB", BOILER, [1, 1, 0, 0, 1, 1, 1, 0, 0]),
-    ("CHA", HEAT_PUMP, [1, 1, 1, 1, 1, 1, 0, 0, 0]),
-    ("FHA", HEAT_PUMP, [1, 1, 1, 1, 1, 1, 0, 0, 0]),
-    ("BWL-1S", HEAT_PUMP, [1, 1, 1, 1, 1, 1, 0, 0, 0]),
+const TABLE: [(&str, Option<Generator>, [u8; 11]); 16] = [
+    ("CGB-2", BOILER, [1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1]),
+    ("CGB-2-3855", BOILER, [1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0]),
+    ("CGB-2-75100", BOILER, [1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0]),
+    ("MGK-2", BOILER, [1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0]),
+    ("TGB-2", BOILER, [1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0]),
+    ("TOB", BOILER, [1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0]),
+    ("CGG-3", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]),
+    ("FGB", BOILER, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ("COB-2", BOILER, [1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0]),
+    ("CGG-2", BOILER, [1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0]),
+    ("CGU-2", BOILER, [1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0]),
+    ("CGB", BOILER, [1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0]),
+    ("COB", BOILER, [1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0]),
+    ("CHA", HEAT_PUMP, [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]),
+    ("FHA", HEAT_PUMP, [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]),
+    ("BWL-1S", HEAT_PUMP, [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]),
 ];
 
 #[test]
@@ -132,4 +141,37 @@ fn hg40_codes_are_the_configuration_numbers() {
             );
         }
     }
+}
+
+/// Templates on which a role resolves.
+fn templates_with(role: impl Fn(&Roles) -> bool) -> Vec<String> {
+    let c = catalog();
+    let mut found: Vec<String> = c
+        .devices()
+        .iter()
+        .filter(|d| role(&resolve(&c, d)))
+        .map(|d| d.name.clone())
+        .collect();
+    found.sort_unstable();
+    found
+}
+
+#[test]
+fn the_anti_legionella_function_is_on_the_control_modules() {
+    assert_eq!(
+        templates_with(|r| r.anti_legionella.is_some()),
+        ["BM", "BM-2"]
+    );
+    assert_eq!(
+        templates_with(|r| r.anti_legionella_start.is_some()),
+        ["BM-2"]
+    );
+}
+
+#[test]
+fn anti_legionella_is_off_only_for_aus() {
+    let c = catalog();
+    let bm2 = resolve(&c, c.device_by_name("BM-2").unwrap());
+    let alf = bm2.anti_legionella.unwrap();
+    assert_eq!(alf.on, [1, 2, 3, 4, 5, 6, 7, 8], "Monday … Sunday, daily");
 }
