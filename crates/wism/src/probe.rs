@@ -113,6 +113,7 @@ pub async fn run(args: ProbeArgs) -> anyhow::Result<()> {
                     _ = stopped.wait_for(|s| *s) => break,
                     event = events.recv() => match event {
                         Some(Event::Push(values)) => { println!("push:"); print_entries(&values); }
+                        Some(Event::Overflow) => println!("pushes dropped (event channel full)"),
                         Some(Event::Closed(reason)) => bail!("session closed by {reason:?}"),
                         None => break,
                     }

@@ -370,3 +370,172 @@ async fn close_stops_waiting_for_the_gateway_after_the_close_timeout() {
     ));
     drop(gateway.await.unwrap());
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_dropped_session_closes_the_connection() {
+    let (session, mut events, mut gw) = start(SessionConfig::default());
+    drop(session);
+    // the client closes its side instead of keeping the gateway's only LAN slot with keep-alives
+    let next = tokio::time::timeout(Duration::from_secs(600), gw.0.next())
+        .await
+        .expect("connection still open");
+    assert!(next.is_none(), "unexpected frame {next:?}");
+    assert_eq!(
+        events.recv().await,
+        Some(Event::Closed(CloseReason::Dropped))
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_session_dropped_by_an_aborted_task_closes_the_connection() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let task = tokio::spawn(async move { session.pull(vec![read(1)]).await });
+    gw.expect(MessageType::BundleRequest).await;
+    task.abort();
+    let _ = task.await;
+    let next = tokio::time::timeout(Duration::from_secs(600), gw.0.next())
+        .await
+        .expect("connection still open");
+    assert!(next.is_none(), "unexpected frame {next:?}");
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_cancelled_request_is_answered_before_the_next_one_is_sent() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let session = std::sync::Arc::new(session);
+    let s = session.clone();
+    let first = tokio::spawn(async move { s.pull(vec![read(1)]).await });
+    let first_req = gw.expect(MessageType::BundleRequest).await;
+    first.abort();
+    let _ = first.await;
+    let s = session.clone();
+    let second = tokio::spawn(async move { s.pull(vec![read(2)]).await });
+    // the gateway is still busy with the first request
+    let early = tokio::time::timeout(Duration::from_secs(10), gw.0.next()).await;
+    assert!(
+        early.is_err(),
+        "request sent while the gateway was busy: {early:?}"
+    );
+    gw.answer(&first_req, 1).await;
+    let second_req = gw.expect(MessageType::BundleRequest).await;
+    assert!(second_req.contains(r#"in="2""#), "{second_req}");
+    gw.answer(&second_req, 2).await;
+    let values = second.await.unwrap().unwrap();
+    assert_eq!(values.len(), 1);
+    assert_eq!((values[0].infonumber, values[0].value), (2, Some(2)));
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_unanswered_cancelled_request_times_out_without_a_new_request() {
+    let config = SessionConfig {
+        response_timeout: Duration::from_secs(60),
+        ..SessionConfig::default()
+    };
+    let (session, mut events, mut gw) = start(config);
+    let session = std::sync::Arc::new(session);
+    let s = session.clone();
+    let first = tokio::spawn(async move { s.pull(vec![read(1)]).await });
+    gw.expect(MessageType::BundleRequest).await;
+    let sent = tokio::time::Instant::now();
+    first.abort();
+    let _ = first.await;
+    let gateway = tokio::spawn(async move {
+        let mut seen = vec![];
+        while let Some(Ok(frame)) = gw.0.next().await {
+            seen.push(frame.msg_type);
+        }
+        seen
+    });
+    assert!(matches!(
+        session.pull(vec![read(2)]).await,
+        Err(SessionError::Timeout)
+    ));
+    // bounded by the first request's deadline, not a new one
+    assert!(
+        sent.elapsed() <= Duration::from_secs(60),
+        "{:?}",
+        sent.elapsed()
+    );
+    assert!(matches!(
+        events.recv().await.unwrap(),
+        Event::Closed(CloseReason::ResponseTimeout)
+    ));
+    let seen = gateway.await.unwrap();
+    assert!(
+        !seen.contains(&u16::from(MessageType::BundleRequest)),
+        "a request was sent while the gateway was busy: {seen:?}"
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn close_does_not_send_removals_while_a_cancelled_request_is_unanswered() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let session = std::sync::Arc::new(session);
+    let subscribe = {
+        let s = session.clone();
+        tokio::spawn(async move { s.subscribe(vec![read(7)]).await })
+    };
+    gw.answer_bundle(1).await;
+    subscribe.await.unwrap().unwrap();
+    let s = session.clone();
+    let pull = tokio::spawn(async move { s.pull(vec![read(1)]).await });
+    gw.expect(MessageType::BundleRequest).await;
+    pull.abort();
+    let _ = pull.await;
+    let gateway = tokio::spawn(async move {
+        let mut seen = vec![];
+        while let Some(Ok(frame)) = gw.0.next().await {
+            seen.push(frame.msg_type);
+        }
+        seen
+    });
+    let started = tokio::time::Instant::now();
+    session.close().await.unwrap();
+    assert!(
+        started.elapsed() <= Duration::from_secs(10),
+        "{:?}",
+        started.elapsed()
+    );
+    let seen = gateway.await.unwrap();
+    assert!(
+        !seen.contains(&u16::from(MessageType::BundleRequest)),
+        "removal sent while the gateway was busy: {seen:?}"
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn unread_pushes_do_not_stall_the_answers_to_requests() {
+    let (session, mut events, mut gw) = start(SessionConfig::default());
+    let gateway = tokio::spawn(async move {
+        let push = gw.answer_bundle(1).await;
+        let bn = attr(&push, "bn");
+        for _ in 0..300 {
+            gw.reply(
+                MessageType::BundleResponse,
+                &format!(r#"<tbres bn="{bn}" gw="1" st="OK"><irs se="A;7" ba="0x08" in="7" dl="0x2A" dh="0x0" st="OK"/></tbres>"#),
+            )
+            .await;
+        }
+        gw.answer_bundle(3).await;
+        gw
+    });
+    session.subscribe(vec![read(7)]).await.unwrap();
+    // nobody reads the events meanwhile
+    let values = session.pull(vec![read(1)]).await.unwrap();
+    assert_eq!(values[0].value, Some(3));
+    let _gw = gateway.await.unwrap();
+    let mut pushes = 0;
+    let mut overflow = false;
+    while let Ok(event) = events.try_recv() {
+        match event {
+            Event::Push(_) => {
+                assert!(!overflow, "push after the overflow");
+                pushes += 1;
+            }
+            Event::Overflow => overflow = true,
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+    assert!(overflow, "dropped pushes were not reported");
+    assert!(pushes < 300, "{pushes}");
+}

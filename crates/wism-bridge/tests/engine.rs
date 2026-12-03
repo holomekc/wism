@@ -406,3 +406,28 @@ async fn an_abandoned_reply_does_not_disturb_the_session() {
         Some(&SessionEvent::Changed(vec![change("2", "22.5")]))
     );
 }
+
+#[tokio::test]
+async fn dropped_pushes_are_read_again() {
+    let h = start(Writes::Accept);
+    settle().await;
+    // a push changed `1`; the next one, back to the gateway's value, was dropped
+    h.events
+        .send(Event::Push(vec![resp(
+            10,
+            Some(220),
+            EntryKind::Read,
+            EntryState::Ok,
+        )]))
+        .await
+        .unwrap();
+    h.events.send(Event::Overflow).await.unwrap();
+    settle().await;
+    assert_eq!(
+        h.sink.events().last(),
+        Some(&SessionEvent::Changed(vec![change("1", "21.5")]))
+    );
+    let log = h.log.lock().unwrap();
+    assert_eq!(log[log.len() - 2..], ["pull", "changed"]);
+    assert!(!h.task.is_finished());
+}

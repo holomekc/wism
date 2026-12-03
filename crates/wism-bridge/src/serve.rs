@@ -318,6 +318,14 @@ impl<S: Sink> Serving<'_, S> {
                 }
                 event = gateway.next_event() => match event {
                     Some(Event::Push(values)) => self.apply(&values).await,
+                    // Pushes were dropped: read the pushed values again.
+                    Some(Event::Overflow) => {
+                        let push = read_entries(&self.served.push, None);
+                        match gateway.pull(push).await {
+                            Ok(values) => self.apply(&values).await,
+                            Err(e) => return End::Failed(e.to_string()),
+                        }
+                    }
                     Some(Event::Closed(reason)) => return End::Gateway(reason),
                     None => return End::Failed("gateway events ended".into()),
                 },
