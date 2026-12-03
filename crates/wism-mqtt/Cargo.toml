@@ -5,7 +5,14 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[dev-dependencies]
+rust_decimal.workspace = true
+
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+rumqttc = { version = "0.25", default-features = false }
+tokio.workspace = true
+tracing.workspace = true
+wism-model = { path = "../wism-model" }
