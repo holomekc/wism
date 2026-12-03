@@ -37,6 +37,18 @@ impl Catalog {
         Self::from_json(py, &json)
     }
 
+    /// The catalog built into wism, generated from the official WOLF client (see
+    /// `data/README.md`). Blocking: call it in an executor.
+    #[staticmethod]
+    fn default(py: Python<'_>) -> PyResult<Self> {
+        let inner = py
+            .detach(wism_data::catalog)
+            .map_err(|e| CatalogError::new_err(e.to_string()))?;
+        Ok(Self {
+            inner: Arc::new(inner),
+        })
+    }
+
     /// Where the data comes from, e.g. `WOLF Smartset 4.0.7`.
     #[getter]
     fn source(&self) -> &str {

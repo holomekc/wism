@@ -56,3 +56,7 @@ data). Mapping:
 Only parameters that exist for the detected devices are published (the same selection as
 the official client), and each device appears once per instance, so installations with two
 mixer modules or a boiler cascade work.
+
+A parameter is writable when the installer can edit it in the official client in at least one
+menu. Many parameters appear in several menus, display-only in one and editable in another
+(for example the heating curve of a mixer circuit in the BM-2 installer menu).

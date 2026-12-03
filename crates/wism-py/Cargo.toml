@@ -21,6 +21,7 @@ pyo3-async-runtimes = { version = "0.30", features = ["tokio-runtime"] }
 rust_decimal.workspace = true
 tokio.workspace = true
 wism-bridge = { path = "../wism-bridge" }
+wism-data = { path = "../../data" }
 wism-gateway = { path = "../wism-gateway" }
 wism-model = { path = "../wism-model" }
 wism-proto = { path = "../wism-proto" }

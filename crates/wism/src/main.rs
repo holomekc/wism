@@ -1,7 +1,7 @@
 //! wism command line.
 
 mod adapters;
-mod connection;
+mod catalog_args;
 mod detect;
 mod gateway_args;
 mod probe;

@@ -1,8 +1,6 @@
 //! Coverage of the role rules on the real WOLF catalog, as documented in
-//! docs/heating-check.md. The catalog is generated from the official client and not part of the
-//! repository (see docs/data.md), so this test only runs on request:
-//! `WISM_CATALOG=path/to/catalog.json cargo test -p wism-analysis -- --ignored`
-//! (default path: `data/catalog.json` in the workspace).
+//! docs/heating-check.md. Uses `data/catalog.json` (see docs/data.md); set `WISM_CATALOG` to
+//! check another catalog.
 
 use std::path::PathBuf;
 
@@ -99,7 +97,6 @@ const TABLE: [(&str, Option<Generator>, [u8; 9]); 16] = [
 ];
 
 #[test]
-#[ignore = "needs the generated WOLF catalog"]
 fn coverage_matches_the_documented_table() {
     let c = catalog();
     for (name, generator, expected) in TABLE {
@@ -110,7 +107,6 @@ fn coverage_matches_the_documented_table() {
 }
 
 #[test]
-#[ignore = "needs the generated WOLF catalog"]
 fn only_the_documented_templates_get_a_generator() {
     let c = catalog();
     let mut found: Vec<&str> = c
@@ -126,7 +122,6 @@ fn only_the_documented_templates_get_a_generator() {
 }
 
 #[test]
-#[ignore = "needs the generated WOLF catalog"]
 fn hg40_codes_are_the_configuration_numbers() {
     let c = catalog();
     for (name, _, _) in TABLE {

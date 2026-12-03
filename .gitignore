@@ -3,9 +3,6 @@
 *.p12.local
 .env
 
-# Generated from the official WOLF client; not redistributed (see docs/data.md)
-/data/
-
 # Python bindings (crates/wism-py)
 .venv/
 __pycache__/

@@ -1,6 +1,5 @@
-//! Detection against the real catalog. The catalog is generated from the official client's
-//! data and is not part of the repository: set `WISM_CATALOG` or put it at
-//! `data/catalog.json`; without it these tests print a note and pass.
+//! Detection against the real catalog, `data/catalog.json` (see docs/data.md); set
+//! `WISM_CATALOG` to check another one. Without a catalog these tests print a note and pass.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -190,6 +189,29 @@ fn reference_installation() {
         (mi03.read_bus_address, mi03.telegrams.as_slice()),
         (0x51, &[273][..])
     );
+}
+
+/// A parameter is writable when any view reference the installer sees allows editing, as the
+/// installer can change it there in the official client. The heating curve of the mixer
+/// circuit is display-only in its first reference but editable in the BM-2 installer menu.
+#[test]
+fn writable_where_any_installer_reference_allows_it() {
+    let Some(c) = catalog() else { return };
+    let i = detect(&c, reference_devices(), REFERENCE_VALUES);
+    let mk = |ptid: u32| {
+        i.parameters
+            .iter()
+            .find(|p| p.ptid == ptid && p.device.dtid == dtid::MK_BM_2)
+            .unwrap_or_else(|| panic!("{ptid}"))
+    };
+    for ptid in [
+        360006, 360007, 360008, 360010, 360012, 360013, 360014, 360015, 360131, 360147, 360148,
+        360149, 360150,
+    ] {
+        assert!(mk(ptid).writable, "{ptid} should be writable");
+    }
+    // Values without any editable reference stay read-only.
+    assert!(!mk(360011).writable);
 }
 
 #[test]

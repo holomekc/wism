@@ -1,6 +1,8 @@
 # Native Home Assistant integration (design record)
 
-Status: **proposed**, with a feasibility spike (`crates/wism-py`). Nothing here is released.
+Status: **accepted** (decisions below, 2026-12-03), with a feasibility spike (`crates/wism-py`).
+The catalog and the client certificate ship with wism; Python wheels are built on release. Not
+on PyPI or HACS yet.
 
 ## Context
 
@@ -19,7 +21,8 @@ Constraints:
   supported by Home Assistant.
 - The gateways need TLS 1.2 with static RSA (`AES256-SHA256`, `@SECLEVEL=0`) and a PKCS#12
   client certificate that only OpenSSL's legacy provider can decrypt (RC2-40).
-- The WOLF catalog cannot be published (see [Catalog distribution](#catalog-distribution)).
+- The WOLF catalog and the client certificate belong to WOLF. Both ship with wism because
+  they are already public (see [Catalog distribution](#catalog-distribution)).
 
 ## Decision 1: Rust core with Python bindings (PyO3), not a Python port
 
@@ -34,8 +37,8 @@ Constraints:
 | Debugging | two languages; Rust panics must never cross into Python (no `unwrap` rule already holds) | one language |
 
 **Decision:** PyO3 core. The integration stays a thin layer of Home Assistant glue; anything
-WOLF-specific is decided in Rust. Core acceptance is not a near-term goal anyway, because
-the catalog cannot be shipped (see below); HACS is the target.
+WOLF-specific is decided in Rust. HACS is the target; core acceptance is not a near-term goal
+(it would also need WOLF's data in a core dependency).
 
 ### Technical choices
 
@@ -78,16 +81,15 @@ All errors derive from `wism.WismError`.
 import wism
 
 # Catalog: blocking, run in an executor.
-catalog = wism.Catalog.load(path)               # or Catalog.from_json(text)
+catalog = wism.Catalog.default()                # built in; or Catalog.load(path) / from_json(text)
 catalog.source                                   # "WOLF Smartset 4.0.7"
 catalog.languages                                # ["cs", "de", "en", ...]
 
 # Connect: TCP + TLS + logon + system configuration. Raises
 #   wism.GatewayUnreachable, wism.LogonRefused(reason="invalid_credentials"|"busy"|...),
 #   wism.TlsError (certificate unreadable or wrong password).
-gw = await wism.Gateway.connect(
-    host, password, cert=pkcs12_bytes, cert_password="...", port=9092,
-)
+gw = await wism.Gateway.connect(host, password, port=9092)
+#   cert= / cert_password= replace the built-in client certificate.
 gw.info                  # GatewayInfo(type="ISM7", firmware="...", bus_type="...")
 
 # Detection: three read phases, as the official client (wism-model detect).
@@ -133,12 +135,12 @@ Notes on the shape:
   `retry_after`, so the gateway's limits win. On top of that, `Gateway.connect` consults a
   **process-wide guard per host**. The guard allows only one connection per gateway at a time;
   a reload waits for the previous `close`. It also remembers the backoff across entry reloads.
-- What the spike exposes today (`crates/wism-py`): `Catalog.from_json/load`, `source`,
+- What the spike exposes today (`crates/wism-py`): `Catalog.default/from_json/load`, `source`,
   `languages`, `translate`, `describe(ptid, writable=, expert=, language=)` → `Entity` with
   the Home Assistant hints, `Entity.decode(raw)` → state, `Entity.encode(payload)` → telegram
   words (validated), `read_service`/`write_service`, `load_identity(pkcs12, password)`,
-  `openssl_version()`, and `await handshake(host, port, pkcs12, password)` as the async/TLS
-  probe. `describe`, `decode` and `encode` are building blocks. The integration will
+  `default_client_cert()` (the built-in certificate and its password), `openssl_version()`,
+  and `await handshake(host, port, pkcs12, password)` as the async/TLS probe. `describe`, `decode` and `encode` are building blocks. The integration will
   normally use `detect` / `changes` / `write`, which keep bus addresses and service numbers
   inside Rust.
 
@@ -192,10 +194,10 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
 `requirements: ["wism==<version>"]`, `loggers: ["wism"]`.
 
 - **Config flow**
-  1. Host, port (9092) and gateway password. Validated by connecting with a timeout (logon
-     and system configuration only).
-  2. Client certificate (file upload + password).
-  3. Catalog (file upload, or a path).
+  Host, port (9092) and gateway password; validated by connecting with a timeout (logon
+  and system configuration only). Nothing else: the catalog and the client certificate are
+  built into the `wism` package. Replacing them (a newer catalog, another certificate) can be
+  an advanced option later; the bridge has the same overrides.
 
   Then detection runs, and the flow shows what was found ("CGB-2, BM-2, 2 × MM").
   `async_set_unique_id` uses the gateway identity, and the flow aborts if the gateway is
@@ -232,7 +234,7 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
 - **Repairs**: heating-check findings from `wism-analysis` become repair issues
   (`ir.async_create_issue`, not fixable, severity from the finding, evidence as
   placeholders). They are deleted when the finding goes away. wism only recommends and never
-  writes. Further repair issues: catalog missing or outdated, a detected device the catalog
+  writes. Further repair issues: a replaced catalog that fails to load, a detected device the catalog
   does not know, the gateway refusing logon because another client is connected.
 - **Tests**: `pytest-homeassistant-custom-component` against a fake gateway exposed by
   wism-py (`wism.testing.FakeGateway`, backed by the fakes the Rust tests already use), so
@@ -244,27 +246,30 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
 
 ## Catalog distribution
 
-The integration cannot work without the catalog. The data belongs to WOLF (`docs/data.md`)
-and must not be in a public repository, a wheel or a release asset. The client certificate
-from the official software has the same problem.
+**Decided: shipped.** `data/catalog.json` and the official client certificate `data/client.pfx`
+are in the repository and built into the binary and the Python extension (crate `wism-data`
+in `data/`; the catalog is DEFLATE-compressed at build time, about 0.9 MB). Neither the bridge
+nor the integration needs files from the user; `--catalog` / `WISM_CATALOG` and
+`--client-cert` / `WISM_CLIENT_CERT` replace them.
 
-| Option | For | Against |
-|---|---|---|
-| A. User generates `catalog.json` with `wism-datagen` and uploads it in the config flow (status quo of the bridge) | no redistribution; works today | needs the installer, decryption and a decompiler: too hard for most Home Assistant users |
-| B. Config flow takes the **official installer** the user downloaded from WOLF and generates the catalog locally (generator compiled into wism-py) | no redistribution; one upload | the generator must work without a decompiler (read the condition expressions from the .NET assembly directly); the decryption passphrase would be in a public repository: **needs a legal check** (circumvention rules) |
-| C. Download from a private server at runtime | easy for users | it is redistribution: same legal problem as shipping it |
-| D. Ship only facts (telegram numbers, scaling, ranges) without WOLF texts | no copyrighted texts | EU database right may still cover substantial extraction; no translations; needs a legal check |
-| E. Ask WOLF for permission to redistribute | clean; would even allow core | depends on WOLF |
+Both belong to WOLF. They are shipped because both are already public on GitHub:
+[zivillian/ism7mqtt](https://github.com/zivillian/ism7mqtt) ships the WOLF XML files the
+catalog is generated from and the certificate (`client.pfx`, byte-identical to ours);
+[Tom74HH/wolflink-local](https://github.com/Tom74HH/wolflink-local) and
+[achmed20/ism7hass](https://github.com/achmed20/ism7hass) ship the same certificate as PEM.
+[data/README.md](../data/README.md) has the exact sources and fingerprints. The generator
+(`tools/wism-datagen`) stays in the repository, so anyone can regenerate the catalog from the
+official installer ([data.md](data.md)).
 
-**Proposal:** start with A for early adopters, which needs no new legal exposure. In
-parallel, ask WOLF (E) and get advice on B. B is the best user experience that does not
-redistribute anything. The uploaded files go to the Home Assistant config directory
-(`.storage/wism/`). The certificate and passwords go into the config entry data, like every
-other integration secret.
+The options considered before (a user-generated catalog uploaded in the config flow,
+generating it from the installer inside the integration, a runtime download, shipping only
+facts, asking WOLF) are superseded: each made the setup much harder, while the same data is
+already public.
 
 ## Repository layout and releases
 
 ```
+data/                     wism-data crate: catalog.json and client.pfx, built into binary and wheel
 crates/wism-py/           PyO3 bindings, maturin project (pyproject.toml), pytest tests
   python/wism/            Python package: __init__.py, _core.pyi, py.typed
 custom_components/wism/   Home Assistant integration (manifest.json, config_flow.py, ...)
@@ -276,38 +281,28 @@ hacs.json
   it, and it shares `Cargo.lock` with the bridge. It has no Rust test target, because a Rust
   test binary would need libpython; its tests are pytest (`crates/wism-py/tests`). Logic
   belongs in the other crates, where Rust tests cover it.
-- **CI** (new job): `maturin develop` + `pytest` on ubuntu-latest (Python 3.13 via
-  `astral-sh/setup-uv`); on release a wheel matrix with `PyO3/maturin-action`
-  (manylinux/musllinux × x86_64/aarch64, `--zig`) plus the sdist; publishing to PyPI via
-  Trusted Publishing. PyPI is required: Home Assistant installs `requirements` from PyPI and
-  picks the right wheel per platform.
-- **release-please**: a second package for the Python side.
-
-  ```json
-  "crates/wism-py": {
-    "release-type": "simple",
-    "component": "wism-py",
-    "package-name": "wism-py",
-    "include-component-in-tag": true,
-    "extra-files": [
-      { "type": "toml", "path": "Cargo.toml", "jsonpath": "$.package.version" }
-    ]
-  }
-  ```
-
-  `wism-py` then gets its own `version` instead of `version.workspace`; maturin takes the
-  wheel version from it. Caveat: release-please only counts commits under a package's path,
-  but most changes that matter to the wheel are in the core crates. So either link the two
-  packages with the `linked-versions` plugin, which keeps the bridge and the Python package
-  at the same version (recommended), or keep a single version for everything, which is what
-  the spike does today. The root package excludes `crates/wism-py` and `custom_components`
-  via `exclude-paths`. The integration's `manifest.json` (`version`, and the `wism==` pin)
-  is bumped in the release PR by the existing `sync-lockfile`-style job.
-- **HACS** needs a public repository and reads releases by tag. With several tag series in
-  one repository (`v…`, `wism-py-v…`), HACS has to be pointed at the right one (`hacs.json`
-  with a zip release asset). Otherwise the integration lives in a separate public repository
-  that only contains `custom_components/wism` and depends on the `wism` package from PyPI.
-  The core stays one codebase either way.
+- **CI**: `python` runs `maturin develop` + `pytest` (Python 3.13 via `astral-sh/setup-uv`);
+  `wheel` builds the musllinux x86_64 wheel as in a release and runs the tests with it on
+  `python:3.13-alpine`, and builds the sdist (it must carry `data/`); `home-assistant` runs
+  hassfest and the HACS validation once `custom_components/wism` exists (HACS is not blocking
+  while the repository is private).
+- **Release** (`release.yml`): a wheel matrix with `PyO3/maturin-action`
+  (`musllinux_1_2` and `manylinux_2_17` × x86_64/aarch64, `--zig`) plus the sdist, attached to
+  the GitHub release. PyPI comes later as one more job on the same artifacts (Trusted
+  Publishing: `environment: pypi`, `id-token: write`, `pypa/gh-action-pypi-publish`). PyPI is
+  required before the integration is usable through HACS: Home Assistant installs
+  `requirements` from PyPI and picks the right wheel per platform.
+- **One version** for the bridge, the Python package and the integration, managed by
+  release-please as the root package: `Cargo.toml` (`workspace.package.version`; `wism-py`
+  inherits it and maturin takes the wheel version from it) and
+  `custom_components/wism/manifest.json` (`$.version`) are `extra-files`. release-please cannot
+  rewrite the `wism==X` pin inside `requirements`, so the `sync-release-pr` job in
+  `release.yml` sets it (and syncs `Cargo.lock`) on the release PR. Pushes with the
+  `GITHUB_TOKEN` start no workflows, so `release.yml` dispatches CI on the release PR branch.
+- **HACS** needs a public repository and reads releases by tag. With one version there is one
+  tag series (`v…`), so `hacs.json` at the root is enough (no zip release asset). Still needed
+  for HACS: a public repository with a description and topics, the `wism` package on PyPI, and
+  (for the default HACS list) the domain in `home-assistant/brands`.
 
 ## Spike results (2026-12-03)
 
@@ -331,16 +326,18 @@ hacs.json
   with an older one (3.11) as `PYO3_PYTHON`. Clippy 1.100 needed a small fix in
   `wism-model` (`as_chunks`), unrelated to the bindings.
 
-## Decisions for the owner
+## Decisions (resolved 2026-12-03)
 
-1. Accept the PyO3 core (Decision 1) as the way forward.
-2. Catalog and certificate distribution: start with option A; ask WOLF; get legal advice on
-   option B.
-3. Repository visibility and where the integration lives: HACS and PyPI need public sources.
-   Choose `custom_components/` in this repository or a separate public repository.
-4. PyPI distribution name (`wism` if available) and Trusted Publishing setup.
-5. Versioning: linked versions (recommended), separate, or one version for everything.
-6. Defaults: writes enabled or read-only by default; installer parameters hidden by default
-   (as with MQTT).
-7. Wheel matrix: musllinux + manylinux for x86_64/aarch64 only, plus sdist; macOS wheels for
-   developers or not.
+1. PyO3 core (Decision 1): **yes**.
+2. Catalog and certificate: **shipped** with the project, with the sources documented
+   (`data/README.md`); the generator stays in the repository.
+3. **One repository**: `custom_components/wism` lives here, next to the core.
+4. Python package `wism`, Home Assistant domain `wism`.
+5. **One version** for the bridge, the Python package and the integration (release-please).
+6. **PyPI later**: wheels and sdist are built on every release and attached to the GitHub
+   release; Trusted Publishing is one job to add.
+7. Wheel matrix: musllinux + manylinux for x86_64/aarch64, plus sdist; no macOS wheels (the
+   sdist builds with a Rust toolchain).
+
+Still open: defaults for writes (enabled or read-only) and installer parameters (hidden, as
+with MQTT).
