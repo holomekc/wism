@@ -1,0 +1,2491 @@
+[
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "decode",
+  "hex": "00d7",
+  "value": "21.5",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "decode",
+  "hex": "00c8",
+  "value": "20",
+  "error": false,
+  "note": "decimal keeps no trailing zero: '20' not '20.0'"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "-0.1",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "decode",
+  "hex": "ff38",
+  "value": "-20",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false,
+  "note": "0x8000 = not available -> null"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "decode",
+  "hex": "8001",
+  "value": "-3276.7",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "decode",
+  "hex": "7fff",
+  "value": "3276.7",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "00d7",
+  "value": "21.5",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "00c8",
+  "value": "20",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "ffff",
+  "value": "-0.1",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "00d8",
+  "value": "21.55",
+  "error": false,
+  "note": "215.5 -> 216 (MidpointRounding.AwayFromZero)"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "00d7",
+  "value": "21.54",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "ffff",
+  "value": "-0.05",
+  "error": false,
+  "note": "-0.5 -> -1 (away from zero)"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "8000",
+  "value": "3276.8",
+  "error": false,
+  "note": "no range check: 32768 -> 0x8000 (= the null sentinel!)"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "8000",
+  "value": "-3276.8",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": "0866",
+  "value": "21,5",
+  "error": false,
+  "note": "QUIRK: decimal.Parse(Invariant) accepts ',' as thousands separator -> 215 -> 2150"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "abc",
+  "error": true
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS10"
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "1e2",
+  "error": true,
+  "note": "NumberStyles.Number: exponent not allowed"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "decode",
+  "hex": "0005",
+  "value": "5",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "decode",
+  "hex": "fffb",
+  "value": "-5",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "decode",
+  "hex": "7fff",
+  "value": "32767",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "decode",
+  "hex": "8001",
+  "value": "-32767",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "encode",
+  "hex": "fffb",
+  "value": "-5",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "encode",
+  "hex": "0003",
+  "value": "2.5",
+  "error": false,
+  "note": "2.5 -> 3"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "encode",
+  "hex": "fffd",
+  "value": "-2.5",
+  "error": false,
+  "note": "-2.5 -> -3"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "encode",
+  "hex": "0002",
+  "value": "2.4",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS"
+  },
+  "direction": "encode",
+  "hex": "1170",
+  "value": "70000",
+  "error": false,
+  "note": "no range check, & 0xFFFF -> 0x1170"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS100"
+  },
+  "direction": "decode",
+  "hex": "0929",
+  "value": "23.45",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS100"
+  },
+  "direction": "decode",
+  "hex": "ff9c",
+  "value": "-1",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS100"
+  },
+  "direction": "decode",
+  "hex": "0064",
+  "value": "1",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS100"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS100"
+  },
+  "direction": "encode",
+  "hex": "0929",
+  "value": "23.45",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS100"
+  },
+  "direction": "encode",
+  "hex": "092a",
+  "value": "23.455",
+  "error": false,
+  "note": "2345.5 -> 2346"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SS100"
+  },
+  "direction": "encode",
+  "hex": "ff9c",
+  "value": "-1",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "65535",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false,
+  "note": "unsigned types ALSO treat 0x8000 as null"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "decode",
+  "hex": "8001",
+  "value": "32769",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "decode",
+  "hex": "1234",
+  "value": "4660",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "encode",
+  "hex": "ffff",
+  "value": "65535",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "encode",
+  "hex": "9c40",
+  "value": "40000",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "encode",
+  "hex": "ffff",
+  "value": "-1",
+  "error": false,
+  "note": "no range check -> 0xFFFF"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US"
+  },
+  "direction": "encode",
+  "hex": "0002",
+  "value": "1.5",
+  "error": false,
+  "note": "1.5 -> 2"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US10"
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "6553.5",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US10"
+  },
+  "direction": "decode",
+  "hex": "0064",
+  "value": "10",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US10"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US10"
+  },
+  "direction": "decode",
+  "hex": "0001",
+  "value": "0.1",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US10"
+  },
+  "direction": "encode",
+  "hex": "ffff",
+  "value": "6553.5",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US10"
+  },
+  "direction": "encode",
+  "hex": "0064",
+  "value": "10",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US10"
+  },
+  "direction": "encode",
+  "hex": "0001",
+  "value": "0.05",
+  "error": false,
+  "note": "0.5 -> 1"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US4"
+  },
+  "direction": "decode",
+  "hex": "0005",
+  "value": "1",
+  "error": false,
+  "note": "1.25 -> 1"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US4"
+  },
+  "direction": "decode",
+  "hex": "0006",
+  "value": "2",
+  "error": false,
+  "note": "1.5 -> 2"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US4"
+  },
+  "direction": "decode",
+  "hex": "fffa",
+  "value": "-2",
+  "error": false,
+  "note": "US4 is SIGNED in the app: -6/4=-1.5 -> -2"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US4"
+  },
+  "direction": "decode",
+  "hex": "0008",
+  "value": "2",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US4"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US4"
+  },
+  "direction": "encode",
+  "hex": "000c",
+  "value": "3",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US4"
+  },
+  "direction": "encode",
+  "hex": "0004",
+  "value": "1.1",
+  "error": false,
+  "note": "4.4 -> 4"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "US4"
+  },
+  "direction": "encode",
+  "hex": "fff8",
+  "value": "-2",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "decode",
+  "hex": "0001",
+  "value": "60",
+  "error": false,
+  "note": "raw * 60 (factor 1/60)"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "decode",
+  "hex": "0002",
+  "value": "120",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "-60",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "encode",
+  "hex": "0001",
+  "value": "60",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "encode",
+  "hex": "0002",
+  "value": "90",
+  "error": false,
+  "note": "1.5 -> 2"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "encode",
+  "hex": "0001",
+  "value": "89",
+  "error": false,
+  "note": "1.483 -> 1"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "encode",
+  "hex": "0000",
+  "value": "29",
+  "error": false,
+  "note": "0.483 -> 0"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "IntDiv60"
+  },
+  "direction": "encode",
+  "hex": "0001",
+  "value": "30",
+  "error": false,
+  "note": "0.5000000000000000000000000001 -> 1"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "decode",
+  "hex": "00ff",
+  "value": "100",
+  "error": false,
+  "note": "raw*20/51 integer division"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "decode",
+  "hex": "0080",
+  "value": "50",
+  "error": false,
+  "note": "2560/51 = 50.19 -> 50"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "decode",
+  "hex": "0001",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "25700",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "encode",
+  "hex": "00ff",
+  "value": "100",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "encode",
+  "hex": "0080",
+  "value": "50",
+  "error": false,
+  "note": "2550/20=127 r10 -> ceil 128"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "encode",
+  "hex": "0080",
+  "value": "50.9",
+  "error": false,
+  "note": "truncated to 50 first"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "encode",
+  "hex": "0003",
+  "value": "1",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SSPR"
+  },
+  "direction": "encode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "BOOL"
+  },
+  "direction": "decode",
+  "hex": "0001",
+  "value": "True",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "BOOL"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "False",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "BOOL"
+  },
+  "direction": "decode",
+  "hex": "0100",
+  "value": "True",
+  "error": false,
+  "note": "any value > 0 -> True"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "BOOL"
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "True",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "BOOL"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "BOOL"
+  },
+  "direction": "encode",
+  "hex": "0001",
+  "value": "true",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "BOOL"
+  },
+  "direction": "encode",
+  "hex": "0000",
+  "value": "False",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "BOOL"
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "1",
+  "error": true,
+  "note": "bool.Parse('1') throws"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SC"
+  },
+  "direction": "decode",
+  "hex": "fb00",
+  "value": "-5",
+  "error": false,
+  "note": "char types use dh only"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SC"
+  },
+  "direction": "decode",
+  "hex": "8012",
+  "value": null,
+  "error": false,
+  "note": "dh==0x80 -> null"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "UC"
+  },
+  "direction": "decode",
+  "hex": "fb00",
+  "value": "251",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "UC"
+  },
+  "direction": "decode",
+  "hex": "05ff",
+  "value": "5",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "SC"
+  },
+  "direction": "encode",
+  "hex": "fb00",
+  "value": "-5",
+  "error": false,
+  "note": "char write: [value, 0x00]"
+ },
+ {
+  "converter": "NumericConverter16Template",
+  "config": {
+   "Type": "UC"
+  },
+  "direction": "encode",
+  "hex": "c800",
+  "value": "200",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter32Template",
+  "config": {
+   "Type": "UINT32",
+   "byteOrder": "[TelegramNrHigh.dh, TelegramNrHigh.dl, TelegramNrLow.dh, TelegramNrLow.dl]"
+  },
+  "direction": "decode",
+  "hex": "00010002",
+  "value": "65538",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter32Template",
+  "config": {
+   "Type": "UINT32",
+   "byteOrder": "[TelegramNrHigh.dh, TelegramNrHigh.dl, TelegramNrLow.dh, TelegramNrLow.dl]"
+  },
+  "direction": "decode",
+  "hex": "ffffffff",
+  "value": "4294967295",
+  "error": false,
+  "note": "no sentinel for UINT32"
+ },
+ {
+  "converter": "NumericConverter32Template",
+  "config": {
+   "Type": "UINT32",
+   "byteOrder": "[TelegramNrHigh.dh, TelegramNrHigh.dl, TelegramNrLow.dh, TelegramNrLow.dl]"
+  },
+  "direction": "decode",
+  "hex": "80000000",
+  "value": "2147483648",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter32Template",
+  "config": {
+   "Type": "UINT32",
+   "byteOrder": "[TelegramNrHigh.dh, TelegramNrHigh.dl, TelegramNrLow.dh, TelegramNrLow.dl]"
+  },
+  "direction": "decode",
+  "hex": "80008000",
+  "value": "2147516416",
+  "error": false,
+  "note": "BusconfigWriter treats 0x80008000/0/0xFFFFFFFF as serial-number Ersatzwert"
+ },
+ {
+  "converter": "NumericConverter32Template",
+  "config": {
+   "Type": "UINT32",
+   "byteOrder": "[TelegramNrHigh.dh, TelegramNrHigh.dl, TelegramNrLow.dh, TelegramNrLow.dl]"
+  },
+  "direction": "encode",
+  "hex": "00010002",
+  "value": "65538",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter32Template",
+  "config": {
+   "Type": "UINT32",
+   "byteOrder": "[TelegramNrHigh.dh, TelegramNrHigh.dl, TelegramNrLow.dh, TelegramNrLow.dl]"
+  },
+  "direction": "encode",
+  "hex": "ffffffff",
+  "value": "4294967295",
+  "error": false
+ },
+ {
+  "converter": "NumericConverter32Template",
+  "config": {
+   "Type": "UINT32",
+   "byteOrder": "[TelegramNrHigh.dh, TelegramNrHigh.dl, TelegramNrLow.dh, TelegramNrLow.dl]"
+  },
+  "direction": "encode",
+  "hex": "00000001",
+  "value": "1.9",
+  "error": false,
+  "note": "decimal.ToUInt32 truncates"
+ },
+ {
+  "converter": "NumericConverter32Template",
+  "config": {
+   "Type": "UINT32",
+   "byteOrder": "[TelegramNrHigh.dh, TelegramNrHigh.dl, TelegramNrLow.dh, TelegramNrLow.dl]"
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "-1",
+  "error": true,
+  "note": "OverflowException"
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 1,
+   "Bitnumber": 3
+  },
+  "direction": "decode",
+  "hex": "0008",
+  "value": "1",
+  "error": false
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 1,
+   "Bitnumber": 3
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 1,
+   "Bitnumber": 3
+  },
+  "direction": "decode",
+  "hex": "fff7",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 1,
+   "Bitnumber": 3
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": "0",
+  "error": false,
+  "note": "no sentinel handling"
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 0,
+   "Bitnumber": 0
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "1",
+  "error": false,
+  "note": "OnValue=0 inverts"
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 0,
+   "Bitnumber": 0
+  },
+  "direction": "decode",
+  "hex": "0001",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 1,
+   "Bitnumber": 15
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": "1",
+  "error": false,
+  "note": "bit 15 of the 0x8000 sentinel is reported as 1"
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 5,
+   "Bitnumber": null
+  },
+  "direction": "decode",
+  "hex": "0005",
+  "value": "1",
+  "error": false,
+  "note": "no Bitnumber: whole value == OnValue"
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "US",
+   "OnValue": 5,
+   "Bitnumber": null
+  },
+  "direction": "decode",
+  "hex": "0004",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "UC",
+   "OnValue": 1,
+   "Bitnumber": 0
+  },
+  "direction": "decode",
+  "hex": "0100",
+  "value": "1",
+  "error": false,
+  "note": "UC: uses dh only"
+ },
+ {
+  "converter": "BinaryReadOnlyConverterTemplate",
+  "config": {
+   "Type": "UC",
+   "OnValue": 1,
+   "Bitnumber": 0
+  },
+  "direction": "decode",
+  "hex": "0001",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "MixerStateConverterTemplate",
+  "config": {
+   "Type": "Mischer",
+   "byteOrder": "[Open.dh, Open.dl, Close.dh, Close.dl] (TelegramNrOpen first, NOT sorted)"
+  },
+  "direction": "decode",
+  "hex": "00010000",
+  "value": "2",
+  "error": false,
+  "note": "Open active -> 2 (=Auf)"
+ },
+ {
+  "converter": "MixerStateConverterTemplate",
+  "config": {
+   "Type": "Mischer",
+   "byteOrder": "[Open.dh, Open.dl, Close.dh, Close.dl] (TelegramNrOpen first, NOT sorted)"
+  },
+  "direction": "decode",
+  "hex": "00000001",
+  "value": "1",
+  "error": false,
+  "note": "Close active -> 1 (=Zu)"
+ },
+ {
+  "converter": "MixerStateConverterTemplate",
+  "config": {
+   "Type": "Mischer",
+   "byteOrder": "[Open.dh, Open.dl, Close.dh, Close.dl] (TelegramNrOpen first, NOT sorted)"
+  },
+  "direction": "decode",
+  "hex": "00010001",
+  "value": "2",
+  "error": false,
+  "note": "open wins"
+ },
+ {
+  "converter": "MixerStateConverterTemplate",
+  "config": {
+   "Type": "Mischer",
+   "byteOrder": "[Open.dh, Open.dl, Close.dh, Close.dl] (TelegramNrOpen first, NOT sorted)"
+  },
+  "direction": "decode",
+  "hex": "00000000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "MixerStateConverterTemplate",
+  "config": {
+   "Type": "Mischer",
+   "byteOrder": "[Open.dh, Open.dl, Close.dh, Close.dl] (TelegramNrOpen first, NOT sorted)"
+  },
+  "direction": "decode",
+  "hex": "01000100",
+  "value": "0",
+  "error": false,
+  "note": "only dl bytes are evaluated"
+ },
+ {
+  "converter": "READONLY_Bit0to3ConverterTemplate",
+  "config": {
+   "Type": "READONLY_Bit0to3"
+  },
+  "direction": "decode",
+  "hex": "00a5",
+  "value": "5",
+  "error": false
+ },
+ {
+  "converter": "READONLY_Bit0to3ConverterTemplate",
+  "config": {
+   "Type": "READONLY_Bit0to3"
+  },
+  "direction": "decode",
+  "hex": "ff0f",
+  "value": "15",
+  "error": false,
+  "note": "dh ignored"
+ },
+ {
+  "converter": "READONLY_Bit4to7ConverterTemplate",
+  "config": {
+   "Type": "READONLY_Bit4to7"
+  },
+  "direction": "decode",
+  "hex": "00a5",
+  "value": "10",
+  "error": false
+ },
+ {
+  "converter": "READONLY_Bit4to7ConverterTemplate",
+  "config": {
+   "Type": "READONLY_Bit4to7"
+  },
+  "direction": "decode",
+  "hex": "ff0f",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "BM2DateConverterTemplate",
+  "config": {
+   "Type": "BM2Date"
+  },
+  "direction": "decode",
+  "hex": "3254",
+  "value": "21.03.2025",
+  "error": false,
+  "note": "bits: yyyyyyy mmmm ddddd, day/month 0-based, year+2000"
+ },
+ {
+  "converter": "BM2DateConverterTemplate",
+  "config": {
+   "Type": "BM2Date"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "01.01.2000",
+  "error": false
+ },
+ {
+  "converter": "BM2DateConverterTemplate",
+  "config": {
+   "Type": "BM2Date"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "BM2DateConverterTemplate",
+  "config": {
+   "Type": "BM2Date"
+  },
+  "direction": "decode",
+  "hex": "323e",
+  "value": null,
+  "error": true,
+  "note": "31 Feb -> exception -> ParameterState.Error"
+ },
+ {
+  "converter": "BM2DateConverterTemplate",
+  "config": {
+   "Type": "BM2Date"
+  },
+  "direction": "encode",
+  "hex": "3254",
+  "value": "21.03.2025",
+  "error": false
+ },
+ {
+  "converter": "BM2DateConverterTemplate",
+  "config": {
+   "Type": "BM2Date"
+  },
+  "direction": "encode",
+  "hex": "0000",
+  "value": "1.1.2000",
+  "error": false
+ },
+ {
+  "converter": "BM2DateConverterTemplate",
+  "config": {
+   "Type": "BM2Date"
+  },
+  "direction": "encode",
+  "hex": "7f7e",
+  "value": "31.12.2063",
+  "error": false
+ },
+ {
+  "converter": "BM2TimeConverterTemplate",
+  "config": {
+   "Type": "BM2Time"
+  },
+  "direction": "decode",
+  "hex": "0e1e",
+  "value": "14:30",
+  "error": false
+ },
+ {
+  "converter": "BM2TimeConverterTemplate",
+  "config": {
+   "Type": "BM2Time"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "00:00",
+  "error": false
+ },
+ {
+  "converter": "BM2TimeConverterTemplate",
+  "config": {
+   "Type": "BM2Time"
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "BM2TimeConverterTemplate",
+  "config": {
+   "Type": "BM2Time"
+  },
+  "direction": "decode",
+  "hex": "1800",
+  "value": null,
+  "error": true,
+  "note": "hour 24 -> exception"
+ },
+ {
+  "converter": "BM2TimeConverterTemplate",
+  "config": {
+   "Type": "BM2Time"
+  },
+  "direction": "decode",
+  "hex": "173b",
+  "value": "23:59",
+  "error": false
+ },
+ {
+  "converter": "BM2TimeConverterTemplate",
+  "config": {
+   "Type": "BM2Time"
+  },
+  "direction": "encode",
+  "hex": "0e1e",
+  "value": "14:30",
+  "error": false
+ },
+ {
+  "converter": "BM2TimeConverterTemplate",
+  "config": {
+   "Type": "BM2Time"
+  },
+  "direction": "encode",
+  "hex": "0705",
+  "value": "7:05",
+  "error": false
+ },
+ {
+  "converter": "BM2TimeConverterTemplate",
+  "config": {
+   "Type": "BM2Time"
+  },
+  "direction": "encode",
+  "hex": "173b",
+  "value": "23:59",
+  "error": false
+ },
+ {
+  "converter": "DateTimeConverterTemplate",
+  "config": {
+   "Type": "Date_DD_MM_YY",
+   "telegrams": 3
+  },
+  "direction": "decode",
+  "hex": "001500030019",
+  "value": "21.03.2025",
+  "error": false
+ },
+ {
+  "converter": "DateTimeConverterTemplate",
+  "config": {
+   "Type": "Date_DD_MM_YY",
+   "telegrams": 3
+  },
+  "direction": "decode",
+  "hex": "800080008000",
+  "value": null,
+  "error": true,
+  "note": "no sentinel; invalid date -> exception"
+ },
+ {
+  "converter": "DateTimeConverterTemplate",
+  "config": {
+   "Type": "Date_DD_MM_YY",
+   "telegrams": 3
+  },
+  "direction": "encode",
+  "hex": "001500030019",
+  "value": "21.03.2025",
+  "error": false
+ },
+ {
+  "converter": "DateTimeConverterTemplate",
+  "config": {
+   "Type": "TIME_hh_mm_ss",
+   "telegrams": 3
+  },
+  "direction": "decode",
+  "hex": "000e001e0005",
+  "value": "14:30",
+  "error": false,
+  "note": "seconds dropped in display"
+ },
+ {
+  "converter": "DateTimeConverterTemplate",
+  "config": {
+   "Type": "TIME_hh_mm_ss",
+   "telegrams": 3
+  },
+  "direction": "encode",
+  "hex": "000e001e0000",
+  "value": "14:30",
+  "error": false,
+  "note": "3rd telegram always 0"
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "decode",
+  "hex": "01f40003",
+  "value": "3500",
+  "error": false,
+  "note": "W + kW*1000"
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "decode",
+  "hex": "ffffffff",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "decode",
+  "hex": "ffff0000",
+  "value": "65535",
+  "error": false
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "encode",
+  "hex": "01f40003",
+  "value": "3500",
+  "error": false
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "encode",
+  "hex": "00001170",
+  "value": "70000000",
+  "error": false,
+  "note": "kW part overflows 16 bit -> truncated"
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW_MW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "decode",
+  "hex": "01f400030002",
+  "value": "2003500",
+  "error": false
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW_MW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "decode",
+  "hex": "ffffffffffff",
+  "value": null,
+  "error": false
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW_MW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "decode",
+  "hex": "000000000000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW_MW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "encode",
+  "hex": "01f400030002",
+  "value": "2003500",
+  "error": false
+ },
+ {
+  "converter": "SolarStatisticConverterTemplate",
+  "config": {
+   "Type": "SolarertragW_kW_MW",
+   "byteOrder": "telegrams ascending: [W, kW(, MW)]"
+  },
+  "direction": "encode",
+  "hex": "03e700000000",
+  "value": "999",
+  "error": false
+ },
+ {
+  "converter": "TimespanConverterTemplate",
+  "config": {
+   "Type": "TIMESPAN_DD_HH_MM",
+   "byteOrder": "telegrams ascending: [days, hours, minutes]"
+  },
+  "direction": "decode",
+  "hex": "000300040005",
+  "value": "3.04:05:00",
+  "error": false
+ },
+ {
+  "converter": "TimespanConverterTemplate",
+  "config": {
+   "Type": "TIMESPAN_DD_HH_MM",
+   "byteOrder": "telegrams ascending: [days, hours, minutes]"
+  },
+  "direction": "decode",
+  "hex": "00000002001e",
+  "value": "02:30:00",
+  "error": false
+ },
+ {
+  "converter": "TimespanConverterTemplate",
+  "config": {
+   "Type": "TIMESPAN_DD_HH_MM",
+   "byteOrder": "telegrams ascending: [days, hours, minutes]"
+  },
+  "direction": "decode",
+  "hex": "000000190000",
+  "value": "1.01:00:00",
+  "error": false,
+  "note": "hours>23 normalise into days"
+ },
+ {
+  "converter": "TimespanConverterTemplate",
+  "config": {
+   "Type": "TIMESPAN_DD_HH_MM",
+   "byteOrder": "telegrams ascending: [days, hours, minutes]"
+  },
+  "direction": "decode",
+  "hex": "000000000000",
+  "value": "00:00:00",
+  "error": false
+ },
+ {
+  "converter": "TimespanConverterTemplate",
+  "config": {
+   "Type": "TIMESPAN_DD_HH_MM",
+   "byteOrder": "telegrams ascending: [days, hours, minutes]"
+  },
+  "direction": "encode",
+  "hex": "000300040005",
+  "value": "3.04:05:00",
+  "error": false
+ },
+ {
+  "converter": "TimespanConverterTemplate",
+  "config": {
+   "Type": "TIMESPAN_DD_HH_MM",
+   "byteOrder": "telegrams ascending: [days, hours, minutes]"
+  },
+  "direction": "encode",
+  "hex": "00000002001e",
+  "value": "02:30",
+  "error": false
+ },
+ {
+  "converter": "TimespanConverterTemplate",
+  "config": {
+   "Type": "TIMESPAN_DD_HH_MM",
+   "byteOrder": "telegrams ascending: [days, hours, minutes]"
+  },
+  "direction": "encode",
+  "hex": "000100010000",
+  "value": "1.01:00:00",
+  "error": false
+ },
+ {
+  "converter": "UnicodeTextConverter",
+  "config": {
+   "Type": "UnicodeWithSpecialNull",
+   "telegrams": 15
+  },
+  "direction": "encode",
+  "hex": "004100428000800080008000800080008000800080008000800080008000",
+  "value": "AB",
+  "error": false,
+  "note": "UTF-16BE, unused telegrams padded with 0x8000"
+ },
+ {
+  "converter": "UnicodeTextConverter",
+  "config": {
+   "Type": "UnicodeWithSpecialNull",
+   "telegrams": 15
+  },
+  "direction": "encode",
+  "hex": "005700e40072006d00658000800080008000800080008000800080008000",
+  "value": "Wärme",
+  "error": false
+ },
+ {
+  "converter": "UnicodeTextConverter",
+  "config": {
+   "Type": "UnicodeWithSpecialNull",
+   "telegrams": 15
+  },
+  "direction": "encode",
+  "hex": "800080008000800080008000800080008000800080008000800080008000",
+  "value": "",
+  "error": false
+ },
+ {
+  "converter": "UnicodeTextConverter",
+  "config": {
+   "Type": "UnicodeWithSpecialNull",
+   "telegrams": 15
+  },
+  "direction": "encode",
+  "hex": "003000310032003300340035003600370038003900410042004300440045",
+  "value": "0123456789ABCDEFG",
+  "error": false,
+  "note": "truncated to 15 chars"
+ },
+ {
+  "converter": "UnicodeTextConverter",
+  "config": {
+   "Type": "UnicodeWithSpecialNull",
+   "telegrams": 15
+  },
+  "direction": "decode",
+  "hex": "0041",
+  "value": null,
+  "error": true,
+  "note": "read not implemented -> error"
+ },
+ {
+  "converter": "TimeprogConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG",
+   "byteOrder": "telegrams ascending; per telegram dh=start, dl=end (quarter hours)"
+  },
+  "direction": "decode",
+  "hex": "182880808080",
+  "value": "06:00-10:00;00:00-00:00;00:00-00:00",
+  "error": false
+ },
+ {
+  "converter": "TimeprogConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG",
+   "byteOrder": "telegrams ascending; per telegram dh=start, dl=end (quarter hours)"
+  },
+  "direction": "decode",
+  "hex": "182824584060",
+  "value": "06:00-10:00;09:00-22:00;16:00-24:00",
+  "error": false
+ },
+ {
+  "converter": "TimeprogConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG",
+   "byteOrder": "telegrams ascending; per telegram dh=start, dl=end (quarter hours)"
+  },
+  "direction": "decode",
+  "hex": "000080808080",
+  "value": "00:00-00:00;00:00-00:00;00:00-00:00",
+  "error": false
+ },
+ {
+  "converter": "TimeprogConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG",
+   "byteOrder": "telegrams ascending; per telegram dh=start, dl=end (quarter hours)"
+  },
+  "direction": "encode",
+  "hex": "182880804060",
+  "value": "06:00-10:00;00:00-00:00;16:00-24:00",
+  "error": false
+ },
+ {
+  "converter": "TimeprogConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG",
+   "byteOrder": "telegrams ascending; per telegram dh=start, dl=end (quarter hours)"
+  },
+  "direction": "encode",
+  "hex": "182980808080",
+  "value": "06:10-10:29;00:00-00:00;00:00-00:00",
+  "error": false,
+  "note": "minutes truncated to quarter hours"
+ },
+ {
+  "converter": "TimeprogConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG",
+   "byteOrder": "telegrams ascending; per telegram dh=start, dl=end (quarter hours)"
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "06:00-10:00;00:00-00:00",
+  "error": true,
+  "note": "needs exactly 3 slots"
+ },
+ {
+  "converter": "Timeprog03F1ConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG_03F1",
+   "byteOrder": "20 bytes = 10 x uint16 LITTLE-endian minutes-of-day (s03f1rd/s03f3wr db=hex)"
+  },
+  "direction": "decode",
+  "hex": "680128050000000000000000ffffffffffffffff",
+  "value": "06:00-22:00;00:00-00:00;00:00-00:00;00:00-00:00;00:00-00:00",
+  "error": false,
+  "note": "LE minutes; 0xFFFF -> 00:00"
+ },
+ {
+  "converter": "Timeprog03F1ConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG_03F1",
+   "byteOrder": "20 bytes = 10 x uint16 LITTLE-endian minutes-of-day (s03f1rd/s03f3wr db=hex)"
+  },
+  "direction": "decode",
+  "hex": "00009f05ffffffffffffffffffffffffffffffff",
+  "value": "00:00-23:59;00:00-00:00;00:00-00:00;00:00-00:00;00:00-00:00",
+  "error": false,
+  "note": "1439 is shown as 23:59 (not 24:00)"
+ },
+ {
+  "converter": "Timeprog03F1ConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG_03F1",
+   "byteOrder": "20 bytes = 10 x uint16 LITTLE-endian minutes-of-day (s03f1rd/s03f3wr db=hex)"
+  },
+  "direction": "encode",
+  "hex": "680128050000000000000000ffffffffffffffff",
+  "value": "06:00-22:00;00:00-00:00;00:00-00:00;00:00-00:00;00:00-00:00",
+  "error": false,
+  "note": "slots 4 and 5 are always written as 0xFFFF"
+ },
+ {
+  "converter": "Timeprog03F1ConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG_03F1",
+   "byteOrder": "20 bytes = 10 x uint16 LITTLE-endian minutes-of-day (s03f1rd/s03f3wr db=hex)"
+  },
+  "direction": "encode",
+  "hex": "00009f054a01ef01fc036405ffffffffffffffff",
+  "value": "00:00-24:00;05:30-08:15;17:00-23:00;00:00-00:00;00:00-00:00",
+  "error": false,
+  "note": "24:00 -> 1439"
+ },
+ {
+  "converter": "Timeprog03F1ConverterTemplate",
+  "config": {
+   "Type": "TIMEPROG_03F1",
+   "byteOrder": "20 bytes = 10 x uint16 LITTLE-endian minutes-of-day (s03f1rd/s03f3wr db=hex)"
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "06:00-22:00",
+  "error": true,
+  "note": "needs exactly 5 slots"
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS10",
+   "Factor": "10",
+   "DecimalPlaces": 1,
+   "NumericConverterDataType": 1
+  },
+  "direction": "decode",
+  "hex": "00d7",
+  "value": "21.5",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS10",
+   "Factor": "10",
+   "DecimalPlaces": 1,
+   "NumericConverterDataType": 1
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "-0.1",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS10",
+   "Factor": "10",
+   "DecimalPlaces": 1,
+   "NumericConverterDataType": 1
+  },
+  "direction": "decode",
+  "hex": "8000",
+  "value": "-3276.8",
+  "error": false,
+  "note": "Modbus: NO 0x8000 sentinel"
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS10",
+   "Factor": "10",
+   "DecimalPlaces": 1,
+   "NumericConverterDataType": 1
+  },
+  "direction": "decode",
+  "hex": "00c8",
+  "value": "20",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS",
+   "Factor": "1",
+   "DecimalPlaces": 0,
+   "NumericConverterDataType": 1
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "-1",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "US",
+   "Factor": "1",
+   "DecimalPlaces": 0,
+   "NumericConverterDataType": 1
+  },
+  "direction": "decode",
+  "hex": "ffff",
+  "value": "-1",
+  "error": false,
+  "note": "DataPointType US is ignored: NumericConverterDataType defaults to 1 (signed short)"
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SSM10",
+   "Factor": "0.1",
+   "DecimalPlaces": 0,
+   "NumericConverterDataType": 1
+  },
+  "direction": "decode",
+  "hex": "0005",
+  "value": "50",
+  "error": false,
+  "note": "Factor 0.1 -> raw*10"
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS100",
+   "Factor": "100",
+   "DecimalPlaces": 2,
+   "NumericConverterDataType": 1
+  },
+  "direction": "decode",
+  "hex": "0929",
+  "value": "23.45",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS10",
+   "Factor": "10",
+   "DecimalPlaces": 1,
+   "NumericConverterDataType": 1
+  },
+  "direction": "encode",
+  "hex": "00d7",
+  "value": "21.5",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS10",
+   "Factor": "10",
+   "DecimalPlaces": 1,
+   "NumericConverterDataType": 1
+  },
+  "direction": "encode",
+  "hex": "00d8",
+  "value": "21.55",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS10",
+   "Factor": "10",
+   "DecimalPlaces": 1,
+   "NumericConverterDataType": 1
+  },
+  "direction": "encode",
+  "hex": "ffff",
+  "value": "-0.1",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SSM10",
+   "Factor": "0.1",
+   "DecimalPlaces": 0,
+   "NumericConverterDataType": 1
+  },
+  "direction": "encode",
+  "hex": "0005",
+  "value": "50",
+  "error": false
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SSM10",
+   "Factor": "0.1",
+   "DecimalPlaces": 0,
+   "NumericConverterDataType": 1
+  },
+  "direction": "encode",
+  "hex": "0006",
+  "value": "55",
+  "error": false,
+  "note": "5.5 -> 6"
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS",
+   "Factor": "1",
+   "DecimalPlaces": 0,
+   "NumericConverterDataType": 1
+  },
+  "direction": "encode",
+  "hex": "03e8",
+  "value": "1e3",
+  "error": false,
+  "note": "NumberStyles.Float allows exponent"
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "SS",
+   "Factor": "1",
+   "DecimalPlaces": 0,
+   "NumericConverterDataType": 1
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "abc",
+  "error": true
+ },
+ {
+  "converter": "ModbusNumericConverterTemplate",
+  "config": {
+   "DataPointType": "UINT",
+   "Factor": "1",
+   "DecimalPlaces": 0,
+   "NumericConverterDataType": 4
+  },
+  "direction": "decode",
+  "hex": "ffffffff",
+  "value": "4294967295",
+  "error": false,
+  "note": "(not used in current data) NumericConverterDataType 4 = uint32"
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "decode",
+  "hex": "0001",
+  "value": "1",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "decode",
+  "hex": "01",
+  "value": "1",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "decode",
+  "hex": "000100",
+  "value": null,
+  "error": true
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "encode",
+  "hex": "ff00",
+  "value": "1",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "encode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "encode",
+  "hex": "ff00",
+  "value": "true",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "encode",
+  "hex": "0000",
+  "value": "FALSE",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "encode",
+  "hex": "ff00",
+  "value": "5",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "encode",
+  "hex": "0000",
+  "value": "-1",
+  "error": false
+ },
+ {
+  "converter": "ModbusCoilBitConverterTemplate",
+  "config": {
+   "note": "read: FC1 coil bits are expanded LSB-first to 2-byte registers [0x00, bit]"
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "on",
+  "error": true
+ },
+ {
+  "converter": "ModbusHoldingBinaryReadOnlyConverterTemplate",
+  "config": {
+   "Bitnumber": 2,
+   "OnValue": 1
+  },
+  "direction": "decode",
+  "hex": "0004",
+  "value": "1",
+  "error": false
+ },
+ {
+  "converter": "ModbusHoldingBinaryReadOnlyConverterTemplate",
+  "config": {
+   "Bitnumber": 2,
+   "OnValue": 1
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "ModbusHoldingBinaryReadOnlyConverterTemplate",
+  "config": {
+   "Bitnumber": 2,
+   "OnValue": 1
+  },
+  "direction": "decode",
+  "hex": "fffb",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "ModbusHoldingBinaryReadOnlyConverterTemplate",
+  "config": {
+   "Bitnumber": 2,
+   "OnValue": 1
+  },
+  "direction": "decode",
+  "hex": "04",
+  "value": null,
+  "error": true
+ },
+ {
+  "converter": "ModbusHoldingBinaryReadOnlyConverterTemplate",
+  "config": {
+   "Bitnumber": 0,
+   "OnValue": 0
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": "1",
+  "error": false
+ },
+ {
+  "converter": "ModbusHoldingBinaryReadOnlyConverterTemplate",
+  "config": {
+   "Bitnumber": 0,
+   "OnValue": 0
+  },
+  "direction": "decode",
+  "hex": "0001",
+  "value": "0",
+  "error": false
+ },
+ {
+  "converter": "ModbusDateConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[day, month]"
+  },
+  "direction": "decode",
+  "hex": "00150003",
+  "value": "21.03",
+  "error": false
+ },
+ {
+  "converter": "ModbusDateConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[day, month]"
+  },
+  "direction": "decode",
+  "hex": "00000003",
+  "value": null,
+  "error": false,
+  "note": "0 day or month -> null"
+ },
+ {
+  "converter": "ModbusDateConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[day, month]"
+  },
+  "direction": "decode",
+  "hex": "001d0002",
+  "value": null,
+  "error": true,
+  "note": "year 1 is not a leap year: 29.02 -> exception"
+ },
+ {
+  "converter": "ModbusDateConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[day, month]"
+  },
+  "direction": "encode",
+  "hex": "00150003",
+  "value": "21.03.2025",
+  "error": false
+ },
+ {
+  "converter": "ModbusDateConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[day, month]"
+  },
+  "direction": "encode",
+  "hex": "00000000",
+  "value": "",
+  "error": false
+ },
+ {
+  "converter": "ModbusTimeConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[hour, minute]"
+  },
+  "direction": "decode",
+  "hex": "000e001e",
+  "value": "14:30",
+  "error": false
+ },
+ {
+  "converter": "ModbusTimeConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[hour, minute]"
+  },
+  "direction": "decode",
+  "hex": "00180000",
+  "value": null,
+  "error": true,
+  "note": "hour 24 -> exception"
+ },
+ {
+  "converter": "ModbusTimeConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[hour, minute]"
+  },
+  "direction": "encode",
+  "hex": "000e001e",
+  "value": "14:30",
+  "error": false
+ },
+ {
+  "converter": "ModbusRunDurationConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[value/1000, value%1000]"
+  },
+  "direction": "decode",
+  "hex": "000301f4",
+  "value": "3500",
+  "error": false
+ },
+ {
+  "converter": "ModbusRunDurationConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[value/1000, value%1000]"
+  },
+  "direction": "decode",
+  "hex": "ffffffff",
+  "value": "65600535",
+  "error": false,
+  "note": "no sentinel"
+ },
+ {
+  "converter": "ModbusRunDurationConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[value/1000, value%1000]"
+  },
+  "direction": "encode",
+  "hex": "000301f4",
+  "value": "3500",
+  "error": false
+ },
+ {
+  "converter": "ModbusRunDurationConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[value/1000, value%1000]"
+  },
+  "direction": "encode",
+  "hex": "0000ffff",
+  "value": "-1",
+  "error": false,
+  "note": "C# int /,% truncate toward zero -> 0, -1"
+ },
+ {
+  "converter": "ModbusKSUINTReg2ConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[value/1000, value%1000]"
+  },
+  "direction": "decode",
+  "hex": "000c0022",
+  "value": "12034",
+  "error": false
+ },
+ {
+  "converter": "ModbusKSUINTReg2ConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 2,
+   "registers": "[value/1000, value%1000]"
+  },
+  "direction": "encode",
+  "hex": "000c0022",
+  "value": "12034",
+  "error": false
+ },
+ {
+  "converter": "ModbusOrderNumberConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 5
+  },
+  "direction": "decode",
+  "hex": "04d2162e000c00090007",
+  "value": "1234567812-00097",
+  "error": false
+ },
+ {
+  "converter": "ModbusOrderNumberConverterTemplate",
+  "config": {
+   "ReadRegisterCount": 5
+  },
+  "direction": "decode",
+  "hex": "2710162e000c00090007",
+  "value": null,
+  "error": true,
+  "note": "partA > 9999 -> exception"
+ },
+ {
+  "converter": "NullConverterTemplate",
+  "config": {
+   "Type": "STRING"
+  },
+  "direction": "decode",
+  "hex": "0000",
+  "value": null,
+  "error": true
+ },
+ {
+  "converter": "NullConverterTemplate",
+  "config": {
+   "Type": "STRING"
+  },
+  "direction": "encode",
+  "hex": null,
+  "value": "x",
+  "error": true
+ }
+]
