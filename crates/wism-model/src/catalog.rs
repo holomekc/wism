@@ -416,6 +416,11 @@ impl Catalog {
             .map(|&i| &self.data.parameters[i])
     }
 
+    /// All converters, in data order.
+    pub fn converters(&self) -> &[ConverterTemplate] {
+        &self.data.converters
+    }
+
     /// Converter of a parameter (converter ids equal parameter ids).
     pub fn converter(&self, ctid: u32) -> Option<&ConverterTemplate> {
         self.converters
