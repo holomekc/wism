@@ -133,7 +133,7 @@ impl Connector for GatewayConnector {
         let served = wism_bridge::plan::plan(
             &self.catalog,
             &devices,
-            &self.bridge_id,
+            &format!("wism_{}", self.bridge_id),
             &self.language,
             info,
         );

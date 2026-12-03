@@ -35,10 +35,12 @@ pub struct DetectedParameter {
     pub push: bool,
 }
 
+/// Entity unique ids are `{unique_id_prefix}_{device slug}_{parameter id}`; the MQTT bridge
+/// uses `wism_{bridge id}`.
 pub fn plan(
     catalog: &Catalog,
     devices: &[DetectedDevice],
-    bridge_id: &str,
+    unique_id_prefix: &str,
     language: &str,
     info: serde_json::Value,
 ) -> Served {
@@ -71,7 +73,7 @@ pub fn plan(
             let key = p.ptid.to_string();
             served.add(&slug, &key, detected, p, &described);
             entities.push(Entity {
-                unique_id: format!("wism_{bridge_id}_{slug}_{key}"),
+                unique_id: format!("{unique_id_prefix}_{slug}_{key}"),
                 key,
                 name: described.name,
                 kind: described.kind,

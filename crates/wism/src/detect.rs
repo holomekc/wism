@@ -65,7 +65,7 @@ pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
     let served = wism_bridge::plan::plan(
         &catalog,
         &devices,
-        "detect",
+        "wism_detect",
         &args.language,
         serde_json::Value::Null,
     );
