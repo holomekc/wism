@@ -373,7 +373,11 @@ impl Connection {
                     }
                 }
                 key = changed.recv() => {
-                    let Ok(key) = key else { continue };
+                    let key = match key {
+                        Ok(key) => key,
+                        Err(broadcast::error::RecvError::Lagged(_)) => continue,
+                        Err(broadcast::error::RecvError::Closed) => break End::Dropped,
+                    };
                     for push in self.pushes(key) {
                         if framed.send(push).await.is_err() {
                             break;

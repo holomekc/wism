@@ -600,10 +600,14 @@ enum Request {
 impl Request {
     fn refuse(self, error: Error) {
         // The asker may be gone; nothing to do then.
-        let _ = match self {
-            Self::Detect { reply, .. } => reply.send(Err(error)).is_ok(),
-            Self::Start { reply, .. } => reply.send(Err(error)).is_ok(),
-        };
+        match self {
+            Self::Detect { reply, .. } => {
+                let _ = reply.send(Err(error));
+            }
+            Self::Start { reply, .. } => {
+                let _ = reply.send(Err(error));
+            }
+        }
     }
 }
 
