@@ -7,7 +7,9 @@ use futures::{SinkExt, StreamExt};
 use tokio::io::DuplexStream;
 use tokio::sync::watch;
 use tokio_util::codec::Framed;
-use wism_bridge::connect::{Opened, open_stream, serving_plan};
+use wism_bridge::connect::{
+    LoggedOn, Opened, PlanOptions, log_on, open_stream, plan_detected, serving_plan,
+};
 use wism_bridge::serve::{DetectionGap, Gateway, ReadAddress};
 use wism_bridge::supervise::ConnectError;
 use wism_gateway::codec::{Frame, FrameCodec};
@@ -178,5 +180,57 @@ async fn an_unreadable_system_configuration_fails_and_closes() {
         Err(ConnectError::Failed(e)) => assert!(e.contains("system configuration"), "{e}"),
         other => panic!("{:?}", other.err()),
     }
+    server.await.unwrap();
+}
+
+#[tokio::test]
+async fn logs_on_first_and_detects_on_request() {
+    let (stream, mut gw) = gateway();
+    let server = tokio::spawn(async move {
+        gw.expect(MessageType::LogonRequest).await;
+        gw.reply(MessageType::LogonResponse, LOGON_OK).await;
+        gw.expect(MessageType::SystemConfigRequest).await;
+        gw.reply(MessageType::SystemConfigResponse, NO_DEVICES)
+            .await;
+        gw.expect_closed().await;
+    });
+    let (_stop, shutdown) = watch::channel(false);
+    let mut logged_on: LoggedOn = log_on(stream, "secret", &shutdown).await.unwrap();
+    assert_eq!(logged_on.logon.gateway_type.as_deref(), Some("Link"));
+    assert_eq!(logged_on.system.bus_type.as_deref(), Some("ebus"));
+
+    let catalog = catalog();
+    let detected = logged_on.detect(&catalog, &shutdown).await.unwrap();
+    assert_eq!(detected.installation.gateway_firmware, 450);
+    let options = PlanOptions {
+        language: "en",
+        unique_id_prefix: "wism_x",
+        expert: false,
+    };
+    let served = plan_detected(&catalog, &logged_on.logon, &detected, &options);
+    assert_eq!(served.info["devices"], serde_json::json!(["ISM"]));
+
+    logged_on.gateway.close().await;
+    server.await.unwrap();
+}
+
+#[tokio::test]
+async fn a_refused_logon_on_its_own_closes_the_connection() {
+    let (stream, mut gw) = gateway();
+    let server = tokio::spawn(async move {
+        gw.expect(MessageType::LogonRequest).await;
+        gw.reply(
+            MessageType::LogonResponse,
+            r#"<direct-logon-response state="invalidCredentials"/>"#,
+        )
+        .await;
+        gw.expect_closed().await;
+    });
+    let (_stop, shutdown) = watch::channel(false);
+    let result = log_on(stream, "wrong", &shutdown).await;
+    assert_eq!(
+        result.err(),
+        Some(ConnectError::LogonRefused(LogonState::InvalidCredentials))
+    );
     server.await.unwrap();
 }
