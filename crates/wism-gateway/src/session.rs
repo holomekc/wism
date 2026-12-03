@@ -54,6 +54,9 @@ impl Default for SessionConfig {
 pub enum Event {
     /// Values of a push subscription changed.
     Push(Vec<ResponseEntry>),
+    /// Pushes were dropped because the event channel was full: pushed values may be stale
+    /// until they are read again. Follows every dropped push.
+    Overflow,
     /// The session ended; no further events follow.
     Closed(CloseReason),
 }
@@ -65,6 +68,8 @@ pub enum CloseReason {
     ResponseTimeout,
     ConnectionLost(String),
     ProtocolError(String),
+    /// The session was dropped without [`Session::close`].
+    Dropped,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -91,6 +96,13 @@ enum Expect {
 struct Pending {
     expect: Expect,
     reply: oneshot::Sender<Frame>,
+}
+
+/// A request sent to the gateway whose answer nobody has taken yet. It outlives a cancelled
+/// caller, so the next request waits for the gateway to finish this one first.
+struct InFlight {
+    answer: oneshot::Receiver<Frame>,
+    deadline: Instant,
 }
 
 enum Outgoing {
@@ -142,6 +154,8 @@ pub struct Session {
     shared: Arc<Shared>,
     outgoing: mpsc::Sender<Outgoing>,
     request_lock: tokio::sync::Mutex<()>,
+    /// Only locked by the holder of `request_lock`.
+    in_flight: tokio::sync::Mutex<Option<InFlight>>,
     next_bundle_id: AtomicU32,
     config: SessionConfig,
     stop: Option<watch::Receiver<bool>>,
@@ -177,6 +191,7 @@ impl Session {
             shared,
             outgoing,
             request_lock: tokio::sync::Mutex::new(()),
+            in_flight: tokio::sync::Mutex::new(None),
             next_bundle_id: AtomicU32::new(1000),
             config,
             stop: None,
@@ -197,6 +212,11 @@ impl Session {
         self.shared.closed.subscribe()
     }
 
+    /// Logs on with the gateway password.
+    ///
+    /// # Cancel safety
+    ///
+    /// Cancel-safe: once the request is sent, the next request waits for its answer.
     pub async fn logon(&self, password: &str) -> Result<LogonResponse, SessionError> {
         let _guard = self.request_lock.lock().await;
         let frame = self
@@ -213,6 +233,11 @@ impl Session {
         Ok(response)
     }
 
+    /// Reads the bus configuration.
+    ///
+    /// # Cancel safety
+    ///
+    /// Cancel-safe: once the request is sent, the next request waits for its answer.
     pub async fn system_config(&self) -> Result<SystemConfig, SessionError> {
         let _guard = self.request_lock.lock().await;
         let xml = system_config::request_xml(self.config.gateway_id);
@@ -227,6 +252,11 @@ impl Session {
     }
 
     /// Reads values once.
+    ///
+    /// # Cancel safety
+    ///
+    /// Cancel-safe: a bundle already sent is answered before the next request goes out;
+    /// the remaining bundles are not sent.
     pub async fn pull(
         &self,
         entries: Vec<RequestEntry>,
@@ -235,6 +265,11 @@ impl Session {
     }
 
     /// Subscribes to changes; returns the current values. Changes arrive as [`Event::Push`].
+    ///
+    /// # Cancel safety
+    ///
+    /// Cancel-safe: a bundle already sent is answered before the next request goes out and
+    /// is removed by [`Session::close`]; the remaining bundles are not subscribed.
     pub async fn subscribe(
         &self,
         entries: Vec<RequestEntry>,
@@ -243,6 +278,12 @@ impl Session {
     }
 
     /// Writes values; returns the gateway's acknowledgements.
+    ///
+    /// # Cancel safety
+    ///
+    /// Cancel-safe for the session: a bundle already sent is answered before the next request
+    /// goes out; the remaining bundles are not sent. Whether the values were written is then
+    /// unknown until they are read back.
     pub async fn write(
         &self,
         entries: Vec<RequestEntry>,
@@ -251,12 +292,31 @@ impl Session {
     }
 
     /// Removes all push subscriptions, then closes the connection cleanly.
+    /// Subscriptions are kept if the gateway does not answer a cancelled earlier request within
+    /// the close timeout.
+    ///
+    /// # Cancel safety
+    ///
+    /// Not cancel-safe: cancelled, the session stays open with some subscriptions possibly
+    /// left. Call `close` again, or drop the session, which closes the connection without
+    /// removing subscriptions.
     pub async fn close(&self) -> Result<(), SessionError> {
         let _guard = self.request_lock.lock().await;
-        let bundles: Vec<u32> = Shared::lock(&self.shared.push_bundles)
-            .iter()
-            .copied()
-            .collect();
+        let mut in_flight = self.in_flight.lock().await;
+        // No removal may be sent while the gateway still works on a cancelled request.
+        let settled = in_flight.is_none()
+            || tokio::time::timeout(self.config.close_timeout, self.await_answer(&mut in_flight))
+                .await
+                .is_ok();
+        let bundles: Vec<u32> = if settled {
+            Shared::lock(&self.shared.push_bundles)
+                .iter()
+                .copied()
+                .collect()
+        } else {
+            warn!("gateway still busy with a cancelled request; push subscriptions not removed");
+            Vec::new()
+        };
         for id in bundles {
             let req = BundleRequest {
                 id,
@@ -265,7 +325,8 @@ impl Session {
                 kind: BundleKind::Remove,
                 entries: Vec::new(),
             };
-            let removal = self.request_with_timeout(
+            let removal = self.send_and_await(
+                &mut in_flight,
                 MessageType::BundleRequest,
                 req.to_xml()?,
                 Expect::Bundle(id),
@@ -334,30 +395,63 @@ impl Session {
         xml: String,
         expect: Expect,
     ) -> Result<Frame, SessionError> {
-        self.request_with_timeout(ty, xml, expect, self.config.response_timeout)
-            .await
+        let mut in_flight = self.in_flight.lock().await;
+        self.send_and_await(
+            &mut in_flight,
+            ty,
+            xml,
+            expect,
+            self.config.response_timeout,
+        )
+        .await
     }
 
-    async fn request_with_timeout(
+    /// Sends one request once the gateway has answered the previous one, and awaits its
+    /// answer. Cancelled after sending, the request stays in `in_flight` for the next caller.
+    async fn send_and_await(
         &self,
+        in_flight: &mut Option<InFlight>,
         ty: MessageType,
         xml: String,
         expect: Expect,
         timeout: Duration,
     ) -> Result<Frame, SessionError> {
-        if let Some(reason) = self.shared.close_reason() {
-            return Err(SessionError::Closed(reason));
+        if in_flight.is_some() {
+            debug!("waiting for the answer to a cancelled request");
+            self.await_answer(in_flight).await?;
         }
+        let permit = self
+            .outgoing
+            .reserve()
+            .await
+            .map_err(|_| self.closed_error())?;
         let (reply, answer) = oneshot::channel();
         *Shared::lock(&self.shared.pending) = Some(Pending { expect, reply });
-        let frame = Frame {
+        // Checked after setting `pending`: a close either sees and drops it, or is seen here.
+        if let Some(reason) = self.shared.close_reason() {
+            Shared::lock(&self.shared.pending).take();
+            return Err(SessionError::Closed(reason));
+        }
+        permit.send(Outgoing::Frame(Frame {
             msg_type: ty.into(),
             payload: xml.into_bytes(),
-        };
-        if self.outgoing.send(Outgoing::Frame(frame)).await.is_err() {
+        }));
+        *in_flight = Some(InFlight {
+            answer,
+            deadline: Instant::now() + timeout,
+        });
+        self.await_answer(in_flight).await
+    }
+
+    /// Awaits the answer to the request in flight until its deadline; a missing answer ends
+    /// the session. Cancelled, the request stays in flight.
+    async fn await_answer(&self, in_flight: &mut Option<InFlight>) -> Result<Frame, SessionError> {
+        let Some(request) = in_flight.as_mut() else {
             return Err(self.closed_error());
-        }
-        match tokio::time::timeout(timeout, answer).await {
+        };
+        let answer = tokio::time::timeout_at(request.deadline, &mut request.answer).await;
+        *in_flight = None;
+        match answer {
             Ok(Ok(frame)) => Ok(frame),
             Ok(Err(_)) => Err(self.closed_error()),
             Err(_) => {
@@ -373,6 +467,18 @@ impl Session {
                 .close_reason()
                 .unwrap_or_else(|| CloseReason::ConnectionLost("writer stopped".into())),
         )
+    }
+}
+
+/// A session dropped without [`Session::close`] (an aborted task, a cancelled caller, a panic)
+/// still ends its connection: close_notify and FIN are sent and all session tasks stop, so the
+/// gateway's only LAN slot is not kept busy by keep-alives. Push subscriptions are not removed.
+impl Drop for Session {
+    fn drop(&mut self) {
+        if self.shared.close_reason().is_none() {
+            warn!("gateway session dropped without close; closing the connection");
+            self.shared.close(CloseReason::Dropped);
+        }
     }
 }
 
@@ -423,6 +529,7 @@ where
     S: AsyncRead + AsyncWrite,
 {
     let mut closed = shared.closed.subscribe();
+    let mut dropped = DroppedPushes::default();
     loop {
         let item = tokio::select! {
             item = stream.next() => item,
@@ -439,11 +546,11 @@ where
             None => return shared.close(CloseReason::ConnectionLost("closed by gateway".into())),
         };
         *Shared::lock(&shared.last_rx) = Instant::now();
-        route(frame, &shared).await;
+        route(frame, &shared, &mut dropped);
     }
 }
 
-async fn route(frame: Frame, shared: &Shared) {
+fn route(frame: Frame, shared: &Shared, dropped: &mut DroppedPushes) {
     let Ok(ty) = MessageType::try_from(frame.msg_type) else {
         debug!(msg_type = frame.msg_type, "ignoring unknown message type");
         return;
@@ -472,10 +579,44 @@ async fn route(frame: Frame, shared: &Shared) {
     }
     match bundle {
         Some(Ok(b)) if Shared::lock(&shared.push_bundles).contains(&b.id) => {
-            let _ = shared.events.send(Event::Push(b.entries)).await;
+            deliver_push(shared, b.entries, dropped);
         }
         Some(Err(e)) => warn!(error = %e, "unreadable bundle response"),
         _ => debug!(?ty, "ignoring unexpected message"),
+    }
+}
+
+/// Pushes dropped since the last warning about them.
+#[derive(Default)]
+struct DroppedPushes {
+    count: u64,
+    last_warning: Option<Instant>,
+}
+
+/// How often dropped pushes are reported in the log.
+const DROPPED_PUSH_WARNING_INTERVAL: Duration = Duration::from_secs(60);
+
+/// Hands a push to the consumer without waiting: a waiting reader would stop reading the
+/// answer to the request in flight. Pushes leave the last free slot to [`Event::Overflow`], so
+/// a full channel always ends with an unread `Overflow` that follows every dropped push.
+fn deliver_push(shared: &Shared, entries: Vec<ResponseEntry>, dropped: &mut DroppedPushes) {
+    if shared.events.is_closed()
+        || shared.events.capacity() > 1 && shared.events.try_send(Event::Push(entries)).is_ok()
+    {
+        return;
+    }
+    let _ = shared.events.try_send(Event::Overflow);
+    dropped.count += 1;
+    if dropped
+        .last_warning
+        .is_none_or(|at| at.elapsed() >= DROPPED_PUSH_WARNING_INTERVAL)
+    {
+        warn!(
+            dropped = dropped.count,
+            "event channel full; pushes dropped until the consumer catches up"
+        );
+        dropped.count = 0;
+        dropped.last_warning = Some(Instant::now());
     }
 }
 
