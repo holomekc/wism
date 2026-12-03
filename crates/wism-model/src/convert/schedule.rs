@@ -7,10 +7,13 @@ use crate::value::Value;
 const EMPTY_SLOT: [u8; 2] = [0x80, 0x80];
 
 pub(super) fn decode(b: &[u8]) -> Result<Option<Value>, ConvertError> {
-    let slots: Vec<String> = fixed::<6>(b)?
-        .chunks_exact(2)
+    let bytes = fixed::<6>(b)?;
+    let slots: Vec<String> = bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|s| {
-            if s == EMPTY_SLOT {
+            if *s == EMPTY_SLOT {
                 "00:00-00:00".to_owned()
             } else {
                 format!("{}-{}", quarter_hours(s[0]), quarter_hours(s[1]))

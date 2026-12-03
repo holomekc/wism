@@ -148,7 +148,6 @@ pub(crate) fn fixed<const N: usize>(b: &[u8]) -> Result<[u8; N], ConvertError> {
 }
 
 pub(crate) fn words<const N: usize>(b: &[u8]) -> Result<[u16; N], ConvertError> {
-    let bytes = b.chunks_exact(2);
     if b.len() != N * 2 {
         return Err(ConvertError::Length {
             expected: N * 2,
@@ -156,8 +155,8 @@ pub(crate) fn words<const N: usize>(b: &[u8]) -> Result<[u16; N], ConvertError> 
         });
     }
     let mut out = [0u16; N];
-    for (slot, chunk) in out.iter_mut().zip(bytes) {
-        *slot = u16::from_be_bytes([chunk[0], chunk[1]]);
+    for (slot, chunk) in out.iter_mut().zip(b.as_chunks::<2>().0) {
+        *slot = u16::from_be_bytes(*chunk);
     }
     Ok(out)
 }
