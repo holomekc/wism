@@ -50,22 +50,25 @@ impl Topics {
         set("name", json!(e.name));
         set("state_topic", json!(self.state(device, &e.key)));
         let command = json!(self.command(device, &e.key));
-        // The display precision and the number device class are not published (yet): the
-        // discovery messages stay as they were.
         match &e.kind {
             EntityKind::Sensor {
                 unit,
                 device_class,
                 state_class,
-                decimals: _,
+                decimals,
             } => {
                 optional(&mut set, "unit_of_measurement", unit);
                 optional(&mut set, "device_class", device_class);
                 optional(&mut set, "state_class", state_class);
+                if let Some(d) = decimals {
+                    set("suggested_display_precision", json!(d));
+                }
             }
+            // MQTT numbers have no display precision option; Home Assistant derives the
+            // precision shown from the step.
             EntityKind::Number {
                 unit,
-                device_class: _,
+                device_class,
                 min,
                 max,
                 step,
@@ -73,6 +76,7 @@ impl Topics {
             } => {
                 set("command_topic", command);
                 optional(&mut set, "unit_of_measurement", unit);
+                optional(&mut set, "device_class", device_class);
                 set("min", json!(min));
                 set("max", json!(max));
                 set("step", json!(step));

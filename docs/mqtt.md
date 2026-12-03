@@ -45,13 +45,18 @@ data). Mapping:
 
 | WOLF parameter | Home Assistant |
 |---|---|
-| read-only number | `sensor` with unit, device class and state class |
-| writable number | `number` (box) with min, max and step from the WOLF data |
+| read-only number | `sensor` with unit, device class, state class and `suggested_display_precision` (the decimals of the WOLF data) |
+| writable number | `number` (box) with unit, device class, min, max and step from the WOLF data |
 | read-only option list | `sensor` with device class `enum` |
 | writable option list | `select` |
 | read-only on/off | `binary_sensor` |
 | writable on/off | `switch` |
 | expert parameter | disabled by default, category `diagnostic` / `config` |
+
+Numbers get the device class that a sensor of the same unit gets (`temperature`, `pressure`,
+`power`, ...), so Home Assistant converts and shows them like the sensors. MQTT numbers have
+no display precision option; Home Assistant shows them with the precision of their step.
+Solar statistics have no display precision, as they are not published in their display unit.
 
 Only parameters that exist for the detected devices are published (the same selection as
 the official client), and each device appears once per instance, so installations with two

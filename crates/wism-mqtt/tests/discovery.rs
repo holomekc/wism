@@ -91,7 +91,6 @@ fn read_only_numbers_are_sensors() {
             unit: Some("°C".into()),
             device_class: Some("temperature".into()),
             state_class: Some("measurement".into()),
-            // not published: the discovery message stays as it was
             decimals: Some(1),
         },
     );
@@ -105,8 +104,32 @@ fn read_only_numbers_are_sensors() {
             "state_topic": "wism/cgb_2_1/180012",
             "unit_of_measurement": "°C",
             "device_class": "temperature",
-            "state_class": "measurement"
+            "state_class": "measurement",
+            "suggested_display_precision": 1
         })
+    );
+}
+
+#[test]
+fn whole_numbers_have_precision_zero_and_unknown_precision_is_left_out() {
+    let sensor = |decimals| {
+        entity(
+            "1",
+            EntityKind::Sensor {
+                unit: None,
+                device_class: None,
+                state_class: None,
+                decimals,
+            },
+        )
+    };
+    let msg = topics().device_discovery(&boiler(), &[sensor(Some(0))], "0.2.0");
+    assert_eq!(component(&msg, "1")["suggested_display_precision"], 0);
+    let msg = topics().device_discovery(&boiler(), &[sensor(None)], "0.2.0");
+    assert!(
+        component(&msg, "1")
+            .get("suggested_display_precision")
+            .is_none()
     );
 }
 
@@ -132,8 +155,11 @@ fn writable_numbers_are_numbers() {
         (Some(5.0), Some(30.0), Some(0.5))
     );
     assert_eq!(c["mode"], "box");
-    // not published: the discovery message stays as it was
-    assert!(c.get("device_class").is_none() && c.get("suggested_display_precision").is_none());
+    assert_eq!(c["device_class"], "temperature");
+    assert_eq!(c["unit_of_measurement"], "°C");
+    // MQTT numbers have no display precision option (Home Assistant drops unknown options);
+    // their step sets the precision shown
+    assert!(c.get("suggested_display_precision").is_none());
 }
 
 #[test]
