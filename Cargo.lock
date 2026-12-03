@@ -1111,6 +1111,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "wism-mqtt"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "wism-proto"
 version = "0.1.0"
 dependencies = [
