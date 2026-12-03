@@ -31,6 +31,66 @@ The sourced background for the rules (thresholds, WOLF defaults, literature) is 
 Burner starts are derived from on/off transitions when no counter is available (or when the
 counter is implausible).
 
+## Roles: from WOLF parameters to check inputs
+
+`wism_analysis::roles::resolve(&Catalog, &DeviceTemplate)` finds, for a detected device
+template, which parameter (ptid) plays which role; `roles::inputs` turns numeric samples per
+ptid (raw list values for lists, see `roles::numeric`) into the `rules::Inputs` of the check.
+Everything is derived from the catalog (names, service codes, units, option texts), never from
+tables per installation or per template.
+
+Live values carry no service code; settings do. The rules, in order of preference:
+
+| Role | Rule |
+|---|---|
+| generator, burner | list without service code named `Brenner` or `Flamme` (boiler), else `Verdichter` (heat pump), on = the options with text `Ein`. The state lists (`Brennerstatus`, `Verdichterstatus`) are not used. |
+| flow | °C, no service code: `Kesseltemperatur`, else `Vorlauftemperatur`, else `Vorlauftemperatur 1` |
+| return | °C, no service code: `Rücklauftemperatur` |
+| modulation | %, no service code: `Modulationsgrad`, `Aktuelle Brennerleistung`, `Aktuelle Leistungsvorgabe Verdichter`, `Aktuelle angeforderte Geräteleistung`. HG02/HG04 (also %) are settings and never match. |
+| DHW setpoint | °C, no service code: `Warmwassersolltemperatur`, else `Speichersolltemperatur` (the effective setpoint, not `… eingestellt`) |
+| DHW charging | on while **any** of these is on: a two-option list with a `Warmwasser` option (the 3-way valve; the heating/cooling valve of heat pumps has no such option) and lists whose name ends in `ladepumpe` (Speicher-, Schicht-, Schichtenladepumpe, Ladepumpe) with an `Ein` option |
+| HG25 | service code `HG25` with unit °C or K (a temperature difference; both occur) |
+| HG40 | service code `HG40`, a list whose option texts are all numbers. **The raw value is not the configuration number:** on CGB-2 raw 6 shows `12`, on FGB raw 1 shows `1`. `inputs` decodes it before the rules see it. |
+| gas type (dew point) | service code `HG12` named `Gasart`, LPG = options with `LPG`, `Flüssiggas`, `Propan` or the word `FG` (FGB: `28KW FG`). Any LPG value gives a dew point of 52 °C, otherwise 55 °C. |
+
+Service codes are not unique in meaning across templates: HG12 is the gas type on CGB-2 and
+FGB but the device output (`Geräteleistung`) on CGG-3, and a plain number without options on
+CGB and CGG-2. Every setting is therefore also checked for its expected shape.
+
+Settings take the value in force at the end of the window. Only boilers feed the check:
+`inputs` refuses heat pumps (`Unsupported::HeatPump`, the thresholds are for boilers, see
+research §6) and devices without a burner signal (`Unsupported::NoBurnerSignal`).
+
+### Coverage (WOLF Smartset 4.0.7 catalog)
+
+| Template | burner | flow | return | modulation | DHW setpoint | DHW charging | HG25 | HG40 | gas |
+|---|---|---|---|---|---|---|---|---|---|
+| CGB-2, CGB-2-3855, CGB-2-75100, MGK-2, TGB-2, TOB | Brenner | Kesseltemperatur | ✓ | Modulationsgrad | Warmwassersoll | Speicherladepumpe (+ 3-Wege-Ventil on CGB-2, + Schichtladepumpe on TOB/TGB-2) | ✓ | ✓ | CGB-2 only |
+| CGG-3, FGB | Brenner (expert, polled) | Kesseltemperatur | ✓ | Modulationsgrad | Warmwassersoll | 3-Wege-Ventil | ✓ | ✓ | FGB only |
+| COB-2 (two-stage oil) | Brenner | Kesseltemperatur | – | – | Warmwassersoll | Speicher-, Schichtladepumpe | ✓ | ✓ | – |
+| CGG-2, CGU-2 | Flamme | Vorlauftemperatur 1 | – | Aktuelle Brennerleistung (expert) | Speichersoll | 3-Wege-Umschaltventil | ✓ | – | – (HG12 without options) |
+| CGB | Flamme | Vorlauftemperatur | ✓ | – | Speichersoll | 3-Wege-Umschaltventil | – | – | – |
+| COB | Flamme | Kesseltemperatur | – | – | Speichersoll | Lade-, Schichtenladepumpe | ✓ | – | – |
+| CHA, FHA, BWL-1S (heat pumps) | Verdichter | Kesseltemperatur | ✓ | Leistungsvorgabe / angeforderte Geräteleistung | Warmwassersoll | 3-Wege-Umschaltventil HZ/WW | – | – | – |
+
+Not covered:
+
+- **R1-2, R3, R21** (boiler controllers): no burner on/off signal, only `HG Status`, whose
+  states describe demand, not the flame. Flow, DHW setpoint and HG25 resolve.
+- **BWS-1, BWL-1, BWW-1** (older heat pumps): abbreviated names (`T_Vorlauf`, `T_Rücklauf`,
+  `3WUV HZ/WW`) and only a state list (`Status Wärmepumpe`).
+- Modules (BM, BM-2, MM, KM, SM1/2, …), ventilation (CWL, CWL-2), WRS controllers (Modbus,
+  not supported) and the CHP module: no heat generator. Their parameters may still match
+  single roles (MM has a flow temperature and charging pumps), which is harmless because the
+  check runs only for templates with a generator.
+
+Where a rule's input is missing, the rule stays silent (e.g. no condensing share on COB-2).
+Expert-only parameters are polled, not pushed, so on CGG-3 and FGB the burner runs are only as
+precise as the poll interval.
+
+The coverage is asserted by `crates/wism-analysis/tests/roles_catalog.rs` (ignored by default,
+run with `WISM_CATALOG=… cargo test -p wism-analysis -- --ignored`).
+
 ## KPIs (rolling 24 h and 7 d)
 
 - starts per day, starts per burner hour, median and p10 burner run time
@@ -107,4 +167,4 @@ concerned with their current value and allowed range from the WOLF data.
 ## Testing
 
 Rules are pure functions over time series. Tests feed recorded or synthetic series and
-assert the findings (TDD fixtures in `crates/wism-core/tests/analysis/`).
+assert the findings (`crates/wism-analysis/tests/`).
