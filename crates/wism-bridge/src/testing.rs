@@ -190,6 +190,11 @@ impl FakeGateway {
         self.inner.state()
     }
 
+    /// Whether `other` is this gateway (a clone of it), not just one set up the same way.
+    pub fn is(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.inner, &other.inner)
+    }
+
     pub fn identity(&self) -> Identity {
         self.state().identity.clone()
     }

@@ -1,5 +1,8 @@
 """`wism.testing.FakeGateway`: the scripted gateway the Home Assistant integration tests use."""
 
+import gc
+import socket
+
 import pytest
 
 import wism
@@ -58,3 +61,41 @@ async def test_an_empty_installation_detects_only_the_gateway():
 def test_rejects_unknown_arguments():
     with pytest.raises(TypeError):
         FakeGateway(password="x", nonsense=1)
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+async def test_a_closed_fake_no_longer_answers():
+    port = free_port()
+    fake = FakeGateway(password="x", host="127.0.0.1", port=port)
+    gw = await wism.Gateway.connect("127.0.0.1", "x", port=port, timeout=5)
+    await gw.close()
+    fake.close()
+    fake.close()
+    # a real (refused) TCP connection now
+    with pytest.raises(wism.GatewayUnreachable):
+        await wism.Gateway.connect("127.0.0.1", "x", port=port, timeout=5)
+
+
+async def test_a_dropped_fake_no_longer_answers():
+    port = free_port()
+    fake = FakeGateway(password="x", host="127.0.0.1", port=port)
+    del fake
+    gc.collect()
+    with pytest.raises(wism.GatewayUnreachable):
+        await wism.Gateway.connect("127.0.0.1", "x", port=port, timeout=5)
+
+
+async def test_dropping_a_replaced_fake_keeps_its_successor():
+    port = free_port()
+    first = FakeGateway(password="x", host="127.0.0.1", port=port)
+    second = FakeGateway(password="y", host="127.0.0.1", port=port)
+    del first
+    gc.collect()
+    gw = await wism.Gateway.connect("127.0.0.1", "y", port=port, timeout=5)
+    await gw.close()
+    second.close()

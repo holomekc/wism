@@ -211,7 +211,8 @@ fake.stats()                         # connections, open, max_open, logons, subs
 ```
 
 `host` defaults to a unique `fake-gateway-N.invalid`; pass `host=`/`port=` to use fixed
-values (a later fake replaces an earlier one at the same address). `serial_number`,
+values (a later fake replaces an earlier one at the same address). `fake.close()`, or dropping
+the fake, removes it from its address again (a successor at the address stays). `serial_number`,
 `gateway_type` and `firmware` set what the logon reports, `mac_address` what the ISM
 configuration does.
 

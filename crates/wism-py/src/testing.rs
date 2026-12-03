@@ -237,12 +237,37 @@ impl FakeGateway {
         ])
     }
 
+    /// Stops answering at its address: `wism.Gateway.connect` goes to the network again.
+    /// Open sessions are not affected (`disconnect` drops them). Idempotent; dropping the fake
+    /// does the same.
+    fn close(&self) {
+        self.unregister();
+    }
+
     fn __repr__(&self) -> String {
         format!("FakeGateway(host={:?}, port={})", self.host, self.port)
     }
 }
 
+impl Drop for FakeGateway {
+    fn drop(&mut self) {
+        self.unregister();
+    }
+}
+
 impl FakeGateway {
+    /// Removes the route to this fake, unless a later fake took over the address.
+    fn unregister(&self) {
+        let mut routes = ROUTES.lock().unwrap_or_else(PoisonError::into_inner);
+        let key = key(&self.host, self.port);
+        if routes
+            .get(&key)
+            .is_some_and(|route| route.fake.is(&self.fake))
+        {
+            routes.remove(&key);
+        }
+    }
+
     fn register(
         fake: testing::FakeGateway,
         identity: Identity,
