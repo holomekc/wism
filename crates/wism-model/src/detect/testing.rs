@@ -29,6 +29,7 @@ pub(crate) const CATALOG: &str = r##"{
       { "ptid": 180007, "expert_only": false },
       { "ptid": 180008, "expert_only": false },
       { "ptid": 180009 },
+      { "ptid": 180012 },
       { "ptid": 180010, "preload": true },
       { "ptid": 180011, "preload": true }
     ] },
@@ -71,6 +72,8 @@ pub(crate) const CATALOG: &str = r##"{
       "remove_condition": "True", "read_only_condition": "False", "inactive_condition": "False" },
     { "ptid": 180009, "kind": "other", "name": "Button", "control": "Button", "no_data_point": true,
       "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False" },
+    { "ptid": 180012, "kind": "numeric", "name": "Variants", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False" },
     { "ptid": 180010, "kind": "numeric", "name": "Serial", "control": "NO_DISPLAY",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
     { "ptid": 180011, "kind": "numeric", "name": "Year", "control": "NO_DISPLAY",
@@ -110,6 +113,7 @@ pub(crate) const CATALOG: &str = r##"{
     { "ctid": 180006, "kind": "numeric16", "telegram": 2, "format": "SS10" },
     { "ctid": 180007, "kind": "numeric16", "telegram": 3, "format": "US" },
     { "ctid": 180008, "kind": "numeric16", "telegram": 4, "format": "US" },
+    { "ctid": 180012, "kind": "numeric16", "telegram": 5, "format": "US" },
     { "ctid": 180010, "kind": "numeric32", "low": 10880, "high": 10881, "processing": "SerialNumber" },
     { "ctid": 180011, "kind": "numeric16", "telegram": 10878, "format": "US", "processing": "ProductionYear" },
     { "ctid": 190001, "kind": "gateway", "field": "Name", "format": "" },
@@ -136,7 +140,9 @@ pub(crate) const CATALOG: &str = r##"{
         { "ptid": 180007, "dtid": 180000, "choose": "True", "read_only": "False" },
         { "ptid": 180008, "dtid": 180000, "choose": "True", "read_only": "False" },
         { "ptid": 180009, "dtid": 180000, "choose": "True", "read_only": "False" },
-        { "ptid": 180005, "dtid": 180000, "choose": "True", "read_only": "True" }
+        { "ptid": 180005, "dtid": 180000, "choose": "True", "read_only": "True" },
+        { "ptid": 180012, "dtid": 180000, "choose": "C_APP", "read_only": "True" },
+        { "ptid": 180012, "dtid": 180000, "choose": "C_WEB", "read_only": "False" }
       ] },
     { "id": "bm", "tab": "Bedienmodul", "group": "Wartung", "menu": "Benutzer", "sort": 4,
       "refs": [ { "ptid": 220106, "dtid": 220000, "choose": "True", "read_only": "C_RO" } ] },
@@ -153,6 +159,8 @@ pub(crate) const CATALOG: &str = r##"{
   ],
   "conditions": {
     "C_RO": "User == null || User.HasReadOnly()",
+    "C_APP": "User == null || User.IsApp()",
+    "C_WEB": "User == null || !User.IsApp()",
     "C_MI_8": "This.CfgIdx() == 8",
     "C_MI_9": "This.CfgIdx() == 9",
     "C_MASTER": "Busconfig.IsBM0Master()"

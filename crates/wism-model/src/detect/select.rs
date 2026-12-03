@@ -12,7 +12,8 @@ use super::{
     PreloadValues, Refresh, SelectedParameter, ViewPlacement, instance_id,
 };
 use crate::catalog::{
-    Catalog, ConverterSpec, ConverterTemplate, DeviceTemplate, ParameterDescriptor, ViewTemplate,
+    Catalog, ConverterSpec, ConverterTemplate, DeviceTemplate, ParameterDescriptor, ViewRef,
+    ViewTemplate,
 };
 use crate::condition::User;
 use crate::value::Value;
@@ -305,8 +306,9 @@ impl<'a> Selector<'a, '_> {
                     .find(|p| p.ptid == descriptor.ptid)
                     .is_none_or(|p| p.expert_only);
                 let (refresh, expert_only) = bundle_flags(descriptor, converter, expert_only);
+                let shown = self.installer_reference(device.dtid, r.ptid, &installer);
                 let writable = !(self.met(&descriptor.read_only_condition, &installer)
-                    || self.met(&r.read_only, &installer));
+                    || self.met(&shown.unwrap_or(r).read_only, &installer));
                 self.selected.insert(id);
                 self.parameters.push(SelectedParameter {
                     device: key,
@@ -324,6 +326,23 @@ impl<'a> Selector<'a, '_> {
                 });
             }
         }
+    }
+
+    /// The first view reference of a parameter whose choose condition holds for the installer.
+    /// The official GUI evaluates choose and read-only conditions per reference with the real
+    /// user (`GuiServiceCommonImpl.GetSystemMenu`), so a variant chosen only without a user
+    /// (e.g. for the app) must not decide writability. `None` when the installer sees the
+    /// parameter nowhere; writability then follows the reference that selected it.
+    fn installer_reference(
+        &self,
+        template: u32,
+        ptid: u32,
+        installer: &Context<'_>,
+    ) -> Option<&'a ViewRef> {
+        self.catalog
+            .views_for(template)
+            .flat_map(|v| &v.refs)
+            .find(|r| r.dtid == template && r.ptid == ptid && self.met(&r.choose, installer))
     }
 
     /// Modbus block devices get every data point of their template.
@@ -586,7 +605,7 @@ mod tests {
         assert_eq!(
             ptids,
             vec![
-                180005, 180006, 180007, 220106, 40007, 190001, 360002, 360003, 220105
+                180005, 180006, 180007, 180012, 220106, 40007, 190001, 360002, 360003, 220105
             ]
         );
     }
@@ -627,6 +646,16 @@ mod tests {
         // Read-only parameter condition or view condition.
         assert!(!get(190001).writable);
         assert!(get(180005).writable);
+    }
+
+    #[test]
+    fn writability_follows_the_reference_the_installer_sees() {
+        let i = reference(&[]);
+        let p = param(&i, 180012).expect("parameter");
+        // Without a user the app variant selects the parameter; the installer's web GUI shows
+        // the other reference, which is not read-only.
+        assert_eq!(p.view.as_ref().map(|v| v.view_id.as_str()), Some("hg"));
+        assert!(p.writable);
     }
 
     #[test]
