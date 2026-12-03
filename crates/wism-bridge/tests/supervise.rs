@@ -385,7 +385,8 @@ async fn only_one_supervisor_connects_to_a_gateway_at_a_time() {
         "waits until the first has closed its session"
     );
     first.stop().await;
-    tokio::time::sleep(Duration::from_secs(1)).await;
-    assert_eq!(second.attempt_times(), [100]);
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    // plus the pause after a release
+    assert_eq!(second.attempt_times(), [102]);
     second.stop().await;
 }

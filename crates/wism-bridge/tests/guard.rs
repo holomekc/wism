@@ -15,7 +15,8 @@ async fn a_second_lease_for_the_same_gateway_waits_for_the_first() {
     tokio::time::sleep(Duration::from_secs(60)).await;
     assert!(!second.is_finished(), "only one connection per gateway");
     drop(first);
-    tokio::time::timeout(Duration::from_secs(1), second)
+    // after the pause that lets the gateway notice the close
+    tokio::time::timeout(Duration::from_secs(3), second)
         .await
         .expect("the second lease follows once the first is gone")
         .unwrap();
@@ -65,6 +66,7 @@ async fn the_process_wide_guard_is_shared() {
     let lease = HostGuard::global().lease(host, 1).await;
     assert!(HostGuard::global().try_lease(host, 1).is_none());
     drop(lease);
+    tokio::time::sleep(wism_bridge::guard::RELEASE_PAUSE).await;
     assert!(HostGuard::global().try_lease(host, 1).is_some());
 }
 
@@ -81,4 +83,33 @@ async fn a_successful_attempt_needs_no_wait_before_the_next_one() {
         lease.record(Outcome::ConnectFailed),
         Duration::from_secs(60)
     );
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_next_lease_waits_a_moment_after_a_release() {
+    let guard: &'static HostGuard = Box::leak(Box::new(HostGuard::new(Backoff::default())));
+    drop(guard.lease("gateway.local", 9092).await);
+    assert!(
+        guard.try_lease("gateway.local", 9092).is_none(),
+        "not free right after a release"
+    );
+    let next = tokio::spawn(guard.lease("gateway.local", 9092));
+    tokio::time::sleep(Duration::from_millis(1900)).await;
+    assert!(
+        !next.is_finished(),
+        "the gateway gets time to see the close"
+    );
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert!(next.is_finished());
+    drop(next.await.unwrap());
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    assert!(guard.try_lease("gateway.local", 9092).is_some());
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_pause_after_a_release_can_be_shortened() {
+    let guard = HostGuard::new(Backoff::default()).with_release_pause(Duration::from_millis(10));
+    drop(guard.lease("gateway.local", 9092).await);
+    tokio::time::sleep(Duration::from_millis(10)).await;
+    assert!(guard.try_lease("gateway.local", 9092).is_some());
 }

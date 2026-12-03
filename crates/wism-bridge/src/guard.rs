@@ -15,9 +15,14 @@ use tokio::sync::{Mutex as AsyncMutex, OwnedMutexGuard};
 use tokio::time::Instant;
 use wism_gateway::backoff::{Backoff, Outcome};
 
+/// How long the next lease for a gateway waits after the previous one was dropped: the gateway
+/// needs a moment to notice that its one client left, or it refuses the next one as busy.
+pub const RELEASE_PAUSE: Duration = Duration::from_secs(2);
+
 /// Leases per gateway (`host:port`).
 pub struct HostGuard {
     backoff: Backoff,
+    release_pause: Duration,
     hosts: Mutex<HashMap<String, Arc<AsyncMutex<Memory>>>>,
 }
 
@@ -26,6 +31,8 @@ struct Memory {
     backoff: Backoff,
     /// No connection attempt before this time.
     not_before: Option<Instant>,
+    /// When the last lease was dropped.
+    released_at: Option<Instant>,
 }
 
 /// The right to connect to one gateway. Dropping it lets the next lease for the gateway
@@ -39,8 +46,15 @@ impl HostGuard {
     pub fn new(backoff: Backoff) -> Self {
         Self {
             backoff,
+            release_pause: RELEASE_PAUSE,
             hosts: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// A different pause after a release than [`RELEASE_PAUSE`] (tests with fake gateways).
+    pub fn with_release_pause(mut self, pause: Duration) -> Self {
+        self.release_pause = pause;
+        self
     }
 
     /// The guard of this process, with the default reconnect policy.
@@ -49,17 +63,24 @@ impl HostGuard {
         GLOBAL.get_or_init(|| Self::new(Backoff::default()))
     }
 
-    /// Waits until no other lease for this gateway exists.
+    /// Waits until no other lease for this gateway exists, and [`RELEASE_PAUSE`] after the
+    /// last one was dropped.
     pub async fn lease(&self, host: &str, port: u16) -> HostLease {
-        HostLease {
-            memory: self.memory(host, port).lock_owned().await,
+        let memory = self.memory(host, port).lock_owned().await;
+        if let Some(free) = memory.released_at.map(|t| t + self.release_pause) {
+            tokio::time::sleep_until(free).await;
         }
+        HostLease { memory }
     }
 
-    /// A lease if the gateway is free now; `None` while someone else holds one.
+    /// A lease if the gateway is free now; `None` while someone else holds one or right after
+    /// a release.
     pub fn try_lease(&self, host: &str, port: u16) -> Option<HostLease> {
         let memory = self.memory(host, port).try_lock_owned().ok()?;
-        Some(HostLease { memory })
+        let pausing = memory
+            .released_at
+            .is_some_and(|t| t + self.release_pause > Instant::now());
+        (!pausing).then_some(HostLease { memory })
     }
 
     fn memory(&self, host: &str, port: u16) -> Arc<AsyncMutex<Memory>> {
@@ -71,9 +92,16 @@ impl HostGuard {
                 Arc::new(AsyncMutex::new(Memory {
                     backoff: self.backoff.clone(),
                     not_before: None,
+                    released_at: None,
                 }))
             })
             .clone()
+    }
+}
+
+impl Drop for HostLease {
+    fn drop(&mut self) {
+        self.memory.released_at = Some(Instant::now());
     }
 }
 
