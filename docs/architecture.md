@@ -33,6 +33,7 @@ tested without network; thin adapter crates do I/O.
 | `wism-gateway` | TLS connection, login, keep-alive, clean shutdown, request correlation, read scheduling (push + chunked poll) | network |
 | `wism-analysis` | KPIs and heating-check rules over time series | none |
 | `wism-mqtt` | topic schema, Home Assistant discovery, write commands | network |
+| `wism-py` | Python bindings (PyO3) for the native Home Assistant integration, see [ha-integration.md](ha-integration.md) | via the crates it wraps |
 | `wism` | configuration, wiring, health endpoint, graceful shutdown | process |
 
 ## Rules
