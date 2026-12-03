@@ -1,0 +1,130 @@
+//! `wism detect`: connect once, detect the installation, show what would be served, optionally
+//! read every value once. Never writes.
+
+use std::path::PathBuf;
+use std::time::Instant;
+
+use clap::Args;
+use tokio::sync::watch;
+use wism_bridge::detection;
+use wism_bridge::serve::Gateway;
+use wism_bridge::values::ValueTracker;
+use wism_gateway::plan::{ReadItem, read_entries};
+
+use crate::connection;
+use crate::gateway_args::GatewayArgs;
+
+#[derive(Args)]
+pub struct DetectArgs {
+    #[command(flatten)]
+    gateway: GatewayArgs,
+    #[arg(long, env = "WISM_CATALOG", default_value = "/data/catalog.json")]
+    catalog: PathBuf,
+    #[arg(long, env = "WISM_LANGUAGE", default_value = "en")]
+    language: String,
+    /// List every entity, not only the devices.
+    #[arg(long)]
+    entities: bool,
+    /// Read every value once and show the decoded payloads.
+    #[arg(long)]
+    values: bool,
+}
+
+pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
+    let catalog = connection::load_catalog(&args.catalog, &args.language)?;
+    let tls = args.gateway.tls_config()?;
+    let (_stop, shutdown) = watch::channel(false);
+
+    let started = Instant::now();
+    let opened = connection::open(&args.gateway, &tls, &catalog, &shutdown).await?;
+    let mut gateway = opened.gateway;
+    let installation = &opened.installation;
+    println!(
+        "detected in {:?}: gateway firmware {}, BM0 master {}, {} devices, {} parameters",
+        started.elapsed(),
+        installation.gateway_firmware,
+        installation.bm0_master,
+        installation.devices.len(),
+        installation.parameters.len()
+    );
+    for s in &installation.skipped {
+        println!("  skipped {:?}: {:?}", s.source, s.reason);
+    }
+    for i in &installation.issues {
+        println!("  issue {i:?}");
+    }
+
+    let devices = detection::detected_devices(installation);
+    let served = wism_bridge::plan::plan(
+        &catalog,
+        &devices,
+        "detect",
+        &args.language,
+        serde_json::Value::Null,
+    );
+    for d in &devices {
+        println!(
+            "\n{} {} (read 0x{:02X}, write 0x{:02X}, firmware {}): {} parameters read",
+            d.template,
+            d.index,
+            d.read_address,
+            d.write_address,
+            d.sw_version.as_deref().unwrap_or("-"),
+            d.parameters.len()
+        );
+    }
+    println!(
+        "\nserved: {} devices, {} values ({} pushed, {} polled), {} writable",
+        served.devices.len(),
+        served.points.len(),
+        served.push.len(),
+        served.poll.len(),
+        served.targets.len()
+    );
+
+    let outcome = async {
+        let mut current = std::collections::HashMap::new();
+        if args.values {
+            let items: Vec<ReadItem> = served.push.iter().chain(&served.poll).cloned().collect();
+            let t = Instant::now();
+            let answers = gateway.pull(read_entries(&items, None)).await?;
+            println!("read {} answers in {:?}", answers.len(), t.elapsed());
+            let mut tracker = ValueTracker::new(served.points.clone());
+            for c in tracker.apply(&answers) {
+                current.insert((c.device, c.key), c.payload);
+            }
+        }
+        if args.entities || args.values {
+            for d in &served.devices {
+                println!("\n[{}] {}", d.device.slug, d.device.name);
+                for e in &d.entities {
+                    let writable = served
+                        .targets
+                        .contains_key(&(d.device.slug.clone(), e.key.clone()));
+                    let value = match current.get(&(d.device.slug.clone(), e.key.clone())) {
+                        Some(Some(v)) => v.clone(),
+                        Some(None) => "(no value)".into(),
+                        None if args.values => "(not read)".into(),
+                        None => String::new(),
+                    };
+                    println!(
+                        "  {:>7} {}{}{} = {value}",
+                        e.key,
+                        e.name,
+                        if writable { " [w]" } else { "" },
+                        if e.enabled_by_default {
+                            ""
+                        } else {
+                            " [expert]"
+                        },
+                    );
+                }
+            }
+        }
+        anyhow::Ok(())
+    }
+    .await;
+    gateway.close().await;
+    println!("\nclosed cleanly");
+    outcome
+}

@@ -1134,11 +1134,15 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "serde_json",
  "tokio",
  "tokio-openssl",
  "tracing",
  "tracing-subscriber",
+ "wism-bridge",
  "wism-gateway",
+ "wism-model",
+ "wism-mqtt",
  "wism-proto",
 ]
 

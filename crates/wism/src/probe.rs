@@ -1,32 +1,19 @@
 //! `wism probe`: a careful one-shot connection for diagnostics and live tests.
 
-use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
 use clap::Args;
 use wism_gateway::session::{Event, Session, SessionConfig};
-use wism_gateway::tls::{self, ClientIdentity, TlsConfig};
+use wism_gateway::tls;
 use wism_proto::bundle::{RequestEntry, ResponseEntry};
+
+use crate::gateway_args::GatewayArgs;
 
 #[derive(Args)]
 pub struct ProbeArgs {
-    /// Gateway host or IP.
-    #[arg(long, env = "WISM_HOST")]
-    host: String,
-    #[arg(long, env = "WISM_PORT", default_value_t = 9092)]
-    port: u16,
-    /// Gateway password.
-    #[arg(long, env = "WISM_PASSWORD", hide_env_values = true)]
-    password: String,
-    /// Client certificate (PKCS#12).
-    #[arg(long, env = "WISM_CLIENT_CERT")]
-    client_cert: PathBuf,
-    #[arg(long, env = "WISM_CLIENT_CERT_PASSWORD", hide_env_values = true)]
-    client_cert_password: String,
-    /// Root CA (PEM) the gateway certificate must chain to; omit to skip verification.
-    #[arg(long, env = "WISM_GATEWAY_ROOT")]
-    gateway_root: Option<PathBuf>,
+    #[command(flatten)]
+    gateway: GatewayArgs,
     /// Values to read as `<bus address>:<info number>`, e.g. `0x08:10033`.
     #[arg(long = "read", value_delimiter = ',')]
     reads: Vec<String>,
@@ -42,22 +29,10 @@ pub async fn run(args: ProbeArgs) -> anyhow::Result<()> {
         .enumerate()
         .map(|(i, r)| parse_read(i, r))
         .collect::<anyhow::Result<Vec<_>>>()?;
-    let config = TlsConfig {
-        identity: ClientIdentity {
-            pkcs12_der: std::fs::read(&args.client_cert).context("reading client certificate")?,
-            password: args.client_cert_password.clone(),
-        },
-        server_name: "ism7.server".into(),
-        trusted_root_pem: args
-            .gateway_root
-            .as_ref()
-            .map(std::fs::read)
-            .transpose()
-            .context("reading root CA")?,
-    };
+    let config = args.gateway.tls_config()?;
 
     let started = Instant::now();
-    let stream = tls::connect(&args.host, args.port, &config)
+    let stream = tls::connect(&args.gateway.host, args.gateway.port, &config)
         .await
         .context("connecting")?;
     println!(
@@ -69,7 +44,10 @@ pub async fn run(args: ProbeArgs) -> anyhow::Result<()> {
 
     let outcome = async {
         let t = Instant::now();
-        let logon = session.logon(&args.password).await.context("logon")?;
+        let logon = session
+            .logon(&args.gateway.password)
+            .await
+            .context("logon")?;
         println!(
             "logon ok in {:?}: type={:?} software={:?} hardware={:?}",
             t.elapsed(),

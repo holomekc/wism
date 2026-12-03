@@ -1,6 +1,11 @@
 //! wism command line.
 
+mod adapters;
+mod connection;
+mod detect;
+mod gateway_args;
 mod probe;
+mod run;
 
 use clap::{Parser, Subcommand};
 
@@ -15,6 +20,10 @@ struct Cli {
 enum Command {
     /// Connect once, show gateway and bus devices, read selected values, close cleanly.
     Probe(probe::ProbeArgs),
+    /// Connect once, detect the installation and show what would be served; never writes.
+    Detect(detect::DetectArgs),
+    /// Run the bridge: gateway to MQTT with Home Assistant discovery.
+    Run(run::RunArgs),
 }
 
 #[tokio::main]
@@ -26,5 +35,7 @@ async fn main() -> anyhow::Result<()> {
         .init();
     match Cli::parse().command {
         Command::Probe(args) => probe::run(args).await,
+        Command::Detect(args) => detect::run(args).await,
+        Command::Run(args) => run::run(args).await,
     }
 }
