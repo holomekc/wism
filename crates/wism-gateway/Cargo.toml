@@ -1,0 +1,20 @@
+[package]
+name = "wism-gateway"
+description = "Connection to a WOLF ISM7 / WOLF Link gateway: TLS, session, keep-alive, requests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bytes.workspace = true
+futures.workspace = true
+openssl.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-openssl.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+wism-proto = { path = "../wism-proto" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

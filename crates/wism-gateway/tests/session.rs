@@ -1,0 +1,291 @@
+//! Session behaviour against a scripted fake gateway.
+
+use std::time::Duration;
+
+use futures::{SinkExt, StreamExt};
+use tokio::io::DuplexStream;
+use tokio_util::codec::Framed;
+use wism_gateway::codec::{Frame, FrameCodec};
+use wism_gateway::session::{CloseReason, Event, Session, SessionConfig, SessionError};
+use wism_proto::bundle::{EntryState, RequestEntry};
+use wism_proto::logon::LogonState;
+use wism_proto::message_type::MessageType;
+
+struct FakeGateway(Framed<DuplexStream, FrameCodec>);
+
+impl FakeGateway {
+    async fn expect(&mut self, ty: MessageType) -> String {
+        loop {
+            let frame = tokio::time::timeout(Duration::from_secs(600), self.0.next())
+                .await
+                .expect("gateway waited too long")
+                .expect("stream ended")
+                .unwrap();
+            if frame.msg_type == u16::from(MessageType::KeepAlive) && ty != MessageType::KeepAlive {
+                continue;
+            }
+            assert_eq!(
+                frame.msg_type,
+                u16::from(ty),
+                "unexpected frame {:?}",
+                String::from_utf8_lossy(&frame.payload)
+            );
+            return String::from_utf8(frame.payload).unwrap();
+        }
+    }
+
+    async fn reply(&mut self, ty: MessageType, xml: &str) {
+        self.0
+            .send(Frame {
+                msg_type: ty.into(),
+                payload: xml.as_bytes().to_vec(),
+            })
+            .await
+            .unwrap();
+    }
+
+    /// Answers a tbreq with every requested info number set to `value`.
+    async fn answer_bundle(&mut self, value: u8) -> String {
+        let req = self.expect(MessageType::BundleRequest).await;
+        let bn = attr(&req, "bn");
+        let entries: String = req
+            .split("<ird ")
+            .skip(1)
+            .map(|e| {
+                format!(
+                    r#"<irs se="{}" ba="{}" in="{}" dl="0x{value:02X}" dh="0x0" st="OK"/>"#,
+                    attr(e, "se"),
+                    attr(e, "ba"),
+                    attr(e, "in")
+                )
+            })
+            .collect();
+        self.reply(
+            MessageType::BundleResponse,
+            &format!(r#"<tbres bn="{bn}" gw="1" st="OK">{entries}</tbres>"#),
+        )
+        .await;
+        req
+    }
+}
+
+fn attr(xml: &str, name: &str) -> String {
+    let xml = format!(" {xml}");
+    let start = xml.find(&format!(" {name}=\"")).unwrap() + name.len() + 3;
+    xml[start..].split('"').next().unwrap().to_owned()
+}
+
+fn read(n: u16) -> RequestEntry {
+    RequestEntry::Read {
+        seq: format!("A;{n}"),
+        bus_address: 0x08,
+        infonumbers: vec![n],
+        sampling_secs: Some(60),
+    }
+}
+
+fn start(config: SessionConfig) -> (Session, tokio::sync::mpsc::Receiver<Event>, FakeGateway) {
+    let (client, server) = tokio::io::duplex(64 * 1024);
+    let (session, events) = Session::start(client, config);
+    (
+        session,
+        events,
+        FakeGateway(Framed::new(server, FrameCodec)),
+    )
+}
+
+const LOGON_OK: &str =
+    r#"<direct-logon-response state="ok"><type>Link</type></direct-logon-response>"#;
+
+#[tokio::test]
+async fn logs_on_with_the_password() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let gateway = tokio::spawn(async move {
+        let req = gw.expect(MessageType::LogonRequest).await;
+        assert!(req.contains("<password>secret</password>"));
+        gw.reply(MessageType::LogonResponse, LOGON_OK).await;
+        gw
+    });
+    let res = session.logon("secret").await.unwrap();
+    assert_eq!(res.state, LogonState::Ok);
+    gateway.await.unwrap();
+}
+
+#[tokio::test]
+async fn a_refused_logon_is_an_error_with_the_state() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    tokio::spawn(async move {
+        gw.expect(MessageType::LogonRequest).await;
+        gw.reply(
+            MessageType::LogonResponse,
+            r#"<direct-logon-response state="busy"/>"#,
+        )
+        .await;
+        gw
+    });
+    assert!(matches!(
+        session.logon("x").await,
+        Err(SessionError::LogonRefused(LogonState::Busy))
+    ));
+}
+
+#[tokio::test]
+async fn reads_the_system_config() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    tokio::spawn(async move {
+        gw.expect(MessageType::SystemConfigRequest).await;
+        gw.reply(
+            MessageType::SystemConfigResponse,
+            r#"<read-systemconfig-response sid="1"><busconfig type="ebus"><busDevices>
+               <busDevice ba="0x8" sv="0x70" sr="0x1" cfg="0x405A" did="0x21"/></busDevices></busconfig>
+               </read-systemconfig-response>"#,
+        )
+        .await;
+        gw
+    });
+    assert_eq!(session.system_config().await.unwrap().bus_devices.len(), 1);
+}
+
+#[tokio::test]
+async fn pulls_are_split_into_bundles_of_twenty_sent_one_after_another() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let gateway = tokio::spawn(async move {
+        let first = gw.answer_bundle(1).await;
+        let second = gw.answer_bundle(2).await;
+        (first, second)
+    });
+    let entries = session.pull((0..25).map(read).collect()).await.unwrap();
+    let (first, second) = gateway.await.unwrap();
+    assert_eq!(first.matches("<ird ").count(), 20);
+    assert_eq!(second.matches("<ird ").count(), 5);
+    assert!(first.contains(r#"ty="pull""#));
+    assert_eq!(entries.len(), 25);
+    assert!(entries.iter().all(|e| e.state == EntryState::Ok));
+}
+
+#[tokio::test]
+async fn only_one_request_is_in_flight() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let session = std::sync::Arc::new(session);
+    let (a, b) = (session.clone(), session.clone());
+    let first = tokio::spawn(async move { a.pull(vec![read(1)]).await });
+    let second = tokio::spawn(async move { b.pull(vec![read(2)]).await });
+    gw.expect(MessageType::BundleRequest).await;
+    // Nothing else may arrive before the first request is answered.
+    let early = tokio::time::timeout(Duration::from_millis(200), gw.0.next()).await;
+    assert!(early.is_err(), "second request was pipelined");
+    gw.reply(
+        MessageType::BundleResponse,
+        r#"<tbres bn="1" gw="1" st="OK"/>"#,
+    )
+    .await;
+    // The reply above has a bundle id nobody asked for; answer the real ones generically.
+    drop(gw);
+    let _ = (first.await, second.await);
+}
+
+#[tokio::test]
+async fn subscribed_values_arrive_as_push_events() {
+    let (session, mut events, mut gw) = start(SessionConfig::default());
+    let gateway = tokio::spawn(async move {
+        let req = gw.answer_bundle(1).await;
+        assert!(req.contains(r#"ty="push""#));
+        let bn = attr(&req, "bn");
+        gw.reply(
+            MessageType::BundleResponse,
+            &format!(r#"<tbres bn="{bn}" gw="1" st="OK"><irs se="A;7" ba="0x08" in="7" dl="0x2A" dh="0x0" st="OK"/></tbres>"#),
+        )
+        .await;
+        gw
+    });
+    let initial = session.subscribe(vec![read(7)]).await.unwrap();
+    assert_eq!(initial.len(), 1);
+    match tokio::time::timeout(Duration::from_secs(5), events.recv())
+        .await
+        .unwrap()
+        .unwrap()
+    {
+        Event::Push(entries) => assert_eq!(entries[0].value, Some(0x2A)),
+        other => panic!("unexpected {other:?}"),
+    }
+    gateway.await.unwrap();
+}
+
+#[tokio::test(start_paused = true)]
+async fn sends_keep_alive_after_thirty_seconds_of_silence() {
+    let (_session, _events, mut gw) = start(SessionConfig::default());
+    let before = tokio::time::Instant::now();
+    gw.expect(MessageType::KeepAlive).await;
+    let waited = before.elapsed();
+    assert!(
+        waited >= Duration::from_secs(30) && waited <= Duration::from_secs(61),
+        "{waited:?}"
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_silent_gateway_closes_the_session() {
+    let (session, mut events, gw) = start(SessionConfig::default());
+    let event = events.recv().await.unwrap();
+    assert!(
+        matches!(event, Event::Closed(CloseReason::GatewaySilent)),
+        "{event:?}"
+    );
+    assert!(session.pull(vec![read(1)]).await.is_err());
+    drop(gw);
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_unanswered_request_times_out_and_closes_the_session() {
+    let config = SessionConfig {
+        response_timeout: Duration::from_secs(60),
+        ..SessionConfig::default()
+    };
+    let (session, mut events, mut gw) = start(config);
+    let keep_alive_answering = tokio::spawn(async move {
+        gw.expect(MessageType::BundleRequest).await;
+        loop {
+            // Keep the connection alive but never answer the bundle.
+            gw.expect(MessageType::KeepAlive).await;
+            gw.0.send(Frame {
+                msg_type: MessageType::KeepAlive.into(),
+                payload: vec![0, 1],
+            })
+            .await
+            .unwrap();
+        }
+    });
+    assert!(matches!(
+        session.pull(vec![read(1)]).await,
+        Err(SessionError::Timeout)
+    ));
+    assert!(matches!(
+        events.recv().await.unwrap(),
+        Event::Closed(CloseReason::ResponseTimeout)
+    ));
+    keep_alive_answering.abort();
+}
+
+#[tokio::test]
+async fn close_removes_push_subscriptions_before_disconnecting() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let gateway = tokio::spawn(async move {
+        let push = gw.answer_bundle(1).await;
+        let bn = attr(&push, "bn");
+        let remove = gw.expect(MessageType::BundleRequest).await;
+        assert!(
+            remove.contains(r#"ty="remove""#) && remove.contains(&format!(r#"bn="{bn}""#)),
+            "{remove}"
+        );
+        gw.reply(
+            MessageType::BundleResponse,
+            &format!(r#"<tbres bn="{bn}" gw="1" st="OK"/>"#),
+        )
+        .await;
+        // After the removal the client closes its side.
+        assert!(gw.0.next().await.is_none(), "connection still open");
+    });
+    session.subscribe(vec![read(7)]).await.unwrap();
+    session.close().await.unwrap();
+    gateway.await.unwrap();
+}
