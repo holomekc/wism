@@ -1,14 +1,13 @@
 # wism
 
 wism bridges WOLF heating systems (ISM7 / WOLF Link gateways) to MQTT and Home Assistant. It
-talks to the gateway on your LAN, the way the official WOLF Smartset software does, and works
-for any WOLF installation: devices and parameters come from the official WOLF data, not
-from tables for one house.
+talks to the gateway on your LAN, without a cloud, and works for any WOLF installation:
+devices and parameters come from the WOLF data, not from tables for one house.
 
 ## Features
 
-- **Device detection** as in the official client: heat generators, control and mixer
-  modules, solar, ventilation.
+- **Device detection**: heat generators, control and mixer modules, solar, ventilation;
+  only the parameters each device really has.
 - **MQTT** with **Home Assistant discovery**: every value as an entity, translated names and
   options (`WISM_LANGUAGE`), availability when the gateway is offline.
 - **Safe writes**: a value is checked against the range, step and options of the WOLF data
