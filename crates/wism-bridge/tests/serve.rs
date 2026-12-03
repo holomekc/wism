@@ -119,8 +119,11 @@ impl Gateway for FakeGateway {
     }
 }
 
+/// Topic, payload (None = cleared), retain.
+type Published = Arc<Mutex<Vec<(String, Option<String>, bool)>>>;
+
 #[derive(Clone, Default)]
-struct FakeMqtt(Arc<Mutex<Vec<(String, Option<String>, bool)>>>);
+struct FakeMqtt(Published);
 
 impl Publisher for FakeMqtt {
     async fn publish(&self, topic: String, payload: String, retain: bool) {
