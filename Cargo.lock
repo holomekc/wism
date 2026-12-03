@@ -1243,10 +1243,12 @@ dependencies = [
 name = "wism-bridge"
 version = "0.1.0"
 dependencies = [
+ "futures",
  "rust_decimal",
  "serde_json",
  "thiserror",
  "tokio",
+ "tokio-util",
  "tracing",
  "wism-gateway",
  "wism-model",

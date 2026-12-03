@@ -18,3 +18,5 @@ wism-proto = { path = "../wism-proto" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
+futures.workspace = true
+tokio-util.workspace = true

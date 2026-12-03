@@ -8,19 +8,16 @@ use anyhow::Context;
 use clap::Args;
 use tokio::sync::watch;
 use tracing::info;
+use wism_bridge::connect::GatewayConnector;
 use wism_bridge::guard::HostGuard;
-use wism_bridge::serve::Served;
-use wism_bridge::supervise::{ConnectError, Connector, supervise};
-use wism_gateway::tls::TlsConfig;
-use wism_model::catalog::Catalog;
+use wism_bridge::supervise::supervise;
 use wism_mqtt::client::{Client, MqttConfig};
 use wism_mqtt::sink::MqttSink;
 use wism_mqtt::topics::Topics;
 
-use crate::adapters::{MqttPublisher, SessionGateway};
+use crate::adapters::MqttPublisher;
 use crate::connection;
 use crate::gateway_args::GatewayArgs;
-use wism_bridge::detection;
 
 #[derive(Args)]
 pub struct RunArgs {
@@ -55,9 +52,11 @@ pub struct RunArgs {
 
 pub async fn run(args: RunArgs) -> anyhow::Result<()> {
     let catalog = Arc::new(connection::load_catalog(&args.catalog, &args.language)?);
-    let tls = args.gateway.tls_config()?;
+    let config = args.gateway.config()?;
     // Fail early on a wrong certificate password instead of retrying forever.
-    tls.identity
+    config
+        .tls
+        .identity
         .load()
         .context("loading the client certificate")?;
 
@@ -85,11 +84,10 @@ pub async fn run(args: RunArgs) -> anyhow::Result<()> {
         .lease(&args.gateway.host, args.gateway.port)
         .await;
     let connector = GatewayConnector {
-        gateway: args.gateway,
-        tls,
+        config,
         catalog,
         language: args.language,
-        bridge_id: args.bridge_id,
+        unique_id_prefix: format!("wism_{}", args.bridge_id),
     };
     supervise(
         connector,
@@ -102,53 +100,6 @@ pub async fn run(args: RunArgs) -> anyhow::Result<()> {
     .await;
     let _ = client.disconnect().await;
     Ok(())
-}
-
-struct GatewayConnector {
-    gateway: GatewayArgs,
-    tls: TlsConfig,
-    catalog: Arc<Catalog>,
-    language: String,
-    bridge_id: String,
-}
-
-impl Connector for GatewayConnector {
-    type Gateway = SessionGateway;
-
-    async fn connect(
-        &mut self,
-        shutdown: watch::Receiver<bool>,
-    ) -> Result<(SessionGateway, Served), ConnectError> {
-        let opened = connection::open(&self.gateway, &self.tls, &self.catalog, &shutdown).await?;
-        let logon = &opened.logon;
-        let devices = detection::detected_devices(&opened.installation);
-        let info = serde_json::json!({
-            "version": env!("CARGO_PKG_VERSION"),
-            "catalog": self.catalog.source(),
-            "gateway": {
-                "type": logon.gateway_type,
-                "software": logon.software_version,
-                "hardware": logon.hardware_version,
-            },
-            "language": self.language,
-            "devices": devices.iter().map(|d| &d.template).collect::<Vec<_>>(),
-        });
-        let served = wism_bridge::plan::plan(
-            &self.catalog,
-            &devices,
-            &format!("wism_{}", self.bridge_id),
-            &self.language,
-            info,
-        );
-        info!(
-            devices = served.devices.len(),
-            values = served.points.len(),
-            pushed = served.push.len(),
-            polled = served.poll.len(),
-            "serving"
-        );
-        Ok((opened.gateway, served))
-    }
 }
 
 async fn shutdown_signal() {

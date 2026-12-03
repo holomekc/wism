@@ -1,74 +1,8 @@
-//! Binds the bridge's ports to the real gateway session and MQTT client.
+//! Binds the bridge's MQTT sink to the real MQTT client.
 
-use tokio::sync::{mpsc, watch};
 use tracing::warn;
-use wism_bridge::serve::{Gateway, GatewayError};
-use wism_gateway::session::{CloseReason, Event, Session, SessionError};
 use wism_mqtt::client::{Client, MqttError};
 use wism_mqtt::sink::Publisher;
-use wism_proto::bundle::{RequestEntry, ResponseEntry};
-
-pub struct SessionGateway {
-    pub session: Session,
-    pub events: mpsc::Receiver<Event>,
-    /// Backs up [`Event::Closed`], which a full event channel can drop.
-    pub closed: watch::Receiver<Option<CloseReason>>,
-}
-
-impl SessionGateway {
-    pub fn new(session: Session, events: mpsc::Receiver<Event>) -> Self {
-        let closed = session.closed();
-        Self {
-            session,
-            events,
-            closed,
-        }
-    }
-}
-
-fn failed(e: SessionError) -> GatewayError {
-    GatewayError(e.to_string())
-}
-
-impl Gateway for SessionGateway {
-    async fn pull(
-        &mut self,
-        entries: Vec<RequestEntry>,
-    ) -> Result<Vec<ResponseEntry>, GatewayError> {
-        self.session.pull(entries).await.map_err(failed)
-    }
-
-    async fn subscribe(
-        &mut self,
-        entries: Vec<RequestEntry>,
-    ) -> Result<Vec<ResponseEntry>, GatewayError> {
-        self.session.subscribe(entries).await.map_err(failed)
-    }
-
-    async fn write(
-        &mut self,
-        entries: Vec<RequestEntry>,
-    ) -> Result<Vec<ResponseEntry>, GatewayError> {
-        self.session.write(entries).await.map_err(failed)
-    }
-
-    async fn next_event(&mut self) -> Option<Event> {
-        let closed = &mut self.closed;
-        tokio::select! {
-            biased;
-            event = self.events.recv() => event,
-            reason = closed.wait_for(Option::is_some) => {
-                reason.ok().and_then(|r| r.clone()).map(Event::Closed)
-            }
-        }
-    }
-
-    async fn close(self) {
-        if let Err(e) = self.session.close().await {
-            warn!(error = %e, "closing the gateway session failed");
-        }
-    }
-}
 
 /// Publishes through the MQTT client, which queues while the broker is away.
 pub struct MqttPublisher(pub Client);
