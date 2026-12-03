@@ -39,17 +39,48 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        target: [x86_64-unknown-linux-musl, aarch64-unknown-linux-musl]
+        # Asset names follow the Docker platform (see docker/Dockerfile).
+        include:
+          - target: x86_64-unknown-linux-musl
+            asset: wism-linux-amd64
+          - target: aarch64-unknown-linux-musl
+            asset: wism-linux-arm64
+          - target: armv7-unknown-linux-musleabihf
+            asset: wism-linux-arm-v7
+          - target: arm-unknown-linux-musleabihf
+            asset: wism-linux-arm-v6
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/build-binary
         with:
           target: ${{ matrix.target }}
+          asset: ${{ matrix.asset }}
       - uses: actions/upload-artifact@v4
         with:
-          name: wism-${{ matrix.target }}
-          path: target/${{ matrix.target }}/release/wism
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
           retention-days: 14
+
+  # Every green push to main is published as `edge` for testing before a release.
+  # `latest` and version tags are set by release.yml only.
+  edge-image:
+    needs: [lint, test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wism-linux-*
+          path: dist
+          merge-multiple: true
+      - uses: ./.github/actions/publish-image
+        with:
+          tags: type=edge,branch=main
+          token: ${{ secrets.GITHUB_TOKEN }}
 
   pr-title:
     if: github.event_name == 'pull_request'
