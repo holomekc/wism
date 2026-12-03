@@ -64,11 +64,12 @@ impl Topics {
                     set("suggested_display_precision", json!(d));
                 }
             }
-            // MQTT numbers have no display precision option; Home Assistant derives the
-            // precision shown from the step.
+            // No device class: Home Assistant would convert values to the user's unit system
+            // and write back values off the step, which wism refuses. MQTT numbers have no
+            // display precision option; Home Assistant derives it from the step.
             EntityKind::Number {
                 unit,
-                device_class,
+                device_class: _,
                 min,
                 max,
                 step,
@@ -76,7 +77,6 @@ impl Topics {
             } => {
                 set("command_topic", command);
                 optional(&mut set, "unit_of_measurement", unit);
-                optional(&mut set, "device_class", device_class);
                 set("min", json!(min));
                 set("max", json!(max));
                 set("step", json!(step));

@@ -155,8 +155,11 @@ fn writable_numbers_are_numbers() {
         (Some(5.0), Some(30.0), Some(0.5))
     );
     assert_eq!(c["mode"], "box");
-    assert_eq!(c["device_class"], "temperature");
     assert_eq!(c["unit_of_measurement"], "°C");
+    // No device class: Home Assistant would convert the value to the user's unit system
+    // (21.5 °C shown as 70.7 °F, 70 °F written back as 21.11 °C), and wism refuses values off
+    // the step.
+    assert!(c.get("device_class").is_none());
     // MQTT numbers have no display precision option (Home Assistant drops unknown options);
     // their step sets the precision shown
     assert!(c.get("suggested_display_precision").is_none());
