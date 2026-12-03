@@ -273,6 +273,10 @@ pub fn detected_devices(installation: &Installation) -> Vec<DetectedDevice> {
                 read_address: d.read_bus_address,
                 write_address: d.write_bus_address,
                 sw_version: d.firmware.map(|f| f.to_string()),
+                host: d.host.and_then(|host| {
+                    let device = installation.devices.iter().find(|h| h.key == host)?;
+                    Some((device.template.clone(), device.key.index))
+                }),
                 parameters: selected
                     .iter()
                     .filter(|p| p.refresh != Refresh::None)

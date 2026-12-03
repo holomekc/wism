@@ -219,6 +219,10 @@ async def test_detects_the_installation(fake, catalog):
     assert device.model == "CGB-2"
     assert device.name
     assert device.via is None
+    # hosted devices (a mixer circuit on its mixer module) name their host
+    via = {d.slug: d.via for d in installation.devices}
+    assert via["mk_bm_2_1"] == "mm_1"
+    assert all(host in via and host != slug for slug, host in via.items() if host)
     assert all(e.enabled_by_default for d in installation.devices for e in d.entities)
     assert all(e.entity_category is None for d in installation.devices for e in d.entities)
 
