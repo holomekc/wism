@@ -5,23 +5,30 @@ workspace organised as ports and adapters: pure crates hold the domain knowledge
 tested without network; thin adapter crates do I/O.
 
 ```
-                 ┌──────────────┐
-                 │     wism     │  binary: config, wiring, health, signals
-                 └──────┬───────┘
-        ┌───────────────┼────────────────┬──────────────────┐
-        ▼               ▼                ▼                  ▼
- ┌─────────────┐ ┌─────────────┐ ┌───────────────┐ ┌───────────────┐
- │wism-gateway │ │  wism-mqtt  │ │ wism-analysis │ │  (later: HA   │
- │ ISM7 I/O,   │ │ topics, HA  │ │ heating check │ │  integration, │
- │ TLS, session│ │ discovery   │ │ (pure rules)  │ │  Python)      │
- └──────┬──────┘ └──────┬──────┘ └───────┬───────┘ └───────────────┘
-        │               │                │
-        ▼               ▼                ▼
- ┌─────────────┐ ┌──────────────────────────────┐
- │ wism-proto  │ │          wism-model           │
- │ frames, XML │ │ WOLF data, devices, params,   │
- │ messages    │ │ conversion, device detection  │
- └─────────────┘ └──────────────────────────────┘
+        ┌──────────────┐                         ┌──────────────┐
+        │     wism     │ binary: config, wiring, │   wism-py    │ Python bindings for
+        │              │ signals                 │              │ the HA integration
+        └──────┬───────┘                         └──────┬───────┘
+               │        ┌─────────────┐                 │
+               ├───────▶│  wism-mqtt  │ topics, HA      │
+               │        │             │ discovery, sink │
+               │        └──────┬──────┘                 │
+               ▼               ▼                        ▼
+        ┌──────────────────────────────────────────────────────┐
+        │                      wism-bridge                      │
+        │ entities, typed states, session engine (Sink, Input), │
+        │ supervision, per-host guard, connect + detection      │
+        └──────┬───────────────────────────┬───────────────────┘
+               ▼                           ▼
+        ┌─────────────┐            ┌───────────────┐      ┌───────────────┐
+        │wism-gateway │            │  wism-model   │◀─────│ wism-analysis │
+        │ ISM7 I/O,   │            │ WOLF data,    │      │ heating check │
+        │ TLS, session│            │ conversion,   │      │ (pure rules)  │
+        └──────┬──────┘            │ detection     │      └───────────────┘
+               ▼                   └───────────────┘
+        ┌─────────────┐
+        │ wism-proto  │ frames, XML messages
+        └─────────────┘
 ```
 
 ## Crates
@@ -30,17 +37,42 @@ tested without network; thin adapter crates do I/O.
 |---|---|---|
 | `wism-proto` | frame codec, message types, request/response XML | none |
 | `wism-model` | WOLF data set (generated from the official app), device templates, parameters, value conversion raw ↔ value, device detection, parameter availability | none |
-| `wism-gateway` | TLS connection, login, keep-alive, clean shutdown, request correlation, read scheduling (push + chunked poll) | network |
+| `wism-gateway` | TLS connection, login, keep-alive, clean shutdown, request correlation, read scheduling (push + chunked poll), reconnect backoff | network |
 | `wism-analysis` | KPIs and heating-check rules over time series | none |
-| `wism-mqtt` | topic schema, Home Assistant discovery, write commands | network |
+| `wism-bridge` | application layer, independent of MQTT: entity vocabulary (`entities`), typed states (`values`), write validation (`command`), the session engine (`serve`), supervision (`supervise`), one connection per gateway (`guard`), connecting and detection (`connect`, `detection`, `plan`) | through the traits below |
+| `wism-mqtt` | topic schema, Home Assistant discovery JSON, the MQTT `Sink`, the MQTT client | network |
 | `wism-py` | Python bindings (PyO3) for the native Home Assistant integration, see [ha-integration.md](ha-integration.md) | via the crates it wraps |
 | `wism` | configuration, wiring, health endpoint, graceful shutdown | process |
 
+## Serving a gateway
+
+`wism_bridge::serve::serve` is the session engine. It reads the first values, subscribes,
+polls, validates and writes, and reports what happens as neutral `SessionEvent`s to a
+`Sink`:
+
+- `Announce(Arc<Served>)` (devices and entities), then `Online`;
+- `Changed(Vec<Change>)` with typed `State`s (`Number(Decimal)`, `Bool`, `Key(i64)`, `Text`);
+- `Refused(Refused)` for writes that were not done or not accepted;
+- `Offline` once the gateway connection is closed.
+
+Its inputs are `Input::Command(Command)` (with an optional oneshot reply that receives the
+value read back or a `WriteError`) and `Input::Resync` (announce everything again).
+`supervise` reconnects with backoff and refuses commands while no session runs. It holds a
+`HostLease` from `wism_bridge::guard::HostGuard`, so only one connection per gateway exists
+in a process and the reconnect delay survives a restart of the supervisor.
+`wism_bridge::connect` opens a session (TLS, logon, system configuration, detection) and
+builds the serving plan; `GatewayConnector` is the `Connector` that `supervise` uses.
+
+The MQTT bridge plugs in `wism_mqtt::sink::MqttSink` (topics, discovery, `bridge/state`,
+`bridge/error`), and the MQTT client delivers `Input`s. The Python bindings plug in their own
+sink and command channel; both share the engine, its safety rules and its tests.
+
 ## Rules
 
-- Dependencies point inwards: adapters depend on pure crates, never the other way.
-- Boundaries are traits (`Gateway`, `Publisher`, `Clock`), so the application layer is tested
-  with fakes.
+- Dependencies point inwards: adapters depend on pure crates and on the application layer,
+  never the other way. `wism-bridge` does not know MQTT; `wism-mqtt` depends on it.
+- Boundaries are traits (`Gateway`, `Sink`, `Connector`, MQTT's `Publisher`), so the
+  application layer is tested with fakes.
 - WOLF knowledge comes from data generated out of the official app, not from hand-written
   tables in code. The generator lives in `tools/`.
 - TDD per feature: failing test → minimal implementation → refactor → review.
