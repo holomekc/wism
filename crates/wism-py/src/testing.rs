@@ -10,13 +10,14 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use std::time::Duration;
 
-use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use wism_bridge::guard::HostGuard;
 use wism_bridge::testing::{self, Identity};
 use wism_gateway::backoff::Backoff;
 use wism_proto::logon::LogonState;
 use wism_proto::system_config::BusDevice;
+
+use crate::errors::Error;
 
 /// Where `Gateway.connect` finds a fake.
 #[derive(Clone)]
@@ -32,8 +33,18 @@ fn key(host: &str, port: u16) -> (String, u16) {
     (host.trim().to_ascii_lowercase(), port)
 }
 
+/// Fakes live under `.invalid` (RFC 6761), a name no real gateway can have, so a fake can
+/// never stand in for a real gateway.
+fn is_fake_host(host: &str) -> bool {
+    let host = host.trim().trim_end_matches('.').to_ascii_lowercase();
+    host.len() > ".invalid".len() && host.ends_with(".invalid")
+}
+
 /// The fake registered for this address, if any.
 pub fn route(host: &str, port: u16) -> Option<Route> {
+    if !is_fake_host(host) {
+        return None;
+    }
     let routes = ROUTES.lock().unwrap_or_else(PoisonError::into_inner);
     routes.get(&key(host, port)).cloned()
 }
@@ -53,6 +64,9 @@ impl FakeGateway {
     /// same address replaces this one.
     #[new]
     #[pyo3(signature = (*, password, host = None, port = 9092, serial_number = Some("FAKE00000001".to_owned()), mac_address = Some("02:00:00:00:00:01".to_owned()), gateway_type = "ISM7".to_owned(), firmware = "4.50".to_owned(), reconnect_delay = 0.05))]
+    #[pyo3(
+        text_signature = "(*, password, host=None, port=9092, serial_number='FAKE00000001', mac_address='02:00:00:00:00:01', gateway_type='ISM7', firmware='4.50', reconnect_delay=0.05)"
+    )]
     #[allow(clippy::too_many_arguments)]
     fn new(
         password: &str,
@@ -84,6 +98,9 @@ impl FakeGateway {
     /// the built-in catalog detects as six devices.
     #[staticmethod]
     #[pyo3(signature = (*, password, host = None, port = 9092, serial_number = Some("FAKE00000001".to_owned()), mac_address = Some("02:00:00:00:00:01".to_owned()), gateway_type = "ISM7".to_owned(), firmware = "4.50".to_owned(), reconnect_delay = 0.05))]
+    #[pyo3(
+        text_signature = "(*, password, host=None, port=9092, serial_number='FAKE00000001', mac_address='02:00:00:00:00:01', gateway_type='ISM7', firmware='4.50', reconnect_delay=0.05)"
+    )]
     #[allow(clippy::too_many_arguments)]
     fn reference(
         password: &str,
@@ -276,7 +293,13 @@ impl FakeGateway {
         reconnect_delay: f64,
     ) -> PyResult<Self> {
         let delay = Duration::try_from_secs_f64(reconnect_delay)
-            .map_err(|_| PyValueError::new_err("reconnect_delay must be a non-negative number"))?;
+            .map_err(|_| Error::Value("reconnect_delay must be a non-negative number".into()))?;
+        if let Some(host) = host.as_deref().filter(|h| !is_fake_host(h)) {
+            return Err(Error::Value(format!(
+                "a fake gateway's host must end in .invalid, not {host:?}"
+            ))
+            .into());
+        }
         fake.set_identity(identity);
         let host = host.unwrap_or_else(|| {
             let n = NEXT_HOST.fetch_add(1, Ordering::Relaxed);
