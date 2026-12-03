@@ -57,6 +57,9 @@ pub enum SessionEvent {
     Announce(Arc<Served>),
     /// Connected and serving.
     Online,
+    /// The first values of the session are read and subscribed (each reported by
+    /// [`SessionEvent::Changed`] before); once per session, after [`SessionEvent::Online`].
+    Ready,
     /// Values that changed (or, after a resync, all known values).
     Changed(Vec<Change>),
     /// A write that was not done or not accepted.
@@ -294,6 +297,8 @@ impl<S: Sink> Serving<'_, S> {
                 Err(e) => return failed(e, shutdown),
             }
         }
+
+        self.sink.emit(SessionEvent::Ready).await;
 
         // The first reads can take a minute; what was asked meanwhile is not written late.
         while let Ok(input) = inputs.try_recv() {

@@ -125,6 +125,7 @@ impl Sink for Recorder {
         let name = match &event {
             SessionEvent::Announce(_) => "announce",
             SessionEvent::Online => "online",
+            SessionEvent::Ready => "ready",
             SessionEvent::Changed(_) => "changed",
             SessionEvent::Refused(_) => "refused",
             SessionEvent::Offline => "offline",
@@ -269,7 +270,7 @@ fn change(key: &str, value: &str) -> Change {
 }
 
 #[tokio::test]
-async fn announces_goes_online_then_reports_the_first_values() {
+async fn announces_goes_online_then_reports_the_first_values_then_ready() {
     let h = start(Writes::Accept);
     settle().await;
     let events = h.sink.events();
@@ -280,6 +281,7 @@ async fn announces_goes_online_then_reports_the_first_values() {
             SessionEvent::Online,
             SessionEvent::Changed(vec![change("3", "0.7")]),
             SessionEvent::Changed(vec![change("1", "21.5"), change("2", "20")]),
+            SessionEvent::Ready,
         ]
     );
 }
