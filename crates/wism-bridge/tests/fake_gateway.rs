@@ -247,3 +247,31 @@ async fn installer_parameters_are_served_only_on_request() {
     );
     logged_on.gateway.close().await;
 }
+
+#[tokio::test]
+async fn the_hardware_id_is_the_serial_number_else_the_lan_mac_address() {
+    let fake = FakeGateway::reference("secret");
+    let (_stop, shutdown) = watch::channel(false);
+    let cases = [
+        (
+            Some("fake-0001"),
+            Some("02:00:00:00:00:01"),
+            Some("FAKE0001"),
+        ),
+        (None, Some("02:00:00:00:00:01"), Some("020000000001")),
+        (Some(" "), Some("02-00-00-00-00-01"), Some("020000000001")),
+        (None, None, None),
+    ];
+    for (serial, mac, expected) in cases {
+        let mut identity = fake.identity();
+        identity.serial_number = serial.map(str::to_owned);
+        identity.mac_address = mac.map(str::to_owned);
+        fake.set_identity(identity);
+        let logged_on = log_on(fake.connect().unwrap(), "secret", &shutdown)
+            .await
+            .unwrap();
+        let id = logged_on.hardware_id().await.unwrap();
+        assert_eq!(id.as_deref(), expected, "serial {serial:?}, MAC {mac:?}");
+        logged_on.gateway.close().await;
+    }
+}

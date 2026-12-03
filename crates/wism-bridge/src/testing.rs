@@ -53,6 +53,8 @@ pub struct Identity {
     /// `<type>`, e.g. `ISM7` or `Link`.
     pub gateway_type: String,
     pub serial_number: Option<String>,
+    /// `mac-address-lan` of the ISM configuration.
+    pub mac_address: Option<String>,
     pub software_version: String,
     pub hardware_version: String,
     pub installation_name: String,
@@ -63,6 +65,7 @@ impl Default for Identity {
         Self {
             gateway_type: "ISM7".into(),
             serial_number: Some("FAKE00000001".into()),
+            mac_address: Some("02:00:00:00:00:01".into()),
             software_version: "4.50".into(),
             hardware_version: "fake-1".into(),
             installation_name: "Fake installation".into(),
@@ -420,6 +423,7 @@ impl Connection {
             MessageType::SystemConfigRequest => {
                 (MessageType::SystemConfigResponse, self.system_config())
             }
+            MessageType::IsmConfigRequest => (MessageType::IsmConfigResponse, self.ism_config()),
             MessageType::BundleRequest => (MessageType::BundleResponse, self.bundle(text)?),
             _ => return None,
         };
@@ -461,6 +465,16 @@ impl Connection {
             escape(&id.hardware_version),
             escape(&id.gateway_type)
         );
+        xml
+    }
+
+    fn ism_config(&self) -> String {
+        let state = self.inner.state();
+        let mut xml = String::from(r#"<ism-config-response sid="1">"#);
+        if let Some(mac) = &state.identity.mac_address {
+            let _ = write!(xml, "<mac-address-lan>{}</mac-address-lan>", escape(mac));
+        }
+        xml.push_str("</ism-config-response>");
         xml
     }
 

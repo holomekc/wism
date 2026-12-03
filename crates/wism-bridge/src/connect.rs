@@ -154,6 +154,30 @@ async fn logon_and_configuration(
 }
 
 impl LoggedOn {
+    /// What tells this gateway apart from others, normalized (alphanumerics, upper case): the
+    /// serial number of the logon answer, else the LAN MAC address of the ISM configuration
+    /// (read only then). `None` if the gateway reports neither.
+    pub async fn hardware_id(&self) -> Result<Option<String>, ConnectError> {
+        let normalize = |id: &str| -> Option<String> {
+            let id: String = id
+                .chars()
+                .filter(char::is_ascii_alphanumeric)
+                .map(|c| c.to_ascii_uppercase())
+                .collect();
+            (!id.is_empty()).then_some(id)
+        };
+        if let Some(serial) = self.logon.serial_number.as_deref().and_then(normalize) {
+            return Ok(Some(serial));
+        }
+        let config = self
+            .gateway
+            .session
+            .ism_config()
+            .await
+            .map_err(|e| ConnectError::Failed(format!("reading the ISM configuration: {e}")))?;
+        Ok(config.mac_address_lan.as_deref().and_then(normalize))
+    }
+
     /// Detects the devices (three read phases, as the official client). The session stays
     /// open on failure; close it.
     pub async fn detect(
