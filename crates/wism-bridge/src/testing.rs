@@ -106,6 +106,8 @@ struct State {
     reject_writes: bool,
     writes: Vec<Written>,
     stats: Stats,
+    /// Subscribed telegrams per open connection.
+    subscribed: HashMap<usize, Vec<(u8, u16)>>,
 }
 
 /// The reference installation of the research notes: CGB-2, BM-2 and a mixer module, with the
@@ -147,6 +149,7 @@ impl FakeGateway {
                     reject_writes: false,
                     writes: vec![],
                     stats: Stats::default(),
+                    subscribed: HashMap::new(),
                 }),
                 changed: broadcast::channel(1024).0,
                 paused: watch::Sender::new(false),
@@ -253,6 +256,20 @@ impl FakeGateway {
         self.state().writes.clone()
     }
 
+    /// Telegrams (bus address, info number) that open connections subscribed to, sorted.
+    pub fn subscribed(&self) -> Vec<(u8, u16)> {
+        let mut all: Vec<_> = self
+            .state()
+            .subscribed
+            .values()
+            .flatten()
+            .copied()
+            .collect();
+        all.sort_unstable();
+        all.dedup();
+        all
+    }
+
     pub fn stats(&self) -> Stats {
         self.state().stats.clone()
     }
@@ -269,7 +286,7 @@ impl FakeGateway {
 
     /// Opens a connection; the gateway side runs on the current tokio runtime.
     pub fn connect(&self) -> std::io::Result<DuplexStream> {
-        {
+        let id = {
             let mut state = self.state();
             if state.unreachable {
                 return Err(std::io::Error::new(
@@ -279,11 +296,13 @@ impl FakeGateway {
             }
             let stats = &mut state.stats;
             stats.connections += 1;
+            let id = stats.connections;
             stats.open += 1;
             stats.max_open = stats.max_open.max(stats.open);
-        }
+            id
+        };
         let (client, server) = tokio::io::duplex(BUFFER);
-        tokio::spawn(Connection::new(self.inner.clone()).run(server));
+        tokio::spawn(Connection::new(self.inner.clone(), id).run(server));
         Ok(client)
     }
 }
@@ -317,14 +336,16 @@ enum Entry {
 
 struct Connection {
     inner: Arc<Inner>,
+    id: usize,
     /// Push subscriptions by bundle id.
     subscriptions: HashMap<u32, Vec<Read>>,
 }
 
 impl Connection {
-    fn new(inner: Arc<Inner>) -> Self {
+    fn new(inner: Arc<Inner>, id: usize) -> Self {
         Self {
             inner,
+            id,
             subscriptions: HashMap::new(),
         }
     }
@@ -362,6 +383,7 @@ impl Connection {
             }
         };
         let mut state = self.inner.state();
+        state.subscribed.remove(&self.id);
         let stats = &mut state.stats;
         stats.open = stats.open.saturating_sub(1);
         stats.subscriptions = stats.subscriptions.saturating_sub(self.subscriptions.len());
@@ -464,6 +486,7 @@ impl Connection {
                 if kind == "push" && self.subscriptions.insert(id, reads).is_none() {
                     self.inner.state().stats.subscriptions += 1;
                 }
+                self.publish();
             }
             "write" => {
                 let mut changed = vec![];
@@ -501,18 +524,31 @@ impl Connection {
                     let stats = &mut self.inner.state().stats;
                     stats.subscriptions = stats.subscriptions.saturating_sub(1);
                 }
+                self.publish();
             }
             "clear" => {
                 let n = self.subscriptions.len();
                 self.subscriptions.clear();
                 let stats = &mut self.inner.state().stats;
                 stats.subscriptions = stats.subscriptions.saturating_sub(n);
+                self.publish();
             }
             _ => return None,
         }
         Some(format!(
             r#"<tbres bn="{id}" gw="1" st="OK" ts="" emsg="">{out}</tbres>"#
         ))
+    }
+
+    /// Shows this connection's subscribed telegrams in [`FakeGateway::subscribed`].
+    fn publish(&self) {
+        let telegrams = self
+            .subscriptions
+            .values()
+            .flatten()
+            .flat_map(|r| r.infonumbers.iter().map(|n| (r.bus_address, *n)))
+            .collect();
+        self.inner.state().subscribed.insert(self.id, telegrams);
     }
 
     /// Push bundles for a changed telegram, one per subscription that reads it.

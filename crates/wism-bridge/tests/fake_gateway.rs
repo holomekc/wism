@@ -144,6 +144,10 @@ async fn serves_pushes_and_writes_then_removes_the_subscriptions() {
     });
     sink.wait_for(|e| *e == SessionEvent::Ready).await;
     assert!(fake.stats().subscriptions > 0);
+    assert!(
+        fake.subscribed()
+            .contains(&(pushed.source.0, pushed.telegrams[0]))
+    );
 
     fake.set_value(pushed.source.0, pushed.telegrams[0], Some(42));
     sink.wait_for(|e| {
