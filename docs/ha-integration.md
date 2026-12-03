@@ -141,7 +141,10 @@ How it behaves:
 - **`changes()`** can be consumed once. Values are buffered from `start` on, at most one
   pending change per entity, so nothing is lost before the first iteration. The first
   batch is the first read (all served values, `None` for values the devices do not have),
-  delivered with `online` turning true (`SessionEvent::Ready`). Afterwards: pushes, polls,
+  delivered with `online` turning true (`SessionEvent::Ready`); a consumer that arrives
+  while the first read is still running waits for all of it. While offline, changes wait
+  for the next first read (pending ones are still delivered before the iterator ends).
+  Afterwards: pushes, polls,
   write read-backs, and a batch (possibly empty) whenever `online` flips. The iterator ends
   after `close()`. It raises `LogonRefused(reason="invalid_credentials")` when a reconnect
   is refused for the password, and `GatewayError` when a different gateway (other serial

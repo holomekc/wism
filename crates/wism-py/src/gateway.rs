@@ -198,9 +198,10 @@ impl Gateway {
         })
     }
 
-    /// Batches of changes: the first read as the first batch, then pushes and polls, and a
-    /// (possibly empty) batch whenever `online` flips. Ends after `close()`; raises
-    /// `LogonRefused` when supervision gives up (the password changed). Consumed once.
+    /// Batches of changes: the whole first read as the first batch, then pushes and polls,
+    /// and a (possibly empty) batch whenever `online` flips. Ends after `close()`; raises
+    /// `LogonRefused` (the password changed) or `GatewayError` (a different gateway answers)
+    /// when supervision gives up. Consumed once.
     fn changes(&self) -> PyResult<ChangeStream> {
         if self
             .handle
@@ -939,7 +940,9 @@ impl Shared {
             notified.as_mut().enable();
             {
                 let mut feed = self.feed();
-                if !feed.changes.is_empty() || feed.flipped {
+                // Changes wait for the first read to complete (online), or for the end.
+                let ready = feed.online || feed.end.is_some();
+                if feed.flipped || (ready && !feed.changes.is_empty()) {
                     feed.flipped = false;
                     feed.index.clear();
                     return Next::Batch(std::mem::take(&mut feed.changes));

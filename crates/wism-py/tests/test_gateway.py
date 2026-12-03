@@ -238,6 +238,27 @@ async def test_the_first_read_is_the_first_batch(fake, catalog):
     await gw.close()
 
 
+async def test_a_late_consumer_gets_the_whole_first_read(fake, catalog):
+    # The polled values are read, the push subscription is not answered yet.
+    fake.hold_subscriptions(True)
+    gw, _ = await started(fake, catalog, expert=True)
+    await asyncio.sleep(0.3)
+    first = asyncio.ensure_future(anext(gw.changes()))
+    await asyncio.sleep(0.2)
+    assert not gw.online
+    assert not first.done(), "a partial first read is not a batch"
+    fake.hold_subscriptions(False)
+    batch = await asyncio.wait_for(first, 5)
+    assert gw.online
+    await gw.close()
+    # the same as the first batch of a gateway that answers at once
+    other = FakeGateway.reference(password=PASSWORD)
+    gw, _ = await started(other, catalog, expert=True)
+    complete = await asyncio.wait_for(anext(gw.changes()), 5)
+    await gw.close()
+    assert {(c.device, c.key) for c in batch} == {(c.device, c.key) for c in complete}
+
+
 async def test_pushed_values_arrive_as_changes(fake, catalog):
     gw, installation = await started(fake, catalog)
     changes = gw.changes()
