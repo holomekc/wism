@@ -19,3 +19,4 @@ wism-bridge = { path = "../wism-bridge" }
 wism-model = { path = "../wism-model" }
 wism-mqtt = { path = "../wism-mqtt" }
 serde_json.workspace = true
+wism-data = { path = "../../data" }
