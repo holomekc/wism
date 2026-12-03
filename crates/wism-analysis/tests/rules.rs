@@ -2,7 +2,10 @@
 //! checked; rules stay silent without enough data.
 
 use wism_analysis::kpi::Window;
-use wism_analysis::rules::{Finding, Inputs, Notice, Severity, check};
+use wism_analysis::rules::{
+    BoilerInputs, Finding, HygieneInputs, Notice, RULES, RuleGroup, Severity, check_boiler,
+    check_hygiene, rule_by_id,
+};
 use wism_analysis::series::Series;
 
 const MIN: u64 = 60;
@@ -25,8 +28,8 @@ fn constant(v: f64) -> Series<f64> {
     Series::from(vec![(0, v)])
 }
 
-fn inputs(burner: Series<bool>, days: u64) -> Inputs {
-    Inputs {
+fn inputs(burner: Series<bool>, days: u64) -> BoilerInputs {
+    BoilerInputs {
         window: Window {
             start: 0,
             end: days * DAY,
@@ -35,15 +38,36 @@ fn inputs(burner: Series<bool>, days: u64) -> Inputs {
         flow: Some(constant(45.0)),
         return_temp: Some(constant(35.0)),
         modulation: Some(constant(60.0)),
-        ..Inputs::default()
+        ..BoilerInputs::default()
     }
 }
 
-fn ids(i: &Inputs) -> Vec<&'static str> {
+/// Both rule groups, so the tests read the same.
+trait Check {
+    fn findings(&self) -> Vec<Finding>;
+}
+
+impl Check for BoilerInputs {
+    fn findings(&self) -> Vec<Finding> {
+        check_boiler(self)
+    }
+}
+
+impl Check for HygieneInputs {
+    fn findings(&self) -> Vec<Finding> {
+        check_hygiene(self)
+    }
+}
+
+fn check(i: &impl Check) -> Vec<Finding> {
+    i.findings()
+}
+
+fn ids(i: &impl Check) -> Vec<&'static str> {
     check(i).iter().map(|f| f.id).collect()
 }
 
-fn find(i: &Inputs, id: &str) -> Option<Finding> {
+fn find(i: &impl Check, id: &str) -> Option<Finding> {
     check(i).into_iter().find(|f| f.id == id)
 }
 
@@ -170,17 +194,48 @@ fn frequent_dhw_charges() {
 }
 
 #[test]
-fn every_finding_carries_the_no_warranty_notice() {
-    let mut i = dhw(3);
-    i.burner = cycling(3, 5, 25);
-    i.return_temp = Some(constant(58.0));
-    i.dhw_setpoint = Some(constant(45.0));
-    i.anti_legionella = on(false);
-    let findings = check(&i);
-    assert!(findings.len() >= 4, "{findings:?}");
-    for f in findings {
-        assert_eq!(f.notices.first(), Some(&Notice::NoWarranty), "{}", f.id);
+fn every_finding_carries_the_no_warranty_notice_and_its_rule() {
+    let mut b = inputs(cycling(3, 5, 25), 3);
+    b.return_temp = Some(constant(58.0));
+    let mut h = dhw(3);
+    h.dhw_setpoint = Some(constant(45.0));
+    h.anti_legionella = on(false);
+    let boiler = check(&b);
+    let hygiene = check(&h);
+    assert!(
+        boiler.len() >= 2 && hygiene.len() >= 2,
+        "{boiler:?} {hygiene:?}"
+    );
+    for (group, findings) in [
+        (RuleGroup::Boiler, boiler),
+        (RuleGroup::DhwHygiene, hygiene),
+    ] {
+        for f in findings {
+            assert_eq!(f.notices.first(), Some(&Notice::NoWarranty), "{}", f.id);
+            let rule = rule_by_id(f.id).expect("a rule of the table");
+            assert_eq!((rule.group, rule.severity), (group, f.severity), "{}", f.id);
+        }
     }
+}
+
+#[test]
+fn rules_have_unique_stable_ids() {
+    let mut ids: Vec<&str> = RULES.iter().map(|r| r.id).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    assert_eq!(ids.len(), RULES.len());
+    assert_eq!(
+        rule_by_id("anti_legionella_off").map(|r| r.severity),
+        Some(Severity::Info)
+    );
+    assert_eq!(
+        rule_by_id("short_cycling").map(|r| r.group),
+        Some(RuleGroup::Boiler)
+    );
+    assert!(rule_by_id("unknown").is_none());
+    assert!(Severity::Info < Severity::Warning);
+    assert_eq!(Severity::Warning.key(), "warning");
+    assert_eq!(RuleGroup::DhwHygiene.key(), "dhw_hygiene");
 }
 
 #[test]
@@ -217,11 +272,17 @@ fn daily_charge(days: u64) -> Series<bool> {
 }
 
 /// A boiler that runs well with a DHW storage at 50–62 °C.
-fn dhw(days: u64) -> Inputs {
-    let mut i = inputs(cycling(days, 60, 120), days);
-    i.dhw_charging = Some(daily_charge(days));
-    i.dhw_temp = Some(daily(days, 50.0, 62.0));
-    i
+/// A DHW storage at 50–62 °C, charged once a day.
+fn dhw(days: u64) -> HygieneInputs {
+    HygieneInputs {
+        window: Window {
+            start: 0,
+            end: days * DAY,
+        },
+        dhw_charging: Some(daily_charge(days)),
+        dhw_temp: Some(daily(days, 50.0, 62.0)),
+        ..HygieneInputs::default()
+    }
 }
 
 fn on(v: bool) -> Option<Series<bool>> {
@@ -236,7 +297,7 @@ fn a_healthy_dhw_storage_has_no_findings() {
     assert!(check(&i).is_empty(), "{:?}", ids(&i));
     i.dhw_setpoint = Some(constant(55.0));
     i.anti_legionella = on(true);
-    i.settings.hg23 = Some(65.0);
+    i.hg23 = Some(65.0);
     assert!(check(&i).is_empty(), "{:?}", ids(&i));
 }
 
@@ -350,15 +411,17 @@ fn dhw_hygiene_needs_a_storage_temperature() {
     i.anti_legionella = on(false);
     assert!(check(&i).is_empty(), "{:?}", ids(&i));
     i.anti_legionella = on(true);
-    i.settings.hg23 = Some(55.0);
+    i.hg23 = Some(55.0);
     assert!(check(&i).is_empty(), "{:?}", ids(&i));
 }
 
 #[test]
 fn dhw_hygiene_is_silent_without_dhw_values() {
-    let mut i = inputs(cycling(7, 60, 120), 7);
+    let mut i = dhw(7);
+    i.dhw_charging = None;
+    i.dhw_temp = None;
     i.anti_legionella = on(false);
-    i.settings.hg23 = Some(55.0);
+    i.hg23 = Some(55.0);
     assert!(check(&i).is_empty(), "{:?}", ids(&i));
 }
 
@@ -412,7 +475,7 @@ fn anti_legionella_uses_the_function_state_at_the_window_end() {
 fn anti_legionella_cannot_reach_65_below_hg23_65() {
     let mut i = dhw(3);
     i.anti_legionella = on(true);
-    i.settings.hg23 = Some(60.0);
+    i.hg23 = Some(60.0);
     let f = find(&i, "anti_legionella_hg23").expect("warning");
     assert_eq!(f.severity, Severity::Warning);
     assert_eq!(f.evidence("hg23"), Some(60.0));
@@ -421,15 +484,15 @@ fn anti_legionella_cannot_reach_65_below_hg23_65() {
         f.notices,
         [Notice::NoWarranty, Notice::Hygiene, Notice::Scalding]
     );
-    i.settings.hg23 = Some(65.0);
+    i.hg23 = Some(65.0);
     assert!(find(&i, "anti_legionella_hg23").is_none());
-    i.settings.hg23 = Some(60.0);
+    i.hg23 = Some(60.0);
     i.anti_legionella = on(false);
     assert!(find(&i, "anti_legionella_hg23").is_none(), "function off");
     i.anti_legionella = None;
     assert!(find(&i, "anti_legionella_hg23").is_none(), "unknown");
     i.anti_legionella = on(true);
-    i.settings.hg23 = None;
+    i.hg23 = None;
     assert!(find(&i, "anti_legionella_hg23").is_none(), "unknown");
 }
 

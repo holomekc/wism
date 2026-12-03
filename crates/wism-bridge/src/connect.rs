@@ -35,6 +35,10 @@ pub struct Opened {
     /// Bus of the installation (`ebus`, ...), from the system configuration.
     pub bus_type: Option<String>,
     pub installation: Installation,
+    /// Detection reads the gateway left unanswered, see [`detection::Detected`].
+    pub unanswered_reads: usize,
+    /// Detection reads the gateway refused, see [`detection::Detected`].
+    pub refused_reads: std::collections::BTreeSet<crate::serve::ReadAddress>,
 }
 
 /// Connects, logs on and detects. On failure the session is closed cleanly.
@@ -68,11 +72,13 @@ where
     session.stop_on(shutdown.clone());
     let mut gateway = SessionGateway::new(session, events);
     match logon_and_detect(&mut gateway, password, catalog, shutdown).await {
-        Ok((logon, bus_type, installation)) => Ok(Opened {
+        Ok((logon, bus_type, detected)) => Ok(Opened {
             gateway,
             logon,
             bus_type,
-            installation,
+            installation: detected.installation,
+            unanswered_reads: detected.unanswered_reads,
+            refused_reads: detected.refused_reads,
         }),
         Err(e) => {
             gateway.close().await;
@@ -86,7 +92,7 @@ async fn logon_and_detect(
     password: &str,
     catalog: &Catalog,
     shutdown: &watch::Receiver<bool>,
-) -> Result<(LogonResponse, Option<String>, Installation), ConnectError> {
+) -> Result<(LogonResponse, Option<String>, detection::Detected), ConnectError> {
     let stopping = || {
         if *shutdown.borrow() {
             Err(ConnectError::Failed("shutting down".into()))
@@ -110,15 +116,15 @@ async fn logon_and_detect(
     }
     stopping()?;
     let config = detection::system_config(&system, logon.software_version.as_deref());
-    let installation = detection::detect(gateway, &config, catalog)
+    let detected = detection::detect(gateway, &config, catalog)
         .await
         .map_err(|e| ConnectError::Failed(format!("detecting the devices: {e}")))?;
     info!(
-        devices = installation.devices.len(),
-        parameters = installation.parameters.len(),
+        devices = detected.installation.devices.len(),
+        parameters = detected.installation.parameters.len(),
         "detected"
     );
-    Ok((logon, system.bus_type, installation))
+    Ok((logon, system.bus_type, detected))
 }
 
 /// What to serve for an opened session, with entity unique ids `{unique_id_prefix}_{slug}_{ptid}`.
@@ -141,7 +147,9 @@ pub fn serving_plan(
         "language": language,
         "devices": devices.iter().map(|d| &d.template).collect::<Vec<_>>(),
     });
-    let served = plan(catalog, &devices, unique_id_prefix, language, info);
+    let mut served = plan(catalog, &devices, unique_id_prefix, language, info);
+    served.gaps = detection::gaps(&opened.installation, opened.unanswered_reads);
+    served.refused_reads = opened.refused_reads.clone();
     info!(
         devices = served.devices.len(),
         values = served.points.len(),
