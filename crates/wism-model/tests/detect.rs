@@ -192,6 +192,29 @@ fn reference_installation() {
     );
 }
 
+/// A parameter is writable when any view reference the installer sees allows editing, as the
+/// installer can change it there in the official client. The heating curve of the mixer
+/// circuit is display-only in its first reference but editable in the BM-2 installer menu.
+#[test]
+fn writable_where_any_installer_reference_allows_it() {
+    let Some(c) = catalog() else { return };
+    let i = detect(&c, reference_devices(), REFERENCE_VALUES);
+    let mk = |ptid: u32| {
+        i.parameters
+            .iter()
+            .find(|p| p.ptid == ptid && p.device.dtid == dtid::MK_BM_2)
+            .unwrap_or_else(|| panic!("{ptid}"))
+    };
+    for ptid in [
+        360006, 360007, 360008, 360010, 360012, 360013, 360014, 360015, 360131, 360147, 360148,
+        360149, 360150,
+    ] {
+        assert!(mk(ptid).writable, "{ptid} should be writable");
+    }
+    // Values without any editable reference stay read-only.
+    assert!(!mk(360011).writable);
+}
+
 #[test]
 fn two_mixer_modules() {
     let Some(c) = catalog() else { return };

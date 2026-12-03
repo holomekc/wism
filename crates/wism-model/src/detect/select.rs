@@ -306,9 +306,8 @@ impl<'a> Selector<'a, '_> {
                     .find(|p| p.ptid == descriptor.ptid)
                     .is_none_or(|p| p.expert_only);
                 let (refresh, expert_only) = bundle_flags(descriptor, converter, expert_only);
-                let shown = self.installer_reference(device.dtid, r.ptid, &installer);
-                let writable = !(self.met(&descriptor.read_only_condition, &installer)
-                    || self.met(&shown.unwrap_or(r).read_only, &installer));
+                let writable = !self.met(&descriptor.read_only_condition, &installer)
+                    && self.editable_for_installer(device.dtid, r, &installer);
                 self.selected.insert(id);
                 self.parameters.push(SelectedParameter {
                     device: key,
@@ -328,21 +327,31 @@ impl<'a> Selector<'a, '_> {
         }
     }
 
-    /// The first view reference of a parameter whose choose condition holds for the installer.
-    /// The official GUI evaluates choose and read-only conditions per reference with the real
-    /// user (`GuiServiceCommonImpl.GetSystemMenu`), so a variant chosen only without a user
-    /// (e.g. for the app) must not decide writability. `None` when the installer sees the
-    /// parameter nowhere; writability then follows the reference that selected it.
-    fn installer_reference(
+    /// Whether the installer can edit the parameter in some view reference. The official GUI
+    /// evaluates choose and read-only conditions per reference with the real user
+    /// (`GuiServiceCommonImpl.GetSystemMenu`), and a parameter often appears in several menus:
+    /// display-only in one, editable in another (e.g. the heating curve of a mixer circuit in
+    /// the BM-2 installer menu). The installer can change it wherever one reference allows it,
+    /// so that decides. A variant chosen only without a user (e.g. for the app) does not count.
+    /// When the installer sees the parameter nowhere, the reference that selected it decides.
+    fn editable_for_installer(
         &self,
         template: u32,
-        ptid: u32,
+        selected_by: &ViewRef,
         installer: &Context<'_>,
-    ) -> Option<&'a ViewRef> {
-        self.catalog
+    ) -> bool {
+        let mut seen = self
+            .catalog
             .views_for(template)
             .flat_map(|v| &v.refs)
-            .find(|r| r.dtid == template && r.ptid == ptid && self.met(&r.choose, installer))
+            .filter(|r| {
+                r.dtid == template && r.ptid == selected_by.ptid && self.met(&r.choose, installer)
+            })
+            .peekable();
+        if seen.peek().is_none() {
+            return !self.met(&selected_by.read_only, installer);
+        }
+        seen.any(|r| !self.met(&r.read_only, installer))
     }
 
     /// Modbus block devices get every data point of their template.
