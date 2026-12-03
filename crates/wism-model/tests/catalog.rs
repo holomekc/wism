@@ -1,0 +1,157 @@
+//! The catalog is the WOLF data set (devices, parameters, converters, views, conditions,
+//! texts) in the compact form produced by `wism-datagen`.
+
+use rust_decimal::Decimal;
+use wism_model::catalog::{Catalog, CatalogError, ConverterSpec, DescriptorKind};
+use wism_model::convert::{BinaryWidth, Converter, Numeric16Kind};
+
+const SAMPLE: &str = r#"{
+  "format": 1,
+  "source": "test",
+  "devices": [
+    { "dtid": 180000, "name": "CGB-2", "parameters": [
+      { "ptid": 180001, "expert_only": false },
+      { "ptid": 180002, "preload": true }
+    ] }
+  ],
+  "parameters": [
+    { "ptid": 180001, "kind": "numeric", "name": "Kesseltemperatur", "service_code": "HG01",
+      "unit": "°C", "control": "NumericInput", "remove_condition": "C_1",
+      "read_only_condition": "True", "inactive_condition": "False",
+      "min": "5", "max": "30", "step": "0.5", "decimals": 1 },
+    { "ptid": 180002, "kind": "list", "name": "Betriebsart", "control": "ComboBoxText",
+      "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False",
+      "options": [ { "value": 0, "text": "Aus" }, { "value": 1, "text": "Ein" } ] }
+  ],
+  "converters": [
+    { "ctid": 180001, "kind": "numeric16", "telegram": 5, "format": "SS10", "service_read": 7 },
+    { "ctid": 180002, "kind": "numeric32", "low": 552, "high": 553, "processing": "Firmware" },
+    { "ctid": 180003, "kind": "bit", "telegram": 370, "bit": 3, "on_value": 1 },
+    { "ctid": 180004, "kind": "mixer", "open": 86, "close": 87 },
+    { "ctid": 180005, "kind": "timeprog", "telegrams": [5248, 5249, 5250] },
+    { "ctid": 180006, "kind": "unsupported", "template": "ModbusNumericConverterTemplate" },
+    { "ctid": 180007, "kind": "numeric16", "telegram": 101, "format": "READONLY_Bit4to7" }
+  ],
+  "views": [
+    { "id": "v1", "tab": "Wärmeerzeuger #X#", "group": "Anzeigewerte", "menu": "Benutzer",
+      "sort": 2, "refs": [ { "ptid": 180001, "dtid": 180000, "choose": "True", "read_only": "C_0" } ] }
+  ],
+  "conditions": {
+    "C_0": "User == null || User.HasReadOnly()",
+    "C_1": "Busconfig.HasMK(1)"
+  },
+  "faults": [ { "id": 1, "code": 1, "dtids": [180000], "text": "STB Übertemperatur" } ],
+  "texts": { "Kesseltemperatur": { "en": "Boiler temperature", "fr": "Température chaudière" } }
+}"#;
+
+#[test]
+fn loads_and_indexes_the_data() {
+    let catalog = Catalog::from_json(SAMPLE).unwrap();
+    let device = catalog.device(180000).unwrap();
+    assert_eq!(device.name, "CGB-2");
+    // ExpertOnly defaults to true, Preload to false
+    assert!(!device.parameters[0].expert_only && !device.parameters[0].preload);
+    assert!(device.parameters[1].expert_only && device.parameters[1].preload);
+
+    let p = catalog.parameter(180001).unwrap();
+    assert_eq!(p.kind, DescriptorKind::Numeric);
+    assert_eq!(p.service_code.as_deref(), Some("HG01"));
+    assert_eq!(p.step, Some(Decimal::new(5, 1)));
+    assert_eq!(catalog.parameter(180002).unwrap().options[1].text, "Ein");
+    assert!(catalog.parameter(999).is_none());
+
+    assert_eq!(catalog.views_for(180000).count(), 1);
+    assert_eq!(catalog.views_for(170000).count(), 0);
+    assert_eq!(
+        catalog.faults_for(180000, 1).unwrap().text,
+        "STB Übertemperatur"
+    );
+}
+
+#[test]
+fn compiles_conditions_once() {
+    let catalog = Catalog::from_json(SAMPLE).unwrap();
+    assert!(catalog.condition("C_1").is_some());
+    assert!(
+        catalog.condition("True").is_some(),
+        "constants are built in"
+    );
+    assert!(catalog.condition("C_404").is_none());
+}
+
+#[test]
+fn rejects_references_to_unknown_or_invalid_conditions() {
+    let broken = SAMPLE.replace(
+        "\"C_1\": \"Busconfig.HasMK(1)\"",
+        "\"C_1\": \"Busconfig.Nope()\"",
+    );
+    assert!(matches!(
+        Catalog::from_json(&broken),
+        Err(CatalogError::Condition { .. })
+    ));
+    let dangling = SAMPLE.replace(
+        "\"remove_condition\": \"C_1\"",
+        "\"remove_condition\": \"C_9\"",
+    );
+    assert!(matches!(
+        Catalog::from_json(&dangling),
+        Err(CatalogError::UnknownCondition { .. })
+    ));
+    let unknown_format = SAMPLE.replace("\"format\": 1", "\"format\": 99");
+    assert!(matches!(
+        Catalog::from_json(&unknown_format),
+        Err(CatalogError::Format(99))
+    ));
+}
+
+#[test]
+fn maps_converter_templates_to_converters_and_telegrams() {
+    let catalog = Catalog::from_json(SAMPLE).unwrap();
+    let c = |ctid| catalog.converter(ctid).unwrap();
+
+    assert_eq!(
+        c(180001).spec.converter(),
+        Some(Converter::Numeric16(Numeric16Kind::Ss10))
+    );
+    assert_eq!(c(180001).spec.telegrams(), vec![5]);
+    assert_eq!(c(180001).service_read, Some(7));
+
+    // multi-telegram values are read high word first, as the converters expect
+    assert_eq!(c(180002).spec.converter(), Some(Converter::Numeric32));
+    assert_eq!(c(180002).spec.telegrams(), vec![553, 552]);
+    assert_eq!(c(180002).processing.as_deref(), Some("Firmware"));
+
+    assert_eq!(
+        c(180003).spec.converter(),
+        Some(Converter::BinaryReadOnly {
+            width: BinaryWidth::Word,
+            bit: Some(3),
+            on_value: 1
+        })
+    );
+    assert_eq!(c(180004).spec.converter(), Some(Converter::MixerState));
+    assert_eq!(c(180004).spec.telegrams(), vec![86, 87]);
+    assert_eq!(c(180005).spec.telegrams(), vec![5248, 5249, 5250]);
+    assert_eq!(c(180006).spec.converter(), None);
+    assert!(c(180006).spec.telegrams().is_empty());
+    assert_eq!(c(180007).spec.converter(), Some(Converter::HighNibble));
+    assert!(matches!(c(180007).spec, ConverterSpec::Numeric16 { .. }));
+}
+
+#[test]
+fn translates_with_german_fallback() {
+    let catalog = Catalog::from_json(SAMPLE).unwrap();
+    assert_eq!(
+        catalog.translate("Kesseltemperatur", "en"),
+        "Boiler temperature"
+    );
+    assert_eq!(
+        catalog.translate("Kesseltemperatur", "de"),
+        "Kesseltemperatur"
+    );
+    assert_eq!(
+        catalog.translate("Kesseltemperatur", "xx"),
+        "Kesseltemperatur"
+    );
+    assert_eq!(catalog.translate("Unbekannt", "en"), "Unbekannt");
+}
