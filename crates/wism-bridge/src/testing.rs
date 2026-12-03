@@ -7,8 +7,8 @@
 //! What it models: logon (password, refusals), the system configuration (bus devices),
 //! telegram values per bus address and info number, push subscriptions (a changed value is
 //! pushed to every connection that subscribed to it), writes (acknowledged or rejected),
-//! dropped connections and a gateway that stops answering for a while. Unknown telegrams are
-//! answered without a value (`ER`). Service numbers are echoed, not interpreted.
+//! dropped connections and a gateway that stops answering for a while. Telegrams without a
+//! value are answered `OK` without data, as a device without that value. Service numbers are echoed, not interpreted.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -594,7 +594,8 @@ fn read_entries(out: &mut String, read: &Read, values: &HashMap<(u8, u16), u16>)
                     hex::format_u8(high)
                 );
             }
-            None => out.push_str(r#" st="ER""#),
+            // The device has no value for it.
+            None => out.push_str(r#" st="OK""#),
         }
         out.push_str(&service(read.service));
         out.push_str("/>");
