@@ -1309,6 +1309,7 @@ dependencies = [
  "tokio-openssl",
  "tokio-util",
  "tracing",
+ "tracing-subscriber",
  "wism-proto",
 ]
 

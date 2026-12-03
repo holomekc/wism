@@ -19,3 +19,4 @@ wism-proto = { path = "../wism-proto" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber.workspace = true

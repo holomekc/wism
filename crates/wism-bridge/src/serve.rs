@@ -323,7 +323,7 @@ impl<S: Sink> Serving<'_, S> {
                         let push = read_entries(&self.served.push, None);
                         match gateway.pull(push).await {
                             Ok(values) => self.apply(&values).await,
-                            Err(e) => return End::Failed(e.to_string()),
+                            Err(e) => return failed(e, shutdown),
                         }
                     }
                     Some(Event::Closed(reason)) => return End::Gateway(reason),
@@ -331,7 +331,7 @@ impl<S: Sink> Serving<'_, S> {
                 },
                 _ = ticker.tick(), if polling => match gateway.pull(poll.clone()).await {
                     Ok(values) => self.apply(&values).await,
-                    Err(e) => return End::Failed(e.to_string()),
+                    Err(e) => return failed(e, shutdown),
                 },
                 input = inputs.recv() => match input {
                     Some(Input::Resync) => self.resync().await,

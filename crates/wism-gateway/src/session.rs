@@ -269,7 +269,7 @@ impl Session {
     /// # Cancel safety
     ///
     /// Cancel-safe: a bundle already sent is answered before the next request goes out and
-    /// is removed by [`Session::close`]; the remaining bundles are not subscribed.
+    /// is removed by [`Session::close`]; bundles not yet sent are neither subscribed nor removed.
     pub async fn subscribe(
         &self,
         entries: Vec<RequestEntry>,
@@ -305,14 +305,18 @@ impl Session {
         let mut in_flight = self.in_flight.lock().await;
         // No removal may be sent while the gateway still works on a cancelled request.
         let settled = in_flight.is_none()
-            || tokio::time::timeout(self.config.close_timeout, self.await_answer(&mut in_flight))
-                .await
-                .is_ok();
+            || matches!(
+                tokio::time::timeout(self.config.close_timeout, self.await_answer(&mut in_flight))
+                    .await,
+                Ok(Ok(_))
+            );
         let bundles: Vec<u32> = if settled {
             Shared::lock(&self.shared.push_bundles)
                 .iter()
                 .copied()
                 .collect()
+        } else if self.shared.close_reason().is_some() {
+            Vec::new()
         } else {
             warn!("gateway still busy with a cancelled request; push subscriptions not removed");
             Vec::new()
@@ -331,6 +335,7 @@ impl Session {
                 req.to_xml()?,
                 Expect::Bundle(id),
                 self.config.close_timeout,
+                || {},
             );
             if let Err(e) = removal.await {
                 warn!(bundle = id, error = %e, "push subscription not confirmed as removed");
@@ -374,14 +379,22 @@ impl Session {
                 kind,
                 entries: chunk.to_vec(),
             };
-            if kind == BundleKind::Push {
-                Shared::lock(&self.shared.push_bundles).insert(id);
-            }
+            let xml = req.to_xml()?;
+            let mut in_flight = self.in_flight.lock().await;
+            // Only a subscription actually sent is removed by `close`.
+            let subscribed = || {
+                if kind == BundleKind::Push {
+                    Shared::lock(&self.shared.push_bundles).insert(id);
+                }
+            };
             let frame = self
-                .request(
+                .send_and_await(
+                    &mut in_flight,
                     MessageType::BundleRequest,
-                    req.to_xml()?,
+                    xml,
                     Expect::Bundle(id),
+                    self.config.response_timeout,
+                    subscribed,
                 )
                 .await?;
             results.extend(BundleResponse::parse(&text(&frame))?.entries);
@@ -402,12 +415,14 @@ impl Session {
             xml,
             expect,
             self.config.response_timeout,
+            || {},
         )
         .await
     }
 
     /// Sends one request once the gateway has answered the previous one, and awaits its
     /// answer. Cancelled after sending, the request stays in `in_flight` for the next caller.
+    /// `on_sent` runs once the request is queued for sending.
     async fn send_and_await(
         &self,
         in_flight: &mut Option<InFlight>,
@@ -415,6 +430,7 @@ impl Session {
         xml: String,
         expect: Expect,
         timeout: Duration,
+        on_sent: impl FnOnce(),
     ) -> Result<Frame, SessionError> {
         if in_flight.is_some() {
             debug!("waiting for the answer to a cancelled request");
@@ -432,6 +448,7 @@ impl Session {
             Shared::lock(&self.shared.pending).take();
             return Err(SessionError::Closed(reason));
         }
+        on_sent();
         permit.send(Outgoing::Frame(Frame {
             msg_type: ty.into(),
             payload: xml.into_bytes(),
@@ -471,8 +488,10 @@ impl Session {
 }
 
 /// A session dropped without [`Session::close`] (an aborted task, a cancelled caller, a panic)
-/// still ends its connection: close_notify and FIN are sent and all session tasks stop, so the
-/// gateway's only LAN slot is not kept busy by keep-alives. Push subscriptions are not removed.
+/// still ends its connection: all session tasks stop, so the gateway's only LAN slot is not kept
+/// busy by keep-alives. close_notify and FIN are sent only while the runtime keeps running
+/// (not when the session is dropped by a runtime shutting down). Push subscriptions are not
+/// removed.
 impl Drop for Session {
     fn drop(&mut self) {
         if self.shared.close_reason().is_none() {
