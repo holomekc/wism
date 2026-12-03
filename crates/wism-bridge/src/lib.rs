@@ -2,4 +2,5 @@
 
 pub mod command;
 pub mod entities;
+pub mod serve;
 pub mod values;

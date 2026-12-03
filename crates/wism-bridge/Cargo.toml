@@ -7,11 +7,14 @@ license.workspace = true
 
 [dependencies]
 rust_decimal.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 tracing.workspace = true
+wism-gateway = { path = "../wism-gateway" }
 wism-model = { path = "../wism-model" }
 wism-mqtt = { path = "../wism-mqtt" }
 wism-proto = { path = "../wism-proto" }
 
 [dev-dependencies]
-serde_json.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
