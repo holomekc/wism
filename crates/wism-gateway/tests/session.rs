@@ -539,3 +539,103 @@ async fn unread_pushes_do_not_stall_the_answers_to_requests() {
     assert!(overflow, "dropped pushes were not reported");
     assert!(pushes < 300, "{pushes}");
 }
+
+/// Captures what the session logs.
+#[derive(Clone, Default)]
+struct Logs(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
+
+impl std::io::Write for Logs {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl Logs {
+    fn install(&self) -> tracing::subscriber::DefaultGuard {
+        let logs = self.clone();
+        tracing::subscriber::set_default(
+            tracing_subscriber::fmt()
+                .with_ansi(false)
+                .with_writer(move || logs.clone())
+                .finish(),
+        )
+    }
+    fn text(&self) -> String {
+        String::from_utf8_lossy(&self.0.lock().unwrap()).into_owned()
+    }
+}
+
+/// Reads everything the client sends until it closes; returns the message types.
+fn drain(mut gw: FakeGateway) -> tokio::task::JoinHandle<Vec<String>> {
+    tokio::spawn(async move {
+        let mut seen = vec![];
+        while let Some(Ok(frame)) = gw.0.next().await {
+            seen.push(String::from_utf8_lossy(&frame.payload).into_owned());
+        }
+        seen
+    })
+}
+
+#[tokio::test(start_paused = true)]
+async fn close_after_a_cancelled_request_timed_out_tries_no_removals() {
+    let logs = Logs::default();
+    let _logging = logs.install();
+    let config = SessionConfig {
+        response_timeout: Duration::from_secs(2),
+        ..SessionConfig::default()
+    };
+    let (session, _events, mut gw) = start(config);
+    let session = std::sync::Arc::new(session);
+    let subscribe = {
+        let s = session.clone();
+        tokio::spawn(async move { s.subscribe(vec![read(7)]).await })
+    };
+    gw.answer_bundle(1).await;
+    subscribe.await.unwrap().unwrap();
+    let s = session.clone();
+    let pull = tokio::spawn(async move { s.pull(vec![read(1)]).await });
+    gw.expect(MessageType::BundleRequest).await;
+    pull.abort();
+    let _ = pull.await;
+    let gateway = drain(gw);
+    // the cancelled pull times out while close waits for it: the session is over
+    session.close().await.unwrap();
+    gateway.await.unwrap();
+    let logs = logs.text();
+    assert!(!logs.contains("not confirmed as removed"), "{logs}");
+}
+
+#[tokio::test(start_paused = true)]
+async fn close_removes_no_subscription_that_was_never_sent() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    let session = std::sync::Arc::new(session);
+    let s = session.clone();
+    let pull = tokio::spawn(async move { s.pull(vec![read(1)]).await });
+    let pulled = gw.expect(MessageType::BundleRequest).await;
+    pull.abort();
+    let _ = pull.await;
+    // waits for the cancelled pull, then is cancelled before it was sent
+    let s = session.clone();
+    let subscribe = tokio::spawn(async move { s.subscribe(vec![read(7)]).await });
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    subscribe.abort();
+    let _ = subscribe.await;
+    gw.answer(&pulled, 1).await;
+    let gateway = drain(gw);
+    let started = tokio::time::Instant::now();
+    session.close().await.unwrap();
+    let sent = gateway.await.unwrap();
+    assert!(
+        !sent.iter().any(|f| f.contains(r#"ty="remove""#)),
+        "removal of a bundle never subscribed: {sent:?}"
+    );
+    assert!(
+        started.elapsed() < Duration::from_secs(1),
+        "{:?}",
+        started.elapsed()
+    );
+}

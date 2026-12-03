@@ -2,6 +2,7 @@
 //! read back or the reason they were refused.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -33,6 +34,9 @@ struct FakeGateway {
     events: mpsc::Receiver<Event>,
     /// Requests, gateway close and the sink's events in the order they happened.
     log: Arc<Mutex<Vec<String>>>,
+    /// Pulls see a shutdown being requested and stop, as a stopped session does.
+    stop_during_pulls: Arc<AtomicBool>,
+    shutdown: Arc<watch::Sender<bool>>,
 }
 
 fn resp(n: u16, value: Option<u16>, kind: EntryKind, state: EntryState) -> ResponseEntry {
@@ -68,6 +72,10 @@ impl FakeGateway {
 impl Gateway for FakeGateway {
     async fn pull(&mut self, e: Vec<RequestEntry>) -> Result<Vec<ResponseEntry>, GatewayError> {
         self.log.lock().unwrap().push("pull".into());
+        if self.stop_during_pulls.load(Ordering::SeqCst) {
+            let _ = self.shutdown.send(true);
+            return Err(GatewayError("stopped for shutdown".into()));
+        }
         Ok(self.read(&e))
     }
     async fn subscribe(
@@ -184,7 +192,8 @@ fn served() -> Served {
 struct Harness {
     events: mpsc::Sender<Event>,
     inputs: mpsc::Sender<Input>,
-    shutdown: watch::Sender<bool>,
+    shutdown: Arc<watch::Sender<bool>>,
+    stop_during_pulls: Arc<AtomicBool>,
     sink: Recorder,
     log: Arc<Mutex<Vec<String>>>,
     task: tokio::task::JoinHandle<End>,
@@ -194,12 +203,16 @@ fn start(writes: Writes) -> Harness {
     let (events_tx, events) = mpsc::channel(8);
     let (inputs, mut inputs_rx) = mpsc::channel(8);
     let (shutdown, mut shutdown_rx) = watch::channel(false);
+    let shutdown = Arc::new(shutdown);
+    let stop_during_pulls = Arc::new(AtomicBool::new(false));
     let log = Arc::new(Mutex::new(vec![]));
     let gateway = FakeGateway {
         values: HashMap::from([(10, 215), (20, 200), (30, 7)]),
         writes,
         events,
         log: log.clone(),
+        stop_during_pulls: stop_during_pulls.clone(),
+        shutdown: shutdown.clone(),
     };
     let sink = Recorder {
         events: Arc::default(),
@@ -221,6 +234,7 @@ fn start(writes: Writes) -> Harness {
         events: events_tx,
         inputs,
         shutdown,
+        stop_during_pulls,
         sink,
         log,
         task,
@@ -430,4 +444,22 @@ async fn dropped_pushes_are_read_again() {
     let log = h.log.lock().unwrap();
     assert_eq!(log[log.len() - 2..], ["pull", "changed"]);
     assert!(!h.task.is_finished());
+}
+
+#[tokio::test]
+async fn a_shutdown_during_the_reread_after_an_overflow_is_not_a_failure() {
+    let h = start(Writes::Accept);
+    settle().await;
+    h.stop_during_pulls.store(true, Ordering::SeqCst);
+    h.events.send(Event::Overflow).await.unwrap();
+    assert_eq!(h.task.await.unwrap(), End::Shutdown);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_shutdown_during_a_poll_is_not_a_failure() {
+    let h = start(Writes::Accept);
+    settle().await;
+    h.stop_during_pulls.store(true, Ordering::SeqCst);
+    // the next poll is due in ten minutes
+    assert_eq!(h.task.await.unwrap(), End::Shutdown);
 }
