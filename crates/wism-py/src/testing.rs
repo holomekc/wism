@@ -52,13 +52,14 @@ impl FakeGateway {
     /// A gateway without bus devices. `host` defaults to a unique name; a later fake for the
     /// same address replaces this one.
     #[new]
-    #[pyo3(signature = (*, password, host = None, port = 9092, serial_number = Some("FAKE00000001".to_owned()), gateway_type = "ISM7".to_owned(), firmware = "4.50".to_owned(), reconnect_delay = 0.05))]
+    #[pyo3(signature = (*, password, host = None, port = 9092, serial_number = Some("FAKE00000001".to_owned()), mac_address = Some("02:00:00:00:00:01".to_owned()), gateway_type = "ISM7".to_owned(), firmware = "4.50".to_owned(), reconnect_delay = 0.05))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         password: &str,
         host: Option<String>,
         port: u16,
         serial_number: Option<String>,
+        mac_address: Option<String>,
         gateway_type: String,
         firmware: String,
         reconnect_delay: f64,
@@ -66,6 +67,7 @@ impl FakeGateway {
         let identity = Identity {
             gateway_type,
             serial_number,
+            mac_address,
             software_version: firmware,
             ..Identity::default()
         };
@@ -81,13 +83,14 @@ impl FakeGateway {
     /// The reference installation of the research notes (CGB-2, BM-2, mixer module), which
     /// the built-in catalog detects as six devices.
     #[staticmethod]
-    #[pyo3(signature = (*, password, host = None, port = 9092, serial_number = Some("FAKE00000001".to_owned()), gateway_type = "ISM7".to_owned(), firmware = "4.50".to_owned(), reconnect_delay = 0.05))]
+    #[pyo3(signature = (*, password, host = None, port = 9092, serial_number = Some("FAKE00000001".to_owned()), mac_address = Some("02:00:00:00:00:01".to_owned()), gateway_type = "ISM7".to_owned(), firmware = "4.50".to_owned(), reconnect_delay = 0.05))]
     #[allow(clippy::too_many_arguments)]
     fn reference(
         password: &str,
         host: Option<String>,
         port: u16,
         serial_number: Option<String>,
+        mac_address: Option<String>,
         gateway_type: String,
         firmware: String,
         reconnect_delay: f64,
@@ -95,6 +98,7 @@ impl FakeGateway {
         let identity = Identity {
             gateway_type,
             serial_number,
+            mac_address,
             software_version: firmware,
             ..Identity::default()
         };
@@ -191,6 +195,16 @@ impl FakeGateway {
     /// Writes are answered with an error and not applied.
     fn reject_writes(&self, reject: bool) {
         self.fake.reject_writes(reject);
+    }
+
+    /// What the gateway reports about itself from the next logon on: the serial number in the
+    /// logon answer, the LAN MAC address in the ISM configuration.
+    #[pyo3(signature = (*, serial_number, mac_address))]
+    fn set_identity(&self, serial_number: Option<String>, mac_address: Option<String>) {
+        let mut identity = self.fake.identity();
+        identity.serial_number = serial_number;
+        identity.mac_address = mac_address;
+        self.fake.set_identity(identity);
     }
 
     /// While paused, requests are received but not answered.

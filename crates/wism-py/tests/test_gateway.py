@@ -88,6 +88,26 @@ async def test_the_identity_is_stable_private_and_unique(fake):
     await gw.close()
 
 
+async def test_without_a_serial_number_the_lan_mac_address_identifies_the_gateway():
+    by_mac = FakeGateway.reference(
+        password=PASSWORD, serial_number=None, mac_address="02:00:00:00:00:01"
+    )
+    by_serial = FakeGateway.reference(password=PASSWORD, serial_number="020000000001")
+    identities = []
+    for fake in (by_mac, by_serial):
+        gw = await connect(fake)
+        identities.append(gw.info.identity)
+        await gw.close()
+    assert identities[0] == identities[1]
+
+
+async def test_a_gateway_without_serial_number_and_mac_address_is_refused():
+    fake = FakeGateway.reference(password=PASSWORD, serial_number=None, mac_address=None)
+    with pytest.raises(wism.GatewayError, match="neither a serial number nor a MAC address"):
+        await connect(fake)
+    await eventually(lambda: fake.stats()["open"] == 0)
+
+
 async def test_a_wrong_password_is_refused(fake):
     with pytest.raises(wism.LogonRefused) as err:
         await wism.Gateway.connect(fake.host, "wrong", port=fake.port)
@@ -360,6 +380,28 @@ async def test_supervision_gives_up_on_a_changed_password(fake, catalog):
             pass
     assert err.value.reason == "invalid_credentials"
     assert not gw.online
+    await gw.close()
+    await eventually(lambda: fake.stats()["open"] == 0)
+
+
+@pytest.mark.parametrize(
+    ("serial_number", "mac_address", "message"),
+    [
+        ("FAKE00000002", None, "a different gateway answers"),
+        (None, None, "no longer reports a serial number or MAC address"),
+    ],
+)
+async def test_supervision_gives_up_when_the_gateway_is_not_the_same(
+    fake, catalog, serial_number, mac_address, message
+):
+    gw, _ = await started(fake, catalog)
+    changes = gw.changes()
+    await anext(changes)
+    fake.set_identity(serial_number=serial_number, mac_address=mac_address)
+    fake.disconnect()
+    with pytest.raises(wism.GatewayError, match=message):
+        async for _ in changes:
+            pass
     await gw.close()
     await eventually(lambda: fake.stats()["open"] == 0)
 

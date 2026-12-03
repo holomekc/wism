@@ -26,7 +26,7 @@ use wism_bridge::values;
 use wism_gateway::backoff::Outcome;
 use wism_gateway::tls::{self, ClientIdentity, TlsConfig};
 use wism_model::catalog::Catalog as CatalogData;
-use wism_proto::logon::{LogonResponse, LogonState};
+use wism_proto::logon::LogonState;
 
 use crate::catalog::Catalog;
 use crate::errors::Error;
@@ -315,30 +315,29 @@ fn tls_config(cert: Option<Vec<u8>>, cert_password: Option<String>) -> PyResult<
     })
 }
 
-/// A stable id for the gateway that does not reveal its serial number (often its MAC
-/// address): the first 96 bits of SHA-256 over the normalized serial, hex.
-fn identity(logon: &LogonResponse) -> Result<String, Error> {
-    let serial: String = logon
-        .serial_number
-        .as_deref()
-        .unwrap_or_default()
-        .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .map(|c| c.to_ascii_uppercase())
-        .collect();
-    if serial.is_empty() {
-        return Err(Error::Gateway(
-            "the gateway reports no serial number, so it cannot be told apart from others".into(),
-        ));
-    }
-    let digest = openssl::sha::sha256(format!("wism-gateway:{serial}").as_bytes());
-    Ok(digest[..12].iter().map(|b| format!("{b:02x}")).collect())
+/// A stable id for the gateway that does not show its hardware id (serial number or MAC
+/// address) in clear text: the first 96 bits of SHA-256 over it, hex. Not a secret: MAC
+/// addresses are few enough to try them all.
+fn identity(hardware_id: &str) -> String {
+    let digest = openssl::sha::sha256(format!("wism-gateway:{hardware_id}").as_bytes());
+    digest[..12].iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn gateway_info(logged_on: &LoggedOn) -> Result<GatewayInfo, Error> {
+async fn gateway_info(logged_on: &LoggedOn) -> Result<GatewayInfo, Error> {
+    let identity = match logged_on.hardware_id().await {
+        Ok(Some(id)) => identity(&id),
+        Ok(None) => {
+            return Err(Error::Gateway(
+                "the gateway reports neither a serial number nor a MAC address, so it cannot be \
+                 told apart from others"
+                    .into(),
+            ));
+        }
+        Err(e) => return Err(connect_error(e, None)),
+    };
     let system = logged_on.system.gateway.as_ref();
     Ok(GatewayInfo {
-        identity: identity(&logged_on.logon)?,
+        identity,
         gateway_type: logged_on
             .logon
             .gateway_type
@@ -521,13 +520,14 @@ impl LeaseSlot {
     }
 }
 
-/// Takes the lease, dials and logs on. A failed attempt counts for the reconnect delay;
-/// a successful one clears it. The lease is in `slot` while connecting.
+/// Takes the lease, dials, logs on and tells which gateway answers. A failed attempt counts
+/// for the reconnect delay; a successful one clears it. The lease is in `slot` while
+/// connecting.
 async fn attempt(
     target: &Target,
     stop: &watch::Receiver<bool>,
     slot: &LeaseSlot,
-) -> Result<(LoggedOn, HostLease), Error> {
+) -> Result<(LoggedOn, HostLease, GatewayInfo), Error> {
     let abandoned = || Error::Gateway("connecting was abandoned".into());
     let lease = {
         let mut stop = stop.clone();
@@ -542,16 +542,22 @@ async fn attempt(
         Err(e) => return Err(e.into_error(slot.record(Outcome::ConnectFailed))),
     };
     match log_on(stream, &target.password, stop).await {
-        Ok(logged_on) => match slot.take() {
-            Some(mut lease) => {
-                lease.succeeded();
-                Ok((logged_on, lease))
+        Ok(logged_on) => {
+            let info = gateway_info(&logged_on).await;
+            match (info, slot.take()) {
+                (Ok(info), Some(mut lease)) => {
+                    lease.succeeded();
+                    Ok((logged_on, lease, info))
+                }
+                (info, _) => {
+                    logged_on.gateway.close().await;
+                    match info {
+                        Err(e) if !*stop.borrow() => Err(e),
+                        _ => Err(abandoned()),
+                    }
+                }
             }
-            None => {
-                logged_on.gateway.close().await;
-                Err(abandoned())
-            }
-        },
+        }
         Err(_) if *stop.borrow() => Err(abandoned()),
         Err(e) => {
             let delay = slot.record(e.outcome());
@@ -584,7 +590,7 @@ async fn connect_and_serve(
             () = tokio::time::sleep(timeout) => {
                 let _ = reply.send(Err(slot.time_out(timeout)));
                 stop.send_replace(true);
-                if let Ok((logged_on, lease)) = attempt.await {
+                if let Ok((logged_on, lease, _)) = attempt.await {
                     logged_on.gateway.close().await;
                     drop(lease);
                 }
@@ -592,18 +598,9 @@ async fn connect_and_serve(
             }
         }
     };
-    let (logged_on, lease) = match result {
+    let (logged_on, lease, info) = match result {
         Ok(connected) => connected,
         Err(e) => {
-            let _ = reply.send(Err(e));
-            return;
-        }
-    };
-    let info = match gateway_info(&logged_on) {
-        Ok(info) => info,
-        Err(e) => {
-            logged_on.gateway.close().await;
-            drop(lease);
             let _ = reply.send(Err(e));
             return;
         }
@@ -838,11 +835,23 @@ impl Connector for Reconnect {
             }
             Err(e) => return Err(e),
         };
-        if identity(&logged_on.logon).ok().as_deref() != Some(self.identity.as_str()) {
-            logged_on.gateway.close().await;
-            let message = "a different gateway answers at this address".to_owned();
-            self.shared.give_up(Error::Gateway(message.clone()));
-            return Err(ConnectError::Failed(message));
+        match logged_on.hardware_id().await {
+            Ok(Some(id)) if identity(&id) == self.identity => {}
+            Ok(found) => {
+                logged_on.gateway.close().await;
+                let message = if found.is_some() {
+                    "a different gateway answers at this address"
+                } else {
+                    "the gateway no longer reports a serial number or MAC address, so it cannot \
+                     be told apart from others"
+                };
+                self.shared.give_up(Error::Gateway(message.into()));
+                return Err(ConnectError::Failed(message.into()));
+            }
+            Err(e) => {
+                logged_on.gateway.close().await;
+                return Err(e);
+            }
         }
         let d = &self.detected;
         match logged_on.detect(&d.catalog, &shutdown).await {

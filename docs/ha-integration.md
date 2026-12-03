@@ -99,10 +99,10 @@ catalog.languages                                # ["cs", "de", "en", ...]
 #                            still open or closing when the timeout passed (retry_after None)
 #   wism.LogonRefused        reason="invalid_credentials" | "busy" | "pending" | "error" | ...
 #   wism.TlsError            certificate unreadable, wrong certificate password, handshake failed
-#   wism.GatewayError        system configuration unreadable, no serial number
+#   wism.GatewayError        system configuration unreadable, neither serial number nor MAC
 gw = await wism.Gateway.connect(host, password, port=9092, timeout=30.0)
 #   cert= / cert_password= replace the built-in client certificate.
-gw.info.identity         # stable id: SHA-256 of the gateway's serial number, 24 hex digits
+gw.info.identity         # stable id: SHA-256 of the serial number (or MAC), 24 hex digits
 gw.info.type             # "ISM7", "Link", ...
 gw.info.firmware         # "4.50"
 
@@ -154,7 +154,8 @@ How it behaves:
   write read-backs, and a batch (possibly empty) whenever `online` flips. The iterator ends
   after `close()`. It raises `LogonRefused(reason="invalid_credentials")` when a reconnect
   is refused for the password, and `GatewayError` when a different gateway (other serial
-  number) answers at the address: supervision gives up then; everything else is retried.
+  number) answers at the address or the gateway no longer reports a serial number or MAC
+  address: supervision gives up then; everything else is retried.
 - **Supervision stays in Rust**: after `start`, the session opened by `connect` is handed to
   `supervise`; later sessions are opened by the task itself (same password, catalog,
   language, `expert`), with the existing backoff (30 s up to 10 min, 5 min when the gateway
@@ -165,10 +166,13 @@ How it behaves:
   `ConfigEntryNotReady(retry_after=…)`. `connect` itself does not wait out a recorded delay
   (Home Assistant's retries honour `retry_after`; a user who fixed a password must not wait
   an hour); a successful connect clears it, so serving starts at once.
-- **Identity**: the logon answer's serial number (often the MAC address) is private
-  data, so `identity` is the first 96 bits of SHA-256 over `wism-gateway:` + the serial
-  (alphanumerics, upper case), in hex. It is stable across addresses and firmware. A gateway
-  that reports no serial number is refused (`GatewayError`).
+- **Identity**: the logon answer's serial number (often the MAC address); if it has none, the
+  LAN MAC address of the ISM configuration (`<ism-config-request>`, read only then).
+  `identity` is the first 96 bits of SHA-256 over `wism-gateway:` + that id (alphanumerics,
+  upper case), in hex, so the id is not shown in clear text; it is no secret, since MAC
+  addresses are few enough to try them all. It is stable across addresses and firmware, and
+  a serial number that is the MAC address gives the same identity as the MAC address. A
+  gateway that reports neither is refused (`GatewayError`).
 - **States are typed and ready for Home Assistant**: numbers are `decimal.Decimal`
   (exact, like the official client), on/off values `bool`, option lists the option key
   (`int`), dates/times/programs `str`, no value `None`. The mapping is in Rust
@@ -198,6 +202,8 @@ fake.writes()                        # [{"bus_address", "infonumber", "value", "
 fake.refuse_logon("busy")            # or "invalid_credentials", ...; None to accept again
 fake.set_password("new"); fake.set_unreachable(True); fake.reject_writes(True)
 fake.pause(True)                     # requests are received but not answered
+fake.hold_subscriptions(True)        # push subscriptions are not answered (others are)
+fake.set_identity(serial_number=None, mac_address="02:00:00:00:00:09")  # from the next logon
 fake.disconnect()                    # drop every connection
 fake.stats()                         # connections, open, max_open, logons, subscriptions,
                                      # clean_closes
@@ -205,7 +211,8 @@ fake.stats()                         # connections, open, max_open, logons, subs
 
 `host` defaults to a unique `fake-gateway-N.invalid`; pass `host=`/`port=` to use fixed
 values (a later fake replaces an earlier one at the same address). `serial_number`,
-`gateway_type` and `firmware` set what the logon reports.
+`gateway_type` and `firmware` set what the logon reports, `mac_address` what the ISM
+configuration does.
 
 ## Rust refactoring (done)
 

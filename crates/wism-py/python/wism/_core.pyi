@@ -185,6 +185,7 @@ class FakeGateway:
         host: str | None = None,
         port: int = 9092,
         serial_number: str | None = "FAKE00000001",
+        mac_address: str | None = "02:00:00:00:00:01",
         gateway_type: str = "ISM7",
         firmware: str = "4.50",
         reconnect_delay: float = 0.05,
@@ -196,6 +197,7 @@ class FakeGateway:
         host: str | None = None,
         port: int = 9092,
         serial_number: str | None = "FAKE00000001",
+        mac_address: str | None = "02:00:00:00:00:01",
         gateway_type: str = "ISM7",
         firmware: str = "4.50",
         reconnect_delay: float = 0.05,
@@ -218,6 +220,8 @@ class FakeGateway:
     def subscribed(self) -> list[tuple[int, int]]: ...
     def writes(self) -> list[dict[str, int | None]]: ...
     def refuse_logon(self, reason: str | None) -> None: ...
+    def set_identity(self, *, serial_number: str | None, mac_address: str | None) -> None:
+        """What the gateway reports about itself from the next logon on."""
     def set_password(self, password: str) -> None: ...
     def set_unreachable(self, unreachable: bool) -> None: ...
     def reject_writes(self, reject: bool) -> None: ...
