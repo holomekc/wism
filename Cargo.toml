@@ -21,3 +21,6 @@ futures = "0.3"
 tracing = "0.1"
 openssl = { version = "0.10", features = ["vendored"] }
 tokio-openssl = "0.6"
+clap = { version = "4", features = ["derive", "env"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"

@@ -1,6 +1,16 @@
 [package]
 name = "wism"
-version = "0.1.0"
-edition = "2024"
+description = "WOLF ISM7 / WOLF Link to MQTT and Home Assistant bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
 
 [dependencies]
+anyhow.workspace = true
+clap.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+wism-gateway = { path = "../wism-gateway" }
+wism-proto = { path = "../wism-proto" }
+tokio-openssl.workspace = true
