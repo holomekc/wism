@@ -2,7 +2,7 @@
 
 use tracing::warn;
 use wism_mqtt::client::{Client, MqttError};
-use wism_mqtt::sink::Publisher;
+use wism_mqtt::sink::{Publisher, Unreadable};
 
 /// Publishes through the MQTT client, which queues while the broker is away.
 pub struct MqttPublisher(pub Client);
@@ -14,6 +14,13 @@ impl Publisher for MqttPublisher {
 
     async fn clear(&self, topic: String) {
         report(&topic, self.0.clear(topic.clone()).await);
+    }
+
+    async fn stored_inventory(&self) -> Result<Option<String>, Unreadable> {
+        self.0
+            .stored_inventory()
+            .await
+            .map_err(|e| Unreadable(e.to_string()))
     }
 }
 

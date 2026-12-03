@@ -11,7 +11,7 @@ use wism_bridge::connect::GatewayConnector;
 use wism_bridge::guard::HostGuard;
 use wism_bridge::supervise::supervise;
 use wism_mqtt::client::{Client, MqttConfig};
-use wism_mqtt::sink::MqttSink;
+use wism_mqtt::sink::{Cleanup, MqttSink};
 use wism_mqtt::topics::Topics;
 
 use crate::adapters::MqttPublisher;
@@ -46,6 +46,28 @@ pub struct RunArgs {
     /// Distinguishes several bridges on one broker; part of every unique id.
     #[arg(long, env = "WISM_BRIDGE_ID", default_value = "ism7")]
     bridge_id: String,
+    /// Remove entities that are no longer served from Home Assistant (`true` / `false`).
+    #[arg(
+        long,
+        env = "WISM_DISCOVERY_CLEANUP",
+        default_value_t = true,
+        action = clap::ArgAction::Set,
+        value_parser = clap::builder::BoolishValueParser::new(),
+    )]
+    discovery_cleanup: bool,
+    /// Complete detections in a row without an entity before it is removed.
+    #[arg(long, env = "WISM_DISCOVERY_CLEANUP_MISSES", default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..))]
+    discovery_cleanup_misses: u32,
+}
+
+impl RunArgs {
+    fn cleanup(&self) -> Cleanup {
+        if self.discovery_cleanup {
+            Cleanup::AfterMisses(self.discovery_cleanup_misses)
+        } else {
+            Cleanup::Off
+        }
+    }
 }
 
 pub async fn run(args: RunArgs) -> anyhow::Result<()> {
@@ -69,7 +91,8 @@ pub async fn run(args: RunArgs) -> anyhow::Result<()> {
         },
         topics.clone(),
     );
-    let sink = MqttSink::new(MqttPublisher(client.clone()), topics.clone());
+    let sink =
+        MqttSink::new(MqttPublisher(client.clone()), topics.clone()).with_cleanup(args.cleanup());
 
     let (stop, mut shutdown) = watch::channel(false);
     tokio::spawn(async move {
@@ -114,4 +137,43 @@ async fn shutdown_signal() {
     }
     #[cfg(not(unix))]
     let _ = tokio::signal::ctrl_c().await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+
+    #[derive(Parser)]
+    struct Cli {
+        #[command(flatten)]
+        run: RunArgs,
+    }
+
+    fn parse(args: &[&str]) -> Result<RunArgs, clap::Error> {
+        let base = ["wism", "--host", "gateway.invalid", "--password", "x"];
+        Cli::try_parse_from(base.iter().chain(args)).map(|cli| cli.run)
+    }
+
+    #[test]
+    fn removes_entities_after_three_missed_detections_by_default() {
+        assert_eq!(parse(&[]).unwrap().cleanup(), Cleanup::AfterMisses(3));
+        let args = parse(&["--discovery-cleanup-misses", "5"]).unwrap();
+        assert_eq!(args.cleanup(), Cleanup::AfterMisses(5));
+    }
+
+    #[test]
+    fn cleanup_can_be_switched_off() {
+        for off in ["false", "off", "0", "no"] {
+            let args = parse(&["--discovery-cleanup", off]).unwrap();
+            assert_eq!(args.cleanup(), Cleanup::Off, "{off}");
+        }
+        let args = parse(&["--discovery-cleanup", "true"]).unwrap();
+        assert_eq!(args.cleanup(), Cleanup::AfterMisses(3));
+    }
+
+    #[test]
+    fn at_least_one_miss() {
+        assert!(parse(&["--discovery-cleanup-misses", "0"]).is_err());
+    }
 }

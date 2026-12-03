@@ -2,6 +2,7 @@
 //!
 //! - `<prefix>/bridge/state`: `online` while connected to the gateway, else `offline` (also
 //!   the last will).
+//! - `<prefix>/bridge/inventory`: what was announced to Home Assistant (retained).
 //! - `<prefix>/<device>/<key>`: current value, retained, language neutral.
 //! - `<prefix>/<device>/<key>/set`: write a value.
 //! - `<discovery prefix>/device/wism_<bridge>_<device>/config`: Home Assistant discovery.
@@ -37,6 +38,11 @@ impl Topics {
 
     pub fn bridge_info(&self) -> String {
         format!("{}/bridge/info", self.prefix)
+    }
+
+    /// What was announced to Home Assistant (retained JSON), see [`crate::inventory`].
+    pub fn bridge_inventory(&self) -> String {
+        format!("{}/bridge/inventory", self.prefix)
     }
 
     /// Writes that were refused or failed (not retained).

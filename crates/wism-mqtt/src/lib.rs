@@ -5,5 +5,6 @@
 
 pub mod client;
 pub mod discovery;
+pub mod inventory;
 pub mod sink;
 pub mod topics;
