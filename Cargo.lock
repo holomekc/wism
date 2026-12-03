@@ -1149,6 +1149,11 @@ dependencies = [
 [[package]]
 name = "wism-analysis"
 version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "thiserror",
+ "wism-model",
+]
 
 [[package]]
 name = "wism-bridge"
