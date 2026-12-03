@@ -43,3 +43,9 @@ tokio-util = { version = "0.7", features = ["codec"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
+[profile.release]
+# Smaller and faster artifacts (static binaries, wheels). Panics keep unwinding: wism-py runs
+# inside Home Assistant and pyo3 turns panics into Python exceptions.
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
