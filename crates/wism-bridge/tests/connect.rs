@@ -8,7 +8,7 @@ use tokio::io::DuplexStream;
 use tokio::sync::watch;
 use tokio_util::codec::Framed;
 use wism_bridge::connect::{Opened, open_stream, serving_plan};
-use wism_bridge::serve::Gateway;
+use wism_bridge::serve::{DetectionGap, Gateway, ReadAddress};
 use wism_bridge::supervise::ConnectError;
 use wism_gateway::codec::{Frame, FrameCodec};
 use wism_model::catalog::Catalog;
@@ -106,6 +106,19 @@ async fn logs_on_reads_the_configuration_and_detects() {
     assert_eq!(served.info["catalog"], "test");
     assert_eq!(served.info["gateway"]["type"], "Link");
     assert_eq!(served.info["language"], "en");
+    assert_eq!(served.gaps, []);
+    // an incomplete detection is reported with what is served
+    let mut opened = opened;
+    opened.unanswered_reads = 2;
+    let refused = ReadAddress {
+        bus_address: 0x08,
+        service: None,
+        infonumber: 1,
+    };
+    opened.refused_reads.insert(refused);
+    let served = serving_plan(&catalog, &opened, "en", "wism_ism7");
+    assert_eq!(served.gaps, [DetectionGap::UnansweredReads(2)]);
+    assert_eq!(served.refused_reads.iter().collect::<Vec<_>>(), [&refused]);
 
     opened.gateway.close().await;
     server.await.unwrap();

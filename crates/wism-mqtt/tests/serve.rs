@@ -13,7 +13,7 @@ use wism_bridge::values::{Point, StateKind};
 use wism_gateway::plan::ReadItem;
 use wism_gateway::session::{CloseReason, Event};
 use wism_model::convert::{Converter, Numeric16Kind};
-use wism_mqtt::sink::{MqttSink, Publisher};
+use wism_mqtt::sink::{MqttSink, Publisher, Unreadable};
 use wism_mqtt::topics::Topics;
 use wism_proto::bundle::{EntryKind, EntryState, RequestEntry, ResponseEntry};
 
@@ -166,6 +166,9 @@ impl Publisher for FakeMqtt {
     async fn clear(&self, topic: String) {
         self.0.lock().unwrap().push((topic, None, true));
     }
+    async fn stored_inventory(&self) -> Result<Option<String>, Unreadable> {
+        Ok(None)
+    }
 }
 
 impl FakeMqtt {
@@ -255,6 +258,8 @@ fn served() -> Served {
             },
         )]),
         info: serde_json::json!({"gateway": "test"}),
+        gaps: vec![],
+        refused_reads: Default::default(),
     }
 }
 

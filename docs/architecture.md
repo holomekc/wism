@@ -41,7 +41,7 @@ tested without network; thin adapter crates do I/O.
 | `wism-gateway` | TLS connection, login, keep-alive, clean shutdown, request correlation, read scheduling (push + chunked poll), reconnect backoff | network |
 | `wism-analysis` | KPIs and heating-check rules over time series | none |
 | `wism-bridge` | application layer, independent of MQTT: entity vocabulary (`entities`), typed states (`values`), write validation (`command`), the session engine (`serve`), supervision (`supervise`), one connection per gateway (`guard`), connecting and detection (`connect`, `detection`, `plan`) | through the traits below |
-| `wism-mqtt` | topic schema, Home Assistant discovery JSON, the MQTT `Sink`, the MQTT client | network |
+| `wism-mqtt` | topic schema, Home Assistant discovery JSON, the inventory of announced entities (removal of vanished ones), the MQTT `Sink`, the MQTT client | network |
 | `wism-py` | Python bindings (PyO3) for the native Home Assistant integration, see [ha-integration.md](ha-integration.md) | via the crates it wraps |
 | `wism` | configuration, wiring, health endpoint, graceful shutdown | process |
 
@@ -51,7 +51,8 @@ tested without network; thin adapter crates do I/O.
 polls, validates and writes, and reports what happens as neutral `SessionEvent`s to a
 `Sink`:
 
-- `Announce(Arc<Served>)` (devices and entities), then `Online`;
+- `Announce(Arc<Served>)` (devices and entities, and the gaps of an incomplete detection),
+  then `Online`;
 - `Changed(Vec<Change>)` with typed `State`s (`Number(Decimal)`, `Bool`, `Key(i64)`, `Text`);
 - `Refused(Refused)` for writes that were not done or not accepted;
 - `Offline` once the gateway connection is closed.

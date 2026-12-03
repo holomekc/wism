@@ -3,14 +3,15 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use wism_bridge::detection::{detect, detected_devices, system_config};
+use wism_bridge::detection::{detect, detected_devices, gaps, system_config};
 use wism_bridge::entities::Access;
-use wism_bridge::serve::{Gateway, GatewayError};
+use wism_bridge::serve::{DetectionGap, Gateway, GatewayError, ReadAddress};
 use wism_gateway::session::Event;
 use wism_model::catalog::Catalog;
+use wism_model::detect::metadata::Unrecognized;
 use wism_model::detect::{
     BusDevice, Device, DeviceKey, DeviceType, Installation, Origin, Refresh, SelectedParameter,
-    Source, ViewPlacement,
+    Skipped, Source, ViewPlacement,
 };
 use wism_proto::bundle::{EntryKind, EntryState, RequestEntry, ResponseEntry};
 use wism_proto::system_config as proto;
@@ -237,16 +238,39 @@ fn devices_carry_their_parameters_and_the_names_of_the_official_client() {
     );
 }
 
-/// Answers reads from a table of words; everything else has no value.
-struct FakeGateway(HashMap<(u8, u16), u16>, usize);
+/// Answers reads from a table of words; everything else with the state `missing` and no data
+/// (`Error`: the device refuses the value), or not at all (`None`).
+struct FakeGateway {
+    words: HashMap<(u8, u16), u16>,
+    missing: Option<EntryState>,
+    pulls: usize,
+    /// Telegrams asked for.
+    requested: usize,
+}
+
+impl FakeGateway {
+    fn new(words: HashMap<(u8, u16), u16>, missing: EntryState) -> Self {
+        Self::answering(words, Some(missing))
+    }
+
+    fn answering(words: HashMap<(u8, u16), u16>, missing: Option<EntryState>) -> Self {
+        Self {
+            words,
+            missing,
+            pulls: 0,
+            requested: 0,
+        }
+    }
+}
 
 impl Gateway for FakeGateway {
     async fn pull(
         &mut self,
         entries: Vec<RequestEntry>,
     ) -> Result<Vec<ResponseEntry>, GatewayError> {
-        self.1 += 1;
-        Ok(entries
+        self.pulls += 1;
+        let (words, missing) = (&self.words, &self.missing);
+        let answers: Vec<ResponseEntry> = entries
             .iter()
             .flat_map(|e| match e {
                 RequestEntry::Read {
@@ -256,26 +280,35 @@ impl Gateway for FakeGateway {
                     ..
                 } => infonumbers
                     .iter()
-                    .map(|&n| {
-                        let value = self.0.get(&(*bus_address, n)).copied();
-                        ResponseEntry {
+                    .filter_map(|&n| {
+                        let value = words.get(&(*bus_address, n)).copied();
+                        let state = match (value, missing) {
+                            (Some(_), _) => EntryState::Ok,
+                            (None, Some(state)) => state.clone(),
+                            (None, None) => return None,
+                        };
+                        Some(ResponseEntry {
                             kind: EntryKind::Read,
                             seq: "A;0".into(),
                             bus_address: *bus_address,
                             infonumber: n,
                             value,
-                            state: if value.is_some() {
-                                EntryState::Ok
-                            } else {
-                                EntryState::Error
-                            },
+                            state,
                             service: *service,
-                        }
+                        })
                     })
                     .collect::<Vec<_>>(),
                 RequestEntry::Write { .. } => vec![],
             })
-            .collect())
+            .collect();
+        self.requested += entries
+            .iter()
+            .map(|e| match e {
+                RequestEntry::Read { infonumbers, .. } => infonumbers.len(),
+                RequestEntry::Write { .. } => 0,
+            })
+            .sum::<usize>();
+        Ok(answers)
     }
     async fn subscribe(
         &mut self,
@@ -325,15 +358,13 @@ async fn detects_the_reference_installation_over_a_gateway() {
         ((0x35, 10812), 0),
         ((0x35, 10130), 1),
     ]);
-    let config = system_config(
-        &proto::parse_response(include_str!(
-            "../../wism-proto/tests/fixtures/systemconfig-response.xml"
-        ))
-        .unwrap(),
-        Some("4.50"),
-    );
-    let mut gateway = FakeGateway(words, 0);
-    let installation = detect(&mut gateway, &config, &catalog).await.unwrap();
+    let mut gateway = FakeGateway::new(words, EntryState::Error);
+    let detected = detect(&mut gateway, &reference_config(), &catalog)
+        .await
+        .unwrap();
+    // values the devices do not have are answers
+    assert_eq!(detected.unanswered_reads, 0);
+    let installation = detected.installation;
     let templates: Vec<_> = installation
         .devices
         .iter()
@@ -344,7 +375,7 @@ async fn detects_the_reference_installation_over_a_gateway() {
         ["CGB-2", "BM-2", "MM", "ISM", "MK_BM-2", "WWSystem_BM-2"]
     );
     // preflight and preload: two rounds of reads
-    assert_eq!(gateway.1, 2);
+    assert_eq!(gateway.pulls, 2);
     let devices = detected_devices(&installation);
     assert_eq!(devices.len(), 6);
     let read: Vec<_> = devices
@@ -359,4 +390,100 @@ async fn detects_the_reference_installation_over_a_gateway() {
             .all(|d| (d.template == "ISM") == d.parameters.is_empty()),
         "{read:?}"
     );
+}
+
+const EMPTY_CATALOG: &str = r#"{
+  "format": 1, "source": "test", "devices": [], "views": [], "conditions": {},
+  "parameters": [], "converters": [], "texts": {}
+}"#;
+
+/// What a read without data decides (a device, a parameter) may be missing from the detection:
+/// timeout, busy, unknown states, OK without data, and entries missing from the answer.
+#[tokio::test]
+async fn reads_without_data_are_counted() {
+    let catalog = Catalog::from_json(EMPTY_CATALOG).unwrap();
+    for missing in [
+        Some(EntryState::Timeout),
+        Some(EntryState::Busy),
+        Some(EntryState::Other("XX".into())),
+        Some(EntryState::Ok),
+        None,
+    ] {
+        let mut gateway = FakeGateway::answering(HashMap::new(), missing.clone());
+        let detected = detect(&mut gateway, &reference_config(), &catalog)
+            .await
+            .unwrap();
+        assert!(gateway.requested > 0);
+        assert_eq!(detected.unanswered_reads, gateway.requested, "{missing:?}");
+        assert!(detected.refused_reads.is_empty(), "{missing:?}");
+    }
+}
+
+/// `ER` usually means the device does not have the value, but the official client treats it
+/// like busy: the refused reads are reported, so a change between detections can be noticed.
+#[tokio::test]
+async fn refused_reads_are_reported() {
+    let catalog = Catalog::from_json(EMPTY_CATALOG).unwrap();
+    let mut gateway = FakeGateway::new(HashMap::new(), EntryState::Error);
+    let detected = detect(&mut gateway, &reference_config(), &catalog)
+        .await
+        .unwrap();
+    assert_eq!(detected.unanswered_reads, 0);
+    assert_eq!(detected.refused_reads.len(), gateway.requested);
+    assert!(detected.refused_reads.iter().any(|r| *r
+        == ReadAddress {
+            bus_address: 0x08,
+            service: None,
+            infonumber: 10033,
+        }));
+}
+
+#[test]
+fn a_detection_with_skipped_devices_or_unanswered_reads_has_gaps() {
+    let mut installation = Installation {
+        gateway_firmware: 450,
+        devices: vec![],
+        parameters: vec![],
+        bm0_master: false,
+        dfb0: None,
+        skipped: vec![],
+        issues: vec![],
+    };
+    assert_eq!(gaps(&installation, 0), []);
+    assert_eq!(gaps(&installation, 3), [DetectionGap::UnansweredReads(3)]);
+    installation.gateway_firmware = 0;
+    assert_eq!(gaps(&installation, 0), [DetectionGap::UnknownFirmware]);
+    installation.gateway_firmware = 450;
+    let unknown = BusDevice {
+        bus_address: 0x08,
+        device_id: 0xEE,
+        software_version: 1,
+        software_revision: 0,
+        config: 0,
+    };
+    installation.skipped.push(Skipped {
+        source: Source::Bus(unknown),
+        reason: Unrecognized::UnknownHeatGenerator {
+            bus_address: 0x08,
+            device_id: 0xEE,
+        },
+    });
+    assert_eq!(
+        gaps(&installation, 2),
+        [
+            DetectionGap::SkippedDevices(1),
+            DetectionGap::UnansweredReads(2)
+        ]
+    );
+}
+
+/// The system configuration of the reference installation.
+fn reference_config() -> wism_model::detect::SystemConfig {
+    system_config(
+        &proto::parse_response(include_str!(
+            "../../wism-proto/tests/fixtures/systemconfig-response.xml"
+        ))
+        .unwrap(),
+        Some("4.50"),
+    )
 }

@@ -50,19 +50,23 @@ impl Topics {
         set("name", json!(e.name));
         set("state_topic", json!(self.state(device, &e.key)));
         let command = json!(self.command(device, &e.key));
-        // The display precision and the number device class are not published (yet): the
-        // discovery messages stay as they were.
         match &e.kind {
             EntityKind::Sensor {
                 unit,
                 device_class,
                 state_class,
-                decimals: _,
+                decimals,
             } => {
                 optional(&mut set, "unit_of_measurement", unit);
                 optional(&mut set, "device_class", device_class);
                 optional(&mut set, "state_class", state_class);
+                if let Some(d) = decimals {
+                    set("suggested_display_precision", json!(d));
+                }
             }
+            // No device class: Home Assistant would convert values to the user's unit system
+            // and write back values off the step, which wism refuses. MQTT numbers have no
+            // display precision option; Home Assistant derives it from the step.
             EntityKind::Number {
                 unit,
                 device_class: _,

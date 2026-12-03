@@ -153,8 +153,11 @@ with the existing tests as the safety net:
    `Category` live in `wism_bridge::entities`; `wism-bridge` no longer depends on
    `wism-mqtt`, and `wism-mqtt` renders the vocabulary as discovery JSON. `EntityKind::Sensor`
    and `EntityKind::Number` carry the display precision (`decimals`), numbers the device
-   class (exposed by wism-py as `display_precision` and `device_class`; not published in MQTT
-   discovery, whose messages are unchanged).
+   class (exposed by wism-py as `display_precision` and `device_class`). MQTT discovery
+   publishes the display precision of sensors, but no number device class: with one, Home
+   Assistant converts number values to the user's unit system (70 °F is written back as
+   21.11 °C) and wism refuses values off the step. **The native integration must not set a
+   number device class either**, or it must round converted values to the step before writing.
 2. **Typed states** — done. `ValueTracker` emits `Change { device, key, state: Option<State> }`
    with `State::{Number(Decimal), Bool(bool), Key(i64), Text(String)}`, chosen by
    `EntityKind::state_kind()`; `State::of(kind, value)` replaced the spike's `to_state`.
