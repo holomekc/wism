@@ -3,6 +3,7 @@ name = "wism-datagen"
 description = "Generates the wism catalog from the data files of the official WOLF client"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish = false

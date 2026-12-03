@@ -3,6 +3,7 @@ name = "wism-data"
 description = "The WOLF catalog and the client certificate of the official client, built in"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish = false

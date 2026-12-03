@@ -38,6 +38,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --locked
 
+  # The oldest Rust that builds the workspace: `rust-version` in Cargo.toml (keep in step).
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.88
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --workspace --all-targets --locked
+
+
   build:
     runs-on: ubuntu-latest
     strategy:
@@ -169,7 +179,7 @@ jobs:
   # Dependabot PRs are merged once every check above is green (no branch protection on
   # this plan, so the gate is the `needs` list). Major updates are left for review.
   automerge:
-    needs: [lint, test, build, python, wheel, home-assistant, pr-title]
+    needs: [lint, test, msrv, build, python, wheel, home-assistant, pr-title]
     if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:

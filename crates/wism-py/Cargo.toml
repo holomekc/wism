@@ -3,6 +3,7 @@ name = "wism-py"
 description = "Python bindings of the wism core for the Home Assistant integration"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish = false

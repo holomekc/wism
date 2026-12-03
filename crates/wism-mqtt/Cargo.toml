@@ -3,6 +3,7 @@ name = "wism-mqtt"
 description = "MQTT topics, Home Assistant discovery and commands for wism"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 

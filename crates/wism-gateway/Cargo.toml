@@ -3,6 +3,7 @@ name = "wism-gateway"
 description = "Connection to a WOLF ISM7 / WOLF Link gateway: TLS, session, keep-alive, requests"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 

@@ -5,6 +5,8 @@ members = ["crates/*", "tools/*", "data"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+# Let chains (edition 2024) need 1.88; checked in CI (msrv job).
+rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/holomekc/wism"
 
