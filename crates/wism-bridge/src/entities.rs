@@ -1,12 +1,101 @@
 //! How a WOLF parameter appears in Home Assistant, and what writing it accepts.
 
+use crate::command::Rule;
+use crate::values::StateKind;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
 use wism_model::catalog::{Catalog, ConverterSpec, DescriptorKind, ParameterDescriptor};
 use wism_model::convert::Converter;
-use wism_mqtt::discovery::{Category, EntityKind, Options};
 
-use crate::command::Rule;
+/// A WOLF device as shown in Home Assistant.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Device {
+    /// Stable identifier within the installation, e.g. `cgb_2_1`.
+    pub slug: String,
+    /// Translated name, e.g. "Heat generator 1".
+    pub name: String,
+    /// Device template, e.g. `CGB-2`.
+    pub model: String,
+    pub sw_version: Option<String>,
+    /// Slug of the device this one is hosted by; `None`: the gateway.
+    pub via: Option<String>,
+}
+
+/// A WOLF parameter as a Home Assistant entity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Entity {
+    /// Identifier below the device: the parameter id.
+    pub key: String,
+    pub unique_id: String,
+    /// Translated name.
+    pub name: String,
+    pub kind: EntityKind,
+    pub category: Option<Category>,
+    pub enabled_by_default: bool,
+}
+
+/// Option key → translated text, in the order of the WOLF data.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Options(pub Vec<(i64, String)>);
+
+/// How an entity appears in Home Assistant; the platform follows from it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum EntityKind {
+    Sensor {
+        unit: Option<String>,
+        device_class: Option<String>,
+        state_class: Option<String>,
+        /// Display precision (digits after the decimal point) from the WOLF data.
+        decimals: Option<u32>,
+    },
+    Number {
+        unit: Option<String>,
+        /// Home Assistant number device class (same names as for sensors).
+        device_class: Option<String>,
+        min: f64,
+        max: f64,
+        step: f64,
+        /// Display precision (digits after the decimal point) from the WOLF data.
+        decimals: Option<u32>,
+    },
+    /// Read-only option list.
+    Enum { options: Options },
+    /// Writable option list.
+    Select { options: Options },
+    /// On/off.
+    BinarySensor,
+    /// Writable on/off.
+    Switch,
+}
+
+impl EntityKind {
+    /// Home Assistant platform.
+    pub fn platform(&self) -> &'static str {
+        match self {
+            Self::Sensor { .. } | Self::Enum { .. } => "sensor",
+            Self::Number { .. } => "number",
+            Self::Select { .. } => "select",
+            Self::BinarySensor => "binary_sensor",
+            Self::Switch => "switch",
+        }
+    }
+
+    /// The state type an entity of this kind expects.
+    pub fn state_kind(&self) -> StateKind {
+        match self {
+            Self::Sensor { .. } | Self::Number { .. } => StateKind::Number,
+            Self::BinarySensor | Self::Switch => StateKind::Bool,
+            Self::Enum { .. } | Self::Select { .. } => StateKind::Key,
+        }
+    }
+}
+
+/// Home Assistant entity category.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Category {
+    Config,
+    Diagnostic,
+}
 
 /// What the detected installation allows for a parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,7 +136,7 @@ pub fn describe(catalog: &Catalog, ptid: u32, access: Access, language: &str) ->
     let tr = |german: &str| catalog.translate(german, language).to_owned();
 
     let (kind, rule) = if is_text(&converter) {
-        (sensor(None, None, None), Rule::ReadOnly)
+        (sensor(None, None, None, None), Rule::ReadOnly)
     } else if matches!(converter, Converter::BinaryReadOnly { .. }) || is_off_on(p) {
         if writable {
             (EntityKind::Switch, Rule::OnOff)
@@ -68,17 +157,23 @@ pub fn describe(catalog: &Catalog, ptid: u32, access: Access, language: &str) ->
         }
     } else {
         let unit = Unit::of(p, &template.spec);
+        // The precision belongs to the display unit, which solar statistics do not use.
+        let decimals = p
+            .decimals
+            .filter(|_| !matches!(template.spec, ConverterSpec::SolarStatistic { .. }));
         if writable {
             let (min, max, step) = (number(&p.min), number(&p.max), p.step);
             let (fallback_min, fallback_max) = bounds(&converter);
             (
                 EntityKind::Number {
                     unit: unit.unit,
+                    device_class: unit.device_class,
                     min: min.and_then(|d| d.to_f64()).unwrap_or(fallback_min),
                     max: max.and_then(|d| d.to_f64()).unwrap_or(fallback_max),
                     step: step
                         .and_then(|d| d.to_f64())
                         .unwrap_or_else(|| default_step(p)),
+                    decimals,
                 },
                 Rule::Range { min, max, step },
             )
@@ -95,7 +190,7 @@ pub fn describe(catalog: &Catalog, ptid: u32, access: Access, language: &str) ->
                 )
             });
             (
-                sensor(unit.unit, unit.device_class, state_class),
+                sensor(unit.unit, unit.device_class, state_class, decimals),
                 Rule::ReadOnly,
             )
         }
@@ -129,11 +224,13 @@ fn sensor(
     unit: Option<String>,
     device_class: Option<String>,
     state_class: Option<String>,
+    decimals: Option<u32>,
 ) -> EntityKind {
     EntityKind::Sensor {
         unit,
         device_class,
         state_class,
+        decimals,
     }
 }
 

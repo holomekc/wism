@@ -6,12 +6,11 @@ use std::time::Duration;
 use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 use tracing::{info, warn};
-use wism_gateway::backoff::{Backoff, Outcome};
-use wism_mqtt::client::Incoming;
-use wism_mqtt::topics::Topics;
+use wism_gateway::backoff::Outcome;
 use wism_proto::logon::LogonState;
 
-use crate::serve::{End, Gateway, Publisher, Served, refuse, serve};
+use crate::guard::HostLease;
+use crate::serve::{End, Gateway, Input, Served, Sink, WriteError, report, serve};
 
 /// Opens a gateway session and detects what to serve.
 ///
@@ -38,7 +37,8 @@ pub enum ConnectError {
 }
 
 impl ConnectError {
-    fn outcome(&self) -> Outcome {
+    /// How the attempt counts for the reconnect delay.
+    pub fn outcome(&self) -> Outcome {
         match self {
             Self::LogonRefused(state) => Outcome::LogonRefused(state.clone()),
             Self::Unreachable(_) | Self::Failed(_) => Outcome::ConnectFailed,
@@ -47,16 +47,25 @@ impl ConnectError {
 }
 
 /// Runs until `shutdown` turns true. Commands that arrive while no session serves them are
-/// refused, so a command is never written late.
-pub async fn supervise<C: Connector, P: Publisher>(
+/// refused ([`WriteError::Offline`]), so a command is never written late.
+///
+/// The lease keeps other connections to the gateway out and carries the reconnect delay: a
+/// delay left over from an earlier run is waited out before the first attempt.
+pub async fn supervise<C: Connector, S: Sink>(
     mut connector: C,
-    mqtt: &P,
-    topics: &Topics,
-    commands: &mut mpsc::Receiver<Incoming>,
+    sink: &S,
+    inputs: &mut mpsc::Receiver<Input>,
     shutdown: &mut watch::Receiver<bool>,
     poll_interval: Duration,
-    mut backoff: Backoff,
+    mut lease: HostLease,
 ) {
+    let pending = lease.wait_time();
+    if !pending.is_zero() {
+        info!(delay = ?pending, "waiting before connecting");
+        if !wait(pending, sink, inputs, shutdown).await {
+            return;
+        }
+    }
     loop {
         if *shutdown.borrow() {
             return;
@@ -68,17 +77,7 @@ pub async fn supervise<C: Connector, P: Publisher>(
             }
             Ok((gateway, served)) => {
                 let started = Instant::now();
-                match serve(
-                    gateway,
-                    served,
-                    mqtt,
-                    topics,
-                    commands,
-                    shutdown,
-                    poll_interval,
-                )
-                .await
-                {
+                match serve(gateway, served, sink, inputs, shutdown, poll_interval).await {
                     End::Shutdown => return,
                     end => {
                         warn!(?end, "gateway session ended");
@@ -88,24 +87,44 @@ pub async fn supervise<C: Connector, P: Publisher>(
                     }
                 }
             }
+            // Stopped by the shutdown (e.g. detection interrupted): a clean stop, not a
+            // failed attempt, so it leaves no reconnect delay in the guard.
+            Err(_) if *shutdown.borrow() => return,
             Err(e) => {
                 warn!(error = %e, "connecting to the gateway failed");
                 e.outcome()
             }
         };
-        let delay = backoff.next(outcome);
+        let delay = lease.record(outcome);
         info!(?delay, "reconnecting later");
-        let wake = tokio::time::sleep(delay);
-        tokio::pin!(wake);
-        loop {
-            tokio::select! {
-                _ = stopped(shutdown) => return,
-                _ = &mut wake => break,
-                incoming = commands.recv() => match incoming {
-                    Some(incoming) => refuse_offline(mqtt, topics, incoming).await,
-                    None => return,
-                },
-            }
+        if !wait(delay, sink, inputs, shutdown).await {
+            return;
+        }
+    }
+}
+
+/// Waits `delay`, refusing commands meanwhile. `false`: stop (shutdown or no more inputs).
+async fn wait<S: Sink>(
+    delay: Duration,
+    sink: &S,
+    inputs: &mut mpsc::Receiver<Input>,
+    shutdown: &mut watch::Receiver<bool>,
+) -> bool {
+    let wake = tokio::time::sleep(delay);
+    tokio::pin!(wake);
+    loop {
+        tokio::select! {
+            _ = stopped(shutdown) => return false,
+            _ = &mut wake => return true,
+            input = inputs.recv() => match input {
+                Some(Input::Command(mut command)) => {
+                    report(sink, &command, WriteError::Offline).await;
+                    command.answer(Err(WriteError::Offline));
+                }
+                // Nothing to announce while offline.
+                Some(Input::Resync) => {}
+                None => return false,
+            },
         }
     }
 }
@@ -113,15 +132,4 @@ pub async fn supervise<C: Connector, P: Publisher>(
 /// Resolves once shutdown is requested (or its sender is gone).
 async fn stopped(shutdown: &mut watch::Receiver<bool>) {
     let _ = shutdown.wait_for(|stop| *stop).await;
-}
-
-async fn refuse_offline<P: Publisher>(mqtt: &P, topics: &Topics, incoming: Incoming) {
-    if let Incoming::Command {
-        device,
-        key,
-        payload,
-    } = incoming
-    {
-        refuse(mqtt, topics, &device, &key, &payload, "gateway offline").await;
-    }
 }

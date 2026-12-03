@@ -2,6 +2,7 @@
 
 use rust_decimal::Decimal;
 use wism_model::convert::{ConvertError, Converter, Numeric16Kind};
+use wism_model::value::Value;
 use wism_proto::bundle::RequestEntry;
 
 /// What a parameter accepts.
@@ -20,7 +21,7 @@ pub enum Rule {
 }
 
 /// Where and how a parameter is written.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Target {
     /// Write bus address (differs from the read address for some devices).
     pub bus_address: u8,
@@ -54,12 +55,12 @@ impl Target {
     /// Whether the converter keeps the number as it is (no rounding or truncation).
     fn stores_exactly(&self, value: Decimal) -> Result<bool, CommandError> {
         let bytes = self.converter.encode(&value.to_string())?;
-        let stored = self
-            .converter
-            .decode(&bytes)?
-            .as_ref()
-            .map(wism_mqtt::payload::of)
-            .and_then(|s| s.parse::<Decimal>().ok());
+        let stored = match self.converter.decode(&bytes)? {
+            Some(Value::Number(n)) => Some(n),
+            Some(Value::Bool(b)) => Some(Decimal::from(u8::from(b))),
+            Some(Value::Text(t)) => t.parse::<Decimal>().ok(),
+            None => None,
+        };
         Ok(stored == Some(value))
     }
 

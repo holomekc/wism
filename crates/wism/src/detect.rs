@@ -10,8 +10,9 @@ use wism_bridge::serve::Gateway;
 use wism_bridge::values::ValueTracker;
 use wism_gateway::plan::{ReadItem, read_entries};
 
+use wism_bridge::connect;
+
 use crate::catalog_args::CatalogArgs;
-use crate::connection;
 use crate::gateway_args::GatewayArgs;
 
 #[derive(Args)]
@@ -32,7 +33,7 @@ pub struct DetectArgs {
 
 pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
     let catalog = args.catalog.load(&args.language)?;
-    let tls = args.gateway.tls_config()?;
+    let config = args.gateway.config()?;
     let (stop, shutdown) = watch::channel(false);
     // Ctrl-C stops between gateway requests; the session is still closed cleanly.
     tokio::spawn(async move {
@@ -43,7 +44,7 @@ pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
     });
 
     let started = Instant::now();
-    let opened = connection::open(&args.gateway, &tls, &catalog, &shutdown).await?;
+    let opened = connect::open(&config, &catalog, &shutdown).await?;
     let mut gateway = opened.gateway;
     let installation = &opened.installation;
     println!(
@@ -65,7 +66,7 @@ pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
     let served = wism_bridge::plan::plan(
         &catalog,
         &devices,
-        "detect",
+        "wism_detect",
         &args.language,
         serde_json::Value::Null,
     );
@@ -98,7 +99,7 @@ pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
             println!("read {} answers in {:?}", answers.len(), t.elapsed());
             let mut tracker = ValueTracker::new(served.points.clone());
             for c in tracker.apply(&answers) {
-                current.insert((c.device, c.key), c.payload);
+                current.insert((c.device, c.key), c.state.map(|s| s.to_string()));
             }
         }
         if args.entities || args.values {

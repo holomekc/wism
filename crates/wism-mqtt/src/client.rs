@@ -8,6 +8,8 @@ use rumqttc::{AsyncClient, Event, EventLoop, LastWill, MqttOptions, Packet, QoS}
 use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
 
+use wism_bridge::serve::{Command, Input};
+
 use crate::topics::Topics;
 
 /// Longest wait for room in the outgoing queue before a message is dropped.
@@ -22,22 +24,10 @@ pub struct MqttConfig {
     pub password: Option<String>,
 }
 
-/// Something the broker sent that the bridge must react to.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Incoming {
-    /// (Re)connected: publish state and discovery again, subscriptions are renewed already.
-    Connected,
-    Command {
-        device: String,
-        key: String,
-        payload: String,
-    },
-}
-
 #[derive(Debug, thiserror::Error)]
 pub enum MqttError {
     /// Not connected to the broker; the message was dropped. Everything retained is published
-    /// again after the next [`Incoming::Connected`].
+    /// again after the next [`Input::Resync`].
     #[error("not connected to the MQTT broker")]
     Offline,
     #[error("MQTT: {0}")]
@@ -52,8 +42,9 @@ pub struct Client {
 
 impl Client {
     /// Connects in the background (reconnecting on its own) and returns the client and the
-    /// stream of incoming events.
-    pub fn connect(config: &MqttConfig, topics: Topics) -> (Self, mpsc::Receiver<Incoming>) {
+    /// stream of inputs for the session: [`Input::Resync`] after every (re)connect, when the
+    /// subscriptions are renewed already, and [`Input::Command`] for every command.
+    pub fn connect(config: &MqttConfig, topics: Topics) -> (Self, mpsc::Receiver<Input>) {
         let mut options = MqttOptions::new(&config.client_id, &config.host, config.port);
         options.set_keep_alive(Duration::from_secs(30));
         options.set_last_will(LastWill::new(
@@ -116,7 +107,7 @@ async fn run(
     mut event_loop: EventLoop,
     client: AsyncClient,
     topics: Topics,
-    tx: mpsc::Sender<Incoming>,
+    tx: mpsc::Sender<Input>,
     connected: Arc<AtomicBool>,
 ) {
     // Report the first failure of every outage, not each retry.
@@ -134,7 +125,7 @@ async fn run(
                         warn!(error = %e, "subscribing to commands failed");
                     }
                 });
-                deliver(&tx, Incoming::Connected);
+                deliver(&tx, Input::Resync);
             }
             Ok(Event::Incoming(Packet::Publish(p))) => {
                 // Retained commands would be replayed on every reconnect; never act on them.
@@ -145,14 +136,8 @@ async fn run(
                 let Some((device, key)) = topics.parse_command(&p.topic) else {
                     continue;
                 };
-                deliver(
-                    &tx,
-                    Incoming::Command {
-                        device: device.to_owned(),
-                        key: key.to_owned(),
-                        payload: String::from_utf8_lossy(&p.payload).into_owned(),
-                    },
-                );
+                let payload = String::from_utf8_lossy(&p.payload);
+                deliver(&tx, Input::Command(Command::new(device, key, payload)));
             }
             Ok(Event::Outgoing(rumqttc::Outgoing::Disconnect)) => return,
             Ok(other) => debug!(event = ?other, "mqtt"),
@@ -170,8 +155,8 @@ async fn run(
     }
 }
 
-fn deliver(tx: &mpsc::Sender<Incoming>, incoming: Incoming) {
-    if let Err(e) = tx.try_send(incoming) {
+fn deliver(tx: &mpsc::Sender<Input>, input: Input) {
+    if let Err(e) = tx.try_send(input) {
         warn!(error = %e, "bridge is not keeping up; dropping an MQTT event");
     }
 }

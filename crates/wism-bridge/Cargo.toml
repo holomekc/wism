@@ -14,8 +14,9 @@ tokio.workspace = true
 tracing.workspace = true
 wism-gateway = { path = "../wism-gateway" }
 wism-model = { path = "../wism-model" }
-wism-mqtt = { path = "../wism-mqtt" }
 wism-proto = { path = "../wism-proto" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
+futures.workspace = true
+tokio-util.workspace = true

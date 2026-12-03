@@ -2,7 +2,6 @@
 
 mod adapters;
 mod catalog_args;
-mod connection;
 mod detect;
 mod gateway_args;
 mod probe;

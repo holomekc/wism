@@ -1,79 +1,9 @@
 //! Home Assistant device-based MQTT discovery messages.
 
 use serde_json::{Map, Value, json};
+use wism_bridge::entities::{Category, Device, Entity, EntityKind, Options};
 
 use crate::topics::Topics;
-
-/// A WOLF device as shown in Home Assistant.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Device {
-    /// Stable topic segment, e.g. `cgb_2_1`.
-    pub slug: String,
-    /// Translated name, e.g. "Heat generator 1".
-    pub name: String,
-    /// Device template, e.g. `CGB-2`.
-    pub model: String,
-    pub sw_version: Option<String>,
-    /// Slug of the device this one is hosted by; `None`: the bridge.
-    pub via: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct Entity {
-    /// Topic segment below the device, e.g. the parameter id.
-    pub key: String,
-    pub unique_id: String,
-    /// Translated name.
-    pub name: String,
-    pub kind: EntityKind,
-    pub category: Option<Category>,
-    pub enabled_by_default: bool,
-}
-
-/// Option key → translated text.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct Options(pub Vec<(i64, String)>);
-
-#[derive(Debug, Clone, PartialEq)]
-pub enum EntityKind {
-    Sensor {
-        unit: Option<String>,
-        device_class: Option<String>,
-        state_class: Option<String>,
-    },
-    Number {
-        unit: Option<String>,
-        min: f64,
-        max: f64,
-        step: f64,
-    },
-    /// Read-only option list.
-    Enum { options: Options },
-    /// Writable option list.
-    Select { options: Options },
-    /// `1` / `0`.
-    BinarySensor,
-    /// Writable `1` / `0`.
-    Switch,
-}
-
-impl EntityKind {
-    pub fn platform(&self) -> &'static str {
-        match self {
-            Self::Sensor { .. } | Self::Enum { .. } => "sensor",
-            Self::Number { .. } => "number",
-            Self::Select { .. } => "select",
-            Self::BinarySensor => "binary_sensor",
-            Self::Switch => "switch",
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Category {
-    Config,
-    Diagnostic,
-}
 
 impl Topics {
     /// Discovery message for one device with all its entities.
@@ -120,11 +50,14 @@ impl Topics {
         set("name", json!(e.name));
         set("state_topic", json!(self.state(device, &e.key)));
         let command = json!(self.command(device, &e.key));
+        // The display precision and the number device class are not published (yet): the
+        // discovery messages stay as they were.
         match &e.kind {
             EntityKind::Sensor {
                 unit,
                 device_class,
                 state_class,
+                decimals: _,
             } => {
                 optional(&mut set, "unit_of_measurement", unit);
                 optional(&mut set, "device_class", device_class);
@@ -132,9 +65,11 @@ impl Topics {
             }
             EntityKind::Number {
                 unit,
+                device_class: _,
                 min,
                 max,
                 step,
+                decimals: _,
             } => {
                 set("command_topic", command);
                 optional(&mut set, "unit_of_measurement", unit);
@@ -145,14 +80,14 @@ impl Topics {
             }
             EntityKind::Enum { options } => {
                 set("device_class", json!("enum"));
-                set("options", json!(options.texts()));
-                set("value_template", json!(options.key_to_text_template()));
+                set("options", json!(texts(options)));
+                set("value_template", json!(key_to_text_template(options)));
             }
             EntityKind::Select { options } => {
                 set("command_topic", command);
-                set("options", json!(options.texts()));
-                set("value_template", json!(options.key_to_text_template()));
-                set("command_template", json!(options.text_to_key_template()));
+                set("options", json!(texts(options)));
+                set("value_template", json!(key_to_text_template(options)));
+                set("command_template", json!(text_to_key_template(options)));
             }
             EntityKind::BinarySensor => {
                 set("payload_on", json!("1"));
@@ -194,30 +129,28 @@ fn optional(set: &mut impl FnMut(&str, Value), key: &str, value: &Option<String>
     }
 }
 
-impl Options {
-    fn texts(&self) -> Vec<&str> {
-        self.0.iter().map(|(_, t)| t.as_str()).collect()
-    }
+fn texts(options: &Options) -> Vec<&str> {
+    options.0.iter().map(|(_, t)| t.as_str()).collect()
+}
 
-    /// Jinja expression mapping the option key in the payload to its text.
-    fn key_to_text_template(&self) -> String {
-        let pairs: Vec<String> = self
-            .0
-            .iter()
-            .map(|(k, t)| format!("{}: {}", quote(&k.to_string()), quote(t)))
-            .collect();
-        format!("{{{{ {{{}}}.get(value, value) }}}}", pairs.join(", "))
-    }
+/// Jinja expression mapping the option key in the payload to its text.
+fn key_to_text_template(options: &Options) -> String {
+    let pairs: Vec<String> = options
+        .0
+        .iter()
+        .map(|(k, t)| format!("{}: {}", quote(&k.to_string()), quote(t)))
+        .collect();
+    format!("{{{{ {{{}}}.get(value, value) }}}}", pairs.join(", "))
+}
 
-    /// Jinja expression mapping the selected text to the option key to write.
-    fn text_to_key_template(&self) -> String {
-        let pairs: Vec<String> = self
-            .0
-            .iter()
-            .map(|(k, t)| format!("{}: {}", quote(t), quote(&k.to_string())))
-            .collect();
-        format!("{{{{ {{{}}}.get(value, value) }}}}", pairs.join(", "))
-    }
+/// Jinja expression mapping the selected text to the option key to write.
+fn text_to_key_template(options: &Options) -> String {
+    let pairs: Vec<String> = options
+        .0
+        .iter()
+        .map(|(k, t)| format!("{}: {}", quote(t), quote(&k.to_string())))
+        .collect();
+    format!("{{{{ {{{}}}.get(value, value) }}}}", pairs.join(", "))
 }
 
 /// A Jinja/JSON string literal.

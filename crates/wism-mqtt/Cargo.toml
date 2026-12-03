@@ -6,14 +6,16 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
-[dev-dependencies]
-rust_decimal.workspace = true
-
 [dependencies]
-serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 rumqttc = { version = "0.25", default-features = false }
 tokio.workspace = true
 tracing.workspace = true
+wism-bridge = { path = "../wism-bridge" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+wism-gateway = { path = "../wism-gateway" }
 wism-model = { path = "../wism-model" }
+wism-proto = { path = "../wism-proto" }

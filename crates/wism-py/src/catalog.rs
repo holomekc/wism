@@ -6,9 +6,8 @@ use std::sync::Arc;
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyDict};
 use wism_bridge::command::{Rule, Target};
-use wism_bridge::entities::{Access, Described, describe};
-use wism_model::value::Value;
-use wism_mqtt::discovery::{Category, EntityKind, Options};
+use wism_bridge::entities::{Access, Category, Described, EntityKind, Options, describe};
+use wism_bridge::values::State;
 use wism_proto::bundle::RequestEntry;
 
 use crate::errors::{CatalogError, CommandError, ConvertError};
@@ -107,7 +106,9 @@ impl Entity {
     #[getter]
     fn device_class(&self) -> Option<&str> {
         match &self.described.kind {
-            EntityKind::Sensor { device_class, .. } => device_class.as_deref(),
+            EntityKind::Sensor { device_class, .. } | EntityKind::Number { device_class, .. } => {
+                device_class.as_deref()
+            }
             EntityKind::Enum { .. } => Some("enum"),
             _ => None,
         }
@@ -117,6 +118,15 @@ impl Entity {
     fn state_class(&self) -> Option<&str> {
         match &self.described.kind {
             EntityKind::Sensor { state_class, .. } => state_class.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// Digits after the decimal point to show (`suggested_display_precision`).
+    #[getter]
+    fn display_precision(&self) -> Option<u32> {
+        match &self.described.kind {
+            EntityKind::Sensor { decimals, .. } | EntityKind::Number { decimals, .. } => *decimals,
             _ => None,
         }
     }
@@ -202,7 +212,7 @@ impl Entity {
             .decode(raw)
             .map_err(|e| ConvertError::new_err(e.to_string()))?;
         value
-            .map(|v| to_state(py, &self.described.kind, v))
+            .map(|v| to_python(py, State::of(self.described.kind.state_kind(), v)))
             .transpose()
     }
 
@@ -249,36 +259,12 @@ impl Entity {
     }
 }
 
-fn to_python(py: Python<'_>, value: Value) -> PyResult<Py<PyAny>> {
-    Ok(match value {
-        Value::Number(n) => n.normalize().into_pyobject(py)?.into_any().unbind(),
-        Value::Bool(b) => PyBool::new(py, b).to_owned().into_any().unbind(),
-        Value::Text(t) => t.into_pyobject(py)?.into_any().unbind(),
+/// A state as the Python object Home Assistant expects.
+pub(crate) fn to_python(py: Python<'_>, state: State) -> PyResult<Py<PyAny>> {
+    Ok(match state {
+        State::Number(n) => n.into_pyobject(py)?.into_any().unbind(),
+        State::Bool(b) => PyBool::new(py, b).to_owned().into_any().unbind(),
+        State::Key(k) => k.into_pyobject(py)?.into_any().unbind(),
+        State::Text(t) => t.into_pyobject(py)?.into_any().unbind(),
     })
-}
-
-/// The value as the entity's platform expects it.
-fn to_state(py: Python<'_>, kind: &EntityKind, value: Value) -> PyResult<Py<PyAny>> {
-    use rust_decimal::prelude::ToPrimitive;
-    match (kind, value) {
-        (EntityKind::BinarySensor | EntityKind::Switch, Value::Number(n)) => {
-            Ok(PyBool::new(py, !n.is_zero()).to_owned().into_any().unbind())
-        }
-        // Option lists and numbers stored in a boolean telegram.
-        (EntityKind::Enum { .. } | EntityKind::Select { .. }, Value::Bool(b)) => {
-            Ok(i64::from(b).into_pyobject(py)?.into_any().unbind())
-        }
-        (EntityKind::Sensor { .. } | EntityKind::Number { .. }, Value::Bool(b)) => {
-            to_python(py, Value::Number(u8::from(b).into()))
-        }
-        (EntityKind::Enum { .. } | EntityKind::Select { .. }, Value::Number(n))
-            if n.fract().is_zero() =>
-        {
-            match n.to_i64() {
-                Some(key) => Ok(key.into_pyobject(py)?.into_any().unbind()),
-                None => to_python(py, Value::Number(n)),
-            }
-        }
-        (_, value) => to_python(py, value),
-    }
 }

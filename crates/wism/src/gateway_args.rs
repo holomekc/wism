@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use anyhow::Context;
 use clap::Args;
+use wism_bridge::connect::GatewayConfig;
 use wism_gateway::tls::{ClientIdentity, TlsConfig};
 
 #[derive(Args, Clone)]
@@ -34,7 +35,17 @@ pub struct GatewayArgs {
 }
 
 impl GatewayArgs {
-    /// Reads the certificate files.
+    /// Everything needed to connect; reads the certificate files.
+    pub fn config(&self) -> anyhow::Result<GatewayConfig> {
+        Ok(GatewayConfig {
+            host: self.host.clone(),
+            port: self.port,
+            password: self.password.clone(),
+            tls: self.tls_config()?,
+        })
+    }
+
+    /// The client certificate and the optional gateway root.
     pub fn tls_config(&self) -> anyhow::Result<TlsConfig> {
         Ok(TlsConfig {
             identity: self.client_identity()?,

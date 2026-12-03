@@ -1,5 +1,5 @@
-//! The serving loop: discovery, availability, values, pushes, polls and writes, with a fake
-//! gateway and a fake MQTT publisher.
+//! The serving loop as seen on MQTT: discovery, availability, values, pushes, polls and writes,
+//! with a fake gateway and a fake MQTT publisher behind the MQTT sink.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -7,13 +7,13 @@ use std::time::Duration;
 
 use tokio::sync::{mpsc, watch};
 use wism_bridge::command::{Rule, Target};
-use wism_bridge::serve::{End, Gateway, GatewayError, Publisher, Served, ServedDevice, serve};
-use wism_bridge::values::Point;
+use wism_bridge::entities::{Device, Entity, EntityKind};
+use wism_bridge::serve::{Command, End, Gateway, GatewayError, Input, Served, ServedDevice, serve};
+use wism_bridge::values::{Point, StateKind};
 use wism_gateway::plan::ReadItem;
 use wism_gateway::session::{CloseReason, Event};
 use wism_model::convert::{Converter, Numeric16Kind};
-use wism_mqtt::client::Incoming;
-use wism_mqtt::discovery::{Device, Entity, EntityKind};
+use wism_mqtt::sink::{MqttSink, Publisher};
 use wism_mqtt::topics::Topics;
 use wism_proto::bundle::{EntryKind, EntryState, RequestEntry, ResponseEntry};
 
@@ -206,6 +206,7 @@ fn served() -> Served {
         source: (0x35, None),
         telegrams: vec![telegram],
         converter: Converter::Numeric16(Numeric16Kind::Ss10),
+        kind: StateKind::Number,
     };
     let item = |telegram| ReadItem {
         bus_address: 0x35,
@@ -220,6 +221,7 @@ fn served() -> Served {
             unit: None,
             device_class: None,
             state_class: None,
+            decimals: None,
         },
         category: None,
         enabled_by_default: true,
@@ -258,7 +260,7 @@ fn served() -> Served {
 
 struct Harness {
     events: mpsc::Sender<Event>,
-    commands: mpsc::Sender<Incoming>,
+    commands: mpsc::Sender<Input>,
     shutdown: watch::Sender<bool>,
     mqtt: FakeMqtt,
     log: Arc<Mutex<Log>>,
@@ -282,14 +284,13 @@ fn start_with(write_state: Option<EntryState>, poll_interval: Duration) -> Harne
     };
     let mqtt = FakeMqtt(Published::default(), Some(log.clone()));
     let topics = Topics::new("wism", "homeassistant", "ism7");
-    let publisher = mqtt.clone();
+    let sink = MqttSink::new(mqtt.clone(), topics);
     let task = tokio::spawn(async move {
         let (mut commands_rx, mut shutdown_rx) = (commands_rx, shutdown_rx);
         serve(
             gateway,
             served(),
-            &publisher,
-            &topics,
+            &sink,
             &mut commands_rx,
             &mut shutdown_rx,
             poll_interval,
@@ -369,11 +370,7 @@ async fn writes_valid_commands_and_publishes_the_value_read_back() {
     let h = start();
     settle().await;
     h.commands
-        .send(Incoming::Command {
-            device: "bm_2_0".into(),
-            key: "2".into(),
-            payload: "22.5".into(),
-        })
+        .send(Input::Command(Command::new("bm_2_0", "2", "22.5")))
         .await
         .unwrap();
     settle().await;
@@ -405,11 +402,7 @@ async fn refuses_invalid_and_unknown_commands() {
         ("nope", "2", "20"),
     ] {
         h.commands
-            .send(Incoming::Command {
-                device: device.into(),
-                key: key.into(),
-                payload: payload.into(),
-            })
+            .send(Input::Command(Command::new(device, key, payload)))
             .await
             .unwrap();
     }
@@ -432,7 +425,7 @@ async fn refuses_invalid_and_unknown_commands() {
 async fn republishes_everything_after_an_mqtt_reconnect() {
     let h = start();
     settle().await;
-    h.commands.send(Incoming::Connected).await.unwrap();
+    h.commands.send(Input::Resync).await.unwrap();
     settle().await;
     assert_eq!(
         h.mqtt.count("homeassistant/device/wism_ism7_bm_2_0/config"),
@@ -497,11 +490,7 @@ async fn reports_writes_the_gateway_rejects() {
     let h = start_with(Some(EntryState::Error), Duration::from_secs(600));
     settle().await;
     h.commands
-        .send(Incoming::Command {
-            device: "bm_2_0".into(),
-            key: "2".into(),
-            payload: "22.5".into(),
-        })
+        .send(Input::Command(Command::new("bm_2_0", "2", "22.5")))
         .await
         .unwrap();
     settle().await;
@@ -518,11 +507,7 @@ async fn reports_writes_the_gateway_rejects() {
 async fn commands_sent_while_starting_are_refused_not_written_late() {
     let h = start();
     h.commands
-        .send(Incoming::Command {
-            device: "bm_2_0".into(),
-            key: "2".into(),
-            payload: "22.5".into(),
-        })
+        .send(Input::Command(Command::new("bm_2_0", "2", "22.5")))
         .await
         .unwrap();
     settle().await;
@@ -558,11 +543,7 @@ async fn reports_writes_the_gateway_does_not_acknowledge() {
     let h = start_with(None, Duration::from_secs(600));
     settle().await;
     h.commands
-        .send(Incoming::Command {
-            device: "bm_2_0".into(),
-            key: "2".into(),
-            payload: "22.5".into(),
-        })
+        .send(Input::Command(Command::new("bm_2_0", "2", "22.5")))
         .await
         .unwrap();
     settle().await;

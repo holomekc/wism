@@ -3,7 +3,7 @@
 //! keys); names and option texts in discovery are translated.
 
 use serde_json::{Value, json};
-use wism_mqtt::discovery::{Category, Device, Entity, EntityKind, Options};
+use wism_bridge::entities::{Category, Device, Entity, EntityKind, Options};
 use wism_mqtt::topics::Topics;
 
 fn topics() -> Topics {
@@ -91,6 +91,8 @@ fn read_only_numbers_are_sensors() {
             unit: Some("°C".into()),
             device_class: Some("temperature".into()),
             state_class: Some("measurement".into()),
+            // not published: the discovery message stays as it was
+            decimals: Some(1),
         },
     );
     let msg = topics().device_discovery(&boiler(), &[e], "0.2.0");
@@ -114,9 +116,11 @@ fn writable_numbers_are_numbers() {
         "10000",
         EntityKind::Number {
             unit: Some("°C".into()),
+            device_class: Some("temperature".into()),
             min: 5.0,
             max: 30.0,
             step: 0.5,
+            decimals: Some(1),
         },
     );
     let msg = topics().device_discovery(&boiler(), &[e], "0.2.0");
@@ -128,6 +132,8 @@ fn writable_numbers_are_numbers() {
         (Some(5.0), Some(30.0), Some(0.5))
     );
     assert_eq!(c["mode"], "box");
+    // not published: the discovery message stays as it was
+    assert!(c.get("device_class").is_none() && c.get("suggested_display_precision").is_none());
 }
 
 #[test]
@@ -218,6 +224,7 @@ fn expert_parameters_are_hidden_by_default() {
             unit: None,
             device_class: None,
             state_class: None,
+            decimals: None,
         },
     );
     e.category = Some(Category::Diagnostic);

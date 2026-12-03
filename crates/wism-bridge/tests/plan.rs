@@ -2,10 +2,10 @@
 
 use wism_bridge::command::Rule;
 use wism_bridge::entities::Access;
+use wism_bridge::entities::EntityKind;
 use wism_bridge::plan::{DetectedDevice, DetectedParameter, plan};
 use wism_gateway::plan::ReadItem;
 use wism_model::catalog::Catalog;
-use wism_mqtt::discovery::EntityKind;
 
 const CATALOG: &str = r#"{
   "format": 1, "source": "test", "devices": [], "views": [], "conditions": {},
@@ -82,7 +82,13 @@ fn mixer(index: u8) -> DetectedDevice {
 
 #[test]
 fn describes_devices_and_their_displayable_parameters() {
-    let served = plan(&catalog(), &[boiler()], "ism7", "en", serde_json::json!({}));
+    let served = plan(
+        &catalog(),
+        &[boiler()],
+        "wism_ism7",
+        "en",
+        serde_json::json!({}),
+    );
     assert_eq!(served.devices.len(), 1);
     let d = &served.devices[0];
     assert_eq!(d.device.slug, "cgb_2_0");
@@ -102,7 +108,13 @@ fn describes_devices_and_their_displayable_parameters() {
 
 #[test]
 fn reads_from_the_read_address_and_splits_push_and_poll() {
-    let served = plan(&catalog(), &[boiler()], "ism7", "en", serde_json::json!({}));
+    let served = plan(
+        &catalog(),
+        &[boiler()],
+        "wism_ism7",
+        "en",
+        serde_json::json!({}),
+    );
     assert_eq!(served.points.len(), 3);
     let p = served.points.iter().find(|p| p.key == "12").unwrap();
     assert_eq!(
@@ -124,7 +136,7 @@ fn writes_go_to_the_write_address_of_writable_parameters_only() {
     let served = plan(
         &catalog(),
         &[mixer(0), mixer(1)],
-        "ism7",
+        "wism_ism7",
         "en",
         serde_json::json!({}),
     );
@@ -134,7 +146,13 @@ fn writes_go_to_the_write_address_of_writable_parameters_only() {
     assert_eq!(t.telegrams, [8]);
     assert!(matches!(t.rule, Rule::Range { .. }));
 
-    let boiler = plan(&catalog(), &[boiler()], "ism7", "en", serde_json::json!({}));
+    let boiler = plan(
+        &catalog(),
+        &[boiler()],
+        "wism_ism7",
+        "en",
+        serde_json::json!({}),
+    );
     let writable: Vec<_> = boiler.targets.keys().map(|(_, k)| k.as_str()).collect();
     assert_eq!(writable, ["2"]);
 }
@@ -144,7 +162,7 @@ fn numbers_devices_that_share_a_name() {
     let served = plan(
         &catalog(),
         &[boiler(), mixer(1), mixer(2)],
-        "ism7",
+        "wism_ism7",
         "en",
         serde_json::json!({}),
     );
@@ -167,6 +185,37 @@ fn numbers_devices_that_share_a_name() {
 fn leaves_out_devices_without_parameters_to_show() {
     let mut empty = boiler();
     empty.parameters = vec![param(5, false, false, true)];
-    let served = plan(&catalog(), &[empty], "ism7", "en", serde_json::json!({}));
+    let served = plan(
+        &catalog(),
+        &[empty],
+        "wism_ism7",
+        "en",
+        serde_json::json!({}),
+    );
     assert!(served.devices.is_empty());
+}
+
+#[test]
+fn unique_ids_start_with_the_given_prefix() {
+    // the native integration uses its config entry's unique id
+    let served = plan(
+        &catalog(),
+        &[boiler()],
+        "entry42",
+        "en",
+        serde_json::json!({}),
+    );
+    let ids: Vec<_> = served.devices[0]
+        .entities
+        .iter()
+        .map(|e| e.unique_id.as_str())
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "entry42_cgb_2_0_1",
+            "entry42_cgb_2_0_2",
+            "entry42_cgb_2_0_12"
+        ]
+    );
 }

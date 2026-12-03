@@ -3,8 +3,8 @@
 use rust_decimal::Decimal;
 use wism_bridge::command::Rule;
 use wism_bridge::entities::{Access, describe};
+use wism_bridge::entities::{Category, EntityKind, Options};
 use wism_model::catalog::Catalog;
-use wism_mqtt::discovery::{Category, EntityKind, Options};
 
 const CATALOG: &str = r#"{
   "format": 1, "source": "test", "devices": [], "views": [], "conditions": {},
@@ -23,11 +23,11 @@ const CATALOG: &str = r#"{
     { "ptid": 5, "kind": "other", "name": "Intern", "control": "NO_DISPLAY",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
     { "ptid": 6, "kind": "numeric", "name": "Spreizung", "unit": "K", "control": "NumericInput",
-      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False", "decimals": 1 },
     { "ptid": 7, "kind": "numeric", "name": "Brennerstarts", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
     { "ptid": 8, "kind": "numeric", "name": "Solarertrag", "unit": "kWh", "internal_unit": "Wh;kWh;MWh", "control": "NumericInput",
-      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False", "decimals": 1 },
     { "ptid": 9, "kind": "numeric", "name": "Anlagendruck", "unit": "bar", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
     { "ptid": 10, "kind": "numeric", "name": "Modbus", "control": "NumericInput",
@@ -79,7 +79,8 @@ fn read_only_temperature() {
         EntityKind::Sensor {
             unit: Some("°C".into()),
             device_class: Some("temperature".into()),
-            state_class: Some("measurement".into())
+            state_class: Some("measurement".into()),
+            decimals: Some(1),
         }
     );
     assert_eq!(d.rule, Rule::ReadOnly);
@@ -99,9 +100,11 @@ fn writable_setpoint() {
         d.kind,
         EntityKind::Number {
             unit: Some("°C".into()),
+            device_class: Some("temperature".into()),
             min: 5.0,
             max: 30.0,
-            step: 0.5
+            step: 0.5,
+            decimals: Some(1),
         }
     );
     assert_eq!(
@@ -170,7 +173,8 @@ fn temperature_differences_are_shown_in_celsius() {
         EntityKind::Sensor {
             unit: Some("°C".into()),
             device_class: None,
-            state_class: Some("measurement".into())
+            state_class: Some("measurement".into()),
+            decimals: Some(1),
         }
     );
 }
@@ -183,7 +187,8 @@ fn counters_and_energy_increase() {
         EntityKind::Sensor {
             unit: None,
             device_class: None,
-            state_class: Some("total_increasing".into())
+            state_class: Some("total_increasing".into()),
+            decimals: None,
         }
     );
     // solar statistics are decoded in Wh whatever the display unit says
@@ -192,7 +197,9 @@ fn counters_and_energy_increase() {
         EntityKind::Sensor {
             unit: Some("Wh".into()),
             device_class: Some("energy".into()),
-            state_class: Some("total_increasing".into())
+            state_class: Some("total_increasing".into()),
+            // the precision of the display unit does not apply to Wh
+            decimals: None,
         }
     );
     assert_eq!(
@@ -200,7 +207,8 @@ fn counters_and_energy_increase() {
         EntityKind::Sensor {
             unit: Some("bar".into()),
             device_class: Some("pressure".into()),
-            state_class: Some("measurement".into())
+            state_class: Some("measurement".into()),
+            decimals: None,
         }
     );
 }
@@ -241,4 +249,15 @@ fn values_that_cannot_be_encoded_are_read_only() {
     // a bit of a status word cannot be written even if the data says writable
     let d = describe(&catalog(), 11, USER_WRITE, "en").unwrap();
     assert_eq!((d.kind, d.rule), (EntityKind::BinarySensor, Rule::ReadOnly));
+}
+
+#[test]
+fn writable_numbers_carry_a_device_class_unless_it_is_a_difference() {
+    let c = catalog();
+    let d = describe(&c, 6, USER_WRITE, "en").unwrap();
+    assert!(
+        matches!(&d.kind, EntityKind::Number { unit: Some(u), device_class: None, decimals: Some(1), .. } if u == "°C"),
+        "{:?}",
+        d.kind
+    );
 }

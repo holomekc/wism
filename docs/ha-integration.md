@@ -122,7 +122,7 @@ Notes on the shape:
 - **States are typed and ready for Home Assistant**: numbers are `decimal.Decimal`
   (exact, like the official client), on/off values `bool`, option lists the option key
   (`int`), dates/times/programs `str`, no value `None`. The MQTT bridge renders the same
-  states as text. The mapping belongs in Rust (see refactoring), not in the bindings.
+  states as text. The mapping is in Rust (`State::of`, see the refactoring), not in the bindings.
 - **Push**: an async iterator (`gw.changes()`) is the simplest contract. Home Assistant runs
   one background task per entry that consumes it, which avoids calling into Python from
   tokio threads. A callback API (`gw.on_change(cb)` via `loop.call_soon_threadsafe`) is the
@@ -144,41 +144,48 @@ Notes on the shape:
   normally use `detect` / `changes` / `write`, which keep bus addresses and service numbers
   inside Rust.
 
-## Rust refactoring needed
+## Rust refactoring (done)
 
-The application layer is close, but `wism-bridge` is tied to MQTT in several places:
+`wism-bridge` used to be tied to MQTT. Steps 1–6 are done; the MQTT bridge behaves as before,
+with the existing tests as the safety net:
 
-1. **Neutral entity vocabulary.** `EntityKind`, `Category`, `Options`, `Device` and `Entity`
-   live in `wism-mqtt::discovery`, and `wism-bridge` depends on `wism-mqtt`. Move them into
-   `wism-bridge` (or a small pure crate). Then reverse the dependency: `wism-mqtt` renders
-   them as discovery JSON, and `wism-py` renders them as Python objects. Add the display
-   precision (`decimals`) and the number device class while at it.
-2. **Typed states.** `ValueTracker` emits `Change { payload: Option<String> }` via
-   `wism_mqtt::payload::of`. Emit a typed `State` (`Number(Decimal)`, `Bool`, `Key(i64)`,
-   `Text`) chosen by the entity kind. The spike's `to_state` mapping in `wism-py` moves here
-   so both adapters agree. MQTT keeps rendering `1`/`0`, keys and decimals as today.
-3. **A sink-agnostic serving loop.** `serve` takes a `Publisher`, `Topics` and MQTT
-   `Incoming`. Split it into:
-   - a session engine that emits neutral events (`Online`, `Offline`, `Announce(Served)`,
-     `Changed(Vec<Change>)`, `Refused { device, key, error }`);
-   - a neutral command type (`Command { device, key, payload, reply: Option<oneshot> }`,
-     `Resync`), so `await gw.write()` can return the read-back value or raise.
+1. **Neutral entity vocabulary** — done. `Device`, `Entity`, `EntityKind`, `Options` and
+   `Category` live in `wism_bridge::entities`; `wism-bridge` no longer depends on
+   `wism-mqtt`, and `wism-mqtt` renders the vocabulary as discovery JSON. `EntityKind::Sensor`
+   and `EntityKind::Number` carry the display precision (`decimals`), numbers the device
+   class (exposed by wism-py as `display_precision` and `device_class`; not published in MQTT
+   discovery, whose messages are unchanged).
+2. **Typed states** — done. `ValueTracker` emits `Change { device, key, state: Option<State> }`
+   with `State::{Number(Decimal), Bool(bool), Key(i64), Text(String)}`, chosen by
+   `EntityKind::state_kind()`; `State::of(kind, value)` replaced the spike's `to_state`.
+   `Display` renders the MQTT text (`1`/`0`, keys, normalized decimals), tested against the
+   old payloads for every kind. An on/off value that is neither 0 nor 1 stays a `Number`
+   (MQTT published it as the number before; Home Assistant should treat it as unknown).
+3. **Sink-agnostic serving loop** — done. `wism_bridge::serve::serve` emits `SessionEvent`s
+   (`Announce(Arc<Served>)`, `Online`, `Changed(Vec<Change>)`, `Refused(Refused)`, `Offline`)
+   to a `Sink` and takes `Input::Command(Command)` / `Input::Resync`. A `Command` has an
+   optional oneshot reply with `Result<Option<State>, WriteError>`: the value read back, or
+   `Invalid`, `NotWritable`, `Starting`, `Offline`, `Rejected` (not acknowledged) or `Failed`
+   (session lost; reply only, no `Refused` event). `wism_mqtt::sink::MqttSink` renders the
+   events on the existing topics; the MQTT-shaped serve tests run through it.
+4. **`supervise`** — done. It takes a `Sink` and a `HostLease` from
+   `wism_bridge::guard::HostGuard` (`HostGuard::global()` per process): one lease per
+   `host:port` at a time, a second one waits until the first is dropped (`try_lease` does not
+   wait), and the reconnect delay (`wait_time`, `record`) outlives the lease, so a reload waits
+   out the rest of a backoff before its first attempt.
+5. **Connector in the library** — done. `wism_bridge::connect` has `open(&GatewayConfig,
+   &Catalog, &shutdown) -> Result<Opened, ConnectError>` (TLS, logon, system configuration,
+   detection; closes cleanly on failure), `open_stream` for any stream (tested with a scripted
+   fake gateway), `serving_plan(&Catalog, &Opened, language, unique_id_prefix)`, the
+   `GatewayConnector` for `supervise` and the `SessionGateway` adapter.
+6. **Unique ids** — done. `plan` takes a `unique_id_prefix` and builds
+   `{prefix}_{slug}_{ptid}`; the MQTT bridge passes `wism_{bridge_id}`. The config entry's
+   unique id must be stable and not private-by-design in the repo: use the gateway's identity,
+   never the IP.
 
-   MQTT implements the sink with topics and `bridge/error`; wism-py implements it with a
-   channel to Python. The existing serve tests keep working through an MQTT-shaped test sink.
-4. **`supervise`** loses `Topics`/`Publisher` the same way. Add the per-host guard: one
-   connection per gateway at a time, and backoff memory that outlives a reload.
-5. **Connector with detection in a library crate.** The code that opens a session, reads the
-   system configuration, runs the three detection phases and calls `plan` must be in a
-   library (`wism-bridge::connect`), not in the binary. The binary and wism-py then share it.
-   This depends on `feat/detect` and on the wiring currently being written for the binary.
-6. **Unique ids.** `plan` builds `wism_{bridge}_{slug}_{ptid}`. The native integration needs
-   `{entry_unique_id}_{slug}_{ptid}`. Make the prefix a parameter. The config entry's unique
-   id must be stable and not private-by-design in the repo: use the gateway's identity, never
-   the IP.
-
-None of this changes behaviour of the MQTT bridge; each step is a refactor with the existing
-tests as the safety net.
+Left for the Python API: a `Sink` that forwards events to Python, a `Connector` that hands the
+session already opened by `Gateway.connect` to `supervise` before reconnecting on its own,
+and `Gateway.write` on top of `Command::with_reply`.
 
 ## Home Assistant side
 

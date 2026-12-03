@@ -4,10 +4,9 @@ use std::collections::{HashMap, HashSet};
 
 use wism_gateway::plan::ReadItem;
 use wism_model::catalog::Catalog;
-use wism_mqtt::discovery::{Device, Entity};
 
 use crate::command::{Rule, Target};
-use crate::entities::{Access, Described, describe};
+use crate::entities::{Access, Described, Device, Entity, describe};
 use crate::serve::{Served, ServedDevice};
 use crate::values::Point;
 
@@ -35,10 +34,12 @@ pub struct DetectedParameter {
     pub push: bool,
 }
 
+/// Entity unique ids are `{unique_id_prefix}_{device slug}_{parameter id}`; the MQTT bridge
+/// uses `wism_{bridge id}`.
 pub fn plan(
     catalog: &Catalog,
     devices: &[DetectedDevice],
-    bridge_id: &str,
+    unique_id_prefix: &str,
     language: &str,
     info: serde_json::Value,
 ) -> Served {
@@ -71,7 +72,7 @@ pub fn plan(
             let key = p.ptid.to_string();
             served.add(&slug, &key, detected, p, &described);
             entities.push(Entity {
-                unique_id: format!("wism_{bridge_id}_{slug}_{key}"),
+                unique_id: format!("{unique_id_prefix}_{slug}_{key}"),
                 key,
                 name: described.name,
                 kind: described.kind,
@@ -111,6 +112,7 @@ impl Served {
             source: (device.read_address, described.read_service),
             telegrams: described.telegrams.clone(),
             converter: described.converter.clone(),
+            kind: described.kind.state_kind(),
         });
         let read = ReadItem {
             bus_address: device.read_address,

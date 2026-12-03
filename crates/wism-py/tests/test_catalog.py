@@ -40,6 +40,7 @@ def test_describes_a_read_only_temperature(catalog_json):
     assert entity.unit == "°C"
     assert entity.device_class == "temperature"
     assert entity.state_class == "measurement"
+    assert entity.display_precision == 1
     assert entity.entity_category is None
     assert entity.enabled_by_default is True
     assert entity.writable is False
@@ -51,6 +52,8 @@ def test_describes_a_writable_number_with_the_wolf_limits(catalog_json):
     assert entity.platform == "number"
     assert (entity.min, entity.max, entity.step) == (5.0, 30.0, 0.5)
     assert entity.unit == "°C"
+    assert entity.device_class == "temperature"
+    assert entity.display_precision == 1
     assert entity.writable is True
 
 

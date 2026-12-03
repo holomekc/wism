@@ -1,28 +1,94 @@
-//! From gateway entries to MQTT payload changes.
+//! From gateway entries to typed state changes.
 
 use std::collections::{HashMap, HashSet};
+use std::fmt;
 
+use rust_decimal::Decimal;
+use rust_decimal::prelude::ToPrimitive;
 use tracing::warn;
 use wism_model::convert::Converter;
 use wism_model::telegrams::{Source, TelegramCache};
+use wism_model::value::Value;
 use wism_proto::bundle::{EntryState, ResponseEntry};
 
-/// A published value: where its telegrams come from and how to decode them.
-#[derive(Debug, Clone)]
+/// A served value: where its telegrams come from, how to decode them, and what state type
+/// its entity expects.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Point {
     pub device: String,
     pub key: String,
     pub source: Source,
     pub telegrams: Vec<u16>,
     pub converter: Converter,
+    pub kind: StateKind,
 }
 
-/// A payload to publish; `None` clears the value.
+/// The current state of a value, typed for its entity.
+///
+/// `Display` renders the language-neutral text published on MQTT: numbers without trailing
+/// zeros, on/off as `1`/`0`, option keys, text as it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum State {
+    /// Exact, as the official client computes it; normalized (no trailing zeros).
+    Number(Decimal),
+    Bool(bool),
+    /// Option key of an option list.
+    Key(i64),
+    /// Dates, times, time programs and other formatted values.
+    Text(String),
+}
+
+/// What state type an entity expects; text values stay text whatever the entity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StateKind {
+    /// Sensors and numbers.
+    Number,
+    /// Binary sensors and switches.
+    Bool,
+    /// Option lists.
+    Key,
+}
+
+impl State {
+    /// The state of a decoded value for an entity of the given kind.
+    ///
+    /// An on/off entity whose device reports neither 0 nor 1, and an option list whose value
+    /// is no whole number, keep the number: it is passed on as reported, not guessed.
+    pub fn of(kind: StateKind, value: Value) -> Self {
+        match (kind, value) {
+            (_, Value::Text(t)) => Self::Text(t),
+            (StateKind::Bool, Value::Bool(b)) => Self::Bool(b),
+            (StateKind::Bool, Value::Number(n)) if n.is_zero() => Self::Bool(false),
+            (StateKind::Bool, Value::Number(n)) if n == Decimal::ONE => Self::Bool(true),
+            // Option lists and numbers stored in a boolean telegram.
+            (StateKind::Key, Value::Bool(b)) => Self::Key(i64::from(b)),
+            (StateKind::Number, Value::Bool(b)) => Self::Number(u8::from(b).into()),
+            (StateKind::Key, Value::Number(n)) if n.fract().is_zero() => match n.to_i64() {
+                Some(key) => Self::Key(key),
+                None => Self::Number(n.normalize()),
+            },
+            (_, Value::Number(n)) => Self::Number(n.normalize()),
+        }
+    }
+}
+
+impl fmt::Display for State {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Number(n) => write!(f, "{}", n.normalize()),
+            Self::Bool(b) => f.write_str(if *b { "1" } else { "0" }),
+            Self::Key(k) => write!(f, "{k}"),
+            Self::Text(t) => f.write_str(t),
+        }
+    }
+}
+
+/// A changed value; `state: None` clears it (the device has no value).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
     pub device: String,
     pub key: String,
-    pub payload: Option<String>,
+    pub state: Option<State>,
 }
 
 pub struct ValueTracker {
@@ -31,8 +97,8 @@ pub struct ValueTracker {
     cache: TelegramCache,
     /// Telegrams the gateway reported without a value.
     missing: HashSet<(Source, u16)>,
-    /// Last published payload per point; `None` until the first result of this session.
-    published: Vec<Option<Option<String>>>,
+    /// Last emitted state per point; `None` until the first result of this session.
+    published: Vec<Option<Option<State>>>,
 }
 
 impl ValueTracker {
@@ -80,41 +146,51 @@ impl ValueTracker {
         let mut changes = Vec::new();
         for i in touched {
             // An undecodable value says nothing new; keep the last one.
-            let Some(payload) = self.decode(i) else {
+            let Some(state) = self.decode(i) else {
                 continue;
             };
             // The first result always counts, so a retained value of an earlier run is
             // replaced or cleared.
-            if self.published[i].as_ref() != Some(&payload) {
-                self.published[i] = Some(payload.clone());
+            if self.published[i].as_ref() != Some(&state) {
+                self.published[i] = Some(state.clone());
                 let p = &self.points[i];
                 changes.push(Change {
                     device: p.device.clone(),
                     key: p.key.clone(),
-                    payload,
+                    state,
                 });
             }
         }
         changes
     }
 
-    /// All known values, for publishing again after an MQTT reconnect.
+    /// All known values, for announcing them again (e.g. after an MQTT reconnect).
     pub fn current(&self) -> impl Iterator<Item = Change> + '_ {
         self.points
             .iter()
             .zip(&self.published)
             .filter_map(|(p, v)| {
-                let payload = v.clone().flatten()?;
+                let state = v.clone().flatten()?;
                 Some(Change {
                     device: p.device.clone(),
                     key: p.key.clone(),
-                    payload: Some(payload),
+                    state: Some(state),
                 })
             })
     }
 
+    /// The current state of a value: `None` if unknown (not served or not read yet),
+    /// `Some(None)` if the device has no value.
+    pub fn state(&self, device: &str, key: &str) -> Option<Option<State>> {
+        self.points
+            .iter()
+            .zip(&self.published)
+            .find(|(p, _)| p.device == device && p.key == key)
+            .and_then(|(_, v)| v.clone())
+    }
+
     /// `Some(None)`: no value; `None`: not decodable (yet).
-    fn decode(&self, i: usize) -> Option<Option<String>> {
+    fn decode(&self, i: usize) -> Option<Option<State>> {
         let p = &self.points[i];
         let Some(bytes) = self.cache.bytes(p.source, &p.telegrams) else {
             // Waiting for the other parts, unless the gateway has no value for one.
@@ -125,7 +201,7 @@ impl ValueTracker {
             return missing.then_some(None);
         };
         match p.converter.decode(&bytes) {
-            Ok(value) => Some(value.as_ref().map(wism_mqtt::payload::of)),
+            Ok(value) => Some(value.map(|v| State::of(p.kind, v))),
             Err(e) => {
                 warn!(device = %p.device, key = %p.key, error = %e, "cannot decode value");
                 None
