@@ -1,6 +1,6 @@
 [package]
-name = "wism-core"
-description = "WOLF ISM7 protocol, data model and value conversion"
+name = "wism-proto"
+description = "WOLF ISM7 wire protocol: framing and messages (no I/O)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

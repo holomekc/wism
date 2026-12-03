@@ -68,7 +68,7 @@ name = "wism"
 version = "0.1.0"
 
 [[package]]
-name = "wism-core"
+name = "wism-proto"
 version = "0.1.0"
 dependencies = [
  "bytes",
