@@ -273,14 +273,25 @@ impl<P: Publisher> Serving<'_, P> {
     }
 
     async fn refuse(&self, device: &str, key: &str, payload: &str, error: &str) {
-        warn!(device, key, payload, error, "write refused");
-        let message = json!({ "device": device, "key": key, "payload": payload, "error": error });
-        self.mqtt
-            .publish(
-                format!("{}/bridge/error", self.topics.prefix()),
-                message.to_string(),
-                false,
-            )
-            .await;
+        refuse(self.mqtt, self.topics, device, key, payload, error).await;
     }
+}
+
+/// Reports a command that was not written on `bridge/error`.
+pub(crate) async fn refuse<P: Publisher>(
+    mqtt: &P,
+    topics: &Topics,
+    device: &str,
+    key: &str,
+    payload: &str,
+    error: &str,
+) {
+    warn!(device, key, payload, error, "write refused");
+    let message = json!({ "device": device, "key": key, "payload": payload, "error": error });
+    mqtt.publish(
+        format!("{}/bridge/error", topics.prefix()),
+        message.to_string(),
+        false,
+    )
+    .await;
 }
