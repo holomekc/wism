@@ -3,4 +3,5 @@
 pub mod catalog;
 pub mod condition;
 pub mod convert;
+pub mod telegrams;
 pub mod value;
