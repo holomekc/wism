@@ -1,0 +1,20 @@
+name: Build static binary
+description: Cross-compiles the wism binary as a static musl executable with cargo-zigbuild.
+inputs:
+  target:
+    description: Rust target triple (x86_64-unknown-linux-musl or aarch64-unknown-linux-musl)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ inputs.target }}
+    - uses: Swatinem/rust-cache@v2
+      with:
+        key: ${{ inputs.target }}
+    - uses: mlugg/setup-zig@v2
+    - shell: bash
+      run: cargo install --locked cargo-zigbuild
+    - shell: bash
+      run: cargo zigbuild --release --locked --bin wism --target ${{ inputs.target }}
