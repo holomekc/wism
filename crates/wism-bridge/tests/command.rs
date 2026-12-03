@@ -196,3 +196,35 @@ fn refuses_when_the_converter_does_not_fill_the_telegrams() {
     };
     assert!(matches!(t.encode("1"), Err(CommandError::Layout { .. })));
 }
+
+#[test]
+fn refuses_numbers_the_converter_would_change() {
+    // no step in the data: the converter's resolution decides
+    let open = |converter| {
+        target(
+            converter,
+            Rule::Range {
+                min: None,
+                max: None,
+                step: None,
+            },
+        )
+    };
+    let tenths = open(Converter::Numeric16(Numeric16Kind::Ss10));
+    assert_eq!(
+        writes(&tenths.encode("21.5").unwrap()),
+        vec![(0x30, 5, 215)]
+    );
+    assert!(matches!(
+        tenths.encode("21.55"),
+        Err(CommandError::Precision(v)) if v == d("21.55")
+    ));
+
+    let mut counter = open(Converter::Numeric32);
+    counter.telegrams = vec![1, 2];
+    assert!(matches!(
+        counter.encode("1.9"),
+        Err(CommandError::Precision(_))
+    ));
+    assert!(counter.encode("2").is_ok());
+}

@@ -1,6 +1,6 @@
 //! From gateway entries to MQTT payload changes.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use tracing::warn;
 use wism_model::convert::Converter;
@@ -29,7 +29,10 @@ pub struct ValueTracker {
     points: Vec<Point>,
     by_telegram: HashMap<(Source, u16), Vec<usize>>,
     cache: TelegramCache,
-    published: Vec<Option<String>>,
+    /// Telegrams the gateway reported without a value.
+    missing: HashSet<(Source, u16)>,
+    /// Last published payload per point; `None` until the first result of this session.
+    published: Vec<Option<Option<String>>>,
 }
 
 impl ValueTracker {
@@ -45,6 +48,7 @@ impl ValueTracker {
             points,
             by_telegram,
             cache: TelegramCache::default(),
+            missing: HashSet::new(),
         }
     }
 
@@ -60,7 +64,13 @@ impl ValueTracker {
             let Some(points) = self.by_telegram.get(&key) else {
                 continue;
             };
-            if self.cache.update(key.0, e.infonumber, e.value) {
+            let word_changed = self.cache.update(key.0, e.infonumber, e.value);
+            let presence_changed = if e.value.is_some() {
+                self.missing.remove(&key)
+            } else {
+                self.missing.insert(key)
+            };
+            if word_changed || presence_changed {
                 touched.extend(points.iter().copied());
             }
         }
@@ -69,9 +79,14 @@ impl ValueTracker {
 
         let mut changes = Vec::new();
         for i in touched {
-            let payload = self.decode(i);
-            if self.published[i] != payload {
-                self.published[i] = payload.clone();
+            // An undecodable value says nothing new; keep the last one.
+            let Some(payload) = self.decode(i) else {
+                continue;
+            };
+            // The first result always counts, so a retained value of an earlier run is
+            // replaced or cleared.
+            if self.published[i].as_ref() != Some(&payload) {
+                self.published[i] = Some(payload.clone());
                 let p = &self.points[i];
                 changes.push(Change {
                     device: p.device.clone(),
@@ -88,19 +103,29 @@ impl ValueTracker {
         self.points
             .iter()
             .zip(&self.published)
-            .filter(|(_, v)| v.is_some())
-            .map(|(p, v)| Change {
-                device: p.device.clone(),
-                key: p.key.clone(),
-                payload: v.clone(),
+            .filter_map(|(p, v)| {
+                let payload = v.clone().flatten()?;
+                Some(Change {
+                    device: p.device.clone(),
+                    key: p.key.clone(),
+                    payload: Some(payload),
+                })
             })
     }
 
-    fn decode(&self, i: usize) -> Option<String> {
+    /// `Some(None)`: no value; `None`: not decodable (yet).
+    fn decode(&self, i: usize) -> Option<Option<String>> {
         let p = &self.points[i];
-        let bytes = self.cache.bytes(p.source, &p.telegrams)?;
+        let Some(bytes) = self.cache.bytes(p.source, &p.telegrams) else {
+            // Waiting for the other parts, unless the gateway has no value for one.
+            let missing = p
+                .telegrams
+                .iter()
+                .any(|&t| self.missing.contains(&(p.source, t)));
+            return missing.then_some(None);
+        };
         match p.converter.decode(&bytes) {
-            Ok(value) => value.as_ref().map(wism_mqtt::payload::of),
+            Ok(value) => Some(value.as_ref().map(wism_mqtt::payload::of)),
             Err(e) => {
                 warn!(device = %p.device, key = %p.key, error = %e, "cannot decode value");
                 None

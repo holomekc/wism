@@ -26,6 +26,8 @@ struct Log {
 /// Gateway that answers reads from a value table and applies writes to it.
 struct FakeGateway {
     values: HashMap<(u8, u16), u16>,
+    /// Answer writes with this state instead of applying them.
+    write_state: Option<EntryState>,
     events: mpsc::Receiver<Event>,
     log: Arc<Mutex<Log>>,
 }
@@ -100,6 +102,23 @@ impl Gateway for FakeGateway {
             .unwrap()
             .requests
             .push(("write", entries.clone()));
+        if let Some(state) = &self.write_state {
+            return Ok(entries
+                .iter()
+                .filter_map(|e| match e {
+                    RequestEntry::Write {
+                        bus_address,
+                        infonumber,
+                        ..
+                    } => Some(ResponseEntry {
+                        kind: EntryKind::WriteAck,
+                        state: state.clone(),
+                        ..resp(*bus_address, *infonumber, None)
+                    }),
+                    RequestEntry::Read { .. } => None,
+                })
+                .collect());
+        }
         for e in &entries {
             if let RequestEntry::Write {
                 infonumber, value, ..
@@ -143,6 +162,15 @@ impl FakeMqtt {
             .rev()
             .find(|(t, ..)| t == topic)
             .map(|(_, p, _)| p.clone())
+    }
+    fn all(&self, topic: &str) -> Vec<Option<String>> {
+        self.0
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(t, ..)| t == topic)
+            .map(|(_, p, _)| p.clone())
+            .collect()
     }
     fn count(&self, topic: &str) -> usize {
         self.0
@@ -223,12 +251,17 @@ struct Harness {
 }
 
 fn start() -> Harness {
+    start_with(None, Duration::from_secs(600))
+}
+
+fn start_with(write_state: Option<EntryState>, poll_interval: Duration) -> Harness {
     let (events_tx, events) = mpsc::channel(8);
     let (commands, commands_rx) = mpsc::channel(8);
     let (shutdown, shutdown_rx) = watch::channel(false);
     let log = Arc::new(Mutex::new(Log::default()));
     let gateway = FakeGateway {
         values: HashMap::from([((0x35, 10), 215), ((0x35, 20), 200), ((0x35, 30), 7)]),
+        write_state,
         events,
         log: log.clone(),
     };
@@ -244,7 +277,7 @@ fn start() -> Harness {
             &topics,
             &mut commands_rx,
             &mut shutdown_rx,
-            Duration::from_secs(600),
+            poll_interval,
         )
         .await
     });
@@ -429,4 +462,65 @@ async fn expert_values_are_polled_periodically() {
     tokio::time::sleep(Duration::from_secs(601)).await;
     settle().await;
     assert_eq!(pulls(), 2);
+}
+
+#[tokio::test]
+async fn reports_writes_the_gateway_rejects() {
+    let h = start_with(Some(EntryState::Error), Duration::from_secs(600));
+    settle().await;
+    h.commands
+        .send(Incoming::Command {
+            device: "bm_2_0".into(),
+            key: "2".into(),
+            payload: "22.5".into(),
+        })
+        .await
+        .unwrap();
+    settle().await;
+    let errors = h.mqtt.all("wism/bridge/error");
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    let error: serde_json::Value = serde_json::from_str(errors[0].as_deref().unwrap()).unwrap();
+    assert_eq!(error["key"], "2");
+    assert!(error["error"].as_str().unwrap().contains("rejected"));
+    // the old value stays
+    assert_eq!(h.mqtt.last("wism/bm_2_0/2"), Some(Some("20".into())));
+}
+
+#[tokio::test]
+async fn commands_sent_while_starting_are_refused_not_written_late() {
+    let h = start();
+    h.commands
+        .send(Incoming::Command {
+            device: "bm_2_0".into(),
+            key: "2".into(),
+            payload: "22.5".into(),
+        })
+        .await
+        .unwrap();
+    settle().await;
+    assert!(
+        !h.log
+            .lock()
+            .unwrap()
+            .requests
+            .iter()
+            .any(|(k, _)| *k == "write")
+    );
+    assert_eq!(h.mqtt.all("wism/bridge/error").len(), 1);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_zero_poll_interval_disables_polling() {
+    let h = start_with(None, Duration::ZERO);
+    tokio::time::sleep(Duration::from_secs(3600)).await;
+    let pulls = h
+        .log
+        .lock()
+        .unwrap()
+        .requests
+        .iter()
+        .filter(|(k, _)| *k == "pull")
+        .count();
+    assert_eq!(pulls, 1);
+    assert!(!h.task.is_finished());
 }

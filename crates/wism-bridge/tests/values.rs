@@ -143,3 +143,29 @@ fn current_values_for_republishing() {
         ]
     );
 }
+
+#[test]
+fn the_first_result_always_publishes_so_values_of_earlier_runs_are_cleared() {
+    let mut t = ValueTracker::new(points());
+    assert_eq!(
+        t.apply(&[ok(0x08, 5, 0x8000)]),
+        vec![change("180005", None), change("180099", None)]
+    );
+}
+
+#[test]
+fn decode_errors_keep_the_last_value() {
+    let mut t = ValueTracker::new(vec![Point {
+        device: "cgb_2_1".into(),
+        key: "date".into(),
+        source: (0x08, None),
+        telegrams: vec![7],
+        converter: Converter::Bm2Date,
+    }]);
+    // 2024-02-03: year 24, month index 1, day index 2
+    let valid = (24 << 9) | (1 << 5) | 2;
+    assert_eq!(t.apply(&[ok(0x08, 7, valid)]).len(), 1);
+    // month index 15 is no month
+    let invalid = (24 << 9) | (15 << 5) | 2;
+    assert_eq!(t.apply(&[ok(0x08, 7, invalid)]), vec![]);
+}

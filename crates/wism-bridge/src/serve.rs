@@ -12,7 +12,7 @@ use wism_gateway::session::{CloseReason, Event};
 use wism_mqtt::client::Incoming;
 use wism_mqtt::discovery::{Device, Entity};
 use wism_mqtt::topics::Topics;
-use wism_proto::bundle::{RequestEntry, ResponseEntry};
+use wism_proto::bundle::{EntryState, RequestEntry, ResponseEntry};
 
 use crate::command::Target;
 use crate::values::{Change, Point, ValueTracker};
@@ -144,8 +144,24 @@ impl<P: Publisher> Serving<'_, P> {
         }
 
         let poll = read_entries(&self.served.poll, None);
-        let mut ticker =
-            tokio::time::interval_at(tokio::time::Instant::now() + poll_interval, poll_interval);
+        // The first reads can take a minute; what was asked meanwhile is not written late.
+        while let Ok(incoming) = commands.try_recv() {
+            match incoming {
+                Incoming::Connected => self.republish().await,
+                Incoming::Command {
+                    device,
+                    key,
+                    payload,
+                } => {
+                    self.refuse(&device, &key, &payload, "gateway was still starting")
+                        .await;
+                }
+            }
+        }
+
+        let polling = !poll.is_empty() && !poll_interval.is_zero();
+        let period = poll_interval.max(Duration::from_secs(1));
+        let mut ticker = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
         ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
             tokio::select! {
@@ -159,7 +175,7 @@ impl<P: Publisher> Serving<'_, P> {
                     Some(Event::Closed(reason)) => return End::Gateway(reason),
                     None => return End::Failed("gateway events ended".into()),
                 },
-                _ = ticker.tick(), if !poll.is_empty() => match gateway.pull(poll.clone()).await {
+                _ = ticker.tick(), if polling => match gateway.pull(poll.clone()).await {
                     Ok(values) => self.apply(&values).await,
                     Err(e) => return End::Failed(e.to_string()),
                 },
@@ -249,10 +265,19 @@ impl<P: Publisher> Serving<'_, P> {
             }
         };
         info!(device, key, payload, "writing");
-        gateway
+        let acks = gateway
             .write(entries)
             .await
             .map_err(|e| End::Failed(e.to_string()))?;
+        let rejected: Vec<String> = acks
+            .iter()
+            .filter(|a| a.state != EntryState::Ok)
+            .map(|a| format!("{}: {:?}", a.infonumber, a.state))
+            .collect();
+        if !rejected.is_empty() {
+            let error = format!("rejected by the gateway ({})", rejected.join(", "));
+            self.refuse(device, key, payload, &error).await;
+        }
         let read_back: Vec<ReadItem> = self
             .served
             .points

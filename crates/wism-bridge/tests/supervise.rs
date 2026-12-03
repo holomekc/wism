@@ -19,6 +19,7 @@ use wism_proto::logon::LogonState;
 struct FakeGateway {
     lasts: Option<Duration>,
     writes: Arc<Mutex<usize>>,
+    closes: Arc<Mutex<usize>>,
 }
 
 impl Gateway for FakeGateway {
@@ -45,43 +46,57 @@ impl Gateway for FakeGateway {
             None => std::future::pending().await,
         }
     }
-    async fn close(self) {}
+    async fn close(self) {
+        *self.closes.lock().unwrap() += 1;
+    }
 }
 
 /// Scripted attempts: an error, or a session lasting some time (`None` = until shutdown).
 enum Attempt {
     Fail(ConnectError),
     Session(Option<Duration>),
+    /// Connecting takes this long, then the session runs until shutdown.
+    Slow(Duration),
 }
 
 struct FakeConnector {
     script: VecDeque<Attempt>,
     attempts: Arc<Mutex<Vec<Instant>>>,
     writes: Arc<Mutex<usize>>,
+    closes: Arc<Mutex<usize>>,
 }
 
 impl Connector for FakeConnector {
     type Gateway = FakeGateway;
 
-    async fn connect(&mut self) -> Result<(FakeGateway, Served), ConnectError> {
+    async fn connect(
+        &mut self,
+        _shutdown: watch::Receiver<bool>,
+    ) -> Result<(FakeGateway, Served), ConnectError> {
         self.attempts.lock().unwrap().push(Instant::now());
-        match self.script.pop_front().unwrap_or(Attempt::Session(None)) {
-            Attempt::Fail(e) => Err(e),
-            Attempt::Session(lasts) => Ok((
-                FakeGateway {
-                    lasts,
-                    writes: self.writes.clone(),
-                },
-                Served {
-                    devices: vec![],
-                    points: vec![],
-                    push: vec![],
-                    poll: vec![],
-                    targets: HashMap::new(),
-                    info: serde_json::json!({}),
-                },
-            )),
-        }
+        let lasts = match self.script.pop_front().unwrap_or(Attempt::Session(None)) {
+            Attempt::Fail(e) => return Err(e),
+            Attempt::Session(lasts) => lasts,
+            Attempt::Slow(takes) => {
+                tokio::time::sleep(takes).await;
+                None
+            }
+        };
+        Ok((
+            FakeGateway {
+                lasts,
+                writes: self.writes.clone(),
+                closes: self.closes.clone(),
+            },
+            Served {
+                devices: vec![],
+                points: vec![],
+                push: vec![],
+                poll: vec![],
+                targets: HashMap::new(),
+                info: serde_json::json!({}),
+            },
+        ))
     }
 }
 
@@ -114,6 +129,7 @@ struct Harness {
     mqtt: FakeMqtt,
     attempts: Arc<Mutex<Vec<Instant>>>,
     writes: Arc<Mutex<usize>>,
+    closes: Arc<Mutex<usize>>,
     task: tokio::task::JoinHandle<()>,
     started: Instant,
 }
@@ -123,10 +139,12 @@ fn start(script: Vec<Attempt>) -> Harness {
     let (shutdown, shutdown_rx) = watch::channel(false);
     let attempts = Arc::new(Mutex::new(vec![]));
     let writes = Arc::new(Mutex::new(0));
+    let closes = Arc::new(Mutex::new(0));
     let connector = FakeConnector {
         script: script.into(),
         attempts: attempts.clone(),
         writes: writes.clone(),
+        closes: closes.clone(),
     };
     let mqtt = FakeMqtt::default();
     let publisher = mqtt.clone();
@@ -149,6 +167,7 @@ fn start(script: Vec<Attempt>) -> Harness {
         mqtt,
         attempts,
         writes,
+        closes,
         task,
         started: Instant::now(),
     }
@@ -254,4 +273,16 @@ async fn stops_during_a_session_and_reports_offline() {
     let mqtt = h.mqtt.clone();
     h.stop().await;
     assert_eq!(mqtt.on("wism/bridge/state"), ["online", "offline"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_shutdown_while_connecting_lets_the_connection_finish_and_closes_it() {
+    let h = start(vec![Attempt::Slow(Duration::from_secs(30))]);
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    h.shutdown.send(true).unwrap();
+    // not dropped mid-request: the connector finishes, then the session is closed cleanly
+    tokio::time::sleep(Duration::from_secs(25)).await;
+    assert!(h.task.is_finished());
+    assert_eq!(*h.closes.lock().unwrap(), 1);
+    assert!(h.mqtt.on("wism/bridge/state").is_empty());
 }

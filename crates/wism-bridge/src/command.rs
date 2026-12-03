@@ -40,6 +40,8 @@ pub enum CommandError {
     OutOfRange(Decimal),
     #[error("{0} is not a multiple of the step")]
     Step(Decimal),
+    #[error("{0} cannot be stored exactly")]
+    Precision(Decimal),
     #[error("unknown option {0:?}")]
     UnknownOption(String),
     #[error("converter produced {bytes} bytes for {telegrams} telegram(s)")]
@@ -49,6 +51,18 @@ pub enum CommandError {
 }
 
 impl Target {
+    /// Whether the converter keeps the number as it is (no rounding or truncation).
+    fn stores_exactly(&self, value: Decimal) -> Result<bool, CommandError> {
+        let bytes = self.converter.encode(&value.to_string())?;
+        let stored = self
+            .converter
+            .decode(&bytes)?
+            .as_ref()
+            .map(wism_mqtt::payload::of)
+            .and_then(|s| s.parse::<Decimal>().ok());
+        Ok(stored == Some(value))
+    }
+
     /// Write entries for a payload received over MQTT.
     pub fn encode(&self, payload: &str) -> Result<Vec<RequestEntry>, CommandError> {
         let input = payload.trim();
@@ -66,6 +80,9 @@ impl Target {
                     if !((value - base) % step).is_zero() {
                         return Err(CommandError::Step(value));
                     }
+                }
+                if !self.stores_exactly(value)? {
+                    return Err(CommandError::Precision(value));
                 }
                 input.to_owned()
             }

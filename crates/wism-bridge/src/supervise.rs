@@ -14,10 +14,14 @@ use wism_proto::logon::LogonState;
 use crate::serve::{End, Gateway, Publisher, Served, refuse, serve};
 
 /// Opens a gateway session and detects what to serve.
+///
+/// Connecting is not cancelled on shutdown, because dropping a session mid-request can lock
+/// the gateway; a connector may watch `shutdown` to stop early and close cleanly itself.
 pub trait Connector: Send {
     type Gateway: Gateway;
     fn connect(
         &mut self,
+        shutdown: watch::Receiver<bool>,
     ) -> impl Future<Output = Result<(Self::Gateway, Served), ConnectError>> + Send;
 }
 
@@ -54,13 +58,15 @@ pub async fn supervise<C: Connector, P: Publisher>(
     mut backoff: Backoff,
 ) {
     loop {
-        let attempt = tokio::select! {
-            _ = stopped(shutdown) => return,
-            attempt = connector.connect() => attempt,
-        };
-        let outcome = match attempt {
+        if *shutdown.borrow() {
+            return;
+        }
+        let outcome = match connector.connect(shutdown.clone()).await {
+            Ok((gateway, _)) if *shutdown.borrow() => {
+                gateway.close().await;
+                return;
+            }
             Ok((gateway, served)) => {
-                refuse_pending(mqtt, topics, commands).await;
                 let started = Instant::now();
                 match serve(
                     gateway,
@@ -107,17 +113,6 @@ pub async fn supervise<C: Connector, P: Publisher>(
 /// Resolves once shutdown is requested (or its sender is gone).
 async fn stopped(shutdown: &mut watch::Receiver<bool>) {
     let _ = shutdown.wait_for(|stop| *stop).await;
-}
-
-/// Refuses commands that queued up while connecting.
-async fn refuse_pending<P: Publisher>(
-    mqtt: &P,
-    topics: &Topics,
-    commands: &mut mpsc::Receiver<Incoming>,
-) {
-    while let Ok(incoming) = commands.try_recv() {
-        refuse_offline(mqtt, topics, incoming).await;
-    }
 }
 
 async fn refuse_offline<P: Publisher>(mqtt: &P, topics: &Topics, incoming: Incoming) {

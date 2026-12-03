@@ -1,5 +1,7 @@
 //! MQTT connection: last will, retained state, command subscription.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use rumqttc::{AsyncClient, Event, EventLoop, LastWill, MqttOptions, Packet, QoS};
@@ -7,6 +9,9 @@ use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
 
 use crate::topics::Topics;
+
+/// Longest wait for room in the outgoing queue before a message is dropped.
+const PUBLISH_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Debug, Clone)]
 pub struct MqttConfig {
@@ -30,12 +35,19 @@ pub enum Incoming {
 }
 
 #[derive(Debug, thiserror::Error)]
-#[error("MQTT: {0}")]
-pub struct MqttError(#[from] rumqttc::ClientError);
+pub enum MqttError {
+    /// Not connected to the broker; the message was dropped. Everything retained is published
+    /// again after the next [`Incoming::Connected`].
+    #[error("not connected to the MQTT broker")]
+    Offline,
+    #[error("MQTT: {0}")]
+    Client(#[from] rumqttc::ClientError),
+}
 
 #[derive(Clone)]
 pub struct Client {
     inner: AsyncClient,
+    connected: Arc<AtomicBool>,
 }
 
 impl Client {
@@ -55,55 +67,74 @@ impl Client {
         }
         let (inner, event_loop) = AsyncClient::new(options, 256);
         let (tx, rx) = mpsc::channel(256);
-        tokio::spawn(run(event_loop, inner.clone(), topics, tx));
-        (Self { inner }, rx)
+        let connected = Arc::new(AtomicBool::new(false));
+        tokio::spawn(run(
+            event_loop,
+            inner.clone(),
+            topics,
+            tx,
+            connected.clone(),
+        ));
+        (Self { inner, connected }, rx)
     }
 
+    /// Never blocks for long: while the broker is away messages are dropped.
     pub async fn publish(
         &self,
         topic: String,
         payload: String,
         retain: bool,
     ) -> Result<(), MqttError> {
-        self.inner
-            .publish(topic, QoS::AtLeastOnce, retain, payload)
-            .await?;
-        Ok(())
+        self.send(topic, payload.into_bytes(), retain).await
     }
 
     /// Removes a retained message.
     pub async fn clear(&self, topic: String) -> Result<(), MqttError> {
-        self.inner
-            .publish(topic, QoS::AtLeastOnce, true, Vec::<u8>::new())
-            .await?;
-        Ok(())
+        self.send(topic, Vec::new(), true).await
     }
 
     pub async fn disconnect(&self) -> Result<(), MqttError> {
         self.inner.disconnect().await?;
         Ok(())
     }
+
+    async fn send(&self, topic: String, payload: Vec<u8>, retain: bool) -> Result<(), MqttError> {
+        if !self.connected.load(Ordering::Relaxed) {
+            return Err(MqttError::Offline);
+        }
+        let publish = self.inner.publish(topic, QoS::AtLeastOnce, retain, payload);
+        match tokio::time::timeout(PUBLISH_TIMEOUT, publish).await {
+            Ok(result) => Ok(result?),
+            Err(_) => Err(MqttError::Offline),
+        }
+    }
 }
 
+/// Drives the connection. Never awaits the client itself: the client waits for this loop to
+/// make room in its queue, so awaiting it here could stall both for good.
 async fn run(
     mut event_loop: EventLoop,
     client: AsyncClient,
     topics: Topics,
     tx: mpsc::Sender<Incoming>,
+    connected: Arc<AtomicBool>,
 ) {
+    // Report the first failure of every outage, not each retry.
+    let mut failing = false;
     loop {
         match event_loop.poll().await {
             Ok(Event::Incoming(Packet::ConnAck(_))) => {
                 info!("connected to MQTT broker");
-                if let Err(e) = client
-                    .subscribe(topics.command_subscription(), QoS::AtLeastOnce)
-                    .await
-                {
-                    warn!(error = %e, "subscribing to commands failed");
-                }
-                if tx.send(Incoming::Connected).await.is_err() {
-                    return;
-                }
+                connected.store(true, Ordering::Relaxed);
+                failing = false;
+                let client = client.clone();
+                let filter = topics.command_subscription();
+                tokio::spawn(async move {
+                    if let Err(e) = client.subscribe(filter, QoS::AtLeastOnce).await {
+                        warn!(error = %e, "subscribing to commands failed");
+                    }
+                });
+                deliver(&tx, Incoming::Connected);
             }
             Ok(Event::Incoming(Packet::Publish(p))) => {
                 // Retained commands would be replayed on every reconnect; never act on them.
@@ -114,21 +145,33 @@ async fn run(
                 let Some((device, key)) = topics.parse_command(&p.topic) else {
                     continue;
                 };
-                let incoming = Incoming::Command {
-                    device: device.to_owned(),
-                    key: key.to_owned(),
-                    payload: String::from_utf8_lossy(&p.payload).into_owned(),
-                };
-                if tx.send(incoming).await.is_err() {
-                    return;
-                }
+                deliver(
+                    &tx,
+                    Incoming::Command {
+                        device: device.to_owned(),
+                        key: key.to_owned(),
+                        payload: String::from_utf8_lossy(&p.payload).into_owned(),
+                    },
+                );
             }
             Ok(Event::Outgoing(rumqttc::Outgoing::Disconnect)) => return,
             Ok(other) => debug!(event = ?other, "mqtt"),
             Err(e) => {
-                warn!(error = %e, "MQTT connection lost, retrying in 5 s");
+                connected.store(false, Ordering::Relaxed);
+                if failing {
+                    debug!(error = %e, "MQTT connection failed");
+                } else {
+                    warn!(error = %e, "no MQTT connection, retrying every 5 s");
+                    failing = true;
+                }
                 tokio::time::sleep(Duration::from_secs(5)).await;
             }
         }
+    }
+}
+
+fn deliver(tx: &mpsc::Sender<Incoming>, incoming: Incoming) {
+    if let Err(e) = tx.try_send(incoming) {
+        warn!(error = %e, "bridge is not keeping up; dropping an MQTT event");
     }
 }
