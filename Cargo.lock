@@ -1143,6 +1143,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "wism-bridge"
+version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "thiserror",
+ "tracing",
+ "wism-model",
+ "wism-mqtt",
+ "wism-proto",
+]
+
+[[package]]
 name = "wism-datagen"
 version = "0.1.0"
 dependencies = [
