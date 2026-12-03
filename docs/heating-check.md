@@ -39,7 +39,8 @@ ptid (raw list values for lists, see `roles::numeric`) into the `rules::Inputs` 
 Everything is derived from the catalog (names, service codes, units, option texts), never from
 tables per installation or per template.
 
-Live values carry no service code; settings do. The rules, in order of preference:
+Live values are read-only and carry no service code; settings carry one. The rules, in order
+of preference:
 
 | Role | Rule |
 |---|---|
@@ -48,10 +49,10 @@ Live values carry no service code; settings do. The rules, in order of preferenc
 | return | °C, no service code: `Rücklauftemperatur` |
 | modulation | %, no service code: `Modulationsgrad`, `Aktuelle Brennerleistung`, `Aktuelle Leistungsvorgabe Verdichter`, `Aktuelle angeforderte Geräteleistung`. HG02/HG04 (also %) are settings and never match. |
 | DHW setpoint | °C, no service code: `Warmwassersolltemperatur`, else `Speichersolltemperatur` (the effective setpoint, not `… eingestellt`) |
-| DHW charging | on while **any** of these is on: a two-option list with a `Warmwasser` option (the 3-way valve; the heating/cooling valve of heat pumps has no such option) and lists whose name ends in `ladepumpe` (Speicher-, Schicht-, Schichtenladepumpe, Ladepumpe) with an `Ein` option |
+| DHW charging | on while **any** of these is on: a two-option list named `…ventil…` with a `Warmwasser` option (the 3-way valve; the heating/cooling valve of heat pumps has no such option) and the charging pumps `Speicherladepumpe`, `Ladepumpe`, `Schichtladepumpe`, `Schichtenladepumpe` with an `Ein` option. Exact names, because `Speicherentladepumpe` (discharge pump) also ends in `ladepumpe`. Charging is known from the time every one of these signals has a value. |
 | HG25 | service code `HG25` with unit °C or K (a temperature difference; both occur) |
 | HG40 | service code `HG40`, a list whose option texts are all numbers. **The raw value is not the configuration number:** on CGB-2 raw 6 shows `12`, on FGB raw 1 shows `1`. `inputs` decodes it before the rules see it. |
-| gas type (dew point) | service code `HG12` named `Gasart`, LPG = options with `LPG`, `Flüssiggas`, `Propan` or the word `FG` (FGB: `28KW FG`). Any LPG value gives a dew point of 52 °C, otherwise 55 °C. |
+| gas type (dew point) | service code `HG12` named `Gasart`, LPG = options with `LPG`, `Flüssiggas`, `Propan` or the word `FG` (FGB: `28KW FG`). Variants of a template (FGB has two, chosen by firmware) read the same telegram; a variant that does not know the raw value has no say. LPG gives a dew point of 52 °C; natural gas, an unknown value or variants that disagree give 55 °C. |
 
 Service codes are not unique in meaning across templates: HG12 is the gas type on CGB-2 and
 FGB but the device output (`Geräteleistung`) on CGG-3, and a plain number without options on
@@ -59,7 +60,9 @@ CGB and CGG-2. Every setting is therefore also checked for its expected shape.
 
 Settings take the value in force at the end of the window. Only boilers feed the check:
 `inputs` refuses heat pumps (`Unsupported::HeatPump`, the thresholds are for boilers, see
-research §6) and devices without a burner signal (`Unsupported::NoBurnerSignal`).
+research §6), devices without a burner signal (`Unsupported::NoBurnerSignal`) and a burner
+signal without samples (`Unsupported::NoBurnerSamples`), so "no data" never reads as "the
+burner did not run".
 
 ### Coverage (WOLF Smartset 4.0.7 catalog)
 
@@ -88,8 +91,20 @@ Where a rule's input is missing, the rule stays silent (e.g. no condensing share
 Expert-only parameters are polled, not pushed, so on CGG-3 and FGB the burner runs are only as
 precise as the poll interval.
 
-The coverage is asserted by `crates/wism-analysis/tests/roles_catalog.rs` (ignored by default,
-run with `WISM_CATALOG=… cargo test -p wism-analysis -- --ignored`).
+The coverage table is asserted by `crates/wism-analysis/tests/roles_catalog.rs` (ignored by
+default, run with `WISM_CATALOG=… cargo test -p wism-analysis -- --ignored`).
+
+Open points:
+
+- The bridge does not evaluate remove conditions yet, so all variants of a parameter are
+  sampled. The roles cope for HG12 (see above); the other roles have one parameter per
+  template in the current catalog.
+- Combi boilers (CGB-2 with DHW configuration "combi", no storage) move the 3-way valve for
+  every tap. Those runs are rightly kept out of the heating KPIs, but the DHW charge rules
+  (frequent charges → HG15) assume a storage tank. The DHW configuration (hidden
+  `BUSCONFIG_Warmwasserkonfiguration` on CGB-2) is not a role yet.
+- The data hygiene of research §0.5 (excluding chimney sweep, frost protection, calibration
+  and faults via `Betriebsart`) is not mapped yet.
 
 ## KPIs (rolling 24 h and 7 d)
 

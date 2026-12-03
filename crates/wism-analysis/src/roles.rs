@@ -71,8 +71,16 @@ pub struct Roles {
     pub hg25: Option<u32>,
     /// HG40: system configuration.
     pub hg40: Option<Coded>,
-    /// HG12 gas type (one per device variant); on means liquefied petroleum gas.
-    pub lpg: Vec<Switch>,
+    /// HG12 gas type, one per device variant (all read the same value).
+    pub gas_type: Vec<GasType>,
+}
+
+/// A gas type list: which raw values mean liquefied petroleum gas, which another gas.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GasType {
+    pub ptid: u32,
+    pub lpg: Vec<i64>,
+    pub other: Vec<i64>,
 }
 
 /// Status names of the on/off signal, by generator.
@@ -92,8 +100,16 @@ const MODULATION: [&str; 4] = [
     "Aktuelle angeforderte Geräteleistung",
 ];
 const DHW_SETPOINT: [&str; 2] = ["Warmwassersolltemperatur", "Speichersolltemperatur"];
-/// Suffix of storage charging pumps (Speicher-, Schicht-, Schichtenladepumpe, Ladepumpe).
-const CHARGING_PUMP: &str = "ladepumpe";
+/// DHW storage charging pumps. Not a suffix match: `Speicherentladepumpe` (discharge) and
+/// solar or buffer charging pumps also end in "ladepumpe".
+const CHARGING_PUMP: [&str; 4] = [
+    "Speicherladepumpe",
+    "Ladepumpe",
+    "Schichtladepumpe",
+    "Schichtenladepumpe",
+];
+/// Part of the name of the 3-way diverter valve.
+const VALVE: &str = "ventil";
 const ON: &str = "Ein";
 const DHW: &str = "Warmwasser";
 
@@ -103,11 +119,11 @@ pub fn resolve(catalog: &Catalog, device: &DeviceTemplate) -> Roles {
         .iter()
         .filter_map(|r| catalog.parameter(r.ptid))
         .collect();
-    // Live values carry no service code; service codes mark settings.
+    // Live values are read-only and carry no service code; service codes mark settings.
     let status: Vec<&ParameterDescriptor> = params
         .iter()
         .copied()
-        .filter(|p| p.service_code.is_none())
+        .filter(|p| p.service_code.is_none() && p.read_only_condition == "True")
         .collect();
     let setting = |code: &'static str| {
         params
@@ -140,9 +156,9 @@ pub fn resolve(catalog: &Catalog, device: &DeviceTemplate) -> Roles {
             .find(|p| matches!(p.unit.as_deref(), Some("°C" | "K")))
             .map(|p| p.ptid),
         hg40: setting("HG40").find_map(coded),
-        lpg: setting("HG12")
+        gas_type: setting("HG12")
             .filter(|p| p.name == "Gasart")
-            .filter_map(|p| switch(p, is_lpg))
+            .filter_map(gas_type)
             .collect(),
     }
 }
@@ -167,16 +183,16 @@ fn named(params: &[&ParameterDescriptor], names: &[&str], unit: &str) -> Option<
     })
 }
 
-/// A two-way choice with a "Warmwasser" (DHW) position: the 3-way diverter valve.
+/// A valve with two positions, one of them "Warmwasser" (DHW): the 3-way diverter valve.
 fn dhw_valve(p: &ParameterDescriptor) -> Option<Switch> {
-    if p.options.len() != 2 {
+    if p.options.len() != 2 || !p.name.to_lowercase().contains(VALVE) {
         return None;
     }
     switch(p, |t| t == DHW)
 }
 
 fn charging_pump(p: &ParameterDescriptor) -> Option<Switch> {
-    if !p.name.to_lowercase().ends_with(CHARGING_PUMP) {
+    if !CHARGING_PUMP.contains(&p.name.as_str()) {
         return None;
     }
     switch(p, |t| t == ON)
@@ -212,6 +228,19 @@ fn coded(p: &ParameterDescriptor) -> Option<Coded> {
     })
 }
 
+/// A gas type list with at least one LPG option.
+fn gas_type(p: &ParameterDescriptor) -> Option<GasType> {
+    if p.kind != DescriptorKind::List {
+        return None;
+    }
+    let (lpg, other): (Vec<_>, Vec<_>) = p.options.iter().partition(|o| is_lpg(&o.text));
+    (!lpg.is_empty()).then(|| GasType {
+        ptid: p.ptid,
+        lpg: lpg.iter().map(|o| o.value).collect(),
+        other: other.iter().map(|o| o.value).collect(),
+    })
+}
+
 /// Gas type texts for liquefied petroleum gas: "LPG", or "FG" (Flüssiggas) as in "28KW FG".
 fn is_lpg(text: &str) -> bool {
     text.contains("LPG")
@@ -227,6 +256,9 @@ pub enum Unsupported {
     NoBurnerSignal,
     #[error("the heating check rules are calibrated for boilers, not heat pumps")]
     HeatPump,
+    /// No data rather than an idle burner (e.g. an expert-only burner signal not polled).
+    #[error("no samples of the burner signal")]
+    NoBurnerSamples,
 }
 
 /// Builds the check inputs from numeric samples per ptid (raw list values for lists, see
@@ -251,21 +283,27 @@ pub fn inputs(
         .iter()
         .filter_map(|s| switched(s, samples))
         .collect();
-    let lpg = roles
-        .lpg
-        .iter()
-        .any(|s| last(s.ptid).is_some_and(|v| s.is_on(v)));
+    // Variants read the same value; one that does not know it has no say, and variants that
+    // disagree leave the gas type unknown.
+    let (mut lpg, mut other) = (false, false);
+    for g in &roles.gas_type {
+        if let Some(raw) = last(g.ptid).and_then(raw_value) {
+            lpg |= g.lpg.contains(&raw);
+            other |= g.other.contains(&raw);
+        }
+    }
     let defaults = Settings::default();
+    let burner = switched(burner, samples).ok_or(Unsupported::NoBurnerSamples)?;
     Ok(Inputs {
         window,
-        burner: switched(burner, samples).unwrap_or_default(),
+        burner,
         dhw_charging: any_on(&charging),
         flow: series(roles.flow),
         return_temp: series(roles.return_temp),
         modulation: series(roles.modulation),
         dhw_setpoint: series(roles.dhw_setpoint),
         settings: Settings {
-            dew_point: if lpg {
+            dew_point: if lpg && !other {
                 DEW_POINT_LPG
             } else {
                 defaults.dew_point
@@ -288,8 +326,12 @@ pub fn numeric(value: &Value) -> Option<f64> {
     }
 }
 
+/// The on/off series of a switch; `None` without samples.
 fn switched(s: &Switch, samples: &HashMap<u32, Series<f64>>) -> Option<Series<bool>> {
     let raw = samples.get(&s.ptid)?;
+    if raw.samples().is_empty() {
+        return None;
+    }
     Some(Series::from(
         raw.samples()
             .iter()
@@ -298,15 +340,18 @@ fn switched(s: &Switch, samples: &HashMap<u32, Series<f64>>) -> Option<Series<bo
     ))
 }
 
-/// On while any series is on; `None` without any series. Unknown counts as off once at least
-/// one series has a value.
+/// On while any series is on, from the time every series has a value; `None` without data.
 fn any_on(series: &[Series<bool>]) -> Option<Series<bool>> {
-    if series.is_empty() {
-        return None;
-    }
+    let start = series
+        .iter()
+        .map(|s| s.samples().first().map(|(t, _)| *t))
+        .collect::<Option<Vec<u64>>>()?
+        .into_iter()
+        .max()?;
     let mut times: Vec<u64> = series
         .iter()
         .flat_map(|s| s.samples().iter().map(|(t, _)| *t))
+        .filter(|t| *t >= start)
         .collect();
     times.sort_unstable();
     times.dedup();

@@ -6,7 +6,9 @@ use std::collections::HashMap;
 
 use rust_decimal::Decimal;
 use wism_analysis::kpi::Window;
-use wism_analysis::roles::{Generator, Roles, Switch, Unsupported, inputs, numeric, resolve};
+use wism_analysis::roles::{
+    GasType, Generator, Roles, Switch, Unsupported, inputs, numeric, resolve,
+};
 use wism_analysis::rules::check;
 use wism_analysis::series::Series;
 use wism_model::catalog::Catalog;
@@ -19,8 +21,9 @@ const CATALOG: &str = r#"{
   "devices": [
     { "dtid": 1, "name": "Boiler", "parameters": [
       { "ptid": 101 }, { "ptid": 102 }, { "ptid": 103 }, { "ptid": 104 }, { "ptid": 105 },
-      { "ptid": 106 }, { "ptid": 107 }, { "ptid": 108 }, { "ptid": 109 }, { "ptid": 110 },
-      { "ptid": 111 }, { "ptid": 112 }, { "ptid": 113 }, { "ptid": 114 }, { "ptid": 115 } ] },
+      { "ptid": 106 }, { "ptid": 107 }, { "ptid": 116 }, { "ptid": 108 }, { "ptid": 109 },
+      { "ptid": 110 }, { "ptid": 111 }, { "ptid": 112 }, { "ptid": 113 }, { "ptid": 114 },
+      { "ptid": 115 }, { "ptid": 117 }, { "ptid": 118 }, { "ptid": 119 } ] },
     { "dtid": 2, "name": "OldBoiler", "parameters": [
       { "ptid": 201 }, { "ptid": 202 }, { "ptid": 203 }, { "ptid": 204 }, { "ptid": 205 },
       { "ptid": 206 }, { "ptid": 207 } ] },
@@ -67,6 +70,17 @@ const CATALOG: &str = r#"{
     { "ptid": 115, "kind": "list", "name": "Gasart", "service_code": "HG12", "control": "ComboBoxText",
       "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False",
       "options": [ { "value": 1, "text": "28KW EG" }, { "value": 2, "text": "28KW FG" } ] },
+    { "ptid": 116, "kind": "numeric", "name": "Warmwassersolltemperatur", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False" },
+    { "ptid": 117, "kind": "list", "name": "Speicherentladepumpe", "control": "ComboBoxText",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
+      "options": [ { "value": 0, "text": "Aus" }, { "value": 1, "text": "Ein" } ] },
+    { "ptid": 118, "kind": "list", "name": "Solarladepumpe", "control": "ComboBoxText",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
+      "options": [ { "value": 0, "text": "Aus" }, { "value": 1, "text": "Ein" } ] },
+    { "ptid": 119, "kind": "list", "name": "Anforderung", "control": "ComboBoxText",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
+      "options": [ { "value": 0, "text": "Heizung" }, { "value": 1, "text": "Warmwasser" } ] },
 
     { "ptid": 201, "kind": "list", "name": "Flamme", "control": "ComboBoxText",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
@@ -141,15 +155,33 @@ fn modern_boiler_maps_every_role() {
         Some(107),
         "HG02 is a setting, not the modulation"
     );
-    assert_eq!(r.dhw_setpoint, Some(108));
+    assert_eq!(
+        r.dhw_setpoint,
+        Some(108),
+        "the read-only value, not a writable one of the same name"
+    );
     assert_eq!(
         r.dhw_charging,
         vec![switch(109, &[1]), switch(110, &[1])],
-        "valve and charging pump, but not the HG19 overrun setting"
+        "valve and charging pump; not the HG19 overrun setting, discharge or solar pumps or a demand list"
     );
     assert_eq!(r.hg25, Some(112));
     assert_eq!(r.hg40.as_ref().map(|h| h.ptid), Some(113));
-    assert_eq!(r.lpg, vec![switch(114, &[1]), switch(115, &[2])]);
+    assert_eq!(
+        r.gas_type,
+        vec![
+            GasType {
+                ptid: 114,
+                lpg: vec![1],
+                other: vec![0]
+            },
+            GasType {
+                ptid: 115,
+                lpg: vec![2],
+                other: vec![1]
+            }
+        ]
+    );
 }
 
 #[test]
@@ -165,7 +197,7 @@ fn older_boiler_names_are_recognised() {
     assert_eq!(r.hg25, Some(207), "a difference in K is fine");
     assert_eq!(r.hg40, None);
     assert!(
-        r.lpg.is_empty(),
+        r.gas_type.is_empty(),
         "a gas type without option texts tells nothing"
     );
 }
@@ -190,7 +222,7 @@ fn template_without_burner_signal_is_no_heat_generator() {
     assert_eq!(r.flow, Some(401));
     assert_eq!(r.hg25, Some(402));
     assert!(
-        r.lpg.is_empty(),
+        r.gas_type.is_empty(),
         "HG12 means device output here, not gas type"
     );
 }
@@ -345,5 +377,42 @@ fn hg40_is_decoded_before_the_rules_see_it() {
     assert!(
         !ids(2.0).contains(&"spread_too_small"),
         "raw 2 is HG40 = 11"
+    );
+}
+
+#[test]
+fn gas_type_variants_that_disagree_leave_the_default() {
+    // Both variants read the same telegram; raw 1 is LPG in one table and natural gas in the
+    // other, so the gas type is unknown.
+    let s = samples(&[(102, &[(0, 0.0)]), (114, &[(0, 1.0)]), (115, &[(0, 1.0)])]);
+    let i = inputs(&roles(1), window(1), &s).unwrap();
+    assert_eq!(i.settings.dew_point, 55.0);
+    // A raw value only one variant knows decides.
+    let s = samples(&[(102, &[(0, 0.0)]), (114, &[(0, 2.0)]), (115, &[(0, 2.0)])]);
+    let i = inputs(&roles(1), window(1), &s).unwrap();
+    assert_eq!(i.settings.dew_point, 52.0);
+}
+
+#[test]
+fn a_burner_without_samples_is_no_data_not_an_idle_burner() {
+    let s = samples(&[(104, &[(0, 45.0)])]);
+    assert!(matches!(
+        inputs(&roles(1), window(1), &s),
+        Err(Unsupported::NoBurnerSamples)
+    ));
+}
+
+#[test]
+fn dhw_charging_starts_once_every_signal_is_known() {
+    // The pump was already on when its first sample arrived.
+    let s = samples(&[
+        (102, &[(0, 0.0)]),
+        (109, &[(0, 0.0), (2 * HOUR, 0.0)]),
+        (110, &[(HOUR, 1.0), (2 * HOUR, 0.0)]),
+    ]);
+    let i = inputs(&roles(1), window(1), &s).unwrap();
+    assert_eq!(
+        i.dhw_charging.unwrap().samples(),
+        &[(HOUR, true), (2 * HOUR, false)]
     );
 }
