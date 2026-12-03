@@ -28,7 +28,6 @@ pub struct GatewayArgs {
 }
 
 impl GatewayArgs {
-    /// Reads the certificate files.
     /// Everything needed to connect; reads the certificate files.
     pub fn config(&self) -> anyhow::Result<GatewayConfig> {
         Ok(GatewayConfig {
@@ -39,6 +38,7 @@ impl GatewayArgs {
         })
     }
 
+    /// The client certificate and the optional gateway root.
     pub fn tls_config(&self) -> anyhow::Result<TlsConfig> {
         Ok(TlsConfig {
             identity: ClientIdentity {

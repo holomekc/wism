@@ -87,6 +87,9 @@ pub async fn supervise<C: Connector, S: Sink>(
                     }
                 }
             }
+            // Stopped by the shutdown (e.g. detection interrupted): a clean stop, not a
+            // failed attempt, so it leaves no reconnect delay in the guard.
+            Err(_) if *shutdown.borrow() => return,
             Err(e) => {
                 warn!(error = %e, "connecting to the gateway failed");
                 e.outcome()

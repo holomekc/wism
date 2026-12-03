@@ -58,6 +58,8 @@ enum Attempt {
     Session(Option<Duration>),
     /// Connecting takes this long, then the session runs until shutdown.
     Slow(Duration),
+    /// Connecting takes this long, then fails (e.g. detection stopped by a shutdown).
+    SlowFail(Duration, ConnectError),
 }
 
 struct FakeConnector {
@@ -81,6 +83,10 @@ impl Connector for FakeConnector {
             Attempt::Slow(takes) => {
                 tokio::time::sleep(takes).await;
                 None
+            }
+            Attempt::SlowFail(takes, e) => {
+                tokio::time::sleep(takes).await;
+                return Err(e);
             }
         };
         Ok((
@@ -319,6 +325,27 @@ async fn a_shutdown_while_connecting_lets_the_connection_finish_and_closes_it() 
     assert!(h.task.is_finished());
     assert_eq!(*h.closes.lock().unwrap(), 1);
     assert!(h.sink.availability().is_empty());
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_connect_stopped_by_shutdown_leaves_no_reconnect_delay() {
+    let guard: &'static HostGuard = Box::leak(Box::new(HostGuard::new(Backoff::default())));
+    let h = start_with(
+        guard,
+        vec![Attempt::SlowFail(
+            Duration::from_secs(30),
+            ConnectError::Failed("shutting down".into()),
+        )],
+    );
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    h.shutdown.send(true).unwrap();
+    tokio::time::sleep(Duration::from_secs(25)).await;
+    assert!(h.task.is_finished());
+    // a clean stop (e.g. a config entry reload during detection) is not a failed attempt
+    let lease = guard
+        .try_lease("gateway.local", 9092)
+        .expect("lease released");
+    assert_eq!(lease.wait_time(), Duration::ZERO);
 }
 
 #[tokio::test(start_paused = true)]
