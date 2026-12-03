@@ -98,7 +98,7 @@ pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
             println!("read {} answers in {:?}", answers.len(), t.elapsed());
             let mut tracker = ValueTracker::new(served.points.clone());
             for c in tracker.apply(&answers) {
-                current.insert((c.device, c.key), c.payload);
+                current.insert((c.device, c.key), c.state.map(|s| s.to_string()));
             }
         }
         if args.entities || args.values {

@@ -7,7 +7,7 @@ use wism_model::catalog::Catalog;
 use wism_mqtt::discovery::{Device, Entity};
 
 use crate::command::{Rule, Target};
-use crate::entities::{Access, Described, describe};
+use crate::entities::{Access, Described, describe, state_kind};
 use crate::serve::{Served, ServedDevice};
 use crate::values::Point;
 
@@ -111,6 +111,7 @@ impl Served {
             source: (device.read_address, described.read_service),
             telegrams: described.telegrams.clone(),
             converter: described.converter.clone(),
+            kind: state_kind(&described.kind),
         });
         let read = ReadItem {
             bus_address: device.read_address,

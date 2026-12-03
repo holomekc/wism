@@ -7,6 +7,7 @@ use wism_model::convert::Converter;
 use wism_mqtt::discovery::{Category, EntityKind, Options};
 
 use crate::command::Rule;
+use crate::values::StateKind;
 
 /// What the detected installation allows for a parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -245,5 +246,14 @@ impl Unit {
             device_class: class.map(str::to_owned),
             state_class: Some(state.to_owned()),
         }
+    }
+}
+
+/// The state type an entity of this kind expects.
+pub fn state_kind(kind: &EntityKind) -> StateKind {
+    match kind {
+        EntityKind::Sensor { .. } | EntityKind::Number { .. } => StateKind::Number,
+        EntityKind::BinarySensor | EntityKind::Switch => StateKind::Bool,
+        EntityKind::Enum { .. } | EntityKind::Select { .. } => StateKind::Key,
     }
 }

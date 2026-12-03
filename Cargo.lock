@@ -1296,13 +1296,10 @@ name = "wism-mqtt"
 version = "0.1.0"
 dependencies = [
  "rumqttc",
- "rust_decimal",
- "serde",
  "serde_json",
  "thiserror",
  "tokio",
  "tracing",
- "wism-model",
 ]
 
 [[package]]

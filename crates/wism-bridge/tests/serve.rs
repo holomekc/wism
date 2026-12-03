@@ -8,7 +8,7 @@ use std::time::Duration;
 use tokio::sync::{mpsc, watch};
 use wism_bridge::command::{Rule, Target};
 use wism_bridge::serve::{End, Gateway, GatewayError, Publisher, Served, ServedDevice, serve};
-use wism_bridge::values::Point;
+use wism_bridge::values::{Point, StateKind};
 use wism_gateway::plan::ReadItem;
 use wism_gateway::session::{CloseReason, Event};
 use wism_model::convert::{Converter, Numeric16Kind};
@@ -206,6 +206,7 @@ fn served() -> Served {
         source: (0x35, None),
         telegrams: vec![telegram],
         converter: Converter::Numeric16(Numeric16Kind::Ss10),
+        kind: StateKind::Number,
     };
     let item = |telegram| ReadItem {
         bus_address: 0x35,

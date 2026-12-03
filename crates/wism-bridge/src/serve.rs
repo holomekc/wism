@@ -239,8 +239,8 @@ impl<P: Publisher> Serving<'_, P> {
 
     async fn publish_change(&self, change: Change) {
         let topic = self.topics.state(&change.device, &change.key);
-        match change.payload {
-            Some(payload) => self.mqtt.publish(topic, payload, true).await,
+        match change.state {
+            Some(state) => self.mqtt.publish(topic, state.to_string(), true).await,
             None => self.mqtt.clear(topic).await,
         }
     }
