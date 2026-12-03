@@ -12,7 +12,7 @@ use wism_model::catalog::{Catalog, DescriptorKind, DeviceTemplate, ParameterDesc
 use wism_model::value::Value;
 
 use crate::kpi::Window;
-use crate::rules::{Inputs, Settings};
+use crate::rules::{BoilerInputs, HygieneInputs, Settings};
 use crate::series::Series;
 
 /// Flue-gas dew point with liquefied petroleum gas (propane), see docs/heating-check.md.
@@ -88,7 +88,7 @@ pub struct Roles {
 impl Roles {
     /// Takes the DHW roles that live on the control module (A07, A23) from `controller`
     /// where this template has none. A heat generator and its control module are separate
-    /// devices; their samples go into the same map for [`inputs`] (ptids are unique).
+    /// devices; their samples go into the same map for [`hygiene_inputs`] (ptids are unique).
     #[must_use]
     pub fn with_dhw_controller(mut self, controller: &Roles) -> Self {
         if self.anti_legionella.is_none() {
@@ -125,9 +125,14 @@ const MODULATION: [&str; 4] = [
     "Aktuelle Leistungsvorgabe Verdichter",
     "Aktuelle angeforderte Geräteleistung",
 ];
-const DHW_SETPOINT: [&str; 2] = ["Warmwassersolltemperatur", "Speichersolltemperatur"];
+/// `T_WWasser …`: the older heat pumps (BWS-1, BWL-1, BWW-1).
+const DHW_SETPOINT: [&str; 3] = [
+    "Warmwassersolltemperatur",
+    "Speichersolltemperatur",
+    "T_WWasser soll",
+];
 /// Measured storage temperature. Not `Auslauftemperatur Warmwasser` (combi boiler outlet).
-const DHW_TEMP: [&str; 2] = ["Warmwassertemperatur", "Speichertemperatur"];
+const DHW_TEMP: [&str; 3] = ["Warmwassertemperatur", "Speichertemperatur", "T_WWasser"];
 /// DHW storage charging pumps. Not a suffix match: `Speicherentladepumpe` (discharge) and
 /// solar or buffer charging pumps also end in "ladepumpe".
 const CHARGING_PUMP: [&str; 4] = [
@@ -143,9 +148,12 @@ const OFF: &str = "Aus";
 const DHW: &str = "Warmwasser";
 
 pub fn resolve(catalog: &Catalog, device: &DeviceTemplate) -> Roles {
+    // Dependent references are values of other devices that a template shows (the DHW system
+    // views list the storage temperatures of every heat generator); they are not its own.
     let params: Vec<&ParameterDescriptor> = device
         .parameters
         .iter()
+        .filter(|r| !r.dependent)
         .filter_map(|r| catalog.parameter(r.ptid))
         .collect();
     // Live values are read-only and carry no service code; service codes mark settings.
@@ -295,40 +303,56 @@ fn is_lpg(text: &str) -> bool {
         || text.split_whitespace().any(|w| w == "FG")
 }
 
-/// Why a device cannot feed the heating check.
+/// Why a device cannot feed a rule group of the heating check.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum Unsupported {
+    /// Boiler rules: no burner on/off signal.
     #[error("the device has no burner on/off signal")]
     NoBurnerSignal,
-    #[error("the heating check rules are calibrated for boilers, not heat pumps")]
+    /// Boiler rules: their thresholds are for boilers (research §6).
+    #[error("the boiler rules are calibrated for boilers, not heat pumps")]
     HeatPump,
-    /// No data rather than an idle burner (e.g. an expert-only burner signal not polled).
+    /// Boiler rules: no data rather than an idle burner (e.g. an expert-only burner signal
+    /// not polled).
     #[error("no samples of the burner signal")]
     NoBurnerSamples,
+    /// Hygiene rules: the template has no DHW storage temperature (control modules, solar
+    /// and ventilation modules, …).
+    #[error("the device has no DHW storage temperature")]
+    NoDhwTemperature,
+    /// Hygiene rules: no data rather than a storage that is fine.
+    #[error("no samples of the DHW storage temperature")]
+    NoDhwSamples,
 }
 
-/// Builds the check inputs from numeric samples per ptid (raw list values for lists, see
-/// [`numeric`]). Settings take the value in force at the end of the window.
-pub fn inputs(
+impl Unsupported {
+    /// Stable key for machine-readable output.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::NoBurnerSignal => "no_burner_signal",
+            Self::HeatPump => "heat_pump",
+            Self::NoBurnerSamples => "no_burner_samples",
+            Self::NoDhwTemperature => "no_dhw_temperature",
+            Self::NoDhwSamples => "no_dhw_samples",
+        }
+    }
+}
+
+/// Builds the inputs of the boiler rules from numeric samples per ptid (raw list values for
+/// lists, see [`numeric`]). Settings take the value in force at the end of the window. Only
+/// boilers with samples of their burner signal feed these rules.
+pub fn boiler_inputs(
     roles: &Roles,
     window: Window,
     samples: &HashMap<u32, Series<f64>>,
-) -> Result<Inputs, Unsupported> {
+) -> Result<BoilerInputs, Unsupported> {
     let burner = match (roles.generator, &roles.burner) {
         (Some(Generator::Boiler), Some(burner)) => burner,
         (Some(Generator::HeatPump), _) => return Err(Unsupported::HeatPump),
         _ => return Err(Unsupported::NoBurnerSignal),
     };
-    let series = |ptid: Option<u32>| ptid.and_then(|p| samples.get(&p)).cloned();
-    let last = |ptid: u32| {
-        let s = samples.get(&ptid)?;
-        window.end.checked_sub(1).and_then(|t| s.value_at(t))
-    };
-    let charging: Vec<Series<bool>> = roles
-        .dhw_charging
-        .iter()
-        .filter_map(|s| switched(s, samples))
-        .collect();
+    let burner = switched(burner, samples).ok_or(Unsupported::NoBurnerSamples)?;
+    let last = |ptid: u32| last(samples, window, ptid);
     // Variants read the same value; one that does not know it has no say, and variants that
     // disagree leave the gas type unknown.
     let (mut lpg, mut other) = (false, false);
@@ -339,27 +363,20 @@ pub fn inputs(
         }
     }
     let defaults = Settings::default();
-    let burner = switched(burner, samples).ok_or(Unsupported::NoBurnerSamples)?;
-    Ok(Inputs {
+    Ok(BoilerInputs {
         window,
         burner,
-        dhw_charging: any_on(&charging),
-        flow: series(roles.flow),
-        return_temp: series(roles.return_temp),
-        modulation: series(roles.modulation),
-        dhw_setpoint: series(roles.dhw_setpoint),
-        dhw_temp: series(roles.dhw_temp),
-        anti_legionella: roles
-            .anti_legionella
-            .as_ref()
-            .and_then(|s| switched(s, samples)),
+        dhw_charging: dhw_charging(roles, samples),
+        flow: series(samples, roles.flow),
+        return_temp: series(samples, roles.return_temp),
+        modulation: series(samples, roles.modulation),
+        dhw_setpoint: series(samples, roles.dhw_setpoint),
         settings: Settings {
             dew_point: if lpg && !other {
                 DEW_POINT_LPG
             } else {
                 defaults.dew_point
             },
-            hg23: roles.hg23.and_then(last),
             hg25: roles.hg25.and_then(last),
             hg40: roles
                 .hg40
@@ -367,6 +384,52 @@ pub fn inputs(
                 .and_then(|h| last(h.ptid).and_then(|v| h.decode(v))),
         },
     })
+}
+
+/// Builds the inputs of the drinking-water hygiene rules, like [`boiler_inputs`]. Every
+/// device with a DHW storage temperature feeds them, whatever heats the storage: boilers,
+/// heat pumps, boiler controllers and modules that charge a storage.
+pub fn hygiene_inputs(
+    roles: &Roles,
+    window: Window,
+    samples: &HashMap<u32, Series<f64>>,
+) -> Result<HygieneInputs, Unsupported> {
+    let ptid = roles.dhw_temp.ok_or(Unsupported::NoDhwTemperature)?;
+    let dhw_temp = samples
+        .get(&ptid)
+        .filter(|s| !s.samples().is_empty())
+        .cloned()
+        .ok_or(Unsupported::NoDhwSamples)?;
+    Ok(HygieneInputs {
+        window,
+        dhw_charging: dhw_charging(roles, samples),
+        dhw_setpoint: series(samples, roles.dhw_setpoint),
+        dhw_temp: Some(dhw_temp),
+        anti_legionella: roles
+            .anti_legionella
+            .as_ref()
+            .and_then(|s| switched(s, samples)),
+        hg23: roles.hg23.and_then(|p| last(samples, window, p)),
+    })
+}
+
+fn series(samples: &HashMap<u32, Series<f64>>, ptid: Option<u32>) -> Option<Series<f64>> {
+    ptid.and_then(|p| samples.get(&p)).cloned()
+}
+
+/// The value in force at the end of the window.
+fn last(samples: &HashMap<u32, Series<f64>>, window: Window, ptid: u32) -> Option<f64> {
+    let s = samples.get(&ptid)?;
+    window.end.checked_sub(1).and_then(|t| s.value_at(t))
+}
+
+fn dhw_charging(roles: &Roles, samples: &HashMap<u32, Series<f64>>) -> Option<Series<bool>> {
+    let charging: Vec<Series<bool>> = roles
+        .dhw_charging
+        .iter()
+        .filter_map(|s| switched(s, samples))
+        .collect();
+    any_on(&charging)
 }
 
 /// A decoded value as a number: list and on/off values are their raw numbers.

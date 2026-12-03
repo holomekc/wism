@@ -7,16 +7,17 @@ use std::collections::HashMap;
 use rust_decimal::Decimal;
 use wism_analysis::kpi::Window;
 use wism_analysis::roles::{
-    GasType, Generator, Roles, Switch, Unsupported, inputs, numeric, resolve,
+    GasType, Generator, Roles, Switch, Unsupported, boiler_inputs, hygiene_inputs, numeric, resolve,
 };
-use wism_analysis::rules::check;
+use wism_analysis::rules::check_boiler;
 use wism_analysis::series::Series;
 use wism_model::catalog::Catalog;
 use wism_model::value::Value;
 
 /// Hand-written, shaped like the WOLF data: a modern condensing boiler (1), an older boiler
-/// with other names (2), a heat pump (3), a controller without a burner signal (4) and a
-/// control module with the anti-legionella function (5).
+/// with other names (2), a heat pump (3), a controller without a burner signal (4), a
+/// control module with the anti-legionella function (5), a DHW system view that only refers
+/// to values of other devices (6) and an older heat pump with abbreviated names (7).
 const CATALOG: &str = r#"{
   "format": 1, "source": "test", "views": [], "conditions": {}, "converters": [],
   "devices": [
@@ -30,11 +31,16 @@ const CATALOG: &str = r#"{
       { "ptid": 201 }, { "ptid": 202 }, { "ptid": 203 }, { "ptid": 204 }, { "ptid": 205 },
       { "ptid": 206 }, { "ptid": 207 }, { "ptid": 208 } ] },
     { "dtid": 3, "name": "HeatPump", "parameters": [
-      { "ptid": 301 }, { "ptid": 302 }, { "ptid": 303 } ] },
+      { "ptid": 301 }, { "ptid": 302 }, { "ptid": 303 }, { "ptid": 304 } ] },
     { "dtid": 4, "name": "Controller", "parameters": [
-      { "ptid": 401 }, { "ptid": 402 }, { "ptid": 403 }, { "ptid": 404 }, { "ptid": 405 } ] },
+      { "ptid": 401 }, { "ptid": 402 }, { "ptid": 403 }, { "ptid": 404 }, { "ptid": 405 }, { "ptid": 406 },
+      { "ptid": 407 } ] },
     { "dtid": 5, "name": "ControlModule", "parameters": [
-      { "ptid": 501 }, { "ptid": 502 } ] }
+      { "ptid": 501 }, { "ptid": 502 } ] },
+    { "dtid": 6, "name": "DhwSystem", "parameters": [
+      { "ptid": 121, "dependent": true }, { "ptid": 208, "dependent": true } ] },
+    { "dtid": 7, "name": "OldHeatPump", "parameters": [
+      { "ptid": 701 }, { "ptid": 702 }, { "ptid": 703 } ] }
   ],
   "parameters": [
     { "ptid": 101, "kind": "list", "name": "Brennerstatus", "control": "ComboBoxText",
@@ -120,6 +126,8 @@ const CATALOG: &str = r#"{
     { "ptid": 303, "kind": "list", "name": "3-Wege-Umschaltventil HZ/WW", "control": "ComboBoxText",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
       "options": [ { "value": 0, "text": "Heizen" }, { "value": 1, "text": "Warmwasser" } ] },
+    { "ptid": 304, "kind": "numeric", "name": "Warmwassertemperatur", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
 
     { "ptid": 401, "kind": "numeric", "name": "Kesseltemperatur", "unit": "°C", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
@@ -133,11 +141,23 @@ const CATALOG: &str = r#"{
       "options": [ { "value": 1, "text": "Montag" }, { "value": 8, "text": "Täglich" } ] },
     { "ptid": 405, "kind": "numeric", "name": "Warmwassermaximaltemperatur", "service_code": "HG23", "unit": "%", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "False", "inactive_condition": "False" },
+    { "ptid": 406, "kind": "numeric", "name": "Speichertemperatur", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+    { "ptid": 407, "kind": "numeric", "name": "Speichersolltemperatur", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
 
     { "ptid": 501, "kind": "list", "name": "Antilegionellenfunktion", "service_code": "A07", "control": "ComboBoxText",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
       "options": [ { "value": 0, "text": "Aus" }, { "value": 1, "text": "Montag" }, { "value": 7, "text": "Sonntag" }, { "value": 8, "text": "Täglich" } ] },
     { "ptid": 502, "kind": "other", "name": "Startzeit Antilegionellenfunktion", "service_code": "A23", "unit": "Uhr", "control": "TimeInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+
+    { "ptid": 701, "kind": "list", "name": "Status Wärmepumpe", "control": "ComboBoxText",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False",
+      "options": [ { "value": 3, "text": "Standby" }, { "value": 5, "text": "Ein" } ] },
+    { "ptid": 702, "kind": "numeric", "name": "T_WWasser", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+    { "ptid": 703, "kind": "numeric", "name": "T_WWasser soll", "unit": "°C", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" }
   ]
 }"#;
@@ -319,7 +339,7 @@ fn inputs_translate_raw_values() {
         (121, &[(0, 52.0), (10 * HOUR, 58.5)]),
         (122, &[(0, 60.0)]),
     ]);
-    let i = inputs(&r, window(1), &s).unwrap();
+    let i = boiler_inputs(&r, window(1), &s).unwrap();
     assert_eq!(i.window, window(1));
     assert_eq!(
         i.burner.samples(),
@@ -343,21 +363,27 @@ fn inputs_translate_raw_values() {
     assert_eq!(i.settings.hg25, Some(10.0));
     assert_eq!(i.settings.hg40, Some(12), "raw 6 is configuration 12");
     assert_eq!(i.settings.dew_point, 52.0, "LPG");
+
+    let h = hygiene_inputs(&r, window(1), &s).unwrap();
+    assert_eq!(h.window, window(1));
     assert_eq!(
-        i.dhw_temp.unwrap().samples(),
+        h.dhw_temp.unwrap().samples(),
         &[(0, 52.0), (10 * HOUR, 58.5)]
     );
-    assert_eq!(i.settings.hg23, Some(60.0));
+    assert_eq!(h.dhw_setpoint.unwrap().samples(), &[(0, 50.0)]);
+    assert_eq!(h.dhw_charging.unwrap().samples().len(), 5, "valve or pump");
+    assert_eq!(h.hg23, Some(60.0));
+    assert!(h.anti_legionella.is_none(), "on the control module");
 }
 
 #[test]
 fn anti_legionella_comes_from_the_control_module_samples() {
     let r = roles(1).with_dhw_controller(&roles(5));
     let s = samples(&[
-        (102, &[(0, 0.0)]),
+        (121, &[(0, 55.0)]),
         (501, &[(0, 0.0), (HOUR, 7.0), (2 * HOUR, 8.0)]),
     ]);
-    let i = inputs(&r, window(1), &s).unwrap();
+    let i = hygiene_inputs(&r, window(1), &s).unwrap();
     assert_eq!(
         i.anti_legionella.unwrap().samples(),
         &[(0, false), (HOUR, true), (2 * HOUR, true)]
@@ -367,21 +393,23 @@ fn anti_legionella_comes_from_the_control_module_samples() {
 #[test]
 fn missing_values_stay_unknown() {
     let r = roles(1);
-    let i = inputs(&r, window(1), &samples(&[(102, &[(0, 0.0)])])).unwrap();
+    let i = boiler_inputs(&r, window(1), &samples(&[(102, &[(0, 0.0)])])).unwrap();
     assert!(i.flow.is_none());
     assert!(i.return_temp.is_none());
     assert!(i.modulation.is_none());
     assert!(i.dhw_setpoint.is_none());
     assert!(i.dhw_charging.is_none());
-    assert!(i.dhw_temp.is_none());
-    assert!(i.anti_legionella.is_none());
-    assert_eq!(i.settings.hg23, None);
     assert_eq!(i.settings.hg25, None);
     assert_eq!(i.settings.hg40, None);
     assert_eq!(
         i.settings.dew_point, 55.0,
         "natural gas unless known otherwise"
     );
+    let h = hygiene_inputs(&r, window(1), &samples(&[(121, &[(0, 55.0)])])).unwrap();
+    assert!(h.dhw_setpoint.is_none());
+    assert!(h.dhw_charging.is_none());
+    assert!(h.anti_legionella.is_none());
+    assert_eq!(h.hg23, None);
 }
 
 #[test]
@@ -393,7 +421,7 @@ fn settings_use_the_value_in_force_at_the_window_end() {
         (113, &[(0, 0.0), (DAY / 2, 2.0)]),
         (115, &[(0, 2.0)]),
     ]);
-    let i = inputs(&r, window(1), &s).unwrap();
+    let i = boiler_inputs(&r, window(1), &s).unwrap();
     assert_eq!(i.settings.hg25, Some(10.0));
     assert_eq!(i.settings.hg40, Some(11));
     assert_eq!(i.settings.dew_point, 52.0, "FG is liquefied gas");
@@ -403,18 +431,21 @@ fn settings_use_the_value_in_force_at_the_window_end() {
 fn unknown_hg40_raw_value_is_unknown() {
     let r = roles(1);
     let s = samples(&[(102, &[(0, 0.0)]), (113, &[(0, 3.0)])]);
-    assert_eq!(inputs(&r, window(1), &s).unwrap().settings.hg40, None);
+    assert_eq!(
+        boiler_inputs(&r, window(1), &s).unwrap().settings.hg40,
+        None
+    );
 }
 
 #[test]
-fn only_boilers_feed_the_check() {
+fn only_boilers_feed_the_boiler_rules() {
     let none = HashMap::new();
     assert!(matches!(
-        inputs(&roles(3), window(1), &none),
+        boiler_inputs(&roles(3), window(1), &none),
         Err(Unsupported::HeatPump)
     ));
     assert!(matches!(
-        inputs(&roles(4), window(1), &none),
+        boiler_inputs(&roles(4), window(1), &none),
         Err(Unsupported::NoBurnerSignal)
     ));
 }
@@ -450,7 +481,7 @@ fn small_spread(days: u64, hg40_raw: f64) -> HashMap<u32, Series<f64>> {
 fn hg40_is_decoded_before_the_rules_see_it() {
     let r = roles(1);
     let ids = |hg40_raw| -> Vec<&'static str> {
-        check(&inputs(&r, window(3), &small_spread(3, hg40_raw)).unwrap())
+        check_boiler(&boiler_inputs(&r, window(3), &small_spread(3, hg40_raw)).unwrap())
             .iter()
             .map(|f| f.id)
             .collect()
@@ -467,11 +498,11 @@ fn gas_type_variants_that_disagree_leave_the_default() {
     // Both variants read the same telegram; raw 1 is LPG in one table and natural gas in the
     // other, so the gas type is unknown.
     let s = samples(&[(102, &[(0, 0.0)]), (114, &[(0, 1.0)]), (115, &[(0, 1.0)])]);
-    let i = inputs(&roles(1), window(1), &s).unwrap();
+    let i = boiler_inputs(&roles(1), window(1), &s).unwrap();
     assert_eq!(i.settings.dew_point, 55.0);
     // A raw value only one variant knows decides.
     let s = samples(&[(102, &[(0, 0.0)]), (114, &[(0, 2.0)]), (115, &[(0, 2.0)])]);
-    let i = inputs(&roles(1), window(1), &s).unwrap();
+    let i = boiler_inputs(&roles(1), window(1), &s).unwrap();
     assert_eq!(i.settings.dew_point, 52.0);
 }
 
@@ -479,7 +510,7 @@ fn gas_type_variants_that_disagree_leave_the_default() {
 fn a_burner_without_samples_is_no_data_not_an_idle_burner() {
     let s = samples(&[(104, &[(0, 45.0)])]);
     assert!(matches!(
-        inputs(&roles(1), window(1), &s),
+        boiler_inputs(&roles(1), window(1), &s),
         Err(Unsupported::NoBurnerSamples)
     ));
 }
@@ -492,9 +523,73 @@ fn dhw_charging_starts_once_every_signal_is_known() {
         (109, &[(0, 0.0), (2 * HOUR, 0.0)]),
         (110, &[(HOUR, 1.0), (2 * HOUR, 0.0)]),
     ]);
-    let i = inputs(&roles(1), window(1), &s).unwrap();
+    let i = boiler_inputs(&roles(1), window(1), &s).unwrap();
     assert_eq!(
         i.dhw_charging.unwrap().samples(),
         &[(HOUR, true), (2 * HOUR, false)]
     );
+}
+
+#[test]
+fn every_device_with_a_dhw_storage_feeds_the_hygiene_rules() {
+    let t = samples(&[
+        (121, &[(0, 50.0)]),
+        (208, &[(0, 50.0)]),
+        (304, &[(0, 50.0)]),
+        (406, &[(0, 50.0)]),
+        (702, &[(0, 50.0)]),
+    ]);
+    for (dtid, ptid) in [(1, 121), (2, 208), (3, 304), (4, 406), (7, 702)] {
+        let i = hygiene_inputs(&roles(dtid), window(1), &t).unwrap();
+        assert_eq!(
+            i.dhw_temp.unwrap().samples(),
+            &[(0, 50.0)],
+            "{dtid}: {ptid}"
+        );
+    }
+    // the heat pump charges with its DHW valve, the controller has no charging signal
+    let s = samples(&[(304, &[(0, 50.0)]), (303, &[(0, 0.0), (HOUR, 1.0)])]);
+    let i = hygiene_inputs(&roles(3), window(1), &s).unwrap();
+    assert_eq!(
+        i.dhw_charging.unwrap().samples(),
+        &[(0, false), (HOUR, true)]
+    );
+    let i = hygiene_inputs(&roles(4), window(1), &t).unwrap();
+    assert!(i.dhw_charging.is_none());
+}
+
+#[test]
+fn hygiene_needs_a_storage_temperature_with_samples() {
+    assert!(matches!(
+        hygiene_inputs(&roles(5), window(1), &HashMap::new()),
+        Err(Unsupported::NoDhwTemperature)
+    ));
+    // no data is not a storage that is fine
+    let s = samples(&[(102, &[(0, 0.0)]), (108, &[(0, 45.0)])]);
+    assert!(matches!(
+        hygiene_inputs(&roles(1), window(1), &s),
+        Err(Unsupported::NoDhwSamples)
+    ));
+    let s = samples(&[(121, &[])]);
+    assert!(matches!(
+        hygiene_inputs(&roles(1), window(1), &s),
+        Err(Unsupported::NoDhwSamples)
+    ));
+}
+
+#[test]
+fn older_heat_pump_names_and_controller_storage() {
+    let r = roles(7);
+    assert_eq!(r.generator, None, "only a state list, no on/off signal");
+    assert_eq!((r.dhw_temp, r.dhw_setpoint), (Some(702), Some(703)));
+    let r = roles(4);
+    assert_eq!((r.dhw_temp, r.dhw_setpoint), (Some(406), Some(407)));
+}
+
+#[test]
+fn values_of_other_devices_are_not_roles() {
+    // A DHW system view refers to the storage temperatures of the heat generators; checking
+    // it would report every storage twice.
+    let r = roles(6);
+    assert_eq!(r, Roles::default());
 }

@@ -175,3 +175,61 @@ fn anti_legionella_is_off_only_for_aus() {
     let alf = bm2.anti_legionella.unwrap();
     assert_eq!(alf.on, [1, 2, 3, 4, 5, 6, 7, 8], "Monday … Sunday, daily");
 }
+
+/// The hygiene coverage table of docs/heating-check.md: every template with a DHW storage
+/// temperature, with `[DHW setpoint, DHW charging, HG23]`.
+const HYGIENE: [(&str, [u8; 3]); 24] = [
+    ("CGB-2", [1, 1, 0]),
+    ("CGB-2-3855", [1, 1, 0]),
+    ("CGB-2-75100", [1, 1, 0]),
+    ("MGK-2", [1, 1, 0]),
+    ("TGB-2", [1, 1, 0]),
+    ("TOB", [1, 1, 0]),
+    ("COB-2", [1, 1, 0]),
+    ("CGB", [1, 1, 0]),
+    ("CGG-3", [1, 1, 1]),
+    ("FGB", [1, 1, 1]),
+    ("CGG-2", [1, 1, 1]),
+    ("CGU-2", [1, 1, 1]),
+    ("COB", [1, 1, 1]),
+    ("CHA", [1, 1, 0]),
+    ("FHA", [1, 1, 0]),
+    ("BWL-1S", [1, 1, 0]),
+    ("BWS-1", [1, 0, 0]),
+    ("BWL-1", [1, 0, 0]),
+    ("BWW-1", [1, 0, 0]),
+    ("R1-2", [1, 0, 1]),
+    ("R3", [1, 0, 1]),
+    ("R21", [1, 0, 1]),
+    ("MM", [1, 1, 0]),
+    ("KM", [0, 1, 0]),
+];
+
+#[test]
+fn hygiene_coverage_matches_the_documented_table() {
+    let c = catalog();
+    for (name, expected) in HYGIENE {
+        let r = resolve(&c, c.device_by_name(name).unwrap());
+        assert!(r.dhw_temp.is_some(), "{name}");
+        let found = [
+            r.dhw_setpoint.is_some(),
+            !r.dhw_charging.is_empty(),
+            r.hg23.is_some(),
+        ];
+        assert_eq!(found, expected.map(|x| x == 1), "{name}");
+    }
+}
+
+#[test]
+fn only_the_documented_templates_feed_the_hygiene_rules() {
+    let mut expected: Vec<&str> = HYGIENE.iter().map(|(name, _)| *name).collect();
+    expected.sort_unstable();
+    assert_eq!(templates_with(|r| r.dhw_temp.is_some()), expected);
+}
+
+#[test]
+fn every_heat_generator_has_a_dhw_storage_temperature() {
+    for (name, _, _) in TABLE {
+        assert!(HYGIENE.iter().any(|(n, _)| *n == name), "{name}");
+    }
+}
