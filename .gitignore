@@ -8,3 +8,8 @@
 __pycache__/
 .pytest_cache/
 *.so
+
+# Home Assistant integration test environment
+.venv-ha/
+.mypy_cache/
+.ruff_cache/

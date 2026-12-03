@@ -426,3 +426,46 @@ hacs.json
 
 Still open: defaults for writes (enabled or read-only) and installer parameters (hidden, as
 with MQTT).
+
+## Integration (draft, `custom_components/wism`)
+
+The integration is written against the contract in
+[`custom_components/wism/gateway.py`](../custom_components/wism/gateway.py): `typing.Protocol`
+classes for the gateway session and the objects it returns, plus the error types. That module
+is the only one that imports `wism`. Differences from the proposed API above, following the
+owner's decisions:
+
+- Catalog and client certificate ship inside the package: `wism.Catalog.default()` (blocking)
+  and `Gateway.connect(host, password, *, port=9092, timeout=30.0)` without certificate
+  arguments. The config flow asks only for host, port and password.
+- `GatewayInfo.identity`: a stable id of the gateway (never the IP), used as the config entry's
+  unique id and in device and entity ids (`{identity}_{device_slug}_{key}`).
+- `changes()` also yields a (possibly empty) batch whenever `online` flips, so availability can
+  follow it without polling. It returns after `close()` and raises `LogonRefused` / `WismError`
+  if supervision gives up; the integration then starts reauth or reloads after the error's
+  `retry_after` (at least 60 s).
+- Errors carry `retry_after: float | None` (seconds); `LogonRefused.reason` is
+  `"invalid_credentials"`, `"busy"` or another string.
+- `Entity.display_precision`, `Entity.options` in display order, `Device.via` = parent slug or
+  None for the gateway. Entities' own `unique_id` is not used.
+
+Read-only mode maps writable parameters to read-only platforms (number and select become
+sensors, switch becomes binary sensor); entities that a detected device no longer serves are
+removed from the entity registry, those of devices missing from one detection are kept.
+
+### Tests
+
+`tests/` at the repository root holds the integration tests
+(`pytest-homeassistant-custom-component`). `tests/fake_wism.py` is a pure-Python stand-in for
+the library that `tests/conftest.py` installs as `sys.modules["wism"]`, so no Rust build is
+needed. Tool settings are in the root `pyproject.toml` (not a package; the library's own
+`pyproject.toml` is in `crates/wism-py`).
+
+```sh
+uv venv -p 3.14 .venv-ha
+uv pip install -p .venv-ha/bin/python -r requirements_test.txt
+.venv-ha/bin/ruff format --check custom_components tests
+.venv-ha/bin/ruff check custom_components tests
+.venv-ha/bin/mypy
+.venv-ha/bin/pytest
+```

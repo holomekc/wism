@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the WOLF gateway",
+        "description": "The gateway (ISM7 or WOLF Link) accepts only one local client. Stop any other bridge or app that is connected to it before you continue.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "password": "Gateway password"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the gateway in your network.",
+          "port": "TCP port of the gateway. Leave it at 9092 unless you forward it.",
+          "password": "The password printed on the gateway's label or set in the gateway's web interface."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New gateway password",
+        "description": "The gateway at {host} refused the stored password. Enter the current one.",
+        "data": {
+          "password": "Gateway password"
+        },
+        "data_description": {
+          "password": "The password printed on the gateway's label or set in the gateway's web interface."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the gateway. Check the host and port.",
+      "invalid_auth": "The gateway refused the password.",
+      "already_connected": "Another client is connected to the gateway. Stop it (for example the wism MQTT bridge or the WOLF app on the LAN) and try again.",
+      "tls_error": "The secure connection to the gateway failed. Is this a WOLF ISM7 or WOLF Link gateway?",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This gateway is already configured.",
+      "reauth_successful": "The new password works.",
+      "wrong_gateway": "The address now answers with a different gateway."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WOLF gateway options",
+        "data": {
+          "language": "Language of names and options",
+          "poll_interval": "Poll interval",
+          "expert": "Installer parameters",
+          "read_only": "Read-only mode"
+        },
+        "data_description": {
+          "language": "Entity names, option texts and device names come from the WOLF data in this language. Changing it does not change entity IDs.",
+          "poll_interval": "How often values without push updates are read.",
+          "expert": "Also create the parameters that the WOLF app shows only to installers. They are disabled by default.",
+          "read_only": "Never write to the heating system: writable parameters become sensors."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Cannot connect to the gateway: {error}"
+    },
+    "already_connected": {
+      "message": "Another client is connected to the gateway: {error}"
+    },
+    "invalid_auth": {
+      "message": "The gateway refused the password."
+    },
+    "wrong_gateway": {
+      "message": "The configured address answers with a different gateway."
+    },
+    "command_rejected": {
+      "message": "The value was not written: {error}"
+    },
+    "write_failed": {
+      "message": "Writing to the heating system failed: {error}"
+    }
+  },
+  "issues": {
+    "already_connected": {
+      "title": "Another client is connected to {title}",
+      "description": "The WOLF gateway accepts only one local client, and another one (for example the wism MQTT bridge or a second Home Assistant) is connected. Home Assistant keeps retrying. Stop the other client to fix this."
+    }
+  }
+}

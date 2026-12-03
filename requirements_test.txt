@@ -1,0 +1,6 @@
+# Test environment of the Home Assistant integration (custom_components/wism).
+# The wism library itself is replaced by a stub in tests/conftest.py, so no Rust build is
+# needed. Keep the harness in step with the Home Assistant version in hacs.json.
+pytest-homeassistant-custom-component==0.13.375
+ruff==0.17.6
+mypy==2.4.1
