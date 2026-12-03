@@ -20,7 +20,10 @@ runs:
     - uses: Swatinem/rust-cache@v2
       with:
         key: ${{ inputs.target }}
-    - uses: mlugg/setup-zig@v2
+    # Zig from PyPI (pinned): cargo-zigbuild finds it as `python3 -m ziglang`. The
+    # setup-zig action fetches from ziglang.org mirrors, which failed repeatedly in CI.
+    - shell: bash
+      run: python3 -m pip install --user --break-system-packages --disable-pip-version-check ziglang==0.17.1
     - shell: bash
       run: cargo install --locked cargo-zigbuild
     - shell: bash
