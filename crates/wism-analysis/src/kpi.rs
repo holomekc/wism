@@ -3,7 +3,7 @@
 use crate::series::Series;
 
 /// `[start, end)` in seconds.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Window {
     pub start: u64,
     pub end: u64,

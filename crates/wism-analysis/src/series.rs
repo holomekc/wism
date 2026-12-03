@@ -54,3 +54,32 @@ impl<T: Clone> Series<T> {
         self.samples.drain(..keep_from);
     }
 }
+
+impl<T: Clone> Series<T> {
+    /// Value in force at `time`; `None` before the first sample.
+    pub fn value_at(&self, time: u64) -> Option<T> {
+        let at = self.samples.partition_point(|(t, _)| *t <= time);
+        at.checked_sub(1).map(|i| self.samples[i].1.clone())
+    }
+}
+
+/// Pieces of `[start, end)` where every series has a value: `(start, end, values)`.
+pub fn joint(series: &[&Series<f64>], start: u64, end: u64) -> Vec<(u64, u64, Vec<f64>)> {
+    let mut times: Vec<u64> = series
+        .iter()
+        .flat_map(|s| s.samples().iter().map(|(t, _)| *t))
+        .filter(|t| *t > start && *t < end)
+        .chain([start])
+        .collect();
+    times.sort_unstable();
+    times.dedup();
+    let mut out = Vec::new();
+    for (i, &s) in times.iter().enumerate() {
+        let e = times.get(i + 1).copied().unwrap_or(end);
+        let values: Option<Vec<f64>> = series.iter().map(|x| x.value_at(s)).collect();
+        if let Some(values) = values {
+            out.push((s, e, values));
+        }
+    }
+    out
+}

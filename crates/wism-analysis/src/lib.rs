@@ -2,4 +2,5 @@
 //! bridge feeds the series and publishes the results.
 
 pub mod kpi;
+pub mod rules;
 pub mod series;
