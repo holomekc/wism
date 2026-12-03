@@ -1,0 +1,4 @@
+[env]
+# wism-py is a Python extension module: it never links libpython, so the workspace builds and
+# tests without a Python interpreter (maturin sets the same variable).
+PYO3_BUILD_EXTENSION_MODULE = "1"

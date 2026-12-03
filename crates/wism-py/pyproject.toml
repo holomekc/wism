@@ -1,0 +1,27 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "wism"
+description = "WOLF ISM7 / WOLF Link core for Home Assistant: protocol, detection, conversion"
+requires-python = ">=3.13"
+license = "MIT"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Framework :: AsyncIO",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/holomekc/wism"
+
+[tool.maturin]
+python-source = "python"
+module-name = "wism._core"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
