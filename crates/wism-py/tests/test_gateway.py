@@ -6,6 +6,9 @@ detection with the built-in catalog, serving, supervision and the per-host guard
 
 import asyncio
 import gc
+import os
+import subprocess
+import sys
 from decimal import Decimal
 
 import pytest
@@ -114,10 +117,26 @@ async def test_errors_without_a_delay_have_retry_after_none():
     assert wism.CommandError("x").retry_after is None
 
 
+def test_errors_carry_their_message_delay_and_reason():
+    err = wism.LogonRefused("refused", 5.0, "busy")
+    assert (str(err), err.retry_after, err.reason) == ("refused", 5.0, "busy")
+    assert wism.LogonRefused("refused").reason is None
+    assert str(wism.GatewayUnreachable("gone", retry_after=30.0)) == "gone"
+
+
+def test_wrong_use_raises_wism_errors_of_the_builtin_kinds():
+    assert issubclass(wism.UsageError, wism.WismError)
+    assert issubclass(wism.UsageError, RuntimeError)
+    assert issubclass(wism.InvalidValueError, wism.WismError)
+    assert issubclass(wism.InvalidValueError, ValueError)
+
+
 async def test_a_connect_timeout_leaves_the_gateway_clean(fake):
     fake.pause(True)
-    with pytest.raises(wism.GatewayUnreachable, match="timed out"):
+    with pytest.raises(wism.GatewayUnreachable, match="timed out") as err:
         await connect(fake, timeout=0.2)
+    # wism counts the timeout as a failed attempt
+    assert err.value.retry_after is not None and 0 < err.value.retry_after <= 1.0
     fake.pause(False)
     # The abandoned attempt finishes in the background and closes its session.
     await eventually(lambda: fake.stats()["open"] == 0)
@@ -141,9 +160,10 @@ async def test_a_cancelled_connect_closes_its_session(fake):
 
 async def test_one_connection_per_gateway_at_a_time(fake):
     first = await connect(fake)
-    with pytest.raises(wism.LogonRefused) as err:
+    # not refused by the gateway: the earlier session of this process holds it
+    with pytest.raises(wism.GatewayUnreachable, match="still open or closing") as err:
         await connect(fake, timeout=0.2)
-    assert err.value.reason == "busy"
+    assert err.value.retry_after is None
     waiting = asyncio.create_task(connect(fake))
     await asyncio.sleep(0.1)
     assert not waiting.done()
@@ -363,7 +383,7 @@ async def test_changes_end_after_close(fake, catalog):
 async def test_changes_can_be_consumed_once(fake, catalog):
     gw, _ = await started(fake, catalog)
     gw.changes()
-    with pytest.raises(RuntimeError):
+    with pytest.raises(wism.UsageError):
         gw.changes()
     await gw.close()
 
@@ -401,7 +421,7 @@ async def test_start_needs_an_installation_of_this_gateway(fake, catalog):
     installation = await first.detect(catalog, language="en", expert=False)
     await first.close()
     second = await connect(fake)
-    with pytest.raises(ValueError):
+    with pytest.raises(wism.InvalidValueError):
         await second.start(installation, poll_interval=60)
     await second.close()
 
@@ -444,5 +464,33 @@ async def test_an_unreadable_client_certificate_is_a_tls_error():
 
 
 def test_a_certificate_password_needs_a_certificate():
-    with pytest.raises(ValueError):
+    with pytest.raises(wism.InvalidValueError):
         wism.Gateway.connect("127.0.0.1", PASSWORD, cert_password="x")
+
+
+THREADS = """
+import asyncio, os
+import wism
+from wism.testing import FakeGateway
+
+async def main():
+    fake = FakeGateway.reference(password="secret")
+    # Before a future completes: completing one starts a blocking thread as well.
+    fake.pause(True)
+    connecting = wism.Gateway.connect(fake.host, "secret", port=fake.port)
+    await asyncio.sleep(0.2)  # threads name themselves once they run
+    tasks = os.listdir("/proc/self/task")
+    names = [open(f"/proc/self/task/{t}/comm").read().strip() for t in tasks]
+    print(names.count("wism-runtime"))
+    fake.pause(False)
+    await (await connecting).close()
+
+asyncio.run(main())
+"""
+
+
+@pytest.mark.skipif(not os.path.isdir("/proc/self/task"), reason="needs Linux /proc")
+def test_wism_runs_on_two_worker_threads():
+    # in a fresh process, which has no blocking threads yet
+    out = subprocess.run([sys.executable, "-c", THREADS], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "2"

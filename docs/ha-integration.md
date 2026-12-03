@@ -57,8 +57,9 @@ WOLF-specific is decided in Rust. HACS is the target; core acceptance is not a n
   (checked with `nm -D`), so the two do not clash. The spike tests run both in one process: Python's `ssl` as the
   server, wism's OpenSSL as the client. Security updates of OpenSSL require a wism release
   (dependabot on `openssl-src`).
-- **Async**: `pyo3-async-runtimes` with tokio. One tokio runtime per process, created on
-  first use. It should be small (one or two worker threads) because a home server is small.
+- **Async**: `pyo3-async-runtimes` with tokio. One tokio runtime per process, configured when
+  `wism._core` is imported: two worker threads (named `wism-runtime`), because a home server
+  is small and the work is I/O.
   Rust futures complete on Home Assistant's event loop through `call_soon_threadsafe`. The
   event loop is never blocked; a test proves this by running a server on the same loop while
   Rust waits.
@@ -76,7 +77,11 @@ WOLF-specific is decided in Rust. HACS is the target; core acceptance is not a n
 
 Package `wism` (import name), Rust extension `wism._core`, typed (`py.typed`, `_core.pyi`).
 All errors derive from `wism.WismError`, which has `retry_after: float | None` (seconds,
-wism's reconnect delay, when the error carries one).
+wism's reconnect delay, when the error carries one). Wrong use of the API raises
+`wism.UsageError` (also a `RuntimeError`), a bad argument `wism.InvalidValueError` (also a
+`ValueError`). The exceptions are Python classes (`wism._errors`); Rust hands over their
+arguments and Python builds the exception when it is raised, so errors made on tokio workers
+need no GIL.
 
 ```python
 import wism
@@ -88,10 +93,11 @@ catalog.languages                                # ["cs", "de", "en", ...]
 
 # Connect: lease, TCP, TLS (built-in client certificate), logon, system configuration, all
 # within `timeout`. Raises
-#   wism.GatewayUnreachable  TCP failed, timed out (retry_after: wism's backoff)
-#   wism.LogonRefused        reason="invalid_credentials" | "busy" | "pending" | "error" | ...;
-#                            also reason="busy" when another connection to the same gateway
-#                            in this process did not close within the timeout
+#   wism.GatewayUnreachable  TCP failed, or timed out while connecting or logging on (the
+#                            timeout counts as a failed attempt; retry_after: wism's backoff),
+#                            or an earlier session of this process to the same gateway was
+#                            still open or closing when the timeout passed (retry_after None)
+#   wism.LogonRefused        reason="invalid_credentials" | "busy" | "pending" | "error" | ...
 #   wism.TlsError            certificate unreadable, wrong certificate password, handshake failed
 #   wism.GatewayError        system configuration unreadable, no serial number
 gw = await wism.Gateway.connect(host, password, port=9092, timeout=30.0)

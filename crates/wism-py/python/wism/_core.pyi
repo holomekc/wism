@@ -6,28 +6,9 @@ from os import PathLike
 from typing import Self
 
 __version__: str
+__all__: list[str]
 
 type State = Decimal | int | bool | str
-
-class WismError(Exception):
-    retry_after: float | None
-    """wism's reconnect delay in seconds, if the error carries one."""
-
-class CatalogError(WismError): ...
-class ConvertError(WismError): ...
-class CommandError(WismError):
-    """A write that the WOLF data does not allow; nothing was sent."""
-
-class TlsError(WismError): ...
-class GatewayUnreachable(WismError): ...
-
-class LogonRefused(WismError):
-    reason: str | None
-    """`invalid_credentials`, `busy`, `pending`, `error` or what the gateway sent."""
-
-class GatewayError(WismError):
-    """The gateway rejected a request, failed, is offline or starting, or the session is
-    closed."""
 
 class Catalog:
     @staticmethod

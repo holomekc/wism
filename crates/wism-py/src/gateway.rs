@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use pyo3::exceptions::{PyStopAsyncIteration, PyValueError};
+use pyo3::exceptions::PyStopAsyncIteration;
 use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::{future_into_py, get_runtime};
 use tokio::io::{AsyncRead, AsyncWrite};
@@ -104,26 +104,13 @@ impl Gateway {
             guard,
         };
         let (reply, answer) = oneshot::channel();
-        let leased = Arc::new(AtomicBool::new(false));
-        get_runtime().spawn(connect_and_serve(target, reply, leased.clone()));
+        // The task answers within `timeout` and finishes a late attempt on its own.
+        get_runtime().spawn(connect_and_serve(target, timeout, reply));
         future_into_py(py, async move {
-            match tokio::time::timeout(timeout, answer).await {
-                Ok(Ok(Ok((handle, info)))) => Ok(Gateway { handle, info }),
-                Ok(Ok(Err(e))) => Err(e.into()),
-                Ok(Err(_)) => Err(Error::Gateway("connecting failed unexpectedly".into()).into()),
-                // The attempt goes on in its task and closes its session when it finds no
-                // one waiting.
-                Err(_) if !leased.load(Ordering::Acquire) => Err(Error::LogonRefused {
-                    reason: "busy".into(),
-                    message: "another connection to this gateway is open in this process".into(),
-                    retry_after: None,
-                }
-                .into()),
-                Err(_) => Err(Error::Unreachable {
-                    message: format!("timed out after {} s", timeout.as_secs_f64()),
-                    retry_after: None,
-                }
-                .into()),
+            match answer.await {
+                Ok(Ok((handle, info))) => Ok(Gateway { handle, info }),
+                Ok(Err(e)) => Err(e.into()),
+                Err(_) => Err(Error::Gateway("connecting failed unexpectedly".into()).into()),
             }
         })
     }
@@ -178,9 +165,10 @@ impl Gateway {
         poll_interval: f64,
     ) -> PyResult<Bound<'py, PyAny>> {
         if installation.gateway != self.handle.shared.id {
-            return Err(PyValueError::new_err(
-                "the installation was detected by another gateway session",
-            ));
+            return Err(Error::Value(
+                "the installation was detected by another gateway session".into(),
+            )
+            .into());
         }
         let poll_interval = seconds(poll_interval, "poll_interval")?;
         let served = installation.served.clone();
@@ -300,7 +288,7 @@ fn closed() -> Error {
 
 fn seconds(value: f64, name: &str) -> PyResult<Duration> {
     Duration::try_from_secs_f64(value)
-        .map_err(|_| PyValueError::new_err(format!("{name} must be a non-negative number")))
+        .map_err(|_| Error::Value(format!("{name} must be a non-negative number")).into())
 }
 
 fn tls_config(cert: Option<Vec<u8>>, cert_password: Option<String>) -> PyResult<TlsConfig> {
@@ -310,9 +298,10 @@ fn tls_config(cert: Option<Vec<u8>>, cert_password: Option<String>) -> PyResult<
             password: cert_password.unwrap_or_default(),
         },
         None if cert_password.is_some() => {
-            return Err(PyValueError::new_err(
-                "cert_password needs cert: the built-in certificate has its own",
-            ));
+            return Err(Error::Value(
+                "cert_password needs cert: the built-in certificate has its own".into(),
+            )
+            .into());
         }
         None => ClientIdentity {
             pkcs12_der: wism_data::CLIENT_CERT.to_vec(),
@@ -478,59 +467,128 @@ async fn stopped(stop: &mut watch::Receiver<bool>) {
     let _ = stop.wait_for(|stop| *stop).await;
 }
 
+/// The lease of a connection attempt, also reachable by its timeout.
+#[derive(Default)]
+struct LeaseSlot(Mutex<SlotState>);
+
+#[derive(Default)]
+struct SlotState {
+    lease: Option<HostLease>,
+    timed_out: bool,
+}
+
+impl LeaseSlot {
+    fn state(&self) -> MutexGuard<'_, SlotState> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn fill(&self, lease: HostLease) {
+        self.state().lease = Some(lease);
+    }
+
+    fn take(&self) -> Option<HostLease> {
+        self.state().lease.take()
+    }
+
+    /// Records a failed attempt and returns the reconnect delay; `None` once the timeout
+    /// recorded it.
+    fn record(&self, outcome: Outcome) -> Option<Duration> {
+        let mut state = self.state();
+        if state.timed_out {
+            return None;
+        }
+        state.lease.as_mut().map(|lease| lease.record(outcome))
+    }
+
+    /// The attempt is late. While connecting it counts as failed, with wism's reconnect
+    /// delay; while waiting for the lease, an earlier session of this process still holds it
+    /// (or has just released it).
+    fn time_out(&self, timeout: Duration) -> Error {
+        let mut state = self.state();
+        state.timed_out = true;
+        match state.lease.as_mut() {
+            Some(lease) => Error::Unreachable {
+                message: format!("timed out after {} s", timeout.as_secs_f64()),
+                retry_after: Some(lease.record(Outcome::ConnectFailed)),
+            },
+            None => Error::Unreachable {
+                message: "an earlier session of this process to the gateway is still open or \
+                          closing"
+                    .into(),
+                retry_after: None,
+            },
+        }
+    }
+}
+
 /// Takes the lease, dials and logs on. A failed attempt counts for the reconnect delay;
-/// a successful one clears it.
+/// a successful one clears it. The lease is in `slot` while connecting.
 async fn attempt(
     target: &Target,
     stop: &watch::Receiver<bool>,
-    leased: &AtomicBool,
+    slot: &LeaseSlot,
 ) -> Result<(LoggedOn, HostLease), Error> {
     let abandoned = || Error::Gateway("connecting was abandoned".into());
-    let mut lease = {
+    let lease = {
         let mut stop = stop.clone();
         tokio::select! {
             lease = target.guard.get().lease(&target.host, target.port) => lease,
             () = stopped(&mut stop) => return Err(abandoned()),
         }
     };
-    leased.store(true, Ordering::Release);
+    slot.fill(lease);
     let stream = match target.dialer.dial().await {
         Ok(stream) => stream,
-        Err(e) => {
-            let delay = lease.record(Outcome::ConnectFailed);
-            return Err(e.into_error(Some(delay)));
-        }
+        Err(e) => return Err(e.into_error(slot.record(Outcome::ConnectFailed))),
     };
     match log_on(stream, &target.password, stop).await {
-        Ok(logged_on) => {
-            lease.succeeded();
-            Ok((logged_on, lease))
-        }
+        Ok(logged_on) => match slot.take() {
+            Some(mut lease) => {
+                lease.succeeded();
+                Ok((logged_on, lease))
+            }
+            None => {
+                logged_on.gateway.close().await;
+                Err(abandoned())
+            }
+        },
         Err(_) if *stop.borrow() => Err(abandoned()),
         Err(e) => {
-            let delay = lease.record(e.outcome());
-            Err(connect_error(e, Some(delay)))
+            let delay = slot.record(e.outcome());
+            Err(connect_error(e, delay))
         }
     }
 }
 
 /// The task behind one `Gateway`: connects, hands a handle to the caller, then serves until
-/// closed. If the caller gave up (timeout, cancellation), the session is closed cleanly.
+/// closed. Answers within `timeout`. A late or abandoned (cancelled) attempt stops between
+/// requests and closes its session cleanly.
 async fn connect_and_serve(
     target: Target,
+    timeout: Duration,
     mut reply: oneshot::Sender<Result<(Handle, GatewayInfo), Error>>,
-    leased: Arc<AtomicBool>,
 ) {
     let (stop, stop_rx) = watch::channel(false);
+    let slot = LeaseSlot::default();
     let result = {
-        let attempt = attempt(&target, &stop_rx, &leased);
+        let attempt = attempt(&target, &stop_rx, &slot);
         tokio::pin!(attempt);
         tokio::select! {
+            biased;
             result = &mut attempt => result,
             () = reply.closed() => {
-                // Nobody waits any more: stop between requests, then close cleanly.
+                // Nobody waits any more.
                 stop.send_replace(true);
                 attempt.await
+            }
+            () = tokio::time::sleep(timeout) => {
+                let _ = reply.send(Err(slot.time_out(timeout)));
+                stop.send_replace(true);
+                if let Ok((logged_on, lease)) = attempt.await {
+                    logged_on.gateway.close().await;
+                    drop(lease);
+                }
+                return;
             }
         }
     };

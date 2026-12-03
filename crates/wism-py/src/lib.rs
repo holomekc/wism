@@ -14,9 +14,18 @@ mod tls;
 
 use pyo3::prelude::*;
 
+/// Worker threads of the runtime that runs every gateway session of the process: the work is
+/// I/O, so two are plenty, also on a Raspberry Pi.
+const WORKER_THREADS: usize = 2;
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    let py = m.py();
+    let mut runtime = tokio::runtime::Builder::new_multi_thread();
+    runtime
+        .worker_threads(WORKER_THREADS)
+        .thread_name("wism-runtime")
+        .enable_all();
+    pyo3_async_runtimes::tokio::init(runtime);
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_class::<catalog::Catalog>()?;
     m.add_class::<catalog::Parameter>()?;
@@ -33,18 +42,6 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(tls::default_client_cert, m)?)?;
     m.add_function(wrap_pyfunction!(tls::openssl_version, m)?)?;
     m.add_function(wrap_pyfunction!(tls::handshake, m)?)?;
-    errors::add_defaults(py)?;
-    m.add("WismError", py.get_type::<errors::WismError>())?;
-    m.add("CatalogError", py.get_type::<errors::CatalogError>())?;
-    m.add("ConvertError", py.get_type::<errors::ConvertError>())?;
-    m.add("CommandError", py.get_type::<errors::CommandError>())?;
-    m.add("TlsError", py.get_type::<errors::TlsError>())?;
-    m.add(
-        "GatewayUnreachable",
-        py.get_type::<errors::GatewayUnreachable>(),
-    )?;
-    m.add("LogonRefused", py.get_type::<errors::LogonRefused>())?;
-    m.add("GatewayError", py.get_type::<errors::GatewayError>())?;
     m.add(
         "__all__",
         [
@@ -61,14 +58,6 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
             "default_client_cert",
             "openssl_version",
             "handshake",
-            "WismError",
-            "CatalogError",
-            "ConvertError",
-            "CommandError",
-            "TlsError",
-            "GatewayUnreachable",
-            "LogonRefused",
-            "GatewayError",
         ],
     )?;
     Ok(())
