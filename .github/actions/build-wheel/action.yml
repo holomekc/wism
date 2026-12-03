@@ -1,7 +1,7 @@
 name: Build Python wheel
 description: >
   Builds the wheel of the wism Python package (crates/wism-py) for one target with maturin
-  and zig, like the static binaries, into dist/.
+  and zig (maturin-action installs it for `--zig`), like the static binaries, into dist/.
 inputs:
   target:
     description: Rust target triple, e.g. x86_64-unknown-linux-musl or aarch64-unknown-linux-gnu
@@ -18,7 +18,6 @@ runs:
     - uses: Swatinem/rust-cache@v2
       with:
         key: wheel-${{ inputs.target }}
-    - uses: mlugg/setup-zig@v2
     - uses: PyO3/maturin-action@v1
       with:
         command: build
