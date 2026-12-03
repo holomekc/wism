@@ -1143,6 +1143,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "wism-analysis"
+version = "0.1.0"
+
+[[package]]
 name = "wism-bridge"
 version = "0.1.0"
 dependencies = [
