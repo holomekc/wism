@@ -2,6 +2,7 @@
 
 pub mod command;
 pub mod entities;
+pub mod plan;
 pub mod serve;
 pub mod supervise;
 pub mod values;
