@@ -177,6 +177,7 @@ fn served() -> Served {
         )]),
         info: serde_json::json!({}),
         gaps: vec![],
+        refused_reads: Default::default(),
     }
 }
 

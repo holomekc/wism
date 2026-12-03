@@ -51,6 +51,7 @@ pub fn plan(
         targets: HashMap::new(),
         info,
         gaps: vec![],
+        refused_reads: Default::default(),
     };
     for detected in devices {
         // Devices of the same name (e.g. two heat generators) get their index.

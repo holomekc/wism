@@ -5,7 +5,7 @@
 //! channel. The MQTT bridge renders the events as topics; the Python bindings hand them to
 //! Home Assistant.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
@@ -178,6 +178,18 @@ pub struct Served {
     /// Why the detection may have missed devices or parameters; empty when it is complete.
     /// What is missing from an incomplete detection must not be taken as gone.
     pub gaps: Vec<DetectionGap>,
+    /// Detection reads the gateway refused (`ER`). Usually values a device does not have, but
+    /// the official client treats `ER` like busy: a refusal that comes and goes changes what is
+    /// detected, so consumers compare this set between detections.
+    pub refused_reads: BTreeSet<ReadAddress>,
+}
+
+/// A telegram read from a bus device.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ReadAddress {
+    pub bus_address: u8,
+    pub service: Option<u16>,
+    pub infonumber: u16,
 }
 
 /// Something that makes a detection incomplete.
@@ -185,8 +197,12 @@ pub struct Served {
 pub enum DetectionGap {
     /// Bus or Modbus devices that were not recognised.
     SkippedDevices(usize),
-    /// Reads the gateway did not answer (timeout, busy); what they decide is unknown.
+    /// Reads the gateway answered without data (timeout, busy, an unknown state, OK without a
+    /// value) or not at all; what they decide is unknown.
     UnansweredReads(usize),
+    /// Neither the system configuration nor the logon tell the gateway firmware, which
+    /// decides parameters.
+    UnknownFirmware,
 }
 
 impl std::fmt::Display for DetectionGap {
@@ -194,6 +210,7 @@ impl std::fmt::Display for DetectionGap {
         match self {
             Self::SkippedDevices(n) => write!(f, "{n} devices not recognised"),
             Self::UnansweredReads(n) => write!(f, "{n} reads not answered"),
+            Self::UnknownFirmware => write!(f, "gateway firmware unknown"),
         }
     }
 }

@@ -63,8 +63,14 @@ pub async fn run(args: DetectArgs) -> anyhow::Result<()> {
     }
     if opened.unanswered_reads > 0 {
         println!(
-            "  {} detection reads not answered (timeout, busy): devices or parameters may be missing",
+            "  {} detection reads without data (timeout, busy, ...): devices or parameters may be missing",
             opened.unanswered_reads
+        );
+    }
+    if !opened.refused_reads.is_empty() {
+        println!(
+            "  {} detection reads refused (ER), usually values a device does not have",
+            opened.refused_reads.len()
         );
     }
 

@@ -103,6 +103,7 @@ impl Connector for FakeConnector {
                 targets: HashMap::new(),
                 info: serde_json::json!({}),
                 gaps: vec![],
+                refused_reads: Default::default(),
             },
         ))
     }

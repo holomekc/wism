@@ -125,6 +125,7 @@ fn served(keys: &[&str]) -> Arc<Served> {
         targets: HashMap::new(),
         info: json!({}),
         gaps: vec![],
+        refused_reads: Default::default(),
     })
 }
 

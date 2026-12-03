@@ -115,6 +115,7 @@ fn served(devices: Vec<ServedDevice>, gaps: Vec<DetectionGap>) -> Arc<Served> {
         targets: HashMap::new(),
         info: json!({}),
         gaps,
+        refused_reads: Default::default(),
     })
 }
 

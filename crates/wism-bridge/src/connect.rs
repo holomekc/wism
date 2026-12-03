@@ -37,6 +37,8 @@ pub struct Opened {
     pub installation: Installation,
     /// Detection reads the gateway left unanswered, see [`detection::Detected`].
     pub unanswered_reads: usize,
+    /// Detection reads the gateway refused, see [`detection::Detected`].
+    pub refused_reads: std::collections::BTreeSet<crate::serve::ReadAddress>,
 }
 
 /// Connects, logs on and detects. On failure the session is closed cleanly.
@@ -76,6 +78,7 @@ where
             bus_type,
             installation: detected.installation,
             unanswered_reads: detected.unanswered_reads,
+            refused_reads: detected.refused_reads,
         }),
         Err(e) => {
             gateway.close().await;
@@ -146,6 +149,7 @@ pub fn serving_plan(
     });
     let mut served = plan(catalog, &devices, unique_id_prefix, language, info);
     served.gaps = detection::gaps(&opened.installation, opened.unanswered_reads);
+    served.refused_reads = opened.refused_reads.clone();
     info!(
         devices = served.devices.len(),
         values = served.points.len(),

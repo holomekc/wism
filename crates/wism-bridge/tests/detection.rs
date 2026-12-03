@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use wism_bridge::detection::{detect, detected_devices, gaps, system_config};
 use wism_bridge::entities::Access;
-use wism_bridge::serve::{DetectionGap, Gateway, GatewayError};
+use wism_bridge::serve::{DetectionGap, Gateway, GatewayError, ReadAddress};
 use wism_gateway::session::Event;
 use wism_model::catalog::Catalog;
 use wism_model::detect::metadata::Unrecognized;
@@ -238,11 +238,11 @@ fn devices_carry_their_parameters_and_the_names_of_the_official_client() {
     );
 }
 
-/// Answers reads from a table of words; everything else with `missing` (`Error`: the device
-/// has no such value).
+/// Answers reads from a table of words; everything else with the state `missing` and no data
+/// (`Error`: the device refuses the value), or not at all (`None`).
 struct FakeGateway {
     words: HashMap<(u8, u16), u16>,
-    missing: EntryState,
+    missing: Option<EntryState>,
     pulls: usize,
     /// Telegrams asked for.
     requested: usize,
@@ -250,6 +250,10 @@ struct FakeGateway {
 
 impl FakeGateway {
     fn new(words: HashMap<(u8, u16), u16>, missing: EntryState) -> Self {
+        Self::answering(words, Some(missing))
+    }
+
+    fn answering(words: HashMap<(u8, u16), u16>, missing: Option<EntryState>) -> Self {
         Self {
             words,
             missing,
@@ -276,27 +280,34 @@ impl Gateway for FakeGateway {
                     ..
                 } => infonumbers
                     .iter()
-                    .map(|&n| {
+                    .filter_map(|&n| {
                         let value = words.get(&(*bus_address, n)).copied();
-                        ResponseEntry {
+                        let state = match (value, missing) {
+                            (Some(_), _) => EntryState::Ok,
+                            (None, Some(state)) => state.clone(),
+                            (None, None) => return None,
+                        };
+                        Some(ResponseEntry {
                             kind: EntryKind::Read,
                             seq: "A;0".into(),
                             bus_address: *bus_address,
                             infonumber: n,
                             value,
-                            state: if value.is_some() {
-                                EntryState::Ok
-                            } else {
-                                missing.clone()
-                            },
+                            state,
                             service: *service,
-                        }
+                        })
                     })
                     .collect::<Vec<_>>(),
                 RequestEntry::Write { .. } => vec![],
             })
             .collect();
-        self.requested += answers.len();
+        self.requested += entries
+            .iter()
+            .map(|e| match e {
+                RequestEntry::Read { infonumbers, .. } => infonumbers.len(),
+                RequestEntry::Write { .. } => 0,
+            })
+            .sum::<usize>();
         Ok(answers)
     }
     async fn subscribe(
@@ -386,24 +397,45 @@ const EMPTY_CATALOG: &str = r#"{
   "parameters": [], "converters": [], "texts": {}
 }"#;
 
-/// What a timed out or busy read decides (a device, a parameter) may be missing from the
-/// detection; values the device does not have are answers.
+/// What a read without data decides (a device, a parameter) may be missing from the detection:
+/// timeout, busy, unknown states, OK without data, and entries missing from the answer.
 #[tokio::test]
-async fn reads_left_unanswered_by_the_gateway_are_counted() {
+async fn reads_without_data_are_counted() {
     let catalog = Catalog::from_json(EMPTY_CATALOG).unwrap();
-    for state in [EntryState::Timeout, EntryState::Busy] {
-        let mut gateway = FakeGateway::new(HashMap::new(), state.clone());
+    for missing in [
+        Some(EntryState::Timeout),
+        Some(EntryState::Busy),
+        Some(EntryState::Other("XX".into())),
+        Some(EntryState::Ok),
+        None,
+    ] {
+        let mut gateway = FakeGateway::answering(HashMap::new(), missing.clone());
         let detected = detect(&mut gateway, &reference_config(), &catalog)
             .await
             .unwrap();
         assert!(gateway.requested > 0);
-        assert_eq!(detected.unanswered_reads, gateway.requested, "{state:?}");
+        assert_eq!(detected.unanswered_reads, gateway.requested, "{missing:?}");
+        assert!(detected.refused_reads.is_empty(), "{missing:?}");
     }
+}
+
+/// `ER` usually means the device does not have the value, but the official client treats it
+/// like busy: the refused reads are reported, so a change between detections can be noticed.
+#[tokio::test]
+async fn refused_reads_are_reported() {
+    let catalog = Catalog::from_json(EMPTY_CATALOG).unwrap();
     let mut gateway = FakeGateway::new(HashMap::new(), EntryState::Error);
     let detected = detect(&mut gateway, &reference_config(), &catalog)
         .await
         .unwrap();
     assert_eq!(detected.unanswered_reads, 0);
+    assert_eq!(detected.refused_reads.len(), gateway.requested);
+    assert!(detected.refused_reads.iter().any(|r| *r
+        == ReadAddress {
+            bus_address: 0x08,
+            service: None,
+            infonumber: 10033,
+        }));
 }
 
 #[test]
@@ -419,6 +451,9 @@ fn a_detection_with_skipped_devices_or_unanswered_reads_has_gaps() {
     };
     assert_eq!(gaps(&installation, 0), []);
     assert_eq!(gaps(&installation, 3), [DetectionGap::UnansweredReads(3)]);
+    installation.gateway_firmware = 0;
+    assert_eq!(gaps(&installation, 0), [DetectionGap::UnknownFirmware]);
+    installation.gateway_firmware = 450;
     let unknown = BusDevice {
         bus_address: 0x08,
         device_id: 0xEE,
