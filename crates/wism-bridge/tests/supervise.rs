@@ -6,12 +6,12 @@ use std::time::Duration;
 
 use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
-use wism_bridge::serve::{Gateway, GatewayError, Publisher, Served};
+use wism_bridge::serve::{
+    Command, Gateway, GatewayError, Input, Served, SessionEvent, Sink, WriteError,
+};
 use wism_bridge::supervise::{ConnectError, Connector, supervise};
 use wism_gateway::backoff::Backoff;
 use wism_gateway::session::{CloseReason, Event};
-use wism_mqtt::client::Incoming;
-use wism_mqtt::topics::Topics;
 use wism_proto::bundle::{RequestEntry, ResponseEntry};
 use wism_proto::logon::LogonState;
 
@@ -101,32 +101,41 @@ impl Connector for FakeConnector {
 }
 
 #[derive(Clone, Default)]
-struct FakeMqtt(Arc<Mutex<Vec<(String, String)>>>);
+struct Recorder(Arc<Mutex<Vec<SessionEvent>>>);
 
-impl Publisher for FakeMqtt {
-    async fn publish(&self, topic: String, payload: String, _retain: bool) {
-        self.0.lock().unwrap().push((topic, payload));
-    }
-    async fn clear(&self, topic: String) {
-        self.0.lock().unwrap().push((topic, String::new()));
+impl Sink for Recorder {
+    async fn emit(&self, event: SessionEvent) {
+        self.0.lock().unwrap().push(event);
     }
 }
 
-impl FakeMqtt {
-    fn on(&self, topic: &str) -> Vec<String> {
-        let published = self.0.lock().unwrap();
-        published
+impl Recorder {
+    /// Online and offline events, in order.
+    fn availability(&self) -> Vec<SessionEvent> {
+        let events = self.0.lock().unwrap();
+        events
             .iter()
-            .filter(|(t, _)| t == topic)
-            .map(|(_, p)| p.clone())
+            .filter(|e| matches!(e, SessionEvent::Online | SessionEvent::Offline))
+            .cloned()
+            .collect()
+    }
+
+    fn refusals(&self) -> Vec<wism_bridge::serve::Refused> {
+        let events = self.0.lock().unwrap();
+        events
+            .iter()
+            .filter_map(|e| match e {
+                SessionEvent::Refused(r) => Some(r.clone()),
+                _ => None,
+            })
             .collect()
     }
 }
 
 struct Harness {
-    commands: mpsc::Sender<Incoming>,
+    commands: mpsc::Sender<Input>,
     shutdown: watch::Sender<bool>,
-    mqtt: FakeMqtt,
+    sink: Recorder,
     attempts: Arc<Mutex<Vec<Instant>>>,
     writes: Arc<Mutex<usize>>,
     closes: Arc<Mutex<usize>>,
@@ -146,14 +155,13 @@ fn start(script: Vec<Attempt>) -> Harness {
         writes: writes.clone(),
         closes: closes.clone(),
     };
-    let mqtt = FakeMqtt::default();
-    let publisher = mqtt.clone();
+    let sink = Recorder::default();
+    let recorder = sink.clone();
     let task = tokio::spawn(async move {
         let (mut commands_rx, mut shutdown_rx) = (commands_rx, shutdown_rx);
         supervise(
             connector,
-            &publisher,
-            &Topics::new("wism", "homeassistant", "ism7"),
+            &recorder,
             &mut commands_rx,
             &mut shutdown_rx,
             Duration::from_secs(600),
@@ -164,7 +172,7 @@ fn start(script: Vec<Attempt>) -> Harness {
     Harness {
         commands,
         shutdown,
-        mqtt,
+        sink,
         attempts,
         writes,
         closes,
@@ -192,12 +200,8 @@ impl Harness {
     }
 }
 
-fn command() -> Incoming {
-    Incoming::Command {
-        device: "bm_2_0".into(),
-        key: "1234".into(),
-        payload: "21".into(),
-    }
+fn command() -> Input {
+    Input::Command(Command::new("bm_2_0", "1234", "21"))
 }
 
 #[tokio::test(start_paused = true)]
@@ -242,16 +246,33 @@ async fn refuses_commands_while_offline_and_never_replays_them() {
     ))]);
     tokio::time::sleep(Duration::from_secs(5)).await;
     h.commands.send(command()).await.unwrap();
-    h.commands.send(Incoming::Connected).await.unwrap();
+    let (asked, reply) = Command::with_reply("bm_2_0", "1234", "22");
+    h.commands.send(Input::Command(asked)).await.unwrap();
+    h.commands.send(Input::Resync).await.unwrap();
     tokio::time::sleep(Duration::from_secs(100)).await;
 
     assert_eq!(h.attempt_times(), [0, 30]);
     assert_eq!(*h.writes.lock().unwrap(), 0);
-    let errors = h.mqtt.on("wism/bridge/error");
-    assert_eq!(errors.len(), 1);
-    let error: serde_json::Value = serde_json::from_str(&errors[0]).unwrap();
-    assert_eq!(error["key"], "1234");
-    assert_eq!(error["error"], "gateway offline");
+    let refusals = h.sink.refusals();
+    assert_eq!(refusals.len(), 2);
+    assert_eq!(
+        (refusals[0].key.as_str(), refusals[0].payload.as_str()),
+        ("1234", "21")
+    );
+    assert_eq!(refusals[0].error, WriteError::Offline);
+    assert_eq!(refusals[0].error.to_string(), "gateway offline");
+    assert_eq!(reply.await.unwrap(), Err(WriteError::Offline));
+    // the resync while offline announced nothing; the session at 30 s announced once
+    assert_eq!(h.sink.availability(), [SessionEvent::Online]);
+    let announced = h
+        .sink
+        .0
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|e| matches!(e, SessionEvent::Announce(_)))
+        .count();
+    assert_eq!(announced, 1);
     h.stop().await;
 }
 
@@ -269,10 +290,13 @@ async fn stops_during_a_wait() {
 async fn stops_during_a_session_and_reports_offline() {
     let h = start(vec![]);
     tokio::time::sleep(Duration::from_secs(10)).await;
-    assert_eq!(h.mqtt.on("wism/bridge/state"), ["online"]);
-    let mqtt = h.mqtt.clone();
+    assert_eq!(h.sink.availability(), [SessionEvent::Online]);
+    let sink = h.sink.clone();
     h.stop().await;
-    assert_eq!(mqtt.on("wism/bridge/state"), ["online", "offline"]);
+    assert_eq!(
+        sink.availability(),
+        [SessionEvent::Online, SessionEvent::Offline]
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -284,5 +308,5 @@ async fn a_shutdown_while_connecting_lets_the_connection_finish_and_closes_it() 
     tokio::time::sleep(Duration::from_secs(25)).await;
     assert!(h.task.is_finished());
     assert_eq!(*h.closes.lock().unwrap(), 1);
-    assert!(h.mqtt.on("wism/bridge/state").is_empty());
+    assert!(h.sink.availability().is_empty());
 }

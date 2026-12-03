@@ -3,8 +3,8 @@
 use rust_decimal::Decimal;
 use wism_bridge::command::Rule;
 use wism_bridge::entities::{Access, describe};
+use wism_bridge::entities::{Category, EntityKind, Options};
 use wism_model::catalog::Catalog;
-use wism_mqtt::discovery::{Category, EntityKind, Options};
 
 const CATALOG: &str = r#"{
   "format": 1, "source": "test", "devices": [], "views": [], "conditions": {},

@@ -13,7 +13,7 @@ use wism_proto::bundle::{EntryState, ResponseEntry};
 
 /// A served value: where its telegrams come from, how to decode them, and what state type
 /// its entity expects.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Point {
     pub device: String,
     pub key: String,

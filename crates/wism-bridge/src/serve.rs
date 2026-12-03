@@ -1,21 +1,24 @@
-//! Serving one gateway session: discovery, availability, values, pushes, polls and writes.
+//! Serving one gateway session: announcement, availability, values, pushes, polls and writes.
+//!
+//! The session engine ([`serve`]) knows nothing about MQTT or Home Assistant. It reports what
+//! happens as [`SessionEvent`]s to a [`Sink`] and takes [`Input`]s (writes and resyncs) from a
+//! channel. The MQTT bridge renders the events as topics; the Python bindings hand them to
+//! Home Assistant.
 
 use std::collections::HashMap;
 use std::future::Future;
+use std::sync::Arc;
 use std::time::Duration;
 
-use serde_json::json;
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 use tracing::{info, warn};
 use wism_gateway::plan::{ReadItem, read_entries};
 use wism_gateway::session::{CloseReason, Event};
-use wism_mqtt::client::Incoming;
-use wism_mqtt::discovery::{Device, Entity};
-use wism_mqtt::topics::Topics;
 use wism_proto::bundle::{EntryState, RequestEntry, ResponseEntry};
 
 use crate::command::Target;
-use crate::values::{Change, Point, ValueTracker};
+use crate::entities::{Device, Entity};
+use crate::values::{Change, Point, State, ValueTracker};
 
 /// Sampling interval requested for push subscriptions, as the official client does.
 const PUSH_SAMPLING_SECS: u16 = 60;
@@ -39,15 +42,119 @@ pub trait Gateway: Send {
     fn close(self) -> impl Future<Output = ()> + Send;
 }
 
-/// MQTT as the serving loop needs it. Failures are handled (logged, retried) by the adapter.
-pub trait Publisher: Send + Sync {
-    fn publish(
-        &self,
-        topic: String,
-        payload: String,
-        retain: bool,
-    ) -> impl Future<Output = ()> + Send;
-    fn clear(&self, topic: String) -> impl Future<Output = ()> + Send;
+/// Where a session reports to. Failures are handled (logged, retried) by the sink; the
+/// session never waits for a consumer to recover.
+pub trait Sink: Send + Sync {
+    fn emit(&self, event: SessionEvent) -> impl Future<Output = ()> + Send;
+}
+
+/// What a session reports, in the order it happens.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SessionEvent {
+    /// The devices and entities served (again after [`Input::Resync`]). Always followed by
+    /// [`SessionEvent::Online`].
+    Announce(Arc<Served>),
+    /// Connected and serving.
+    Online,
+    /// Values that changed (or, after a resync, all known values).
+    Changed(Vec<Change>),
+    /// A write that was not done or not accepted.
+    Refused(Refused),
+    /// The session ended; the gateway connection is closed already.
+    Offline,
+}
+
+/// A write that was refused, with the payload as it was asked for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refused {
+    pub device: String,
+    pub key: String,
+    pub payload: String,
+    pub error: WriteError,
+}
+
+/// Why a write failed.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum WriteError {
+    /// Not sent: the WOLF data does not allow the value (read-only, range, step, option).
+    #[error("{0}")]
+    Invalid(String),
+    /// Not sent: no writable value of that name.
+    #[error("not writable")]
+    NotWritable,
+    /// Not sent: asked while the session was still reading the first values.
+    #[error("gateway was still starting")]
+    Starting,
+    /// Not sent: no session was running.
+    #[error("gateway offline")]
+    Offline,
+    /// Sent, but the gateway did not acknowledge every telegram.
+    #[error("write failed: {0}")]
+    Rejected(String),
+    /// The session failed while writing or reading back; whether the value was written is
+    /// unknown. Only reported to the command's reply, the session ends anyway.
+    #[error("gateway session failed: {0}")]
+    Failed(String),
+}
+
+/// The answer to a [`Command`]: the value read back after writing (`None`: the device has no
+/// value or it could not be decoded), or why it was not written.
+pub type Reply = Result<Option<State>, WriteError>;
+
+/// A write request. `payload` is a number, an option key or text, or `on`/`off`, validated
+/// against the WOLF data before anything is sent.
+#[derive(Debug)]
+pub struct Command {
+    pub device: String,
+    pub key: String,
+    pub payload: String,
+    /// Answered once the write is done or refused. A dropped sender means the command was
+    /// never handled (the session ended first); it is never written later.
+    pub reply: Option<oneshot::Sender<Reply>>,
+}
+
+impl Command {
+    /// A command without reply (refusals are still reported to the sink).
+    pub fn new(
+        device: impl Into<String>,
+        key: impl Into<String>,
+        payload: impl Into<String>,
+    ) -> Self {
+        Self {
+            device: device.into(),
+            key: key.into(),
+            payload: payload.into(),
+            reply: None,
+        }
+    }
+
+    /// A command whose outcome arrives on the returned receiver.
+    pub fn with_reply(
+        device: impl Into<String>,
+        key: impl Into<String>,
+        payload: impl Into<String>,
+    ) -> (Self, oneshot::Receiver<Reply>) {
+        let (tx, rx) = oneshot::channel();
+        let mut command = Self::new(device, key, payload);
+        command.reply = Some(tx);
+        (command, rx)
+    }
+
+    pub(crate) fn answer(&mut self, reply: Reply) {
+        if let Some(tx) = self.reply.take() {
+            // The asker may have stopped waiting; the write happened or not regardless.
+            let _ = tx.send(reply);
+        }
+    }
+}
+
+/// What a session takes from outside.
+#[derive(Debug)]
+pub enum Input {
+    Command(Command),
+    /// Announce everything again (devices, availability, all known values), e.g. after the
+    /// MQTT broker restarted.
+    Resync,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -55,7 +162,7 @@ pub trait Publisher: Send + Sync {
 pub struct GatewayError(pub String);
 
 /// Everything served for one detected installation.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Served {
     pub devices: Vec<ServedDevice>,
     pub points: Vec<Point>,
@@ -65,11 +172,11 @@ pub struct Served {
     pub poll: Vec<ReadItem>,
     /// Writable values by (device, key).
     pub targets: HashMap<(String, String), Target>,
-    /// Published to `bridge/info`.
+    /// Facts about the gateway and the data (published to `bridge/info` by MQTT).
     pub info: serde_json::Value,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ServedDevice {
     pub device: Device,
     pub entities: Vec<Entity>,
@@ -83,44 +190,45 @@ pub enum End {
     Failed(String),
 }
 
-pub async fn serve<G: Gateway, P: Publisher>(
+/// Serves one session until shutdown or until the gateway is lost; then closes the gateway
+/// and reports [`SessionEvent::Offline`].
+///
+/// Safety rules: one gateway request at a time; writes asked while the first values are read
+/// are refused, not written late; a write is acknowledged telegram by telegram and read back.
+pub async fn serve<G: Gateway, S: Sink>(
     mut gateway: G,
     served: Served,
-    mqtt: &P,
-    topics: &Topics,
-    commands: &mut mpsc::Receiver<Incoming>,
+    sink: &S,
+    inputs: &mut mpsc::Receiver<Input>,
     shutdown: &mut watch::Receiver<bool>,
     poll_interval: Duration,
 ) -> End {
     let mut session = Serving {
         tracker: ValueTracker::new(served.points.clone()),
-        served,
-        mqtt,
-        topics,
+        served: Arc::new(served),
+        sink,
     };
     let end = session
-        .run(&mut gateway, commands, shutdown, poll_interval)
+        .run(&mut gateway, inputs, shutdown, poll_interval)
         .await;
-    // Close first: a slow broker must not eat the time the gateway needs for a clean close.
+    // Close first: a slow consumer must not eat the time the gateway needs for a clean close.
     gateway.close().await;
-    mqtt.publish(topics.bridge_state(), "offline".into(), true)
-        .await;
+    sink.emit(SessionEvent::Offline).await;
     info!(?end, "session ended");
     end
 }
 
-struct Serving<'a, P> {
-    served: Served,
-    mqtt: &'a P,
-    topics: &'a Topics,
+struct Serving<'a, S> {
+    served: Arc<Served>,
+    sink: &'a S,
     tracker: ValueTracker,
 }
 
-impl<P: Publisher> Serving<'_, P> {
+impl<S: Sink> Serving<'_, S> {
     async fn run<G: Gateway>(
         &mut self,
         gateway: &mut G,
-        commands: &mut mpsc::Receiver<Incoming>,
+        inputs: &mut mpsc::Receiver<Input>,
         shutdown: &mut watch::Receiver<bool>,
         poll_interval: Duration,
     ) -> End {
@@ -149,16 +257,11 @@ impl<P: Publisher> Serving<'_, P> {
         }
 
         // The first reads can take a minute; what was asked meanwhile is not written late.
-        while let Ok(incoming) = commands.try_recv() {
-            match incoming {
-                Incoming::Connected => self.republish().await,
-                Incoming::Command {
-                    device,
-                    key,
-                    payload,
-                } => {
-                    self.refuse(&device, &key, &payload, "gateway was still starting")
-                        .await;
+        while let Ok(input) = inputs.try_recv() {
+            match input {
+                Input::Resync => self.resync().await,
+                Input::Command(mut command) => {
+                    self.refuse(&mut command, WriteError::Starting).await;
                 }
             }
         }
@@ -183,10 +286,10 @@ impl<P: Publisher> Serving<'_, P> {
                     Ok(values) => self.apply(&values).await,
                     Err(e) => return End::Failed(e.to_string()),
                 },
-                incoming = commands.recv() => match incoming {
-                    Some(Incoming::Connected) => self.republish().await,
-                    Some(Incoming::Command { device, key, payload }) => {
-                        if let Err(end) = self.command(gateway, &device, &key, &payload).await {
+                input = inputs.recv() => match input {
+                    Some(Input::Resync) => self.resync().await,
+                    Some(Input::Command(mut command)) => {
+                        if let Err(end) = self.command(gateway, &mut command).await {
                             return end;
                         }
                     }
@@ -196,52 +299,26 @@ impl<P: Publisher> Serving<'_, P> {
         }
     }
 
-    /// Discovery, info and availability.
+    /// Devices and availability.
     async fn announce(&self) {
-        let version = env!("CARGO_PKG_VERSION");
-        for d in &self.served.devices {
-            let message = self
-                .topics
-                .device_discovery(&d.device, &d.entities, version);
-            self.mqtt
-                .publish(
-                    self.topics.discovery(&d.device.slug),
-                    message.to_string(),
-                    true,
-                )
-                .await;
-        }
-        self.mqtt
-            .publish(
-                self.topics.bridge_info(),
-                self.served.info.to_string(),
-                true,
-            )
+        self.sink
+            .emit(SessionEvent::Announce(self.served.clone()))
             .await;
-        self.mqtt
-            .publish(self.topics.bridge_state(), "online".into(), true)
-            .await;
+        self.sink.emit(SessionEvent::Online).await;
     }
 
-    async fn republish(&self) {
+    async fn resync(&self) {
         self.announce().await;
-        for change in self.tracker.current() {
-            self.publish_change(change).await;
+        let current: Vec<Change> = self.tracker.current().collect();
+        if !current.is_empty() {
+            self.sink.emit(SessionEvent::Changed(current)).await;
         }
     }
 
     async fn apply(&mut self, values: &[ResponseEntry]) {
         let changes = self.tracker.apply(values);
-        for change in changes {
-            self.publish_change(change).await;
-        }
-    }
-
-    async fn publish_change(&self, change: Change) {
-        let topic = self.topics.state(&change.device, &change.key);
-        match change.state {
-            Some(state) => self.mqtt.publish(topic, state.to_string(), true).await,
-            None => self.mqtt.clear(topic).await,
+        if !changes.is_empty() {
+            self.sink.emit(SessionEvent::Changed(changes)).await;
         }
     }
 
@@ -249,26 +326,26 @@ impl<P: Publisher> Serving<'_, P> {
     async fn command<G: Gateway>(
         &mut self,
         gateway: &mut G,
-        device: &str,
-        key: &str,
-        payload: &str,
+        command: &mut Command,
     ) -> Result<(), End> {
         let target = self
             .served
             .targets
-            .get(&(device.to_owned(), key.to_owned()));
-        let entries = match target.map(|t| t.encode(payload)) {
+            .get(&(command.device.clone(), command.key.clone()));
+        let entries = match target.map(|t| t.encode(&command.payload)) {
             Some(Ok(entries)) => entries,
             Some(Err(e)) => {
-                self.refuse(device, key, payload, &e.to_string()).await;
+                self.refuse(command, WriteError::Invalid(e.to_string()))
+                    .await;
                 return Ok(());
             }
             None => {
-                self.refuse(device, key, payload, "not writable").await;
+                self.refuse(command, WriteError::NotWritable).await;
                 return Ok(());
             }
         };
-        info!(device, key, payload, "writing");
+        let (device, key) = (command.device.clone(), command.key.clone());
+        info!(%device, %key, payload = %command.payload, "writing");
         let written: Vec<u16> = entries
             .iter()
             .filter_map(|e| match e {
@@ -276,10 +353,10 @@ impl<P: Publisher> Serving<'_, P> {
                 RequestEntry::Read { .. } => None,
             })
             .collect();
-        let acks = gateway
-            .write(entries)
-            .await
-            .map_err(|e| End::Failed(e.to_string()))?;
+        let acks = match gateway.write(entries).await {
+            Ok(acks) => acks,
+            Err(e) => return Err(fail(command, e)),
+        };
         // Every written telegram needs an OK acknowledgement, as in the official client.
         let problems: Vec<String> = written
             .iter()
@@ -289,9 +366,9 @@ impl<P: Publisher> Serving<'_, P> {
                 None => Some(format!("{n}: not acknowledged")),
             })
             .collect();
-        if !problems.is_empty() {
-            let error = format!("write failed: {}", problems.join(", "));
-            self.refuse(device, key, payload, &error).await;
+        let rejected = (!problems.is_empty()).then(|| WriteError::Rejected(problems.join(", ")));
+        if let Some(error) = &rejected {
+            self.report(command, error.clone()).await;
         }
         let read_back: Vec<ReadItem> = self
             .served
@@ -304,34 +381,49 @@ impl<P: Publisher> Serving<'_, P> {
                 service: p.source.1,
             })
             .collect();
-        let values = gateway
-            .pull(read_entries(&read_back, None))
-            .await
-            .map_err(|e| End::Failed(e.to_string()))?;
+        let values = match gateway.pull(read_entries(&read_back, None)).await {
+            Ok(values) => values,
+            Err(e) => return Err(fail(command, e)),
+        };
         self.apply(&values).await;
+        command.answer(match rejected {
+            Some(error) => Err(error),
+            None => Ok(self.tracker.state(&device, &key).flatten()),
+        });
         Ok(())
     }
 
-    async fn refuse(&self, device: &str, key: &str, payload: &str, error: &str) {
-        refuse(self.mqtt, self.topics, device, key, payload, error).await;
+    /// Reports a command that was not written and answers it.
+    async fn refuse(&self, command: &mut Command, error: WriteError) {
+        self.report(command, error.clone()).await;
+        command.answer(Err(error));
+    }
+
+    async fn report(&self, command: &Command, error: WriteError) {
+        report(self.sink, command, error).await;
     }
 }
 
-/// Reports a command that was not written on `bridge/error`.
-pub(crate) async fn refuse<P: Publisher>(
-    mqtt: &P,
-    topics: &Topics,
-    device: &str,
-    key: &str,
-    payload: &str,
-    error: &str,
-) {
-    warn!(device, key, payload, error, "write refused");
-    let message = json!({ "device": device, "key": key, "payload": payload, "error": error });
-    mqtt.publish(
-        format!("{}/bridge/error", topics.prefix()),
-        message.to_string(),
-        false,
-    )
+/// The session failed during a write: answer the command, end the session.
+fn fail(command: &mut Command, e: GatewayError) -> End {
+    command.answer(Err(WriteError::Failed(e.to_string())));
+    End::Failed(e.to_string())
+}
+
+/// Reports a refused command to the sink.
+pub(crate) async fn report<S: Sink>(sink: &S, command: &Command, error: WriteError) {
+    warn!(
+        device = %command.device,
+        key = %command.key,
+        payload = %command.payload,
+        %error,
+        "write refused"
+    );
+    sink.emit(SessionEvent::Refused(Refused {
+        device: command.device.clone(),
+        key: command.key.clone(),
+        payload: command.payload.clone(),
+        error,
+    }))
     .await;
 }

@@ -2,10 +2,10 @@
 
 use wism_bridge::command::Rule;
 use wism_bridge::entities::Access;
+use wism_bridge::entities::EntityKind;
 use wism_bridge::plan::{DetectedDevice, DetectedParameter, plan};
 use wism_gateway::plan::ReadItem;
 use wism_model::catalog::Catalog;
-use wism_mqtt::discovery::EntityKind;
 
 const CATALOG: &str = r#"{
   "format": 1, "source": "test", "devices": [], "views": [], "conditions": {},

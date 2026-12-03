@@ -39,6 +39,11 @@ impl Topics {
         format!("{}/bridge/info", self.prefix)
     }
 
+    /// Writes that were refused or failed (not retained).
+    pub fn bridge_error(&self) -> String {
+        format!("{}/bridge/error", self.prefix)
+    }
+
     pub fn state(&self, device: &str, key: &str) -> String {
         format!("{}/{device}/{key}", self.prefix)
     }

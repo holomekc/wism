@@ -1250,7 +1250,6 @@ dependencies = [
  "tracing",
  "wism-gateway",
  "wism-model",
- "wism-mqtt",
  "wism-proto",
 ]
 
@@ -1300,6 +1299,10 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
+ "wism-bridge",
+ "wism-gateway",
+ "wism-model",
+ "wism-proto",
 ]
 
 [[package]]
@@ -1324,7 +1327,6 @@ dependencies = [
  "wism-bridge",
  "wism-gateway",
  "wism-model",
- "wism-mqtt",
  "wism-proto",
 ]
 

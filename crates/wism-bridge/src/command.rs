@@ -21,7 +21,7 @@ pub enum Rule {
 }
 
 /// Where and how a parameter is written.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Target {
     /// Write bus address (differs from the read address for some devices).
     pub bus_address: u8,

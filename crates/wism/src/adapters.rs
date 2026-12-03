@@ -2,9 +2,10 @@
 
 use tokio::sync::{mpsc, watch};
 use tracing::warn;
-use wism_bridge::serve::{Gateway, GatewayError, Publisher};
+use wism_bridge::serve::{Gateway, GatewayError};
 use wism_gateway::session::{CloseReason, Event, Session, SessionError};
 use wism_mqtt::client::{Client, MqttError};
+use wism_mqtt::sink::Publisher;
 use wism_proto::bundle::{RequestEntry, ResponseEntry};
 
 pub struct SessionGateway {

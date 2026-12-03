@@ -1,13 +1,95 @@
 //! How a WOLF parameter appears in Home Assistant, and what writing it accepts.
 
+use crate::command::Rule;
+use crate::values::StateKind;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
 use wism_model::catalog::{Catalog, ConverterSpec, DescriptorKind, ParameterDescriptor};
 use wism_model::convert::Converter;
-use wism_mqtt::discovery::{Category, EntityKind, Options};
 
-use crate::command::Rule;
-use crate::values::StateKind;
+/// A WOLF device as shown in Home Assistant.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Device {
+    /// Stable identifier within the installation, e.g. `cgb_2_1`.
+    pub slug: String,
+    /// Translated name, e.g. "Heat generator 1".
+    pub name: String,
+    /// Device template, e.g. `CGB-2`.
+    pub model: String,
+    pub sw_version: Option<String>,
+    /// Slug of the device this one is hosted by; `None`: the gateway.
+    pub via: Option<String>,
+}
+
+/// A WOLF parameter as a Home Assistant entity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Entity {
+    /// Identifier below the device: the parameter id.
+    pub key: String,
+    pub unique_id: String,
+    /// Translated name.
+    pub name: String,
+    pub kind: EntityKind,
+    pub category: Option<Category>,
+    pub enabled_by_default: bool,
+}
+
+/// Option key → translated text, in the order of the WOLF data.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Options(pub Vec<(i64, String)>);
+
+/// How an entity appears in Home Assistant; the platform follows from it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum EntityKind {
+    Sensor {
+        unit: Option<String>,
+        device_class: Option<String>,
+        state_class: Option<String>,
+    },
+    Number {
+        unit: Option<String>,
+        min: f64,
+        max: f64,
+        step: f64,
+    },
+    /// Read-only option list.
+    Enum { options: Options },
+    /// Writable option list.
+    Select { options: Options },
+    /// On/off.
+    BinarySensor,
+    /// Writable on/off.
+    Switch,
+}
+
+impl EntityKind {
+    /// Home Assistant platform.
+    pub fn platform(&self) -> &'static str {
+        match self {
+            Self::Sensor { .. } | Self::Enum { .. } => "sensor",
+            Self::Number { .. } => "number",
+            Self::Select { .. } => "select",
+            Self::BinarySensor => "binary_sensor",
+            Self::Switch => "switch",
+        }
+    }
+
+    /// The state type an entity of this kind expects.
+    pub fn state_kind(&self) -> StateKind {
+        match self {
+            Self::Sensor { .. } | Self::Number { .. } => StateKind::Number,
+            Self::BinarySensor | Self::Switch => StateKind::Bool,
+            Self::Enum { .. } | Self::Select { .. } => StateKind::Key,
+        }
+    }
+}
+
+/// Home Assistant entity category.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Category {
+    Config,
+    Diagnostic,
+}
 
 /// What the detected installation allows for a parameter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -246,14 +328,5 @@ impl Unit {
             device_class: class.map(str::to_owned),
             state_class: Some(state.to_owned()),
         }
-    }
-}
-
-/// The state type an entity of this kind expects.
-pub fn state_kind(kind: &EntityKind) -> StateKind {
-    match kind {
-        EntityKind::Sensor { .. } | EntityKind::Number { .. } => StateKind::Number,
-        EntityKind::BinarySensor | EntityKind::Switch => StateKind::Bool,
-        EntityKind::Enum { .. } | EntityKind::Select { .. } => StateKind::Key,
     }
 }

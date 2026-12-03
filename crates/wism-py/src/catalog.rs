@@ -6,9 +6,8 @@ use std::sync::Arc;
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyDict};
 use wism_bridge::command::{Rule, Target};
-use wism_bridge::entities::{Access, Described, describe, state_kind};
+use wism_bridge::entities::{Access, Category, Described, EntityKind, Options, describe};
 use wism_bridge::values::State;
-use wism_mqtt::discovery::{Category, EntityKind, Options};
 use wism_proto::bundle::RequestEntry;
 
 use crate::errors::{CatalogError, CommandError, ConvertError};
@@ -190,7 +189,7 @@ impl Entity {
             .decode(raw)
             .map_err(|e| ConvertError::new_err(e.to_string()))?;
         value
-            .map(|v| to_python(py, State::of(state_kind(&self.described.kind), v)))
+            .map(|v| to_python(py, State::of(self.described.kind.state_kind(), v)))
             .transpose()
     }
 

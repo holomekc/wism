@@ -23,5 +23,4 @@ tokio.workspace = true
 wism-bridge = { path = "../wism-bridge" }
 wism-gateway = { path = "../wism-gateway" }
 wism-model = { path = "../wism-model" }
-wism-mqtt = { path = "../wism-mqtt" }
 wism-proto = { path = "../wism-proto" }

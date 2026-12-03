@@ -3,7 +3,7 @@
 //! keys); names and option texts in discovery are translated.
 
 use serde_json::{Value, json};
-use wism_mqtt::discovery::{Category, Device, Entity, EntityKind, Options};
+use wism_bridge::entities::{Category, Device, Entity, EntityKind, Options};
 use wism_mqtt::topics::Topics;
 
 fn topics() -> Topics {

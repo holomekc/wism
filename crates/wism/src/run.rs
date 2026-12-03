@@ -14,6 +14,7 @@ use wism_gateway::backoff::Backoff;
 use wism_gateway::tls::TlsConfig;
 use wism_model::catalog::Catalog;
 use wism_mqtt::client::{Client, MqttConfig};
+use wism_mqtt::sink::MqttSink;
 use wism_mqtt::topics::Topics;
 
 use crate::adapters::{MqttPublisher, SessionGateway};
@@ -71,7 +72,7 @@ pub async fn run(args: RunArgs) -> anyhow::Result<()> {
         },
         topics.clone(),
     );
-    let publisher = MqttPublisher(client.clone());
+    let sink = MqttSink::new(MqttPublisher(client.clone()), topics.clone());
 
     let (stop, mut shutdown) = watch::channel(false);
     tokio::spawn(async move {
@@ -89,8 +90,7 @@ pub async fn run(args: RunArgs) -> anyhow::Result<()> {
     };
     supervise(
         connector,
-        &publisher,
-        &topics,
+        &sink,
         &mut commands,
         &mut shutdown,
         Duration::from_secs(args.poll_secs),
