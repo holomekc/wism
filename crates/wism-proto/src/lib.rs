@@ -3,6 +3,7 @@
 pub mod bundle;
 pub mod frame;
 pub mod hex;
+pub mod ism_config;
 pub mod keep_alive;
 pub mod logon;
 pub mod message_type;

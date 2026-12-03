@@ -152,6 +152,22 @@ async fn reads_the_system_config() {
 }
 
 #[tokio::test]
+async fn reads_the_ism_config() {
+    let (session, _events, mut gw) = start(SessionConfig::default());
+    tokio::spawn(async move {
+        gw.expect(MessageType::IsmConfigRequest).await;
+        gw.reply(
+            MessageType::IsmConfigResponse,
+            r#"<ism-config-response sid="1"><mac-address-lan>02:00:00:00:00:01</mac-address-lan></ism-config-response>"#,
+        )
+        .await;
+        gw
+    });
+    let config = session.ism_config().await.unwrap();
+    assert_eq!(config.mac_address_lan.as_deref(), Some("02:00:00:00:00:01"));
+}
+
+#[tokio::test]
 async fn pulls_are_split_into_bundles_of_twenty_sent_one_after_another() {
     let (session, _events, mut gw) = start(SessionConfig::default());
     let gateway = tokio::spawn(async move {
