@@ -198,3 +198,30 @@ async fn removes_an_entity_after_three_restarts_without_it() {
     tokio::time::sleep(Duration::from_millis(300)).await;
     let _ = client.disconnect().await;
 }
+
+/// The discovery message of a heat generator (80 entities and more) and the inventory exceed
+/// the 10 KiB the MQTT library allows by default.
+#[tokio::test]
+async fn sends_and_receives_large_messages() {
+    if broker().is_none() {
+        return;
+    }
+    let topics = topics();
+    let large = format!("{{\"format\":1,\"pad\":\"{}\"}}", "x".repeat(200 * 1024));
+    let (client, _inputs) = connect(&topics).await;
+    client
+        .publish(topics.bridge_inventory(), large.clone(), true)
+        .await
+        .unwrap();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let _ = client.disconnect().await;
+
+    let (client, _inputs) = connect(&topics).await;
+    assert_eq!(
+        client.stored_inventory().await.unwrap().map(|s| s.len()),
+        Some(large.len())
+    );
+    client.clear(topics.bridge_inventory()).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let _ = client.disconnect().await;
+}

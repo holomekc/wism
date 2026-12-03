@@ -22,6 +22,10 @@ const PUBLISH_TIMEOUT: Duration = Duration::from_secs(10);
 const RETAINED_GRACE: Duration = Duration::from_secs(2);
 /// Longest wait for the stored inventory (including connecting to the broker).
 const INVENTORY_TIMEOUT: Duration = Duration::from_secs(10);
+/// Largest MQTT packet sent or received. The discovery message of a device with many entities
+/// and the inventory exceed the 10 KiB the MQTT library allows by default; a larger packet
+/// breaks the connection.
+const MAX_PACKET: usize = 1024 * 1024;
 
 #[derive(Debug, Clone)]
 pub struct MqttConfig {
@@ -59,6 +63,7 @@ impl Client {
     pub fn connect(config: &MqttConfig, topics: Topics) -> (Self, mpsc::Receiver<Input>) {
         let mut options = MqttOptions::new(&config.client_id, &config.host, config.port);
         options.set_keep_alive(Duration::from_secs(30));
+        options.set_max_packet_size(MAX_PACKET, MAX_PACKET);
         options.set_last_will(LastWill::new(
             topics.bridge_state(),
             "offline",
