@@ -65,7 +65,7 @@ sources and how to regenerate the catalog.
 
 ## Disclaimer
 
-- wism is provided **as is, without warranty** of any kind (MIT license). Use it at your own
+- wism is provided **as is, without warranty** of any kind ([MIT license](LICENSE)). Use it at your own
   risk.
 - wism is an independent project and **not affiliated with or endorsed by WOLF GmbH**. WOLF
   and WOLF Link are names of WOLF GmbH.
@@ -80,4 +80,4 @@ sources and how to regenerate the catalog.
 
 ## License
 
-MIT. The WOLF data in `data/` belongs to WOLF GmbH (see [data/README.md](data/README.md)).
+[MIT](LICENSE). The WOLF data in `data/` belongs to WOLF GmbH (see [data/README.md](data/README.md)).
