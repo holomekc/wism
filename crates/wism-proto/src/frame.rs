@@ -21,14 +21,22 @@ pub enum FrameError {
     TooLarge(usize),
 }
 
-pub fn encode(frame: &Frame, out: &mut BytesMut) {
-    out.reserve(HEADER_LEN + frame.payload.len());
-    out.put_u32(frame.payload.len() as u32);
+pub fn encode(frame: &Frame, out: &mut BytesMut) -> Result<(), FrameError> {
+    let len = frame.payload.len();
+    if len > MAX_PAYLOAD_LEN {
+        return Err(FrameError::TooLarge(len));
+    }
+    out.reserve(HEADER_LEN + len);
+    out.put_u32(len as u32);
     out.put_u16(frame.msg_type);
     out.put_slice(&frame.payload);
+    Ok(())
 }
 
 /// Takes one complete frame off the front of `buf`; returns `Ok(None)` while incomplete.
+///
+/// An error means the stream is out of sync and cannot be recovered: the caller must drop
+/// the connection (the official client does the same).
 pub fn decode(buf: &mut BytesMut) -> Result<Option<Frame>, FrameError> {
     if buf.len() < HEADER_LEN {
         return Ok(None);
@@ -60,7 +68,8 @@ mod tests {
                 payload: b"<a/>".to_vec(),
             },
             &mut out,
-        );
+        )
+        .unwrap();
         assert_eq!(&out[..], &[0, 0, 0, 4, 0, 1, b'<', b'a', b'/', b'>']);
     }
 
@@ -95,14 +104,16 @@ mod tests {
                 payload: b"x".to_vec(),
             },
             &mut buf,
-        );
+        )
+        .unwrap();
         encode(
             &Frame {
                 msg_type: 3,
                 payload: b"yz".to_vec(),
             },
             &mut buf,
-        );
+        )
+        .unwrap();
         assert_eq!(
             decode(&mut buf).unwrap(),
             Some(Frame {
@@ -124,5 +135,19 @@ mod tests {
     fn rejects_absurd_length_instead_of_buffering_forever() {
         let mut buf = BytesMut::from(&[0xFFu8, 0xFF, 0xFF, 0xFF, 0, 1][..]);
         assert!(matches!(decode(&mut buf), Err(FrameError::TooLarge(_))));
+    }
+
+    #[test]
+    fn refuses_to_encode_oversized_payloads() {
+        let mut out = BytesMut::new();
+        let frame = Frame {
+            msg_type: 4,
+            payload: vec![0; MAX_PAYLOAD_LEN + 1],
+        };
+        assert!(matches!(
+            encode(&frame, &mut out),
+            Err(FrameError::TooLarge(_))
+        ));
+        assert!(out.is_empty());
     }
 }

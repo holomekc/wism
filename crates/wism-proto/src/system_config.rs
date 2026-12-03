@@ -31,7 +31,7 @@ pub struct ModbusDevice {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GatewayInfo {
     pub gateway_type: Option<String>,
-    pub software_version: Option<u32>,
+    pub software_version: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,11 +40,16 @@ pub struct SystemConfig {
     pub bus_type: Option<String>,
     pub bus_devices: Vec<BusDevice>,
     pub modbus_devices: Vec<ModbusDevice>,
+    /// Error reported by the gateway, e.g. while it is still scanning the bus.
+    pub error_message: Option<String>,
+    /// Devices that could not be decoded, with the reason; the rest is still usable.
+    pub invalid_devices: Vec<String>,
 }
 
 #[derive(Deserialize)]
 struct Wire {
     gateway: Option<WireGateway>,
+    errormsg: Option<String>,
     busconfig: Option<WireBusConfig>,
     modbusconfig: Option<WireModbusConfig>,
 }
@@ -54,7 +59,7 @@ struct WireGateway {
     #[serde(rename = "@type")]
     gateway_type: Option<String>,
     #[serde(rename = "@softwareVersion")]
-    software_version: Option<u32>,
+    software_version: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -74,15 +79,15 @@ struct WireBusDevices {
 #[derive(Deserialize)]
 struct WireBusDevice {
     #[serde(rename = "@ba")]
-    ba: String,
+    ba: Option<String>,
     #[serde(rename = "@sv")]
-    sv: String,
+    sv: Option<String>,
     #[serde(rename = "@sr")]
-    sr: String,
+    sr: Option<String>,
     #[serde(rename = "@cfg")]
-    cfg: String,
+    cfg: Option<String>,
     #[serde(rename = "@did")]
-    did: String,
+    did: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -101,11 +106,11 @@ struct WireModbusDevices {
 #[derive(Deserialize)]
 struct WireModbusDevice {
     #[serde(rename = "@ba")]
-    ba: String,
+    ba: Option<String>,
     #[serde(rename = "@sv")]
-    sv: String,
+    sv: Option<String>,
     #[serde(rename = "@ty")]
-    ty: String,
+    ty: Option<String>,
 }
 
 pub fn parse_response(xml: &str) -> Result<SystemConfig, ProtoError> {
@@ -114,31 +119,21 @@ pub fn parse_response(xml: &str) -> Result<SystemConfig, ProtoError> {
         Some(b) => (b.bus_type, b.devices.items),
         None => (None, Vec::new()),
     };
-    let bus_devices = bus_items
-        .iter()
-        .map(|d| {
-            Ok(BusDevice {
-                bus_address: hex::parse_u8(&d.ba)?,
-                software_version: hex::parse_u8(&d.sv)?,
-                software_revision: hex::parse_u8(&d.sr)?,
-                config: hex::parse_u16(&d.cfg)?,
-                device_id: hex::parse_u8(&d.did)?,
-            })
-        })
-        .collect::<Result<_, ProtoError>>()?;
-    let modbus_devices = w
-        .modbusconfig
-        .map(|m| m.devices.items)
-        .unwrap_or_default()
-        .iter()
-        .map(|d| {
-            Ok(ModbusDevice {
-                bus_address: hex::parse_u8(&d.ba)?,
-                software_version: hex::parse_u8(&d.sv)?,
-                device_type: hex::parse_u8(&d.ty)?,
-            })
-        })
-        .collect::<Result<_, ProtoError>>()?;
+    let mut invalid_devices = Vec::new();
+    let mut bus_devices = Vec::new();
+    for d in &bus_items {
+        match bus_device(d) {
+            Ok(device) => bus_devices.push(device),
+            Err(e) => invalid_devices.push(format!("bus device {:?}: {e}", d.ba)),
+        }
+    }
+    let mut modbus_devices = Vec::new();
+    for d in w.modbusconfig.map(|m| m.devices.items).unwrap_or_default() {
+        match modbus_device(&d) {
+            Ok(device) => modbus_devices.push(device),
+            Err(e) => invalid_devices.push(format!("modbus device {:?}: {e}", d.ba)),
+        }
+    }
     Ok(SystemConfig {
         gateway: w.gateway.map(|g| GatewayInfo {
             gateway_type: g.gateway_type,
@@ -147,6 +142,32 @@ pub fn parse_response(xml: &str) -> Result<SystemConfig, ProtoError> {
         bus_type,
         bus_devices,
         modbus_devices,
+        error_message: w.errormsg.filter(|s| !s.is_empty()),
+        invalid_devices,
+    })
+}
+
+fn required<'a>(value: &'a Option<String>, name: &str) -> Result<&'a str, ProtoError> {
+    value
+        .as_deref()
+        .ok_or_else(|| ProtoError::Malformed(format!("missing attribute {name}")))
+}
+
+fn bus_device(d: &WireBusDevice) -> Result<BusDevice, ProtoError> {
+    Ok(BusDevice {
+        bus_address: hex::parse_u8(required(&d.ba, "ba")?)?,
+        software_version: hex::parse_u8(required(&d.sv, "sv")?)?,
+        software_revision: hex::parse_u8(required(&d.sr, "sr")?)?,
+        config: hex::parse_u16(required(&d.cfg, "cfg")?)?,
+        device_id: hex::parse_u8(required(&d.did, "did")?)?,
+    })
+}
+
+fn modbus_device(d: &WireModbusDevice) -> Result<ModbusDevice, ProtoError> {
+    Ok(ModbusDevice {
+        bus_address: hex::parse_u8(required(&d.ba, "ba")?)?,
+        software_version: hex::parse_u8(required(&d.sv, "sv")?)?,
+        device_type: hex::parse_u8(required(&d.ty, "ty")?)?,
     })
 }
 
@@ -196,7 +217,7 @@ mod tests {
         assert!(c.modbus_devices.is_empty());
         let gw = c.gateway.unwrap();
         assert_eq!(gw.gateway_type.as_deref(), Some("Link"));
-        assert_eq!(gw.software_version, Some(450));
+        assert_eq!(gw.software_version.as_deref(), Some("450"));
     }
 
     #[test]
@@ -215,5 +236,38 @@ mod tests {
                 device_type: 7
             }]
         );
+    }
+
+    #[test]
+    fn exposes_gateway_error_message() {
+        let c = parse_response(
+            r#"<read-systemconfig-response sid="1"><errormsg>bus scan running</errormsg></read-systemconfig-response>"#,
+        )
+        .unwrap();
+        assert_eq!(c.error_message.as_deref(), Some("bus scan running"));
+        assert!(c.bus_devices.is_empty());
+    }
+
+    #[test]
+    fn one_malformed_device_does_not_hide_the_others() {
+        let c = parse_response(
+            r#"<read-systemconfig-response sid="1"><busconfig type="ebus"><busDevices>
+               <busDevice ba="0x8" sv="0x70" sr="0x1" cfg="0x405A"/>
+               <busDevice ba="0x35" sv="0x2" sr="0x4" cfg="0xC000" did="0x20"/>
+               </busDevices></busconfig></read-systemconfig-response>"#,
+        )
+        .unwrap();
+        assert_eq!(c.bus_devices.len(), 1);
+        assert_eq!(c.bus_devices[0].bus_address, 0x35);
+        assert_eq!(c.invalid_devices.len(), 1);
+    }
+
+    #[test]
+    fn keeps_non_numeric_gateway_version_as_text() {
+        let c = parse_response(
+            r#"<read-systemconfig-response sid="1"><gateway type="Link" softwareVersion="4.50"/></read-systemconfig-response>"#,
+        )
+        .unwrap();
+        assert_eq!(c.gateway.unwrap().software_version.as_deref(), Some("4.50"));
     }
 }

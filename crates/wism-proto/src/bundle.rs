@@ -57,7 +57,17 @@ pub struct BundleRequest {
 }
 
 impl BundleRequest {
-    pub fn to_xml(&self) -> String {
+    /// Serializes the request. Fails for entries the gateway cannot answer (no info numbers).
+    pub fn to_xml(&self) -> Result<String, ProtoError> {
+        if let Some(RequestEntry::Read { seq, .. }) = self
+            .entries
+            .iter()
+            .find(|e| matches!(e, RequestEntry::Read { infonumbers, .. } if infonumbers.is_empty()))
+        {
+            return Err(ProtoError::Malformed(format!(
+                "read entry {seq} has no info numbers"
+            )));
+        }
         let mut xml = String::from(r#"<?xml version="1.0" encoding="utf-8"?>"#);
         let _ = write!(
             xml,
@@ -69,14 +79,14 @@ impl BundleRequest {
         );
         if self.entries.is_empty() {
             xml.push_str("/>");
-            return xml;
+            return Ok(xml);
         }
         xml.push('>');
         for entry in &self.entries {
             write_entry(&mut xml, entry);
         }
         xml.push_str("</tbreq>");
-        xml
+        Ok(xml)
     }
 }
 
@@ -158,8 +168,8 @@ pub struct ResponseEntry {
     pub seq: String,
     pub bus_address: u8,
     pub infonumber: u16,
-    /// Raw 16-bit value, `dh << 8 | dl`.
-    pub value: u16,
+    /// Raw 16-bit value, `dh << 8 | dl`; `None` if the gateway sent no data.
+    pub value: Option<u16>,
     pub state: EntryState,
 }
 
@@ -177,26 +187,38 @@ impl BundleResponse {
     pub fn parse(xml: &str) -> Result<Self, ProtoError> {
         let mut reader = quick_xml::Reader::from_str(xml);
         let mut response: Option<Self> = None;
+        let mut open = false;
         loop {
-            match reader.read_event().map_err(malformed)? {
-                Event::Start(e) | Event::Empty(e) => match e.name().as_ref() {
-                    b"tbres" => response = Some(Self::from_root(&e)?),
-                    b"irs" | b"iac" => {
-                        let kind = if e.name().as_ref() == b"irs" {
-                            EntryKind::Read
-                        } else {
-                            EntryKind::WriteAck
-                        };
-                        let entry = parse_entry(kind, &e)?;
-                        response
-                            .as_mut()
-                            .ok_or_else(|| ProtoError::Malformed("entry outside tbres".into()))?
-                            .entries
-                            .push(entry);
-                    }
-                    _ => {}
-                },
+            let (element, is_empty) = match reader.read_event().map_err(malformed)? {
+                Event::Start(e) => (e, false),
+                Event::Empty(e) => (e, true),
+                Event::End(e) if e.name().as_ref() == b"tbres" => {
+                    open = false;
+                    continue;
+                }
                 Event::Eof => break,
+                _ => continue,
+            };
+            match element.name().as_ref() {
+                b"tbres" => {
+                    if response.is_some() {
+                        return Err(ProtoError::Malformed("more than one tbres".into()));
+                    }
+                    response = Some(Self::from_root(&element)?);
+                    open = !is_empty;
+                }
+                name @ (b"irs" | b"iac") => {
+                    let target = response
+                        .as_mut()
+                        .filter(|_| open)
+                        .ok_or_else(|| ProtoError::Malformed("entry outside tbres".into()))?;
+                    let kind = if name == b"irs" {
+                        EntryKind::Read
+                    } else {
+                        EntryKind::WriteAck
+                    };
+                    target.entries.push(parse_entry(kind, &element)?);
+                }
                 _ => {}
             }
         }
@@ -208,7 +230,7 @@ impl BundleResponse {
         Ok(Self {
             id: a.number("bn")?,
             gateway: a.required("gw")?.to_owned(),
-            state: EntryState::from_wire(a.get("st").unwrap_or("OK")),
+            state: EntryState::from_wire(a.get("st").unwrap_or_default()),
             timestamp: a.get("ts").filter(|s| !s.is_empty()).map(str::to_owned),
             error_message: a.get("emsg").filter(|s| !s.is_empty()).map(str::to_owned),
             entries: Vec::new(),
@@ -218,15 +240,20 @@ impl BundleResponse {
 
 fn parse_entry(kind: EntryKind, e: &BytesStart) -> Result<ResponseEntry, ProtoError> {
     let a = Attributes::read(e)?;
-    let low = hex::parse_u8(a.get("dl").unwrap_or("0x0"))?;
-    let high = hex::parse_u8(a.get("dh").unwrap_or("0x0"))?;
+    let value = match (a.get("dl"), a.get("dh")) {
+        (Some(low), Some(high)) => Some(u16::from_be_bytes([
+            hex::parse_u8(high)?,
+            hex::parse_u8(low)?,
+        ])),
+        _ => None,
+    };
     Ok(ResponseEntry {
         kind,
         seq: a.required("se")?.to_owned(),
         bus_address: hex::parse_u8(a.required("ba")?)?,
         infonumber: a.number("in")?,
-        value: u16::from_be_bytes([high, low]),
-        state: EntryState::from_wire(a.get("st").unwrap_or("OK")),
+        value,
+        state: EntryState::from_wire(a.get("st").unwrap_or_default()),
     })
 }
 
@@ -296,7 +323,7 @@ mod tests {
             ],
         };
         assert_eq!(
-            req.to_xml(),
+            req.to_xml().unwrap(),
             concat!(
                 r#"<?xml version="1.0" encoding="utf-8"?>"#,
                 r#"<tbreq bn="1000" gw="1" ae="true" ty="push">"#,
@@ -323,6 +350,7 @@ mod tests {
         };
         assert!(
             req.to_xml()
+                .unwrap()
                 .contains(r#"<iwr se="A;42" ba="0x0C" in="10101" dl="0x2C" dh="0x01"/>"#)
         );
     }
@@ -338,6 +366,7 @@ mod tests {
         };
         assert!(
             req.to_xml()
+                .unwrap()
                 .ends_with(r#"<tbreq bn="1000" gw="1" ae="false" ty="remove"/>"#)
         );
     }
@@ -356,7 +385,7 @@ mod tests {
                 seq: "A;22045".into(),
                 bus_address: 0x35,
                 infonumber: 10185,
-                value: 0x014A,
+                value: Some(0x014A),
                 state: EntryState::Ok
             }
         );
@@ -370,7 +399,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(res.entries[0].kind, EntryKind::WriteAck);
-        assert_eq!(res.entries[0].value, 0x012C);
+        assert_eq!(res.entries[0].value, Some(0x012C));
     }
 
     #[test]
@@ -380,5 +409,50 @@ mod tests {
         )
         .unwrap();
         assert!(res.entries.is_empty());
+    }
+
+    #[test]
+    fn entry_without_data_has_no_value_instead_of_zero() {
+        let res = BundleResponse::parse(
+            r#"<tbres bn="1" gw="1"><irs se="A;1" ba="0x8" in="3101"/></tbres>"#,
+        )
+        .unwrap();
+        assert_eq!(res.entries[0].value, None);
+        assert_ne!(res.entries[0].state, EntryState::Ok);
+    }
+
+    #[test]
+    fn rejects_a_second_bundle_in_one_payload() {
+        assert!(
+            BundleResponse::parse(r#"<tbres bn="1" gw="1"></tbres><tbres bn="2" gw="1"/>"#)
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn rejects_entries_outside_the_bundle() {
+        assert!(
+            BundleResponse::parse(
+                r#"<tbres bn="1" gw="1"/><irs se="A;1" ba="0x8" in="1" dl="0x1" dh="0x0" st="OK"/>"#
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn refuses_read_entries_without_infonumbers() {
+        let req = BundleRequest {
+            id: 1,
+            gateway: "1".into(),
+            abort_on_error: true,
+            kind: BundleKind::Pull,
+            entries: vec![RequestEntry::Read {
+                seq: "A;1".into(),
+                bus_address: 8,
+                infonumbers: vec![],
+                sampling_secs: None,
+            }],
+        };
+        assert!(req.to_xml().is_err());
     }
 }

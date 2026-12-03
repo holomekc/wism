@@ -7,6 +7,9 @@ pub fn parse_u16(s: &str) -> Result<u16, ProtoError> {
         .strip_prefix("0x")
         .or_else(|| s.strip_prefix("0X"))
         .ok_or_else(|| ProtoError::Hex(s.to_owned()))?;
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(ProtoError::Hex(s.to_owned()));
+    }
     u16::from_str_radix(digits, 16).map_err(|_| ProtoError::Hex(s.to_owned()))
 }
 
@@ -40,5 +43,11 @@ mod tests {
     fn formats_bytes_like_the_official_client() {
         assert_eq!(format_u8(8), "0x08");
         assert_eq!(format_u8(0x4A), "0x4A");
+    }
+
+    #[test]
+    fn rejects_signs_and_empty_digits() {
+        assert!(parse_u16("0x+8").is_err());
+        assert!(parse_u16("0x").is_err());
     }
 }
