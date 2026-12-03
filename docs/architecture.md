@@ -54,6 +54,7 @@ polls, validates and writes, and reports what happens as neutral `SessionEvent`s
 - `Announce(Arc<Served>)` (devices and entities, and the gaps of an incomplete detection),
   then `Online`;
 - `Changed(Vec<Change>)` with typed `State`s (`Number(Decimal)`, `Bool`, `Key(i64)`, `Text`);
+- `Ready` once the first values are read and subscribed (once per session);
 - `Refused(Refused)` for writes that were not done or not accepted;
 - `Offline` once the gateway connection is closed.
 
@@ -62,8 +63,10 @@ value read back or a `WriteError`) and `Input::Resync` (announce everything agai
 `supervise` reconnects with backoff and refuses commands while no session runs. It holds a
 `HostLease` from `wism_bridge::guard::HostGuard`, so only one connection per gateway exists
 in a process and the reconnect delay survives a restart of the supervisor.
-`wism_bridge::connect` opens a session (TLS, logon, system configuration, detection) and
-builds the serving plan; `GatewayConnector` is the `Connector` that `supervise` uses.
+`wism_bridge::connect` opens a session (TLS, logon, system configuration, detection; also as
+separate steps: `log_on`, `LoggedOn::detect`, `plan_detected`) and builds the serving plan;
+`GatewayConnector` is the `Connector` that `supervise` uses. `wism_bridge::testing` (feature
+`testing`) is a scripted fake gateway that speaks the wire protocol in memory.
 
 The MQTT bridge plugs in `wism_mqtt::sink::MqttSink` (topics, discovery, `bridge/state`,
 `bridge/error`), and the MQTT client delivers `Input`s. The Python bindings plug in their own
