@@ -10,7 +10,7 @@ publish = false
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
-roxmltree = "0.20"
+roxmltree = "0.21"
 rust_decimal.workspace = true
 serde_json.workspace = true
 wism-model = { path = "../../crates/wism-model" }
