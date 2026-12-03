@@ -140,10 +140,10 @@ fn writes_go_to_the_write_address_of_writable_parameters_only() {
 }
 
 #[test]
-fn numbers_devices_that_share_a_template() {
+fn numbers_devices_that_share_a_name() {
     let served = plan(
         &catalog(),
-        &[boiler(), mixer(0), mixer(1)],
+        &[boiler(), mixer(1), mixer(2)],
         "ism7",
         "en",
         serde_json::json!({}),
@@ -157,8 +157,8 @@ fn numbers_devices_that_share_a_template() {
         names,
         [
             ("cgb_2_0", "Heat generator"),
-            ("mm_0", "Mixer circuit 1"),
-            ("mm_1", "Mixer circuit 2"),
+            ("mm_1", "Mixer circuit 1"),
+            ("mm_2", "Mixer circuit 2"),
         ]
     );
 }

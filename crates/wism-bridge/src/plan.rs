@@ -51,15 +51,12 @@ pub fn plan(
         info,
     };
     for detected in devices {
-        let shared = devices
-            .iter()
-            .filter(|d| d.template == detected.template)
-            .count()
-            > 1;
+        // Devices of the same name (e.g. two heat generators) get their index.
+        let shared = devices.iter().filter(|d| d.name == detected.name).count() > 1;
         let slug = format!("{}_{}", slug(&detected.template), detected.index);
         let mut name = catalog.translate(&detected.name, language).to_owned();
         if shared {
-            name = format!("{name} {}", u16::from(detected.index) + 1);
+            name = format!("{name} {}", detected.index);
         }
 
         let mut entities = vec![];
