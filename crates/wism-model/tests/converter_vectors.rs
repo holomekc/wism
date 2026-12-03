@@ -14,10 +14,21 @@ struct Vector {
     error: bool,
 }
 
-/// Inputs the official client accepts through .NET parsing quirks that wism rejects on
-/// purpose (thousands separators, surrounding whitespace): a value that is not a plain
-/// number must never be written to a heating system.
-const STRICTER_THAN_OFFICIAL: &[(&str, &str)] = &[("NumericConverter16Template", "21,5")];
+/// Inputs the official client accepts but wism rejects on purpose, because writing them
+/// to a heating system would not do what the user asked for:
+/// - .NET number parsing quirks (`21,5` is read as 215 with `,` as thousands separator),
+/// - values that do not fit the telegram and are silently wrapped or truncated,
+/// - the "not available" marker 0x8000 written as a real value,
+/// - text longer than the parameter, which is silently cut off.
+const STRICTER_THAN_OFFICIAL: &[(&str, &str)] = &[
+    ("NumericConverter16Template", "21,5"),
+    ("NumericConverter16Template", "3276.8"),
+    ("NumericConverter16Template", "-3276.8"),
+    ("NumericConverter16Template", "70000"),
+    ("NumericConverter16Template", "-1"),
+    ("SolarStatisticConverterTemplate", "70000000"),
+    ("UnicodeTextConverter", "0123456789ABCDEFG"),
+];
 
 fn converter_for(v: &Vector) -> Option<Converter> {
     let cfg = v.config.clone().unwrap_or_default();
