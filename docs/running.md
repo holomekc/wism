@@ -46,7 +46,29 @@ Every option is a command line flag and an environment variable.
 ## Docker
 
 The image contains only the static binary and runs as user `65534`; the catalog and the
-certificate are mounted and must be readable by that user.
+certificate are mounted and must be readable by that user. Without arguments the container
+runs `wism run`; pass another command to run it instead, e.g.
+`docker run --rm -v ./wism:/data:ro ghcr.io/holomekc/wism detect`.
+
+Images are published to `ghcr.io/holomekc/wism` for:
+
+| Platform | Hardware |
+|---|---|
+| `linux/amd64` | PCs and servers |
+| `linux/arm64` | Raspberry Pi 3, 4, 5 and Zero 2 on a 64-bit OS |
+| `linux/arm/v7` | Raspberry Pi 2, 3, 4, 5 on a 32-bit Raspberry Pi OS |
+| `linux/arm/v6` | Raspberry Pi Zero / Zero W and Pi 1 |
+
+Docker picks the matching platform automatically.
+
+| Tag | |
+|---|---|
+| `latest` | the latest release |
+| `X.Y.Z`, `X.Y` | a specific release |
+| `edge` | the latest commit on `main` that passed CI; for testing before a release |
+
+The same binaries are attached to every GitHub release as `wism-linux-amd64`,
+`wism-linux-arm64`, `wism-linux-arm-v7` and `wism-linux-arm-v6`.
 
 ```yaml
 services:
