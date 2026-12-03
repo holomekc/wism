@@ -1,0 +1,15 @@
+[package]
+name = "wism-datagen"
+description = "Generates the wism catalog from the data files of the official WOLF client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+roxmltree = "0.20"
+rust_decimal.workspace = true
+serde_json.workspace = true
+wism-model = { path = "../../crates/wism-model" }

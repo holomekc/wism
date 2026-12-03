@@ -1,3 +1,6 @@
 /target
 *.p12.local
 .env
+
+# Generated from the official WOLF client; not redistributed (see docs/data.md)
+/data/
