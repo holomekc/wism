@@ -397,7 +397,11 @@ mod tests {
                 .iter()
                 .map(|r| (r.infonumber, r.template))
                 .collect::<Vec<_>>(),
-            vec![(6118, dtid::BWS_1), (6000, dtid::BWS_1), (6004, dtid::BWS_1)]
+            vec![
+                (6118, dtid::BWS_1),
+                (6000, dtid::BWS_1),
+                (6004, dtid::BWS_1)
+            ]
         );
     }
 }
