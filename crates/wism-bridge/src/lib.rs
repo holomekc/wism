@@ -3,6 +3,7 @@
 pub mod command;
 pub mod detection;
 pub mod entities;
+pub mod guard;
 pub mod plan;
 pub mod serve;
 pub mod supervise;

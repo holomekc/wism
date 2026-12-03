@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
+use wism_bridge::guard::HostGuard;
 use wism_bridge::serve::{
     Command, Gateway, GatewayError, Input, Served, SessionEvent, Sink, WriteError,
 };
@@ -144,6 +145,14 @@ struct Harness {
 }
 
 fn start(script: Vec<Attempt>) -> Harness {
+    start_with(
+        Box::leak(Box::new(HostGuard::new(Backoff::default()))),
+        script,
+    )
+}
+
+/// Supervises the gateway `gateway.local:9092` of `guard`.
+fn start_with(guard: &'static HostGuard, script: Vec<Attempt>) -> Harness {
     let (commands, commands_rx) = mpsc::channel(8);
     let (shutdown, shutdown_rx) = watch::channel(false);
     let attempts = Arc::new(Mutex::new(vec![]));
@@ -159,13 +168,14 @@ fn start(script: Vec<Attempt>) -> Harness {
     let recorder = sink.clone();
     let task = tokio::spawn(async move {
         let (mut commands_rx, mut shutdown_rx) = (commands_rx, shutdown_rx);
+        let lease = guard.lease("gateway.local", 9092).await;
         supervise(
             connector,
             &recorder,
             &mut commands_rx,
             &mut shutdown_rx,
             Duration::from_secs(600),
-            Backoff::default(),
+            lease,
         )
         .await;
     });
@@ -309,4 +319,44 @@ async fn a_shutdown_while_connecting_lets_the_connection_finish_and_closes_it() 
     assert!(h.task.is_finished());
     assert_eq!(*h.closes.lock().unwrap(), 1);
     assert!(h.sink.availability().is_empty());
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_restart_keeps_the_reconnect_delay_of_the_previous_run() {
+    let guard: &'static HostGuard = Box::leak(Box::new(HostGuard::new(Backoff::default())));
+    let first = start_with(
+        guard,
+        vec![Attempt::Fail(ConnectError::Unreachable("refused".into()))],
+    );
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    first.stop().await;
+
+    // e.g. a config entry reload: the next run waits for the rest of the delay
+    let second = start_with(guard, vec![]);
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    second.commands.send(command()).await.unwrap();
+    tokio::time::sleep(Duration::from_secs(60)).await;
+    assert_eq!(second.attempt_times(), [20]);
+    let refusals = second.sink.refusals();
+    assert_eq!(refusals.len(), 1);
+    assert_eq!(refusals[0].error, WriteError::Offline);
+    second.stop().await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn only_one_supervisor_connects_to_a_gateway_at_a_time() {
+    let guard: &'static HostGuard = Box::leak(Box::new(HostGuard::new(Backoff::default())));
+    let first = start_with(guard, vec![]);
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    let second = start_with(guard, vec![]);
+    tokio::time::sleep(Duration::from_secs(100)).await;
+    assert_eq!(first.attempt_times(), [0]);
+    assert!(
+        second.attempt_times().is_empty(),
+        "waits until the first has closed its session"
+    );
+    first.stop().await;
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    assert_eq!(second.attempt_times(), [100]);
+    second.stop().await;
 }

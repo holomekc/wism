@@ -8,9 +8,9 @@ use anyhow::Context;
 use clap::Args;
 use tokio::sync::watch;
 use tracing::info;
+use wism_bridge::guard::HostGuard;
 use wism_bridge::serve::Served;
 use wism_bridge::supervise::{ConnectError, Connector, supervise};
-use wism_gateway::backoff::Backoff;
 use wism_gateway::tls::TlsConfig;
 use wism_model::catalog::Catalog;
 use wism_mqtt::client::{Client, MqttConfig};
@@ -81,6 +81,9 @@ pub async fn run(args: RunArgs) -> anyhow::Result<()> {
         let _ = stop.send(true);
     });
 
+    let lease = HostGuard::global()
+        .lease(&args.gateway.host, args.gateway.port)
+        .await;
     let connector = GatewayConnector {
         gateway: args.gateway,
         tls,
@@ -94,7 +97,7 @@ pub async fn run(args: RunArgs) -> anyhow::Result<()> {
         &mut commands,
         &mut shutdown,
         Duration::from_secs(args.poll_secs),
-        Backoff::default(),
+        lease,
     )
     .await;
     let _ = client.disconnect().await;

@@ -6,9 +6,10 @@ use std::time::Duration;
 use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 use tracing::{info, warn};
-use wism_gateway::backoff::{Backoff, Outcome};
+use wism_gateway::backoff::Outcome;
 use wism_proto::logon::LogonState;
 
+use crate::guard::HostLease;
 use crate::serve::{End, Gateway, Input, Served, Sink, WriteError, report, serve};
 
 /// Opens a gateway session and detects what to serve.
@@ -47,14 +48,24 @@ impl ConnectError {
 
 /// Runs until `shutdown` turns true. Commands that arrive while no session serves them are
 /// refused ([`WriteError::Offline`]), so a command is never written late.
+///
+/// The lease keeps other connections to the gateway out and carries the reconnect delay: a
+/// delay left over from an earlier run is waited out before the first attempt.
 pub async fn supervise<C: Connector, S: Sink>(
     mut connector: C,
     sink: &S,
     inputs: &mut mpsc::Receiver<Input>,
     shutdown: &mut watch::Receiver<bool>,
     poll_interval: Duration,
-    mut backoff: Backoff,
+    mut lease: HostLease,
 ) {
+    let pending = lease.wait_time();
+    if !pending.is_zero() {
+        info!(delay = ?pending, "waiting before connecting");
+        if !wait(pending, sink, inputs, shutdown).await {
+            return;
+        }
+    }
     loop {
         if *shutdown.borrow() {
             return;
@@ -81,7 +92,7 @@ pub async fn supervise<C: Connector, S: Sink>(
                 e.outcome()
             }
         };
-        let delay = backoff.next(outcome);
+        let delay = lease.record(outcome);
         info!(?delay, "reconnecting later");
         if !wait(delay, sink, inputs, shutdown).await {
             return;
