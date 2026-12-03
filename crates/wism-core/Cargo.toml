@@ -1,0 +1,10 @@
+[package]
+name = "wism-core"
+description = "WOLF ISM7 protocol, data model and value conversion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bytes.workspace = true
+thiserror.workspace = true
