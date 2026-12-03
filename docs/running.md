@@ -77,7 +77,6 @@ services:
     restart: unless-stopped
     # time to remove subscriptions and close the gateway session cleanly
     stop_grace_period: 1m
-    command: run
     environment:
       WISM_HOST: wolf-link.example
       WISM_PASSWORD: ${WISM_PASSWORD}
