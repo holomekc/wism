@@ -8,18 +8,18 @@ setting up and diagnosing, both read-only:
   would serve (`--entities`); `--values` also reads every value once and shows it decoded.
 - `wism probe` shows the gateway and bus devices and reads selected raw telegrams.
 
-> A gateway accepts **one LAN client at a time**. Stop every other client (an older bridge,
-> the Smartset PC software) before starting wism, or the gateway answers `busy`.
+> A gateway accepts **one LAN client at a time**. Stop every other client before starting
+> wism, or the gateway answers `busy`.
 
 ## What wism needs
 
 | | |
 |---|---|
-| Gateway | host or IP, the gateway password (as in the WOLF app), port 9092 |
+| Gateway | host or IP, the gateway password, port 9092 |
 | MQTT broker | host, port, optional user and password |
 
-The WOLF catalog and the client certificate of the official client are built into wism (see
-[data.md](data.md)); no files are needed. Both can be replaced, see below.
+The WOLF catalog and the client certificate are built in; no files are needed. Both can be
+replaced, see below.
 
 ## Configuration
 
@@ -102,7 +102,7 @@ variables at it:
 
 ## Behaviour
 
-- **Startup:** logon, system configuration, device detection as in the official client, then
+- **Startup:** logon, system configuration, device detection, then
   one read of every value. Values the gateway pushes are subscribed; the rest are polled.
 - **Availability:** `wism/bridge/state` is `online` while a gateway session runs and
   `offline` otherwise (also as the MQTT last will), so Home Assistant marks the entities
