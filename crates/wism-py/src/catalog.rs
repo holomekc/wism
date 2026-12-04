@@ -49,6 +49,7 @@ impl Catalog {
     /// Loads a catalog from JSON, with every language or only the first of `languages` it has.
     #[staticmethod]
     #[pyo3(signature = (json, *, languages = None))]
+    #[expect(clippy::needless_pass_by_value, reason = "pyo3 extracts the argument")]
     fn from_json(py: Python<'_>, json: &str, languages: Option<Vec<String>>) -> PyResult<Self> {
         catalog(py.detach(|| {
             with_languages(languages.as_deref(), |languages| {
@@ -60,6 +61,7 @@ impl Catalog {
     /// Reads and indexes a catalog file, see `from_json`. Blocking: call it in an executor.
     #[staticmethod]
     #[pyo3(signature = (path, *, languages = None))]
+    #[expect(clippy::needless_pass_by_value, reason = "pyo3 extracts the argument")]
     fn load(py: Python<'_>, path: PathBuf, languages: Option<Vec<String>>) -> PyResult<Self> {
         let file = std::fs::File::open(path)?;
         catalog(py.detach(|| {
@@ -73,6 +75,7 @@ impl Catalog {
     /// `data/README.md`), see `from_json`. Blocking: call it in an executor.
     #[staticmethod]
     #[pyo3(signature = (*, languages = None))]
+    #[expect(clippy::needless_pass_by_value, reason = "pyo3 extracts the argument")]
     fn default(py: Python<'_>, languages: Option<Vec<String>>) -> PyResult<Self> {
         catalog(py.detach(|| with_languages(languages.as_deref(), wism_data::catalog_with)))
     }
