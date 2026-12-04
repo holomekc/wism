@@ -49,7 +49,7 @@ pub enum MqttError {
     InventoryUnknown,
 }
 
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct Client {
     inner: AsyncClient,
     connected: Arc<AtomicBool>,

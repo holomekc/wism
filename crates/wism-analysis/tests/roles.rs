@@ -2,6 +2,8 @@
 //! from the catalog (names, service codes, units, option texts), never from per-installation
 //! tables.
 
+#![allow(clippy::unwrap_used)]
+
 use std::collections::HashMap;
 
 use rust_decimal::Decimal;

@@ -1,5 +1,7 @@
 //! Turning the values to read into gateway requests.
 
+#![allow(clippy::panic)]
+
 use wism_gateway::plan::{ReadItem, read_entries};
 use wism_proto::bundle::RequestEntry;
 
@@ -103,7 +105,7 @@ fn sequence_ids_are_unique() {
         .iter()
         .map(|e| match e {
             RequestEntry::Read { seq, .. } => seq.clone(),
-            _ => unreachable!(),
+            RequestEntry::Write { .. } => unreachable!(),
         })
         .collect();
     assert_eq!(seqs, vec!["A;0", "A;1"]);

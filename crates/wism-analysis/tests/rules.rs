@@ -285,6 +285,7 @@ fn dhw(days: u64) -> HygieneInputs {
     }
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "an optional input")]
 fn on(v: bool) -> Option<Series<bool>> {
     Some(Series::from(vec![(0, v)]))
 }

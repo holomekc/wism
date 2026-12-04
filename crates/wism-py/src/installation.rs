@@ -21,6 +21,14 @@ pub struct Installation {
     devices: PyOnceLock<Py<PyTuple>>,
 }
 
+impl std::fmt::Debug for Installation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Installation")
+            .field("gateway", &self.gateway)
+            .finish_non_exhaustive()
+    }
+}
+
 impl Installation {
     pub(crate) fn new(served: Arc<Served>, gateway: u64) -> Self {
         Self {
@@ -55,6 +63,7 @@ impl Installation {
 
 /// A WOLF device.
 #[pyclass(frozen, module = "wism", get_all)]
+#[derive(Debug)]
 pub struct Device {
     /// Template and index, e.g. `cgb_2_1`; stable for the installation.
     slug: String,
@@ -101,6 +110,7 @@ impl Device {
 
 /// A WOLF parameter served as a Home Assistant entity.
 #[pyclass(frozen, module = "wism")]
+#[derive(Debug)]
 pub struct Entity(entities::Entity);
 
 #[pymethods]
@@ -189,6 +199,7 @@ impl Entity {
 
 /// A new state of one entity.
 #[pyclass(frozen, module = "wism")]
+#[derive(Debug)]
 pub struct Change(pub(crate) values::Change);
 
 #[pymethods]
@@ -222,7 +233,7 @@ impl Change {
 }
 
 /// A state, or `None`, as a Python object.
-pub struct PyState(pub Option<State>);
+pub(crate) struct PyState(pub Option<State>);
 
 impl<'py> IntoPyObject<'py> for PyState {
     type Target = PyAny;

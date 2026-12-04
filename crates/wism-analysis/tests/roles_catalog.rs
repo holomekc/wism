@@ -2,6 +2,8 @@
 //! docs/heating-check.md. Uses `data/catalog.json` (see docs/data.md); set `WISM_CATALOG` to
 //! check another catalog.
 
+#![allow(clippy::panic, clippy::unwrap_used)]
+
 use std::path::PathBuf;
 
 use wism_analysis::roles::{Generator, Roles, resolve};
@@ -19,6 +21,7 @@ fn catalog() -> Catalog {
 
 /// Which roles resolve, in the column order of the coverage table.
 #[derive(Debug, PartialEq, Eq)]
+#[expect(clippy::struct_excessive_bools, reason = "one column per role")]
 struct Coverage {
     burner: bool,
     flow: bool,

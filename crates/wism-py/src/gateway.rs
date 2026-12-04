@@ -9,6 +9,7 @@
 
 use std::borrow::Cow;
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::net::SocketAddr;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -43,9 +44,17 @@ pub struct Gateway {
     info: GatewayInfo,
 }
 
+impl std::fmt::Debug for Gateway {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Gateway")
+            .field("info", &self.info)
+            .finish_non_exhaustive()
+    }
+}
+
 /// What the gateway reports about itself.
 #[pyclass(frozen, module = "wism")]
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct GatewayInfo {
     /// Stable per gateway, never the address: a hash of its serial number.
     #[pyo3(get)]
@@ -74,15 +83,15 @@ impl Gateway {
     /// earlier connection to the same gateway in this process to close first.
     #[staticmethod]
     #[pyo3(signature = (host, password, *, port = 9092, timeout = 30.0, cert = None, cert_password = None))]
-    fn connect<'py>(
-        py: Python<'py>,
+    fn connect(
+        py: Python<'_>,
         host: String,
         password: String,
         port: u16,
         timeout: f64,
         cert: Option<Vec<u8>>,
         cert_password: Option<String>,
-    ) -> PyResult<Bound<'py, PyAny>> {
+    ) -> PyResult<Bound<'_, PyAny>> {
         let timeout = seconds(timeout, "timeout")?;
         let (dialer, guard) = match testing::route(&host, port) {
             Some(route) => (Dialer::Fake(route.fake), Guard::Own(route.guard)),
@@ -129,6 +138,7 @@ impl Gateway {
     /// Detects the devices on the open session, with names in `language`; installer
     /// parameters only if `expert`.
     #[pyo3(signature = (catalog, *, language, expert))]
+    #[expect(clippy::needless_pass_by_value, reason = "pyo3 extracts the argument")]
     fn detect<'py>(
         &self,
         py: Python<'py>,
@@ -157,6 +167,7 @@ impl Gateway {
     /// polling every `poll_interval` seconds, reconnects. Returns once serving has begun;
     /// the values arrive through `changes()`.
     #[pyo3(signature = (installation, *, poll_interval))]
+    #[expect(clippy::needless_pass_by_value, reason = "pyo3 extracts the argument")]
     fn start<'py>(
         &self,
         py: Python<'py>,
@@ -263,6 +274,12 @@ pub struct ChangeStream {
     shared: Arc<Shared>,
 }
 
+impl std::fmt::Debug for ChangeStream {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChangeStream").finish_non_exhaustive()
+    }
+}
+
 #[pymethods]
 impl ChangeStream {
     fn __aiter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {
@@ -319,7 +336,10 @@ fn tls_config(cert: Option<Vec<u8>>, cert_password: Option<String>) -> PyResult<
 /// addresses are few enough to try them all.
 fn identity(hardware_id: &str) -> String {
     let digest = openssl::sha::sha256(format!("wism-gateway:{hardware_id}").as_bytes());
-    digest[..12].iter().map(|b| format!("{b:02x}")).collect()
+    digest[..12].iter().fold(String::new(), |mut hex, b| {
+        let _ = write!(hex, "{b:02x}");
+        hex
+    })
 }
 
 /// What a gateway was identified by when `connect` reached it, hashed with [`identity`].
@@ -1066,13 +1086,12 @@ impl Shared {
         }
         for change in changes {
             let key = (change.device.clone(), change.key.clone());
-            match feed.index.get(&key) {
-                Some(&i) => feed.changes[i] = change,
-                None => {
-                    let i = feed.changes.len();
-                    feed.index.insert(key, i);
-                    feed.changes.push(change);
-                }
+            if let Some(&i) = feed.index.get(&key) {
+                feed.changes[i] = change;
+            } else {
+                let i = feed.changes.len();
+                feed.index.insert(key, i);
+                feed.changes.push(change);
             }
         }
         // Before the first read is complete, changes wait for it.

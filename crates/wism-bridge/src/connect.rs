@@ -30,6 +30,16 @@ pub struct GatewayConfig {
     pub tls: TlsConfig,
 }
 
+impl std::fmt::Debug for GatewayConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GatewayConfig")
+            .field("host", &self.host)
+            .field("port", &self.port)
+            .field("tls", &self.tls)
+            .finish_non_exhaustive()
+    }
+}
+
 /// A logged-on session with the detected installation.
 pub struct Opened {
     pub gateway: SessionGateway,
@@ -41,6 +51,15 @@ pub struct Opened {
     pub unanswered_reads: usize,
     /// Detection reads the gateway refused, see [`detection::Detected`].
     pub refused_reads: BTreeSet<ReadAddress>,
+}
+
+impl std::fmt::Debug for Opened {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Opened")
+            .field("bus_type", &self.bus_type)
+            .field("unanswered_reads", &self.unanswered_reads)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Connects, logs on and detects. On failure the session is closed cleanly.
@@ -87,6 +106,7 @@ where
 }
 
 /// A logged-on session with the gateway's system configuration, not yet detected.
+#[derive(Debug)]
 pub struct LoggedOn {
     pub gateway: SessionGateway,
     pub logon: LogonResponse,
@@ -283,7 +303,7 @@ fn plan(
         info,
     );
     served.gaps = detection::gaps(installation, unanswered_reads);
-    served.refused_reads = refused_reads.clone();
+    served.refused_reads.clone_from(refused_reads);
     info!(
         devices = served.devices.len(),
         values = served.points.len(),
@@ -295,6 +315,7 @@ fn plan(
 }
 
 /// Connects to one gateway for [`crate::supervise::supervise`]: open, detect, plan.
+#[derive(Debug)]
 pub struct GatewayConnector {
     pub config: GatewayConfig,
     pub catalog: Arc<Catalog>,
@@ -329,6 +350,12 @@ pub struct SessionGateway {
     pub closed: watch::Receiver<Option<CloseReason>>,
 }
 
+impl std::fmt::Debug for SessionGateway {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SessionGateway").finish_non_exhaustive()
+    }
+}
+
 impl SessionGateway {
     pub fn new(session: Session, events: mpsc::Receiver<Event>) -> Self {
         let closed = session.closed();
@@ -340,6 +367,7 @@ impl SessionGateway {
     }
 }
 
+#[expect(clippy::needless_pass_by_value, reason = "used as `map_err(failed)`")]
 fn failed(e: SessionError) -> GatewayError {
     GatewayError(e.to_string())
 }

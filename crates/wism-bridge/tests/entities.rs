@@ -1,5 +1,7 @@
 //! How WOLF parameters appear in Home Assistant.
 
+#![allow(clippy::unwrap_used)]
+
 use rust_decimal::Decimal;
 use wism_bridge::command::Rule;
 use wism_bridge::entities::{Access, describe};

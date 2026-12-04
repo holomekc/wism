@@ -329,7 +329,9 @@ fn collect_values(e: &Expr, out: &mut Vec<u32>) {
             collect_values(b, out);
         }
         Expr::Bus(_, args) | Expr::This(_, args) => {
-            args.iter().for_each(|a| collect_values(a, out))
+            for a in args {
+                collect_values(a, out);
+            }
         }
         _ => {}
     }
@@ -394,7 +396,7 @@ fn tokenize(src: &str) -> Result<Vec<(Tok, usize)>, ConditionError> {
             let len = rest[1..]
                 .find('"')
                 .ok_or_else(|| err("unterminated string", start))?;
-            out.push((Tok::Text(rest[1..1 + len].to_owned()), start));
+            out.push((Tok::Text(rest[1..=len].to_owned()), start));
             i += len + 2;
         } else if c.is_ascii_digit() {
             let len = rest

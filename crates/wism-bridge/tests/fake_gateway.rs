@@ -1,6 +1,8 @@
 //! The scripted fake gateway (feature `testing`) against the real stack: session, logon,
 //! detection with the built-in catalog, serving, writes and a clean close.
 
+#![allow(clippy::panic, clippy::unwrap_used)]
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -98,6 +100,7 @@ async fn logon_refusals_and_wrong_passwords() {
 }
 
 #[tokio::test]
+#[expect(clippy::similar_names, reason = "`state` and `stats` of the fake")]
 async fn serves_pushes_and_writes_then_removes_the_subscriptions() {
     let fake = FakeGateway::reference("secret");
     let (stop, mut shutdown) = watch::channel(false);
@@ -238,12 +241,12 @@ async fn installer_parameters_are_served_only_on_request() {
             .collect::<Vec<_>>()
     };
     let user_names = names(&user);
-    assert!(
+    assert_eq!(
         names(&all)
             .iter()
             .filter(|n| user_names.contains(n))
-            .count()
-            == user_names.len()
+            .count(),
+        user_names.len()
     );
     logged_on.gateway.close().await;
 }

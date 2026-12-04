@@ -49,3 +49,28 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 lto = "fat"
 codegen-units = 1
 strip = "symbols"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Its suggestion (`assert_eq!(x, [] as [T; 0])`) reads worse than `assert!(x.is_empty())`.
+assert_is_empty = "allow"
+cast_precision_loss = "allow"
+# Generic hashers in public signatures add noise for no caller.
+implicit_hasher = "allow"
+missing_const_for_fn = "allow"
+missing_errors_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+too_many_lines = "allow"
+unreadable_literal = "allow"
+# Trait impls without `.await` (fakes, trivial impls) read better as `async fn`.
+unused_async_trait_impl = "allow"
+# No unwrap, expect or panic outside tests (see clippy.toml).
+expect_used = "deny"
+panic = "deny"
+unwrap_used = "deny"

@@ -91,6 +91,7 @@ pub struct Change {
     pub state: Option<State>,
 }
 
+#[derive(Debug)]
 pub struct ValueTracker {
     points: Vec<Point>,
     by_telegram: HashMap<(Source, u16), Vec<usize>>,
@@ -98,6 +99,7 @@ pub struct ValueTracker {
     /// Telegrams the gateway reported without a value.
     missing: HashSet<(Source, u16)>,
     /// Last emitted state per point; `None` until the first result of this session.
+    #[expect(clippy::option_option, reason = "not emitted yet / no value / a value")]
     published: Vec<Option<Option<State>>>,
 }
 
@@ -190,6 +192,7 @@ impl ValueTracker {
     }
 
     /// `Some(None)`: no value; `None`: not decodable (yet).
+    #[expect(clippy::option_option, reason = "not decodable / no value / a value")]
     fn decode(&self, i: usize) -> Option<Option<State>> {
         let p = &self.points[i];
         let Some(bytes) = self.cache.bytes(p.source, &p.telegrams) else {

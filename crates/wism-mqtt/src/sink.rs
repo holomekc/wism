@@ -59,6 +59,14 @@ pub struct MqttSink<P> {
     memory: Mutex<Memory>,
 }
 
+impl<P> std::fmt::Debug for MqttSink<P> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MqttSink")
+            .field("topics", &self.topics)
+            .finish_non_exhaustive()
+    }
+}
+
 #[derive(Default)]
 struct Memory {
     /// The inventory as stored on the broker, once read.
@@ -80,12 +88,14 @@ impl<P: Publisher> MqttSink<P> {
         }
     }
 
+    #[must_use]
     pub fn with_cleanup(mut self, cleanup: Cleanup) -> Self {
         self.cleanup = cleanup;
         self
     }
 
     /// Another clock than the system time, for tests.
+    #[must_use]
     pub fn with_clock(mut self, clock: Clock) -> Self {
         self.clock = clock;
         self

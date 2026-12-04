@@ -19,6 +19,10 @@ use pyo3::prelude::*;
 const WORKER_THREADS: usize = 2;
 
 #[pymodule]
+#[expect(
+    clippy::used_underscore_items,
+    reason = "the name Python imports (`wism._core`)"
+)]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let mut runtime = tokio::runtime::Builder::new_multi_thread();
     runtime

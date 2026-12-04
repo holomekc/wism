@@ -73,8 +73,12 @@ impl Context<'_> {
             .visible()
             .find(|d| d.dtid == template && i64::from(d.index) == index)?
             .firmware_computed?;
-        // The official client casts the 64-bit value to a 32-bit integer here, which wraps.
-        Some(Decimal::from(firmware as i32))
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "the official client casts the 64-bit value to a 32-bit integer here, which wraps"
+        )]
+        let wrapped = firmware as i32;
+        Some(Decimal::from(wrapped))
     }
 
     fn host_of_mixer_module_1(&self, name: &str) -> bool {
@@ -128,7 +132,16 @@ fn number(n: impl Into<Decimal>) -> Val {
 
 impl Environment for Context<'_> {
     fn busconfig(&self, method: BusMethod, args: &[Arg]) -> Val {
-        use BusMethod::*;
+        use BusMethod::{
+            GetFirmwareComputed, GetGatewayFirmware, HG1IsCombinedDevice, HasAFB, HasBM, HasBM2,
+            HasCWL, HasCWLGen1, HasCWLGen2, HasDFB, HasHK, HasKM, HasMK, HasMM,
+            HasNoSystemMixedCircuit, HasOneHG, HasOneHotWaterStorage, HasOneMK,
+            HasOneSystemHotWaterStorage, HasOneSystemMixedCircuit, HasR3, HasRM2, HasSeveralHG,
+            HasSeveralHotWaterStorage, HasSeveralMK, HasSeveralSystemHotWaterStorage,
+            HasSeveralSystemMixedCircuits, HasSmartHome, HasSmartHomeAlphaEos,
+            HasSmartHomeWibutlerPro, HasSpeicher, HasWWSystemspeicher, HasZirkHG, HasZirkSol,
+            IsBM0Master, IsHG1, IsHostOfMM1,
+        };
         let index = int(args, 0);
         let at = |t: DeviceType| index.is_some_and(|i| self.typed(t, Some(i)));
         let template = |t: u32| index.is_some_and(|i| self.template_at(t, i));
@@ -197,7 +210,12 @@ impl Environment for Context<'_> {
     }
 
     fn this(&self, method: ThisMethod, args: &[Arg]) -> Val {
-        use ThisMethod::*;
+        use ThisMethod::{
+            CfgIdx, GetDeviceIndex, GetFirmwareComputed, GetInstallationConfigIndex,
+            IsDeviceIndex0, IsDeviceIndex1, IsDeviceIndex2, IsDeviceIndex2to7, IsDeviceIndex3,
+            IsDeviceIndex4, IsDeviceIndex5, IsDeviceIndex6, IsDeviceIndex7, IsHG2, IsHG3, IsHG4,
+            IsHG5, IsHK, IsHostHG, IsHostIndex, IsHostKM, IsHostMM, IsHostR3,
+        };
         let d = self.this;
         let index = i64::from(d.index);
         let hg = |n: i64| index == n && d.device_type == DeviceType::Hg;

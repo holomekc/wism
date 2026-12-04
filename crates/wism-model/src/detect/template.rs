@@ -203,7 +203,9 @@ pub fn name_of(id: u32) -> Option<&'static str> {
 /// Device type of a template (`DeviceTemplateIdUtil.GetDeviceType`); `None` where the official
 /// client throws (ISM, RM-2 virtual devices are covered, the placeholder is not).
 pub fn device_type_of(id: u32) -> Option<DeviceType> {
-    use DeviceType::*;
+    use DeviceType::{
+        Bm, Cwl, Dhk, Hg, Km, Mk, Mm, Modbus, ModbusBloc, Sm1, Sm2, Ww, WwSystem, ZirkSolar,
+    };
     Some(match id {
         dtid::BM | dtid::BM_2 | dtid::RM_2 | dtid::DFB => Bm,
         dtid::DHK | dtid::DHK_BM_2 | dtid::DHK_RM_2 => Dhk,

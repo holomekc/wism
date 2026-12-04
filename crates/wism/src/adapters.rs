@@ -5,7 +5,7 @@ use wism_mqtt::client::{Client, MqttError};
 use wism_mqtt::sink::{Publisher, Unreadable};
 
 /// Publishes through the MQTT client, which queues while the broker is away.
-pub struct MqttPublisher(pub Client);
+pub(crate) struct MqttPublisher(pub Client);
 
 impl Publisher for MqttPublisher {
     async fn publish(&self, topic: String, payload: String, retain: bool) {

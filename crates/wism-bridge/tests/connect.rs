@@ -1,6 +1,8 @@
 //! Opening a gateway session: logon, system configuration and detection, against a scripted
 //! fake gateway on an in-memory stream.
 
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 use std::time::Duration;
 
 use futures::{SinkExt, StreamExt};
@@ -74,6 +76,10 @@ fn catalog() -> Catalog {
 }
 
 #[tokio::test]
+#[expect(
+    clippy::similar_names,
+    reason = "`opened` and `served` are the two stages"
+)]
 async fn logs_on_reads_the_configuration_and_detects() {
     let (stream, mut gw) = gateway();
     let server = tokio::spawn(async move {
@@ -184,6 +190,7 @@ async fn an_unreadable_system_configuration_fails_and_closes() {
 }
 
 #[tokio::test]
+#[expect(clippy::similar_names, reason = "`server` and `served` are unrelated")]
 async fn logs_on_first_and_detects_on_request() {
     let (stream, mut gw) = gateway();
     let server = tokio::spawn(async move {

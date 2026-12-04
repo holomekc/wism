@@ -156,13 +156,13 @@ pub fn describe(catalog: &Catalog, ptid: u32, access: Access, language: &str) ->
             (EntityKind::Enum { options }, Rule::ReadOnly)
         }
     } else {
-        let unit = Unit::of(p, &template.spec);
+        let unit = Measure::of(p, &template.spec);
         // The precision belongs to the display unit, which solar statistics do not use.
         let decimals = p
             .decimals
             .filter(|_| !matches!(template.spec, ConverterSpec::SolarStatistic { .. }));
         if writable {
-            let (min, max, step) = (number(&p.min), number(&p.max), p.step);
+            let (min, max, step) = (number(p.min.as_deref()), number(p.max.as_deref()), p.step);
             let (fallback_min, fallback_max) = bounds(&converter);
             (
                 EntityKind::Number {
@@ -266,12 +266,12 @@ fn is_off_on(p: &ParameterDescriptor) -> bool {
     )
 }
 
-fn number(s: &Option<String>) -> Option<Decimal> {
-    s.as_deref()?.trim().parse().ok()
+fn number(s: Option<&str>) -> Option<Decimal> {
+    s?.trim().parse().ok()
 }
 
 fn default_step(p: &ParameterDescriptor) -> f64 {
-    10f64.powi(-(p.decimals.unwrap_or(0) as i32))
+    10f64.powi(-p.decimals.unwrap_or(0).cast_signed())
 }
 
 /// Widest range a converter can write, for numbers without bounds in the data.
@@ -282,13 +282,13 @@ fn bounds(c: &Converter) -> (f64, f64) {
     }
 }
 
-struct Unit {
+struct Measure {
     unit: Option<String>,
     device_class: Option<String>,
     state_class: Option<String>,
 }
 
-impl Unit {
+impl Measure {
     fn of(p: &ParameterDescriptor, spec: &ConverterSpec) -> Self {
         // Solar statistics are decoded in Wh whatever the display unit says.
         let wolf = if matches!(spec, ConverterSpec::SolarStatistic { .. }) {

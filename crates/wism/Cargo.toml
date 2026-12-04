@@ -26,3 +26,6 @@ wism-model.workspace = true
 wism-mqtt.workspace = true
 serde_json.workspace = true
 wism-data.workspace = true
+
+[lints]
+workspace = true

@@ -1,5 +1,7 @@
 //! The supervisor: reconnecting with backoff and refusing commands while no gateway session runs.
 
+#![allow(clippy::expect_used, clippy::unwrap_used)]
+
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -103,7 +105,7 @@ impl Connector for FakeConnector {
                 targets: HashMap::new(),
                 info: serde_json::json!({}),
                 gaps: vec![],
-                refused_reads: Default::default(),
+                refused_reads: std::collections::BTreeSet::default(),
             },
         ))
     }

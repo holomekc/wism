@@ -8,7 +8,7 @@ use wism_bridge::connect::GatewayConfig;
 use wism_gateway::tls::{ClientIdentity, TlsConfig};
 
 #[derive(Args, Clone)]
-pub struct GatewayArgs {
+pub(crate) struct GatewayArgs {
     /// Gateway host or IP.
     #[arg(long, env = "WISM_HOST")]
     pub host: String,
@@ -36,7 +36,7 @@ pub struct GatewayArgs {
 
 impl GatewayArgs {
     /// Everything needed to connect; reads the certificate files.
-    pub fn config(&self) -> anyhow::Result<GatewayConfig> {
+    pub(crate) fn config(&self) -> anyhow::Result<GatewayConfig> {
         Ok(GatewayConfig {
             host: self.host.clone(),
             port: self.port,
@@ -46,7 +46,7 @@ impl GatewayArgs {
     }
 
     /// The client certificate and the optional gateway root.
-    pub fn tls_config(&self) -> anyhow::Result<TlsConfig> {
+    pub(crate) fn tls_config(&self) -> anyhow::Result<TlsConfig> {
         Ok(TlsConfig {
             identity: self.client_identity()?,
             server_name: "ism7.server".into(),

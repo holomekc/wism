@@ -278,10 +278,18 @@ impl Inventory {
     }
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde `skip_serializing_if`"
+)]
 fn is_zero(n: &u32) -> bool {
     *n == 0
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde `skip_serializing_if`"
+)]
 fn is_false(b: &bool) -> bool {
     !*b
 }

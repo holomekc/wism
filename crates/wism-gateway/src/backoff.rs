@@ -55,6 +55,7 @@ impl Backoff {
     }
 
     /// Delay before the next attempt.
+    #[expect(clippy::needless_pass_by_value, reason = "an outcome is reported once")]
     pub fn next(&mut self, outcome: Outcome) -> Duration {
         match outcome {
             Outcome::SessionEnded { lasted } if lasted >= self.healthy_session => {

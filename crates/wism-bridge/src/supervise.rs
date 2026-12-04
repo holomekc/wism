@@ -114,8 +114,8 @@ async fn wait<S: Sink>(
     tokio::pin!(wake);
     loop {
         tokio::select! {
-            _ = stopped(shutdown) => return false,
-            _ = &mut wake => return true,
+            () = stopped(shutdown) => return false,
+            () = &mut wake => return true,
             input = inputs.recv() => match input {
                 Some(Input::Command(mut command)) => {
                     report(sink, &command, WriteError::Offline).await;

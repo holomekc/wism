@@ -1,5 +1,9 @@
 //! Runs the converter test vectors derived from the official client's converter code.
 
+#![allow(clippy::unwrap_used)]
+
+use std::fmt::Write as _;
+
 use serde::Deserialize;
 use serde_json::Value as Json;
 use wism_model::convert::{BinaryWidth, Converter, DateTimeKind, Numeric16Kind};
@@ -49,8 +53,14 @@ fn converter_for(v: &Vector) -> Option<Converter> {
             } else {
                 BinaryWidth::Word
             },
-            bit: cfg.get("Bitnumber").and_then(Json::as_u64).map(|b| b as u8),
-            on_value: cfg.get("OnValue").and_then(Json::as_u64).unwrap_or(1) as u16,
+            bit: cfg
+                .get("Bitnumber")
+                .and_then(Json::as_u64)
+                .map(|b| u8::try_from(b).unwrap()),
+            on_value: cfg
+                .get("OnValue")
+                .and_then(Json::as_u64)
+                .map_or(1, |v| u16::try_from(v).unwrap()),
         },
         "MixerStateConverterTemplate" => Converter::MixerState,
         "READONLY_Bit0to3ConverterTemplate" => Converter::LowNibble,
@@ -80,7 +90,10 @@ fn bytes(hex: &str) -> Vec<u8> {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    bytes.iter().fold(String::new(), |mut s, b| {
+        let _ = write!(s, "{b:02x}");
+        s
+    })
 }
 
 #[test]
@@ -105,27 +118,24 @@ fn all_vectors_match_the_official_client() {
             "{} {:?} {} {:?}/{:?}",
             v.converter, v.config, v.direction, v.hex, v.value
         );
-        match v.direction.as_str() {
-            "decode" => {
-                let got = conv.decode(&bytes(v.hex.as_deref().unwrap_or_default()));
-                match (&got, v.error) {
-                    (Err(_), true) => {}
-                    (Ok(value), false) => {
-                        let got_text = value.as_ref().map(|x| x.to_string());
-                        if got_text != v.value {
-                            failures.push(format!("{label}: got {got_text:?}"));
-                        }
+        if v.direction.as_str() == "decode" {
+            let got = conv.decode(&bytes(v.hex.as_deref().unwrap_or_default()));
+            match (&got, v.error) {
+                (Err(_), true) => {}
+                (Ok(value), false) => {
+                    let got_text = value.as_ref().map(std::string::ToString::to_string);
+                    if got_text != v.value {
+                        failures.push(format!("{label}: got {got_text:?}"));
                     }
-                    _ => failures.push(format!("{label}: got {got:?}")),
                 }
+                _ => failures.push(format!("{label}: got {got:?}")),
             }
-            _ => {
-                let got = conv.encode(&input);
-                match (&got, v.error) {
-                    (Err(_), true) => {}
-                    (Ok(b), false) if Some(hex(b)) == v.hex.as_ref().map(|h| h.to_lowercase()) => {}
-                    _ => failures.push(format!("{label}: got {:?}", got.map(|b| hex(&b)))),
-                }
+        } else {
+            let got = conv.encode(&input);
+            match (&got, v.error) {
+                (Err(_), true) => {}
+                (Ok(b), false) if Some(hex(b)) == v.hex.as_ref().map(|h| h.to_lowercase()) => {}
+                _ => failures.push(format!("{label}: got {:?}", got.map(|b| hex(&b)))),
             }
         }
     }

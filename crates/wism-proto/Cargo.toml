@@ -13,3 +13,6 @@ bytes.workspace = true
 thiserror.workspace = true
 quick-xml.workspace = true
 serde.workspace = true
+
+[lints]
+workspace = true

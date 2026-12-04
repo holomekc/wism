@@ -385,12 +385,12 @@ impl Catalog {
             }
         }
         Ok(Self {
+            data,
             devices,
             parameters,
             converters,
             views_by_device,
             conditions,
-            data,
         })
     }
 
@@ -497,10 +497,18 @@ fn yes() -> bool {
     true
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde `skip_serializing_if`"
+)]
 fn is_true(b: &bool) -> bool {
     *b
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde `skip_serializing_if`"
+)]
 fn is_false(b: &bool) -> bool {
     !*b
 }

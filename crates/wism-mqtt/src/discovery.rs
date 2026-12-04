@@ -57,9 +57,9 @@ impl Topics {
                 state_class,
                 decimals,
             } => {
-                optional(&mut set, "unit_of_measurement", unit);
-                optional(&mut set, "device_class", device_class);
-                optional(&mut set, "state_class", state_class);
+                optional(&mut set, "unit_of_measurement", unit.as_deref());
+                optional(&mut set, "device_class", device_class.as_deref());
+                optional(&mut set, "state_class", state_class.as_deref());
                 if let Some(d) = decimals {
                     set("suggested_display_precision", json!(d));
                 }
@@ -76,7 +76,7 @@ impl Topics {
                 decimals: _,
             } => {
                 set("command_topic", command);
-                optional(&mut set, "unit_of_measurement", unit);
+                optional(&mut set, "unit_of_measurement", unit.as_deref());
                 set("min", json!(min));
                 set("max", json!(max));
                 set("step", json!(step));
@@ -127,7 +127,7 @@ pub fn mark_removed(message: &mut Value, removed: &[(String, &str)]) {
     }
 }
 
-fn optional(set: &mut impl FnMut(&str, Value), key: &str, value: &Option<String>) {
+fn optional(set: &mut impl FnMut(&str, Value), key: &str, value: Option<&str>) {
     if let Some(v) = value {
         set(key, json!(v));
     }

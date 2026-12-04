@@ -1,6 +1,8 @@
 //! The heating check of one device with the user's configuration: the check as a whole,
 //! single rules and a minimum severity can be switched off.
 
+#![allow(clippy::unwrap_used)]
+
 use std::collections::{BTreeSet, HashMap};
 
 use wism_analysis::check::{Config, ConfigError, Report, run};

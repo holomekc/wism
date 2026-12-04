@@ -114,7 +114,7 @@ enum Act {
     HotWater,
 }
 
-use Act::*;
+use Act::{Dhk, DhkUnlessMixerModule, HotWater, Mk, WwSystem};
 
 /// Matches a preflight value like the C# comparisons on `int?`.
 #[derive(Debug, Clone, Copy)]
