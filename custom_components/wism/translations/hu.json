@@ -2604,15 +2604,15 @@
       "analogue_input_e1_digital_code": {
         "name": "E1 analóg bemenet – digitális ({code})",
         "state": {
-          "closed_3": "zárt",
-          "open_3": "nyitott"
+          "closed": "zárt",
+          "open": "nyitott"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "E2 analóg bemenet – digitális ({code})",
         "state": {
-          "closed_3": "zárt",
-          "open_3": "nyitott"
+          "closed": "zárt",
+          "open": "nyitott"
         }
       },
       "analogue_remote_control": {
@@ -2692,7 +2692,7 @@
         "state": {
           "anti_cycle": "Üzemtiltás",
           "dt_too_wide": "Hőfoklépcső nagy",
-          "fault_2": "Hibajel",
+          "fault": "Hibajel",
           "flue_gas_damper": "Füstgázcsappantyú",
           "gas_pressure": "Gáznyomás",
           "gradient_monitoring": "Ionáram grádiens",
@@ -2732,7 +2732,7 @@
           "closing": "Zár",
           "fault": "Hiba",
           "initialisation": "Inicializálás",
-          "open_2": "Nyitva",
+          "open": "Nyitva",
           "opening": "Nyit"
         }
       },
@@ -2753,10 +2753,10 @@
           "deactivated_1": "Deaktiválva (1)",
           "deactivated_2": "Deaktiválva (2)",
           "defrost_mode": "Leolvasztási üzem",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Hibajel",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Hibajel",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "operation": "Üzem",
           "ot_shutdown": "AT Külső hőmérséklet függő kikapcs.",
@@ -2773,7 +2773,7 @@
         "state": {
           "dew_point_monitor": "Harmatponti hőmérséklet-figyelő",
           "fault_message_input": "Zavarjelzés-bemenet",
-          "no_function_2": "Funkció nélkül",
+          "no_function": "Funkció nélkül",
           "on_off_switch": "Rendszerkapcsoló"
         }
       },
@@ -2923,7 +2923,7 @@
         "name": "TPW állapota",
         "state": {
           "closed": "Zárva",
-          "open_2": "Nyitva"
+          "open": "Nyitva"
         }
       },
       "ebus_feed_code": {
@@ -2956,10 +2956,10 @@
           "deactivated_2": "Deaktiválva (2)",
           "deactivated_via_parameter": "Paraméteren keresztül deaktiválva",
           "defrost_mode": "Leolvasztási üzem",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Hibajel",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Hibajel",
           "fl_rt_gt_max": "VL/RL > Max.",
           "fl_rt_gt_max_2": "VL/RL > Max.",
           "hot_gas_gt_max": "Forró gáz > max.",
@@ -2980,7 +2980,7 @@
         "name": "Mágnesszelep",
         "state": {
           "closed": "Zárva",
-          "open_2": "Nyitva"
+          "open": "Nyitva"
         }
       },
       "external_activation_code": {
@@ -3144,7 +3144,7 @@
           "dhw_circulation_pump_20_percent": "Cirkulációs szivattyú 20%",
           "dhw_circulation_pump_50_percent": "Cirkulációs szivattyú 50%",
           "flame_detector": "Lángjelző",
-          "no_function_2": "Funkció nélkül"
+          "no_function": "Funkció nélkül"
         }
       },
       "function_of_output_a1_code": {
@@ -3282,8 +3282,8 @@
         "state": {
           "automatic_cooling_off": "Hűtésautomatika ki",
           "automatic_cooling_on": "Hűtésautomatika be",
-          "automatic_off_2": "Automatika ki",
-          "automatic_on_2": "Automatika be",
+          "automatic_off": "Automatika ki",
+          "automatic_on": "Automatika be",
           "deactivated": "Deaktiválva",
           "economy_mode": "Takarék üzem",
           "emissions_test": "Kéményseprő",
@@ -3308,7 +3308,7 @@
           "heating_mode": "Fűtőüzem",
           "off": "Ki",
           "ot_frost_protection": "AT Külső hőmérséklet függő fagyvédelem",
-          "ot_shutdown_2": "AT Külső hőmérséklet függő kikapcsolás",
+          "ot_shutdown": "AT Külső hőmérséklet függő kikapcsolás",
           "prioritize_heating_over_cooling": "Fűtés előnye hűtéssel szemben",
           "rt_frost_protection": "RT fagyvédelem",
           "rt_shutdown": "RT kikapcsolás",
@@ -3328,8 +3328,8 @@
       "high_limit_safety_cut_out": {
         "name": "Biztonsági hőmérséklet határoló",
         "state": {
+          "ok": "Rendben",
           "ok_2": "Rendben",
-          "ok_3": "Rendben",
           "triggered": "Kioldva"
         }
       },
@@ -3349,10 +3349,10 @@
           "deactivated_1": "Deaktiválva (1)",
           "deactivated_2": "Deaktiválva (2)",
           "defrost_mode": "Leolvasztási üzem",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Hibajel",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Hibajel",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "on": "Be",
           "ot_shutdown": "AT Külső hőmérséklet függő kikapcs.",
           "post_flush": "Utánöblítés",
@@ -3375,23 +3375,23 @@
         "name": "E1 bemenet",
         "state": {
           "closed": "Zárva",
-          "closed_3": "zárt",
-          "open_2": "Nyitva",
-          "open_3": "nyitott"
+          "closed_2": "zárt",
+          "open": "Nyitva",
+          "open_2": "nyitott"
         }
       },
       "input_e3": {
         "name": "E3 bemenet",
         "state": {
           "closed": "Zárva",
-          "open_2": "Nyitva"
+          "open": "Nyitva"
         }
       },
       "input_e4": {
         "name": "E4 bemenet",
         "state": {
           "closed": "Zárva",
-          "open_2": "Nyitva"
+          "open": "Nyitva"
         }
       },
       "input_selection_1_code": {
@@ -3471,8 +3471,8 @@
         "state": {
           "automatic_cooling_off": "Hűtésautomatika ki",
           "automatic_cooling_on": "Hűtésautomatika be",
-          "automatic_off_2": "Automatika ki",
-          "automatic_on_2": "Automatika be",
+          "automatic_off": "Automatika ki",
+          "automatic_on": "Automatika be",
           "deactivated": "Deaktiválva",
           "economy_mode": "Takarék üzem",
           "emissions_test": "Kéményseprő",
@@ -3497,7 +3497,7 @@
           "heating_mode": "Fűtőüzem",
           "off": "Ki",
           "ot_frost_protection": "AT Külső hőmérséklet függő fagyvédelem",
-          "ot_shutdown_2": "AT Külső hőmérséklet függő kikapcsolás",
+          "ot_shutdown": "AT Külső hőmérséklet függő kikapcsolás",
           "prioritize_heating_over_cooling": "Fűtés előnye hűtéssel szemben",
           "rt_frost_protection": "RT fagyvédelem",
           "rt_shutdown": "RT kikapcsolás",
@@ -3538,9 +3538,9 @@
           "dhw_heating": "HMV-készítés",
           "dhw_mode": "HMV üzem",
           "dhw_quick_start": "HMV gyorsindítása",
-          "dhw_run_on": "HMV-utánfutás",
-          "dhw_run_on_2": "HMV utánfutás",
-          "dhw_run_on_3": "HMV készítő szivattyú utánfutás",
+          "dhw_run_on": "HMV készítő szivattyú utánfutás",
+          "dhw_run_on_2": "HMV-utánfutás",
+          "dhw_run_on_3": "HMV utánfutás",
           "emissions_test": "Kéményseprő",
           "external_deactivation": "Külső deaktiválás",
           "flow_rate_low": "kis tömegáram",
@@ -3590,7 +3590,7 @@
           "defrost_mode": "Leolvasztási üzem",
           "dhw_frost_protection": "HMV fagyvédelem",
           "dhw_mode": "HMV üzem",
-          "dhw_run_on_2": "HMV utánfutás",
+          "dhw_run_on": "HMV utánfutás",
           "flow_rate_low": "kis tömegáram",
           "frost_protection_hc": "Fűtőkör fagyvédelme",
           "heating_mode": "Fűtőüzem",
@@ -3700,7 +3700,7 @@
           "none": "Nincs",
           "pool": "Medence",
           "rt": "Helyiség-hőm.",
-          "rt_dhw_2": "Helyiség-hőm. / HMV"
+          "rt_dhw": "Helyiség-hőm. / HMV"
         }
       },
       "programmable_input_e1_code": {
@@ -3714,7 +3714,7 @@
           "flue_gas_damper_supply_air_damper": "Füstgázcsappantyú / frisslevegő-csappantyú",
           "flue_gas_damper_supply_air_damper_2": "Füstgázcsappantyú / frisslevegő-csappantyú",
           "header_sensor": "Gyűjtő hőérzékelő",
-          "maximum_thermostat_2": "Maximum termosztát",
+          "maximum_thermostat": "Maximum termosztát",
           "maximum_thermostat_system_pressure_switch": "Maximum termosztát / rendszrnyomás érzékelő",
           "no_function": "Nincs funkció",
           "no_function_2": "Funkció nélkül",
@@ -3742,8 +3742,8 @@
         "name": "A1 paraméterezhető kimenet ({code})",
         "state": {
           "alarm_output": "Riasztáskimenet",
-          "bypass_pump_for_return_temperature_raising": "Visszatérő hőmérséklet emelés bypass szivattyú",
-          "bypass_pump_for_return_temperature_raising_2": "Visszatérő hőmérséklet emelés bypass szivattyúja",
+          "bypass_pump_for_return_temperature_raising": "Visszatérő hőmérséklet emelés bypass szivattyúja",
+          "bypass_pump_for_return_temperature_raising_2": "Visszatérő hőmérséklet emelés bypass szivattyú",
           "cylinder_charging_pump": "Tárolótöltő szivattyú",
           "dhw_circulation_pump": "Cirkulációs szivattyú",
           "dhw_circulation_pump_100_percent": "Cirkulációs szivattyú 100%",
@@ -3758,8 +3758,8 @@
           "flame_detector": "Lángjelző",
           "flue_gas_damper_supply_air_damper": "Füstgázcsappantyú / frisslevegő-csappantyú",
           "flue_gas_damper_supply_air_damper_2": "Füstgázcsappantyú / frisslevegő-csappantyú",
-          "no_function": "Nincs funkció",
-          "no_function_2": "Funkció nélkül",
+          "no_function": "Funkció nélkül",
+          "no_function_2": "Nincs funkció",
           "oil_shut_off_valve": "Olaj elzáró szelep",
           "output_a1_on": "A1 kimenet be",
           "pump_for_external_burner_demand": "Szivattyú külső égőigénynél",
@@ -3868,7 +3868,7 @@
           "deactivated_1": "Deaktiválva (1)",
           "deactivated_2": "Deaktiválva (2)",
           "defrost_mode": "Leolvasztási üzem",
-          "fault_2": "Hibajel",
+          "fault": "Hibajel",
           "fl_rt_gt_max": "VL/RL > Max.",
           "hot_gas_gt_max": "Forró gáz > max.",
           "on": "Be",
@@ -3897,11 +3897,11 @@
           "deactivated_2": "Deaktiválva (2)",
           "deactivated_via_parameter": "Paraméteren keresztül deaktiválva",
           "defrost_mode": "Leolvasztási üzem",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Hibajel",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Hibajel",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "on": "Be",
           "operation": "Üzem",
@@ -4105,7 +4105,7 @@
           "add_hg_lt_10_l": "Másodlagos hőtermelő < 10 L",
           "el_htg_dhw": "e-fűtés HMV",
           "el_htg_header": "e-fűtés gyűjtő",
-          "none_2": "Nincs"
+          "none": "Nincs"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4131,7 +4131,7 @@
         "state": {
           "automatic_off": "Automatika KI",
           "automatic_on": "Automatika BE",
-          "fault_2": "Hibajel",
+          "fault": "Hibajel",
           "initialisation": "Inicializálás",
           "moisture_protection": "Páratartalom-védelem",
           "nominal_ventilation": "Névleges szellőztetés",
@@ -4361,8 +4361,8 @@
       "analogue_input_e1_digital_code": {
         "name": "E1 analóg bemenet – digitális ({code})",
         "state": {
-          "closed_3": "zárt",
-          "open_3": "nyitott"
+          "closed": "zárt",
+          "open": "nyitott"
         }
       },
       "analogue_input_e2_code": {
@@ -4371,8 +4371,8 @@
       "analogue_input_e2_digital_code": {
         "name": "E2 analóg bemenet – digitális ({code})",
         "state": {
-          "closed_3": "zárt",
-          "open_3": "nyitott"
+          "closed": "zárt",
+          "open": "nyitott"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4593,7 +4593,7 @@
         "state": {
           "anti_cycle": "Üzemtiltás",
           "dt_too_wide": "Hőfoklépcső nagy",
-          "fault_2": "Hibajel",
+          "fault": "Hibajel",
           "flue_gas_damper": "Füstgázcsappantyú",
           "gas_pressure": "Gáznyomás",
           "gradient_monitoring": "Ionáram grádiens",
@@ -4645,7 +4645,7 @@
           "closing": "Zár",
           "fault": "Hiba",
           "initialisation": "Inicializálás",
-          "open_2": "Nyitva",
+          "open": "Nyitva",
           "opening": "Nyit"
         }
       },
@@ -4726,10 +4726,10 @@
           "deactivated_1": "Deaktiválva (1)",
           "deactivated_2": "Deaktiválva (2)",
           "defrost_mode": "Leolvasztási üzem",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Hibajel",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Hibajel",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "operation": "Üzem",
           "ot_shutdown": "AT Külső hőmérséklet függő kikapcs.",
@@ -4752,7 +4752,7 @@
         "state": {
           "dew_point_monitor": "Harmatponti hőmérséklet-figyelő",
           "fault_message_input": "Zavarjelzés-bemenet",
-          "no_function_2": "Funkció nélkül",
+          "no_function": "Funkció nélkül",
           "on_off_switch": "Rendszerkapcsoló"
         }
       },
@@ -5094,7 +5094,7 @@
         "name": "TPW állapota",
         "state": {
           "closed": "Zárva",
-          "open_2": "Nyitva"
+          "open": "Nyitva"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5172,10 +5172,10 @@
           "deactivated_2": "Deaktiválva (2)",
           "deactivated_via_parameter": "Paraméteren keresztül deaktiválva",
           "defrost_mode": "Leolvasztási üzem",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Hibajel",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Hibajel",
           "fl_rt_gt_max": "VL/RL > Max.",
           "fl_rt_gt_max_2": "VL/RL > Max.",
           "hot_gas_gt_max": "Forró gáz > max.",
@@ -5199,7 +5199,7 @@
         "name": "Mágnesszelep",
         "state": {
           "closed": "Zárva",
-          "open_2": "Nyitva"
+          "open": "Nyitva"
         }
       },
       "end_date": {
@@ -5510,7 +5510,7 @@
           "dhw_circulation_pump_20_percent": "Cirkulációs szivattyú 20%",
           "dhw_circulation_pump_50_percent": "Cirkulációs szivattyú 50%",
           "flame_detector": "Lángjelző",
-          "no_function_2": "Funkció nélkül"
+          "no_function": "Funkció nélkül"
         }
       },
       "function_of_output_a1_code": {
@@ -5696,8 +5696,8 @@
         "state": {
           "automatic_cooling_off": "Hűtésautomatika ki",
           "automatic_cooling_on": "Hűtésautomatika be",
-          "automatic_off_2": "Automatika ki",
-          "automatic_on_2": "Automatika be",
+          "automatic_off": "Automatika ki",
+          "automatic_on": "Automatika be",
           "deactivated": "Deaktiválva",
           "economy_mode": "Takarék üzem",
           "emissions_test": "Kéményseprő",
@@ -5731,7 +5731,7 @@
           "heating_mode": "Fűtőüzem",
           "off": "Ki",
           "ot_frost_protection": "AT Külső hőmérséklet függő fagyvédelem",
-          "ot_shutdown_2": "AT Külső hőmérséklet függő kikapcsolás",
+          "ot_shutdown": "AT Külső hőmérséklet függő kikapcsolás",
           "prioritize_heating_over_cooling": "Fűtés előnye hűtéssel szemben",
           "rt_frost_protection": "RT fagyvédelem",
           "rt_shutdown": "RT kikapcsolás",
@@ -5784,8 +5784,8 @@
       "high_limit_safety_cut_out": {
         "name": "Biztonsági hőmérséklet határoló",
         "state": {
+          "ok": "Rendben",
           "ok_2": "Rendben",
-          "ok_3": "Rendben",
           "triggered": "Kioldva"
         }
       },
@@ -5832,10 +5832,10 @@
           "deactivated_1": "Deaktiválva (1)",
           "deactivated_2": "Deaktiválva (2)",
           "defrost_mode": "Leolvasztási üzem",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Hibajel",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Hibajel",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "on": "Be",
           "ot_shutdown": "AT Külső hőmérséklet függő kikapcs.",
           "post_flush": "Utánöblítés",
@@ -5918,9 +5918,9 @@
         "name": "E1 bemenet",
         "state": {
           "closed": "Zárva",
-          "closed_3": "zárt",
-          "open_2": "Nyitva",
-          "open_3": "nyitott"
+          "closed_2": "zárt",
+          "open": "Nyitva",
+          "open_2": "nyitott"
         }
       },
       "input_e1_code": {
@@ -5933,7 +5933,7 @@
         "name": "E3 bemenet",
         "state": {
           "closed": "Zárva",
-          "open_2": "Nyitva"
+          "open": "Nyitva"
         }
       },
       "input_e3_code": {
@@ -5943,7 +5943,7 @@
         "name": "E4 bemenet",
         "state": {
           "closed": "Zárva",
-          "open_2": "Nyitva"
+          "open": "Nyitva"
         }
       },
       "input_selection_1_code": {
@@ -6209,8 +6209,8 @@
         "state": {
           "automatic_cooling_off": "Hűtésautomatika ki",
           "automatic_cooling_on": "Hűtésautomatika be",
-          "automatic_off_2": "Automatika ki",
-          "automatic_on_2": "Automatika be",
+          "automatic_off": "Automatika ki",
+          "automatic_on": "Automatika be",
           "deactivated": "Deaktiválva",
           "economy_mode": "Takarék üzem",
           "emissions_test": "Kéményseprő",
@@ -6238,7 +6238,7 @@
           "heating_mode": "Fűtőüzem",
           "off": "Ki",
           "ot_frost_protection": "AT Külső hőmérséklet függő fagyvédelem",
-          "ot_shutdown_2": "AT Külső hőmérséklet függő kikapcsolás",
+          "ot_shutdown": "AT Külső hőmérséklet függő kikapcsolás",
           "prioritize_heating_over_cooling": "Fűtés előnye hűtéssel szemben",
           "rt_frost_protection": "RT fagyvédelem",
           "rt_shutdown": "RT kikapcsolás",
@@ -6253,7 +6253,7 @@
       "mixer_motor": {
         "name": "Keverőköri motor",
         "state": {
-          "closed_2": "Zárás",
+          "closed": "Zárás",
           "off": "Ki",
           "open": "Nyitás"
         }
@@ -6374,9 +6374,9 @@
           "dhw_heating": "HMV-készítés",
           "dhw_mode": "HMV üzem",
           "dhw_quick_start": "HMV gyorsindítása",
-          "dhw_run_on": "HMV-utánfutás",
-          "dhw_run_on_2": "HMV utánfutás",
-          "dhw_run_on_3": "HMV készítő szivattyú utánfutás",
+          "dhw_run_on": "HMV készítő szivattyú utánfutás",
+          "dhw_run_on_2": "HMV-utánfutás",
+          "dhw_run_on_3": "HMV utánfutás",
           "emissions_test": "Kéményseprő",
           "external_deactivation": "Külső deaktiválás",
           "flow_rate_low": "kis tömegáram",
@@ -6432,7 +6432,7 @@
           "defrost_mode": "Leolvasztási üzem",
           "dhw_frost_protection": "HMV fagyvédelem",
           "dhw_mode": "HMV üzem",
-          "dhw_run_on_2": "HMV utánfutás",
+          "dhw_run_on": "HMV utánfutás",
           "flow_rate_low": "kis tömegáram",
           "frost_protection_hc": "Fűtőkör fagyvédelme",
           "heating_mode": "Fűtőüzem",
@@ -6626,7 +6626,7 @@
           "none": "Nincs",
           "pool": "Medence",
           "rt": "Helyiség-hőm.",
-          "rt_dhw_2": "Helyiség-hőm. / HMV"
+          "rt_dhw": "Helyiség-hőm. / HMV"
         }
       },
       "programmable_input_e1_code": {
@@ -6640,7 +6640,7 @@
           "flue_gas_damper_supply_air_damper": "Füstgázcsappantyú / frisslevegő-csappantyú",
           "flue_gas_damper_supply_air_damper_2": "Füstgázcsappantyú / frisslevegő-csappantyú",
           "header_sensor": "Gyűjtő hőérzékelő",
-          "maximum_thermostat_2": "Maximum termosztát",
+          "maximum_thermostat": "Maximum termosztát",
           "maximum_thermostat_system_pressure_switch": "Maximum termosztát / rendszrnyomás érzékelő",
           "no_function": "Nincs funkció",
           "no_function_2": "Funkció nélkül",
@@ -6668,8 +6668,8 @@
         "name": "A1 paraméterezhető kimenet ({code})",
         "state": {
           "alarm_output": "Riasztáskimenet",
-          "bypass_pump_for_return_temperature_raising": "Visszatérő hőmérséklet emelés bypass szivattyú",
-          "bypass_pump_for_return_temperature_raising_2": "Visszatérő hőmérséklet emelés bypass szivattyúja",
+          "bypass_pump_for_return_temperature_raising": "Visszatérő hőmérséklet emelés bypass szivattyúja",
+          "bypass_pump_for_return_temperature_raising_2": "Visszatérő hőmérséklet emelés bypass szivattyú",
           "cylinder_charging_pump": "Tárolótöltő szivattyú",
           "dhw_circulation_pump": "Cirkulációs szivattyú",
           "dhw_circulation_pump_100_percent": "Cirkulációs szivattyú 100%",
@@ -6684,8 +6684,8 @@
           "flame_detector": "Lángjelző",
           "flue_gas_damper_supply_air_damper": "Füstgázcsappantyú / frisslevegő-csappantyú",
           "flue_gas_damper_supply_air_damper_2": "Füstgázcsappantyú / frisslevegő-csappantyú",
-          "no_function": "Nincs funkció",
-          "no_function_2": "Funkció nélkül",
+          "no_function": "Funkció nélkül",
+          "no_function_2": "Nincs funkció",
           "oil_shut_off_valve": "Olaj elzáró szelep",
           "output_a1_on": "A1 kimenet be",
           "pump_for_external_burner_demand": "Szivattyú külső égőigénynél",
@@ -7139,7 +7139,7 @@
           "deactivated_1": "Deaktiválva (1)",
           "deactivated_2": "Deaktiválva (2)",
           "defrost_mode": "Leolvasztási üzem",
-          "fault_2": "Hibajel",
+          "fault": "Hibajel",
           "fl_rt_gt_max": "VL/RL > Max.",
           "hot_gas_gt_max": "Forró gáz > max.",
           "on": "Be",
@@ -7168,11 +7168,11 @@
           "deactivated_2": "Deaktiválva (2)",
           "deactivated_via_parameter": "Paraméteren keresztül deaktiválva",
           "defrost_mode": "Leolvasztási üzem",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Hibajel",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Hibajel",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "on": "Be",
           "operation": "Üzem",
@@ -7541,7 +7541,7 @@
           "add_hg_lt_10_l": "Másodlagos hőtermelő < 10 L",
           "el_htg_dhw": "e-fűtés HMV",
           "el_htg_header": "e-fűtés gyűjtő",
-          "none_2": "Nincs"
+          "none": "Nincs"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7588,7 +7588,7 @@
         "state": {
           "automatic_off": "Automatika KI",
           "automatic_on": "Automatika BE",
-          "fault_2": "Hibajel",
+          "fault": "Hibajel",
           "initialisation": "Inicializálás",
           "moisture_protection": "Páratartalom-védelem",
           "nominal_ventilation": "Névleges szellőztetés",

@@ -1112,12 +1112,12 @@
     "A": "a",
     "AT Absch.": "at_shutd",
     "AT Abschaltg.": "ot_shutdown",
-    "AT Abschaltung": "ot_shutdown_2",
+    "AT Abschaltung": "ot_shutdown",
     "AT Frostschutz": "ot_frost_protection",
     "Abgas-/Zuluftklappe": "flue_gas_supply_air_damper",
     "Abgasklappe": "flue_gas_damper",
     "Abgasklappe / Zuluftklappe": "flue_gas_damper_supply_air_damper",
-    "Abgasklappe/Zuluftklappe": "flue_gas_damper_supply_air_damper_2",
+    "Abgasklappe/Zuluftklappe": "flue_gas_damper_supply_air_damper",
     "Abgastest": "flue_gas_test",
     "Abluftventilator aus": "extract_air_fan_off",
     "Absenkbetrieb": "setback_mode",
@@ -1146,8 +1146,8 @@
     "Automatik EIN": "automatic_on",
     "Automatik Kühlen Aus": "automatic_cooling_off",
     "Automatik Kühlen Ein": "automatic_cooling_on",
-    "Automatik aus": "automatic_off_2",
-    "Automatik ein": "automatic_on_2",
+    "Automatik aus": "automatic_off",
+    "Automatik ein": "automatic_on",
     "Automatikbetrieb": "automatic_mode",
     "Automatische Funktion": "automatic_function",
     "Außenfühleranschluss": "outside_temperature_connection",
@@ -1169,7 +1169,7 @@
     "Bypass-Klappe geöffnet": "bypass_damper_open",
     "Bypassbetrieb": "bypass_mode",
     "Bypasspumpe Rücklaufanhebung": "bypass_pump_for_return_temperature_raising",
-    "Bypasspumpe für Rücklaufanhebung": "bypass_pump_for_return_temperature_raising_2",
+    "Bypasspumpe für Rücklaufanhebung": "bypass_pump_for_return_temperature_raising",
     "C": "c",
     "CGB-2": "cgb_2",
     "CGB-2-38/55": "cgb_2_38_55",
@@ -1202,7 +1202,7 @@
     "EVU-Sperre": "evu_lock",
     "EVU_PV": "evu_pv",
     "EVU_TPW": "evu_tpw",
-    "Eco": "eco_2",
+    "Eco": "eco",
     "Effizient": "efficient",
     "Ein": "on",
     "Ein, sofern Bedingungen Bypass geöffnet erfüllt": "on_if_conditions_met_for_bypass_open",
@@ -1255,7 +1255,7 @@
     "GLT-Betrieb": "bms_mode",
     "Gasdruck": "gas_pressure",
     "Geschlossen": "closed",
-    "Geöffnet": "open_2",
+    "Geöffnet": "open",
     "Gradienten Überwachung": "gradient_monitoring",
     "Griechisch": "greek",
     "HZ-Nachlauf": "heating_run_on",
@@ -1284,7 +1284,7 @@
     "Keine Ansteuerung Abluftventilator": "no_switching_of_extract_air_fan",
     "Keine Ansteuerung Zuluftventilator": "no_switching_of_supply_air_fan",
     "Keine Funktion": "no_function",
-    "Keiner": "none_2",
+    "Keiner": "none",
     "Kesself.": "boiler_sensor",
     "Kollektorkühlfunktion aktiv": "collector_cooling_function_active",
     "Kombibetrieb": "combi_mode",
@@ -1316,7 +1316,7 @@
     "Kühlbetrieb": "cooling_mode",
     "Kühlen": "cooling",
     "Kühlkreis": "cooling_circuit",
-    "Kühlung Akt.": "active_cooling_2",
+    "Kühlung Akt.": "active_cooling",
     "Kühlung Pas.": "pass_cooling",
     "Kühlung ein": "cooling_on",
     "LPG": "lpg",
@@ -1335,7 +1335,7 @@
     "Max. Luftdurchsatz": "max_air_throughput",
     "MaxTH": "maximum_thermostat",
     "MaxTh": "maxth",
-    "Maximalthermostat": "maximum_thermostat_2",
+    "Maximalthermostat": "maximum_thermostat",
     "Maximalthermostat/Anlagendruckwächter": "maximum_thermostat_system_pressure_switch",
     "Mindest-Kombizeit": "minimum_combi_time",
     "Mischermodul 1": "mixer_module_1",
@@ -1367,7 +1367,7 @@
     "Nur Heizgerät": "boiler_only",
     "ODU Test": "odu_test",
     "OK": "ok",
-    "Ohne Funktion": "no_function_2",
+    "Ohne Funktion": "no_function",
     "PKP": "pkp",
     "PV": "pv",
     "PV-Anhebung aktiv": "pv_increase",
@@ -1389,7 +1389,7 @@
     "RT / WW": "rt_dhw",
     "RT Abschaltung": "rt_shutdown",
     "RT Frostschutz": "rt_frost_protection",
-    "RT/WW": "rt_dhw_2",
+    "RT/WW": "rt_dhw",
     "Raumtemperaturabhängig": "room_temperature_dependent",
     "Raumthermostat": "room_thermostat",
     "Reduzierte Lüftung": "reduced_ventilation",
@@ -1473,15 +1473,15 @@
     "Stufenschalter": "step_switch",
     "Störmeldeeingang": "fault_message_input",
     "Störmeldung": "fault_message",
-    "Störung": "fault_2",
+    "Störung": "fault",
     "System": "system",
     "TGB-2": "tgb_2",
     "TOB": "tob",
     "TPW": "tpw",
     "TPW / MaxTh": "dpm_maxth",
     "TPW ausgelöst": "dpm_triggered",
-    "TPW/MaxTh": "dpm_maxth_2",
-    "TPW/maxTh": "dpm_maxth_3",
+    "TPW/MaxTh": "dpm_maxth",
+    "TPW/maxTh": "dpm_maxth",
     "Tagesprogramm": "day_program",
     "Taktsperre": "anti_cycle",
     "Taupunktwächter": "dew_point_monitor",
@@ -1501,7 +1501,7 @@
     "Unterdrückung FC 65": "fc_65_suppression",
     "Urlaubsmodus": "holiday_mode",
     "VL/RL > Max": "fl_rt_gt_max",
-    "VL/RL > Max.": "fl_rt_gt_max_2",
+    "VL/RL > Max.": "fl_rt_gt_max",
     "Velu Heater": "velu_heater",
     "Velu fan control": "velu_fan_control",
     "Ventilprüfung": "valve_test",
@@ -1521,13 +1521,13 @@
     "WP + EHZ parallel": "hp_plus_el_htg_parallel",
     "WW": "dhw",
     "WW Ladung": "dhw_heating",
-    "WW-Nachlauf": "dhw_run_on_2",
+    "WW-Nachlauf": "dhw_run_on",
     "WWP": "wwp",
     "Warmwasser Schnellstart": "dhw_quick_start",
     "Warmwasser-Parallelbetrieb": "dhw_parallel_mode",
     "Warmwasser-Vorrangschaltung": "dhw_priority_control",
     "Warmwasserbetrieb": "dhw_mode",
-    "Warmwassernachlauf": "dhw_run_on_3",
+    "Warmwassernachlauf": "dhw_run_on",
     "Warmwasservorrang": "dhw_priority",
     "Warte": "waiting",
     "Wasser": "water",
@@ -1558,7 +1558,7 @@
     "Zirkulationspumpe immer ein": "dhw_circulation_pump_always_on",
     "Zirkulationstaster": "dhw_circulation_remote_control",
     "Zirkulationstaster (bauseits)": "dhw_circulation_remote_control_on_site",
-    "Zu": "closed_2",
+    "Zu": "closed",
     "Zubringerpumpe": "feed_pump",
     "Zuluft < min": "supply_air_lt_min",
     "Zuluftklappe": "supply_air_damper",
@@ -1568,11 +1568,11 @@
     "dT": "dt",
     "eHZ Samm": "el_htg_header",
     "eHZ WW": "el_htg_dhw",
-    "geschlossen": "closed_3",
-    "i. O.": "ok_2",
-    "i.O.": "ok_3",
+    "geschlossen": "closed",
+    "i. O.": "ok",
+    "i.O.": "ok",
     "keine Verbindung": "no_connection",
-    "offen": "open_3",
+    "offen": "open",
     "wibutler Pro": "wibutler_pro",
     "Öffnerkontakt": "n_c_contact",
     "Öffnet": "opening",
@@ -1583,5 +1583,1379 @@
     "Über Temperaturanstieg": "via_temperature_increase",
     "Über Zeit": "over_time",
     "Überwachung Zuluftklappe": "supply_air_damper_monitoring"
+  },
+  "state_keys": {
+    "0_5_v_input_for_telecontrol_system_code": {
+      "0-5 V Eingang": "0_5_v_input",
+      "Außenfühleranschluss": "outside_temperature_connection"
+    },
+    "afb_program_selection": {
+      "Automatikbetrieb": "automatic_mode",
+      "Dauerbetrieb": "continuous_operation",
+      "Heizbetrieb": "heating_mode",
+      "Sparbetrieb": "economy_mode",
+      "Standby": "standby"
+    },
+    "analogue_input_e1_digital_code": {
+      "geschlossen": "closed",
+      "offen": "open"
+    },
+    "analogue_input_e2_digital_code": {
+      "geschlossen": "closed",
+      "offen": "open"
+    },
+    "analogue_remote_control": {
+      "Nicht vorhanden": "not_available",
+      "Vorhanden": "available"
+    },
+    "analogue_remote_control_program_selection": {
+      "Abgastest": "flue_gas_test",
+      "Absenkbetrieb": "setback_mode",
+      "Automatikbetrieb": "automatic_mode",
+      "Heizbetrieb": "heating_mode",
+      "Sommerbetrieb": "summer_mode",
+      "Standby-Betrieb": "standby_mode"
+    },
+    "auto_summer_t": {
+      "Aus": "off",
+      "Auto": "auto"
+    },
+    "battery_charge_level": {
+      "Fast leer": "almost_empty",
+      "Halb voll": "half_full",
+      "Leer": "empty",
+      "Voll": "full"
+    },
+    "boiler_status": {
+      "0 - Standby": "0_standby",
+      "1 - Schornsteinfeger": "1_flue_gas_inspector",
+      "10 - HG Status 10": "10_hg_boiler_status_10",
+      "11 - Warmwasserzapfung": "11_dhw_drawing",
+      "12 - Warmwasserzapfung-Nachlauf/Nachladung": "12_dhw_drawing_run_on_reheating",
+      "13 - Mindestkombizeit": "13_minimum_combi_time",
+      "14 - Warmwasserschnellstart-Nachladung": "14_dhw_quick_start_reheating",
+      "15 - Speicherbetrieb": "15_cylinder_mode",
+      "16 - Speicher-Frostschutz": "16_cylinder_frost_protection",
+      "17 - Speicher-Pumpennachlauf": "17_cylinder_pump_run_on",
+      "18 - Trockenlauf": "18_dry_running",
+      "19 - dT-Leistungsabsenkung": "19_dt_output_reduction",
+      "2 - Softstart": "2_soft_start",
+      "20 - Speicherparallelbetrieb": "20_cylinder_parallel_mode",
+      "21 - max. Speicherladezeit überschritten": "21_max_cylinder_charging_time_exceeded",
+      "22 - Fühlerbetriebsart 2, geschlossener Kontakt": "22_sensor_operating_mode_2_contact_closed",
+      "23 - Fühlerbetriebsart 3, geschlossener Kontakt": "23_sensor_operating_mode_3_contact_closed",
+      "24 - Sperrzeit Abgastempwächter": "24_blocking_time_flue_gas_temp_limiter",
+      "3 - Wärmeanforderung (Heizbetrieb)": "3_heat_demand_heating_mode",
+      "4 - HG Status 4": "4_boiler_status_4",
+      "5 - Wärmeanforderung mit Taktsperre": "5_heat_demand_with_anti_cycle",
+      "6 - Taktsperre": "6_anti_cycle",
+      "7 - Frostschutz-Heizung": "7_frost_protection_central_heating",
+      "8 - Anfahrentlastung": "8_soft_starter",
+      "9 - HG Status 9": "9_boiler_status_9"
+    },
+    "burner_stage": {
+      "Aus": "off",
+      "Stufe 1": "stage_1",
+      "Stufe 2": "stage_2"
+    },
+    "burner_status": {
+      "Abgasklappe": "flue_gas_damper",
+      "Aus": "off",
+      "Betrieb ohne Brenner": "operation_without_burner",
+      "Ein": "on",
+      "Gasdruck": "gas_pressure",
+      "Gradienten Überwachung": "gradient_monitoring",
+      "Nachspülen": "post_flush",
+      "Ruhekontakt": "nc_contact",
+      "Softstart": "soft_start",
+      "Spreizung KF": "spread_kf",
+      "Spreizung hoch": "dt_too_wide",
+      "Stabilisierung": "stabilisation",
+      "Störung": "fault",
+      "Taktsperre": "anti_cycle",
+      "Ventilprüfung": "valve_test",
+      "Vorspülen": "pre_flush",
+      "Zünden": "ignite"
+    },
+    "bus_feed_code": {
+      "Aus": "off",
+      "Auto": "auto",
+      "Ein": "on"
+    },
+    "bypass_damper_function_code": {
+      "Automatische Funktion": "automatic_function",
+      "Bypass-Klappe geschlossen": "bypass_damper_closed",
+      "Bypass-Klappe geöffnet": "bypass_damper_open"
+    },
+    "bypass_status": {
+      "Fehler": "fault",
+      "Geschlossen": "closed",
+      "Geöffnet": "open",
+      "Initialisierung": "initialisation",
+      "Schließt": "closing",
+      "Öffnet": "opening"
+    },
+    "circuit_type": {
+      "Heizkreis": "heating_circuit",
+      "Heizkreis + Kühlkreis": "heating_circuit_plus_cooling_circuit",
+      "Kühlkreis": "cooling_circuit"
+    },
+    "compressor_status": {
+      "AT Abschaltg.": "ot_shutdown",
+      "Abtaubetrieb": "defrost_mode",
+      "Aktive Kühlung": "active_cooling",
+      "Betrieb": "operation",
+      "Deaktiviert (1)": "deactivated_1",
+      "Deaktiviert (2)": "deactivated_2",
+      "EVU Sperre": "power_off",
+      "MaxTH": "maximum_thermostat",
+      "Nachspülen": "post_flush",
+      "Sperrzeit (8)": "blocking_time_8",
+      "Sperrzeit (9)": "blocking_time_9",
+      "Standby": "standby",
+      "Störung": "fault",
+      "TPW": "tpw",
+      "TPW/MaxTh (15)": "dpm_maxth_15",
+      "TPW/MaxTh (17)": "dpm_maxth_17",
+      "Test": "test",
+      "VL/RL > Max.": "fl_rt_gt_max",
+      "Vorspülen": "pre_flush",
+      "Zuluft < min": "supply_air_lt_min"
+    },
+    "configuration_input_e2_code": {
+      "Anlagenschalter": "on_off_switch",
+      "Ohne Funktion": "no_function",
+      "Störmeldeeingang": "fault_message_input",
+      "Taupunktwächter": "dew_point_monitor"
+    },
+    "cooling_time_program": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "current_circuit_type_combined_with_heating_appliance": {
+      "Heizkreis": "heating_circuit",
+      "Heizkreis + Kühlkreis": "heating_circuit_plus_cooling_circuit",
+      "Kühlkreis": "cooling_circuit"
+    },
+    "cylinder_operating_mode_code": {
+      "Parallelbetrieb": "parallel_mode",
+      "Pendelladebetrieb": "cyclical_heating",
+      "Vorrangbetrieb": "priority_mode"
+    },
+    "day_of_week_code": {
+      "Dienstag": "tuesday",
+      "Donnerstag": "thursday",
+      "Freitag": "friday",
+      "Mittwoch": "wednesday",
+      "Montag": "monday",
+      "Samstag": "saturday",
+      "Sonntag": "sunday"
+    },
+    "device_power_code": {
+      "18 KW": "18_kw",
+      "24 KW": "24_kw",
+      "28 KW": "28_kw"
+    },
+    "dhw_circulation_pump_code": {
+      "Zirkulationspumpe 2 min. ein und 8 min. aus": "dhw_circulation_pump_2_min_on_and_8_min_off",
+      "Zirkulationspumpe 5 min. ein und 5 min. aus": "dhw_circulation_pump_5_min_on_and_5_min_off",
+      "Zirkulationspumpe immer aus": "dhw_circulation_pump_always_off",
+      "Zirkulationspumpe immer ein": "dhw_circulation_pump_always_on"
+    },
+    "dhw_circulation_time_program": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "dhw_circulation_time_program_2": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "dhw_circulation_time_program_boiler": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "dhw_configuration": {
+      "Heizgerät mit Speicher": "boiler_with_cylinder",
+      "Kombigerät": "combi_boiler",
+      "Kombigerät mit Solareinbindung": "combi_boiler_with_solar_integration",
+      "Nur Heizgerät": "boiler_only"
+    },
+    "dhw_configuration_code": {
+      "Heizgerät mit Schichtladung": "heating_appliance_with_stratification_cylinder",
+      "Heizgerät mit Speicher": "boiler_with_cylinder",
+      "Heizgerät ohne Warmwasserkreis": "heating_appliance_without_hot_water_circuit",
+      "Kombigerät": "combi_boiler",
+      "Kombigerät mit Solareinbindung": "combi_boiler_with_solar_integration"
+    },
+    "dhw_operating_mode": {
+      "Comfort": "comfort",
+      "ECO": "eco"
+    },
+    "dhw_operating_mode_2": {
+      "Comfort": "comfort",
+      "Eco": "eco",
+      "Effizient": "efficient",
+      "Schnell": "fast"
+    },
+    "dhw_parallel_mode_code": {
+      "Warmwasser-Parallelbetrieb": "dhw_parallel_mode",
+      "Warmwasser-Vorrangschaltung": "dhw_priority_control"
+    },
+    "dhw_quick_start": {
+      "Comfort": "comfort",
+      "Eco": "eco"
+    },
+    "dhw_quick_start_code": {
+      "Comfort": "comfort",
+      "Eco": "eco"
+    },
+    "dhw_status": {
+      "1x Warmwasser": "1x_dhw",
+      "Antilegionellenfunktion": "pasteurisation_function",
+      "Aus": "off",
+      "Bereit, keine Ladung (11)": "ready_no_charge_11",
+      "Bereit, keine Ladung (6)": "ready_no_charge_6",
+      "Deaktiviert": "deactivated",
+      "Ein (10)": "on_10",
+      "Ein (5)": "on_5",
+      "Fernschalter ein": "remote_switch_on",
+      "Initialisierung": "initialisation",
+      "Reduzierter Betrieb": "reduced_mode",
+      "SmartGrid": "smartgrid",
+      "SmartHome": "smarthome",
+      "Solarbetrieb": "solar_mode",
+      "Standby": "standby"
+    },
+    "dhw_time_program": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "direct_heating_circuit_time_program": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "diverter_valve_3wuv_bypass_solar_cylinder": {
+      "Bypass": "bypass",
+      "Solarspeicher": "solar_cylinder"
+    },
+    "diverter_valve_3wuv_solar_cylinder_1_solar_cylinder_2": {
+      "Solarspeicher 1": "solar_cylinder_1",
+      "Solarspeicher 2": "solar_cylinder_2"
+    },
+    "diverter_valve_3wuv_static_state_return_temperature_raising": {
+      "Ruhezustand": "static_state",
+      "Rücklaufanhebung": "return_temperature_raising"
+    },
+    "dpm_status": {
+      "Geschlossen": "closed",
+      "Geöffnet": "open"
+    },
+    "ebus_feed_code": {
+      "Aus": "off",
+      "Auto": "auto",
+      "Ein": "on"
+    },
+    "ebus_feed_code_2": {
+      "Aus": "off",
+      "Auto": "auto",
+      "Ein": "on"
+    },
+    "electric_booster_heater_status": {
+      "AT Absch.": "at_shutd",
+      "AT Abschaltg.": "ot_shutdown",
+      "Abtaubetrieb": "defrost_mode",
+      "Aktive Kühlung": "active_cooling",
+      "Betauung": "condensation",
+      "Betrieb": "operation",
+      "Deaktiviert": "deactivated",
+      "Deaktiviert (1)": "deactivated_1",
+      "Deaktiviert (2)": "deactivated_2",
+      "EVU Sperre": "power_off",
+      "Ein": "on",
+      "Heißg. > Max.": "hot_gas_gt_max",
+      "Kühlung Pas.": "pass_cooling",
+      "MaxTH": "maximum_thermostat",
+      "Nachspülen": "post_flush",
+      "Sole < Min.": "brine_lt_min",
+      "Sperrzeit (8)": "blocking_time_8",
+      "Sperrzeit (9)": "blocking_time_9",
+      "Standby": "standby",
+      "Störung": "fault",
+      "TPW": "tpw",
+      "TPW/MaxTh (15)": "dpm_maxth_15",
+      "TPW/MaxTh (17)": "dpm_maxth_17",
+      "TPW/maxTh": "dpm_maxth",
+      "Test": "test",
+      "VL/RL > Max": "fl_rt_gt_max",
+      "VL/RL > Max.": "fl_rt_gt_max_2",
+      "Vorspülen": "pre_flush",
+      "Zuluft < min": "supply_air_lt_min",
+      "Über Parameter deaktiviert": "deactivated_via_parameter"
+    },
+    "electric_valve": {
+      "Geschlossen": "closed",
+      "Geöffnet": "open"
+    },
+    "external_activation_code": {
+      "Aus": "off",
+      "E-Heizung": "electric_booster_heater",
+      "EHZ": "el_htg",
+      "WP": "hp",
+      "WP + EHZ": "hp_plus_el_htg",
+      "Wärmepumpe": "heat_pump",
+      "Wärmepumpe und E-Heizung": "heat_pump_and_electric_booster_heater"
+    },
+    "external_sensor_code": {
+      "Ext. Außenfühler": "ext_outside_sensor",
+      "Ext. Raumfühler": "ext_room_sensor"
+    },
+    "extract_air_fan_mode_switching_input_1_code": {
+      "Abluftventilator aus": "extract_air_fan_off",
+      "Absoluter Mind.durchsatz 50 m³/h": "absolute_min_flow_rate_50_m3_h",
+      "Keine Ansteuerung Abluftventilator": "no_switching_of_extract_air_fan",
+      "Luftdurchsatz Stufe 1": "air_flow_rate_stage_1",
+      "Luftdurchsatz Stufe 2": "air_flow_rate_stage_2",
+      "Luftdurchsatz Stufe 3": "air_flow_rate_stage_3",
+      "Max. Luftdurchsatz": "max_air_throughput",
+      "Stufenschalter": "step_switch"
+    },
+    "extract_air_fan_mode_switching_input_2_code": {
+      "Abluftventilator aus": "extract_air_fan_off",
+      "Absoluter Mind.durchsatz 50 m³/h": "absolute_min_flow_rate_50_m3_h",
+      "Keine Ansteuerung Abluftventilator": "no_switching_of_extract_air_fan",
+      "Luftdurchsatz Stufe 1": "air_flow_rate_stage_1",
+      "Luftdurchsatz Stufe 2": "air_flow_rate_stage_2",
+      "Luftdurchsatz Stufe 3": "air_flow_rate_stage_3",
+      "Max. Luftdurchsatz": "max_air_throughput",
+      "Stufenschalter": "step_switch"
+    },
+    "flow_rate_code_2": {
+      "0,01": "0_01",
+      "0,1": "0_1",
+      "1": "1",
+      "10": "10"
+    },
+    "frost_protection_function_code": {
+      "Aktiv": "active",
+      "Nicht aktiv": "inactive"
+    },
+    "frost_status": {
+      "15": "15",
+      "16": "16",
+      "Fan control": "fan_control",
+      "Fan-control Curve 1": "fan_control_curve_1",
+      "Fan-control Curve 2": "fan_control_curve_2",
+      "Fan-control Curve 3": "fan_control_curve_3",
+      "Fan-control Curve 4": "fan_control_curve_4",
+      "Fan-control Fan off": "fan_control_fan_off",
+      "Fan-control Fan restart": "fan_control_fan_restart",
+      "Fehler": "fault",
+      "Initialisierung": "initialisation",
+      "Kein Frost": "no_frost",
+      "Sky150 heater": "sky150_heater",
+      "Unausgeglichen": "uncompensated",
+      "Velu Heater": "velu_heater",
+      "Velu fan control": "velu_fan_control",
+      "Vorwärmer": "preheater",
+      "Warte": "waiting"
+    },
+    "function_input_e3_code": {
+      "Abgas-/Zuluftklappe": "flue_gas_supply_air_damper",
+      "Betrieb ohne Brenner (Brennersperrung)": "operation_without_burner_burner_blocking",
+      "Betrieb ohne Heizung (Brenner- und Pumpensperrung)": "operation_without_heating_burner_pump_disabled",
+      "Ext. Störung": "ext_fault",
+      "Externe Störmeldung mit Störabschaltung": "external_fault_signal_with_fault_disconnection",
+      "Externe Störmeldung ohne Störabschaltung": "external_fault_signal_without_fault_disconnection",
+      "Keine Funktion": "no_function",
+      "KühlTh": "coolingth",
+      "MaxTh": "maxth",
+      "PV": "pv",
+      "Pool": "pool",
+      "RT": "rt",
+      "RT / WW": "rt_dhw",
+      "Raumthermostat": "room_thermostat",
+      "SAF Kühlen": "header_sens_cool",
+      "Sperrung/Freigabe Heizung und Warmwasser": "heating_and_dhw_lock_enable",
+      "Sperrung/Freigabe Warmwasser": "dhw_lock_enable",
+      "WW": "dhw",
+      "Zirkomat": "zirkomat",
+      "Zirkomat (Zirkulationstaster)": "zirkomat_dhw_circulation_remote_control"
+    },
+    "function_input_e4_code": {
+      "Abgas-/Zuluftklappe": "flue_gas_supply_air_damper",
+      "Betrieb ohne Brenner (Brennersperrung)": "operation_without_burner_burner_blocking",
+      "Betrieb ohne Heizung (Brenner- und Pumpensperrung)": "operation_without_heating_burner_pump_disabled",
+      "Ext. Störung": "ext_fault",
+      "Externe Störmeldung mit Störabschaltung": "external_fault_signal_with_fault_disconnection",
+      "Externe Störmeldung ohne Störabschaltung": "external_fault_signal_without_fault_disconnection",
+      "Keine Funktion": "no_function",
+      "KühlTh": "coolingth",
+      "MaxTh": "maxth",
+      "PV": "pv",
+      "Pool": "pool",
+      "RT": "rt",
+      "RT / WW": "rt_dhw",
+      "Raumthermostat": "room_thermostat",
+      "SAF Kühlen": "header_sens_cool",
+      "Sperrung/Freigabe Heizung und Warmwasser": "heating_and_dhw_lock_enable",
+      "Sperrung/Freigabe Warmwasser": "dhw_lock_enable",
+      "WW": "dhw",
+      "Zirkomat": "zirkomat",
+      "Zirkomat (Zirkulationstaster)": "zirkomat_dhw_circulation_remote_control"
+    },
+    "function_of_input_e1_code": {
+      "Abgas-/Zuluftklappe": "flue_gas_supply_air_damper",
+      "Betrieb ohne Brenner (Brennersperrung)": "operation_without_burner_burner_blocking",
+      "Betrieb ohne Heizung (Brenner- und Pumpensperrung)": "operation_without_heating_burner_pump_disabled",
+      "Ext. Störung": "ext_fault",
+      "Externe Störmeldung mit Störabschaltung": "external_fault_signal_with_fault_disconnection",
+      "Externe Störmeldung ohne Störabschaltung": "external_fault_signal_without_fault_disconnection",
+      "Keine Funktion": "no_function",
+      "KühlTh": "coolingth",
+      "MaxTh": "maxth",
+      "PV": "pv",
+      "Pool": "pool",
+      "RT": "rt",
+      "RT / WW": "rt_dhw",
+      "Raumthermostat": "room_thermostat",
+      "SAF Kühlen": "header_sens_cool",
+      "Sperre Heizung": "heating_lock",
+      "Sperre Heizung und Warmwasser": "heating_and_dhw_lock",
+      "Sperre Warmwasser": "dhw_lock",
+      "Sperrung/Freigabe Heizung und Warmwasser": "heating_and_dhw_lock_enable",
+      "Sperrung/Freigabe Warmwasser": "dhw_lock_enable",
+      "TPW / MaxTh": "dpm_maxth",
+      "WW": "dhw",
+      "Zirkomat": "zirkomat",
+      "Zirkomat (Zirkulationstaster)": "zirkomat_dhw_circulation_remote_control"
+    },
+    "function_of_output_a1_230vac_code": {
+      "Alarmausgang": "alarm_output",
+      "Flammenmelder": "flame_detector",
+      "Ohne Funktion": "no_function",
+      "Speicherladepumpe": "cylinder_charging_pump",
+      "Zirkulationspumpe 100%": "dhw_circulation_pump_100_percent",
+      "Zirkulationspumpe 20%": "dhw_circulation_pump_20_percent",
+      "Zirkulationspumpe 50%": "dhw_circulation_pump_50_percent"
+    },
+    "function_of_output_a1_code": {
+      "Abgasklappe": "flue_gas_damper",
+      "Abtauen": "defrost",
+      "Alarmausgang": "alarm_output",
+      "Brennstoffventil": "fuel_valve",
+      "EHZ Ein": "eh_on",
+      "Flamme": "flame",
+      "Fremdbelüftung": "external_ventilation",
+      "Heizkreispumpe": "heating_circuit_pump",
+      "Keine Funktion": "no_function",
+      "Kühlung ein": "cooling_on",
+      "Pool": "pool",
+      "Störmeldung": "fault_message",
+      "Verdichter EIN": "compressor_on",
+      "ZUP extern": "ext_fp",
+      "ZWE": "add_ht_gn",
+      "Zirkomat": "zirkomat",
+      "Zirkulationspumpe 100%": "dhw_circulation_pump_100_percent",
+      "Zirkulationspumpe 20%": "dhw_circulation_pump_20_percent",
+      "Zirkulationspumpe 50%": "dhw_circulation_pump_50_percent"
+    },
+    "function_of_output_a4_code": {
+      "Abgasklappe": "flue_gas_damper",
+      "Abtauen": "defrost",
+      "Alarmausgang": "alarm_output",
+      "Brennstoffventil": "fuel_valve",
+      "EHZ Ein": "eh_on",
+      "Flamme": "flame",
+      "Fremdbelüftung": "external_ventilation",
+      "Heizkreispumpe": "heating_circuit_pump",
+      "Keine Funktion": "no_function",
+      "Kühlung ein": "cooling_on",
+      "Pool": "pool",
+      "Speicherumschichtung bei Antilegionellenbetrieb": "cylinder_de_stratification_in_pasteurisation_mode",
+      "Störmeldung": "fault_message",
+      "Thermostatfunktion 1": "thermostat_function_1",
+      "Thermostatfunktion 2": "thermostat_function_2",
+      "Verdichter EIN": "compressor_on",
+      "ZUP extern": "ext_fp",
+      "ZWE": "add_ht_gn",
+      "Zirkomat": "zirkomat",
+      "Zirkulationspumpe 100%": "dhw_circulation_pump_100_percent",
+      "Zirkulationspumpe 20%": "dhw_circulation_pump_20_percent",
+      "Zirkulationspumpe 50%": "dhw_circulation_pump_50_percent"
+    },
+    "function_output_a3_code": {
+      "Abgasklappe": "flue_gas_damper",
+      "Abtauen": "defrost",
+      "Alarmausgang": "alarm_output",
+      "Brennstoffventil": "fuel_valve",
+      "EHZ Ein": "eh_on",
+      "Flamme": "flame",
+      "Fremdbelüftung": "external_ventilation",
+      "Heizkreispumpe": "heating_circuit_pump",
+      "Keine Funktion": "no_function",
+      "Kühlung ein": "cooling_on",
+      "Pool": "pool",
+      "Störmeldung": "fault_message",
+      "Verdichter EIN": "compressor_on",
+      "ZUP extern": "ext_fp",
+      "ZWE": "add_ht_gn",
+      "Zirkomat": "zirkomat",
+      "Zirkulationspumpe 100%": "dhw_circulation_pump_100_percent",
+      "Zirkulationspumpe 20%": "dhw_circulation_pump_20_percent",
+      "Zirkulationspumpe 50%": "dhw_circulation_pump_50_percent"
+    },
+    "gas_type_code": {
+      "24KW EG": "24kw_nat_gas",
+      "24KW FG": "24kw_lpg",
+      "28KW EG": "28_kw_nat_gas",
+      "28KW FG": "28_kw_lpg",
+      "35KW EG": "35_kw_nat_gas",
+      "35KW FG": "35_kw_lpg",
+      "LPG": "lpg",
+      "Nat. gas": "nat_gas"
+    },
+    "geothermal_heat_exchanger_code": {
+      "Ventilsteuerung Erdwärmetauscher Aus": "geothermal_heat_exchanger_valve_control_off",
+      "Ventilsteuerung Erdwärmetauscher Ein": "geothermal_heat_exchanger_valve_control_on"
+    },
+    "glycol_selection_code": {
+      "Ethylenglykol": "ethylene_glycol",
+      "Propylenglykol": "propylene_glycol",
+      "Tyfocor L (Anro)": "tyfocor_l_anro",
+      "Tyfocor LS (Anro LS)": "tyfocor_ls_anro_ls",
+      "Wasser": "water"
+    },
+    "gmt_management_at_sg_pv_code": {
+      "EHZ": "el_htg",
+      "Standard": "default",
+      "WP": "hp",
+      "WP + EHZ parallel": "hp_plus_el_htg_parallel"
+    },
+    "heat_metering_code": {
+      "Deaktiviert": "deactivated",
+      "Extern solarseitig": "externally_on_the_solar_side",
+      "Extern verbraucherseitig": "externally_on_the_consumer_side",
+      "Mit eingegebenem Durchflusswert": "with_a_specified_flow_rate",
+      "Mit gemessenem Durchflusswert l/Impuls": "with_measured_flow_rate_l_pulse",
+      "Mit gemessenem Durchflusswert ml/Impuls": "with_measured_flow_rate_ml_pulse"
+    },
+    "heat_up_optimisation_code": {
+      "Aus": "off",
+      "Außentemperaturabhängig": "outside_temperature_dependent",
+      "Raumtemperaturabhängig": "room_temperature_dependent"
+    },
+    "heating_circuit_demand": {
+      "Automatik Kühlen Aus": "automatic_cooling_off",
+      "Automatik Kühlen Ein": "automatic_cooling_on",
+      "Automatik aus": "automatic_off",
+      "Automatik ein": "automatic_on",
+      "Deaktiviert": "deactivated",
+      "Estrichtrocknung": "screed_drying",
+      "Externe Deaktivierung": "external_deactivation",
+      "Initialisierung": "initialisation",
+      "Partymodus": "party_mode",
+      "Permanent Kühlen": "permanent_cooling",
+      "Permanentbetrieb": "permanent_mode",
+      "Schornsteinfeger": "emissions_test",
+      "SmartHome": "smarthome",
+      "Sparbetrieb": "economy_mode",
+      "Standby": "standby",
+      "Telefonfernschalter": "telephone_remote_switch",
+      "Urlaubsmodus": "holiday_mode"
+    },
+    "heating_circuit_status": {
+      "AT Abschaltung": "ot_shutdown",
+      "AT Frostschutz": "ot_frost_protection",
+      "Absenkbetrieb": "setback_mode",
+      "Absenkstop": "setback_stop",
+      "Aus": "off",
+      "Eco": "eco",
+      "Heizbetrieb": "heating_mode",
+      "Heizvorrang vor Kühlen": "prioritize_heating_over_cooling",
+      "Kühlbetrieb": "cooling_mode",
+      "RT Abschaltung": "rt_shutdown",
+      "RT Frostschutz": "rt_frost_protection",
+      "SmartHome": "smarthome",
+      "TPW ausgelöst": "dpm_triggered",
+      "Warmwasservorrang": "dhw_priority"
+    },
+    "heating_coil_code": {
+      "Aus": "off",
+      "Nachheizregister": "reheating_coil",
+      "Vorheizregister": "preheater_coil"
+    },
+    "high_limit_safety_cut_out": {
+      "Ausgelöst": "triggered",
+      "i. O.": "ok",
+      "i.O.": "ok_2"
+    },
+    "holiday_mode": {
+      "Aktiviert": "activated",
+      "Deaktiviert": "deactivated"
+    },
+    "hp_status": {
+      "AT Abschaltg.": "ot_shutdown",
+      "Abtaubetrieb": "defrost_mode",
+      "Aktive Kühlung": "active_cooling",
+      "Deaktiviert (1)": "deactivated_1",
+      "Deaktiviert (2)": "deactivated_2",
+      "EVU Sperre": "power_off",
+      "Ein": "on",
+      "Nachspülen": "post_flush",
+      "Sperrzeit (8)": "blocking_time_8",
+      "Sperrzeit (9)": "blocking_time_9",
+      "Standby": "standby",
+      "Störung": "fault",
+      "TPW/MaxTh (15)": "dpm_maxth_15",
+      "TPW/MaxTh (17)": "dpm_maxth_17",
+      "Test": "test",
+      "VL/RL > Max.": "fl_rt_gt_max",
+      "Vorspülen": "pre_flush",
+      "Zuluft < min": "supply_air_lt_min"
+    },
+    "hybrid_operation_code": {
+      "Standard": "default",
+      "Ökologisch": "ecological",
+      "Ökonomisch": "economical"
+    },
+    "input_e1": {
+      "Geschlossen": "closed",
+      "Geöffnet": "open",
+      "geschlossen": "closed_2",
+      "offen": "open_2"
+    },
+    "input_e3": {
+      "Geschlossen": "closed",
+      "Geöffnet": "open"
+    },
+    "input_e4": {
+      "Geschlossen": "closed",
+      "Geöffnet": "open"
+    },
+    "input_selection_1_code": {
+      "0 - 10 V Eingang": "0_10_v_input",
+      "Schaltausgang 1 (Bypass geöffnet 0 V, Bypass geschlossen 12 V)": "switching_output_1_bypass_opened_0_v_bypass_closed_12_v",
+      "Schaltausgang 1 (Bypass geöffnet 12 V, Bypass geschlossen 0 V)": "switching_output_1_bypass_opened_12_v_bypass_closed_0_v",
+      "Schließerkontakt": "no_contact",
+      "Öffnerkontakt": "n_c_contact"
+    },
+    "input_selection_2_code": {
+      "0 - 10 V Eingang": "0_10_v_input",
+      "Schaltausgang 2 (Bypass geöffnet 0 V, Bypass geschlossen 12 V)": "switching_output_2_bypass_opened_0_v_bypass_closed_12_v",
+      "Schaltausgang 2 (Bypass geöffnet 12 V, Bypass geschlossen 0 V)": "switching_output_2_bypass_opened_12_v_bypass_closed_0_v",
+      "Schließerkontakt": "no_contact",
+      "Öffnerkontakt": "n_c_contact"
+    },
+    "intensive_ventilation": {
+      "Aktiviert": "activated",
+      "Deaktiviert": "deactivated"
+    },
+    "language": {
+      "Bulgarisch": "bulgarian",
+      "Deutsch": "german",
+      "Dänisch": "danish",
+      "Englisch": "english",
+      "Estnisch": "estonian",
+      "Französisch": "french",
+      "Griechisch": "greek",
+      "Italienisch": "italian",
+      "Kroatisch": "croatian",
+      "Lettisch": "latvian",
+      "Litauisch": "lithuanian",
+      "Niederländisch": "dutch",
+      "Polnisch": "polish",
+      "Portugiesisch": "portuguese",
+      "Rumänisch": "romanian",
+      "Russisch": "russian",
+      "Schwedisch": "swedish",
+      "Serbisch": "serbian",
+      "Slowakisch": "slovakian",
+      "Slowenisch": "slovenian",
+      "Spanisch": "spanish",
+      "Tschechisch": "czech",
+      "Türkisch": "turkish",
+      "Ungarisch": "hungarian"
+    },
+    "maintenance_message_code": {
+      "Aus": "off",
+      "Betriebsabhängig": "operation_dep",
+      "Datumsabhängig": "date_dependent"
+    },
+    "medium_selection_code": {
+      "Ethylenglykol": "ethylene_glycol",
+      "Propylenglykol": "propylene_glycol",
+      "Tyfocor L (Anro)": "tyfocor_l_anro",
+      "Tyfocor LS (Anro LS)": "tyfocor_ls_anro_ls",
+      "Wasser": "water"
+    },
+    "mixer_circuit_demand": {
+      "Automatik Kühlen Aus": "automatic_cooling_off",
+      "Automatik Kühlen Ein": "automatic_cooling_on",
+      "Automatik aus": "automatic_off",
+      "Automatik ein": "automatic_on",
+      "Deaktiviert": "deactivated",
+      "Estrichtrocknung": "screed_drying",
+      "Externe Deaktivierung": "external_deactivation",
+      "Initialisierung": "initialisation",
+      "Partymodus": "party_mode",
+      "Permanent Kühlen": "permanent_cooling",
+      "Permanentbetrieb": "permanent_mode",
+      "Schornsteinfeger": "emissions_test",
+      "SmartHome": "smarthome",
+      "Sparbetrieb": "economy_mode",
+      "Standby": "standby",
+      "Telefonfernschalter": "telephone_remote_switch",
+      "Urlaubsmodus": "holiday_mode"
+    },
+    "mixer_circuit_status": {
+      "AT Abschaltung": "ot_shutdown",
+      "AT Frostschutz": "ot_frost_protection",
+      "Absenkbetrieb": "setback_mode",
+      "Absenkstop": "setback_stop",
+      "Aus": "off",
+      "Eco": "eco",
+      "Heizbetrieb": "heating_mode",
+      "Heizvorrang vor Kühlen": "prioritize_heating_over_cooling",
+      "Kühlbetrieb": "cooling_mode",
+      "RT Abschaltung": "rt_shutdown",
+      "RT Frostschutz": "rt_frost_protection",
+      "SmartHome": "smarthome",
+      "TPW ausgelöst": "dpm_triggered",
+      "Warmwasservorrang": "dhw_priority"
+    },
+    "mixer_circuit_time_program": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "mixer_motor": {
+      "Auf": "open",
+      "Aus": "off",
+      "Zu": "closed"
+    },
+    "moisture_protection": {
+      "Aktiviert": "activated",
+      "Deaktiviert": "deactivated"
+    },
+    "operating_mode": {
+      "0": "0",
+      "Abgastest": "flue_gas_test",
+      "Absenkbetrieb": "setback_mode",
+      "Abtaubetrieb": "defrost_mode",
+      "Aktive Kühlung": "active_cooling_2",
+      "Anford. KM": "demand_km",
+      "Antilegion.": "pasteurisation",
+      "Antilegionellenfunktion": "pasteurisation_function",
+      "Automatikbetrieb": "automatic_mode",
+      "DFL gering": "dfl_low",
+      "Durchfluss gering": "flow_rate_low",
+      "Externe Deaktivierung": "external_deactivation",
+      "Frost Heizkreis": "heating_circuit_frost",
+      "Frost Warmwasser": "dhw_frost",
+      "Frost. HK": "frost_hc",
+      "Frost. WW": "frost_dhw",
+      "Frostschutz": "frost_protection",
+      "Frostschutz HK": "frost_protection_hc",
+      "Frostschutz Warmwasser": "dhw_frost_protection",
+      "GLT": "bms",
+      "GLT-Betrieb": "bms_mode",
+      "HZ-Nachlauf": "heating_run_on",
+      "Heizbetrieb": "heating_mode",
+      "Kalibration": "calibration",
+      "Kalibration Heizbetrieb": "heating_mode_calibration",
+      "Kalibration Kombibetrieb": "combi_mode_calibration",
+      "Kalibration Warmwasserbetrieb": "dhw_calibration",
+      "Kaskade": "cascade",
+      "Kaskadenbetrieb": "cascade_operation",
+      "Kombibetrieb": "combi_mode",
+      "Kühlung Akt.": "active_cooling",
+      "Kühlung Pas.": "pass_cooling",
+      "Mindest-Kombizeit": "minimum_combi_time",
+      "Nachlauf HK": "hc_run_on",
+      "Nachlauf Heizkreispumpe": "heating_circuit_pump_run_on",
+      "Nachlauf WW": "dhw_run_on_2",
+      "ODU Test": "odu_test",
+      "Parallelbetrieb": "parallel_mode",
+      "Pool": "pool",
+      "Pump Down": "pump_down",
+      "Schornsteinfeger": "emissions_test",
+      "Sommerbetrieb": "summer_mode",
+      "Standby": "standby",
+      "Standby LP": "standby_lp",
+      "Standby-Betrieb": "standby_mode",
+      "Start": "start",
+      "Test": "test",
+      "Vorwärmung": "preheating",
+      "WW Ladung": "dhw_heating",
+      "WW-Nachlauf": "dhw_run_on_3",
+      "Warmwasser Schnellstart": "dhw_quick_start",
+      "Warmwasserbetrieb": "dhw_mode",
+      "Warmwassernachlauf": "dhw_run_on"
+    },
+    "operating_mode_compressor": {
+      "Leistungsoptimiert": "performance_optimized",
+      "Schalloptimiert": "sound_optimized"
+    },
+    "operating_mode_heater": {
+      "Abtaubetrieb": "defrost_mode",
+      "Aktive Kühlung": "active_cooling",
+      "Antilegionellenfunktion": "pasteurisation_function",
+      "Durchfluss gering": "flow_rate_low",
+      "Frostschutz HK": "frost_protection_hc",
+      "Frostschutz Warmwasser": "dhw_frost_protection",
+      "GLT": "bms",
+      "HZ-Nachlauf": "heating_run_on",
+      "Heizbetrieb": "heating_mode",
+      "Kaskade": "cascade",
+      "Nachlauf K": "caster_k",
+      "ODU Test": "odu_test",
+      "Pool": "pool",
+      "Pump Down": "pump_down",
+      "Standby": "standby",
+      "Test": "test",
+      "Undefiniert": "undefined",
+      "Vorwärmung": "preheating",
+      "WW-Nachlauf": "dhw_run_on",
+      "Warmwasserbetrieb": "dhw_mode"
+    },
+    "party_mode": {
+      "Aktiviert": "activated",
+      "Deaktiviert": "deactivated"
+    },
+    "pasteurisation_function_code": {
+      "Aus": "off",
+      "Dienstag": "tuesday",
+      "Donnerstag": "thursday",
+      "Freitag": "friday",
+      "Mittwoch": "wednesday",
+      "Montag": "monday",
+      "Samstag": "saturday",
+      "Sonntag": "sunday",
+      "Täglich": "daily"
+    },
+    "preheater_coil": {
+      "Aktiviert": "activated",
+      "Deaktiviert": "deactivated",
+      "Initialisierung": "initialisation",
+      "Test": "test"
+    },
+    "pressure_imbalance_permissible_code": {
+      "Druckungleichgewicht zulässig": "pressure_imbalance_permissible",
+      "Luftdurchsatz Zu-/Abluft gleich": "same_flow_rate_for_supply_and_extract_air"
+    },
+    "prog_select": {
+      "Auto": "auto",
+      "Auto Heizen": "auto_heating",
+      "Auto Kühlen": "auto_cooling",
+      "Permanent": "permanent",
+      "Permanent Kühlen": "permanent_cooling",
+      "Sommer": "summer",
+      "Sparen": "economy",
+      "Standby": "standby"
+    },
+    "program_selection_cgg_3": {
+      "Aus": "off",
+      "Sommerbetrieb": "summer_mode",
+      "Winterbetrieb": "winter_mode"
+    },
+    "program_selection_fgb": {
+      "Aus": "off",
+      "Sommerbetrieb": "summer_mode",
+      "Winterbetrieb": "winter_mode"
+    },
+    "program_selection_remote_control": {
+      "Auto": "auto",
+      "Automatikbetrieb": "automatic_mode",
+      "Dauerbetrieb": "continuous_operation",
+      "Kühlen": "cooling",
+      "Sommer": "summer",
+      "Standby": "standby"
+    },
+    "program_selection_ventilation_smarthome": {
+      "Auto": "auto",
+      "Feuchteschutz": "moisture_protection",
+      "Nennlüftung": "nominal_ventilation",
+      "Reduzierte Lüftung": "reduced_ventilation"
+    },
+    "programmable_input_1_e1_code": {
+      "EEQ": "eeq",
+      "ESM": "esm",
+      "Flow": "flow",
+      "Keine": "none",
+      "Pool": "pool",
+      "RT": "rt",
+      "RT/WW": "rt_dhw",
+      "TPW": "tpw",
+      "WW": "dhw",
+      "Zirk": "dhw_circ"
+    },
+    "programmable_input_e1_code": {
+      "10": "10",
+      "11": "11",
+      "9": "9",
+      "Abgasklappe / Zuluftklappe": "flue_gas_damper_supply_air_damper",
+      "Abgasklappe/Zuluftklappe": "flue_gas_damper_supply_air_damper_2",
+      "Brennersperrung": "burner_block",
+      "Externe Brenneranforderung": "external_burner_demand",
+      "Keine Funktion": "no_function",
+      "Maximalthermostat": "maximum_thermostat",
+      "Maximalthermostat/Anlagendruckwächter": "maximum_thermostat_system_pressure_switch",
+      "Nicht belegt (3)": "not_assigned_3",
+      "Nicht belegt (6)": "not_assigned_6",
+      "Nicht belegt (7)": "not_assigned_7",
+      "Ohne Funktion": "no_function_2",
+      "Raumthermostat": "room_thermostat",
+      "Rücklauffühler": "return_sensor",
+      "Sammlerfühler": "header_sensor",
+      "Strömungswächter": "flow_switch",
+      "Zirkulationstaster": "dhw_circulation_remote_control",
+      "Zirkulationstaster (bauseits)": "dhw_circulation_remote_control_on_site",
+      "Überwachung Zuluftklappe": "supply_air_damper_monitoring"
+    },
+    "programmable_output_1_a1_code": {
+      "Alarm": "alarm",
+      "Keine": "none",
+      "PKP": "pkp",
+      "Pool": "pool",
+      "WWP": "wwp",
+      "Zirk": "dhw_circ",
+      "Zirk100": "circ_100",
+      "Zirk20": "circ_20",
+      "Zirk50": "circ_50"
+    },
+    "programmable_output_a1_code": {
+      "11": "11",
+      "12": "12",
+      "13": "13",
+      "14": "14",
+      "15": "15",
+      "Abgasklappe / Zuluftklappe": "flue_gas_damper_supply_air_damper",
+      "Abgasklappe/Zuluftklappe": "flue_gas_damper_supply_air_damper_2",
+      "Alarmausgang": "alarm_output",
+      "Ausgang A1 Ein": "output_a1_on",
+      "Bypasspumpe Rücklaufanhebung": "bypass_pump_for_return_temperature_raising_2",
+      "Bypasspumpe für Rücklaufanhebung": "bypass_pump_for_return_temperature_raising",
+      "Externe Pumpe": "external_pump",
+      "Externes Flüssiggasventil": "external_lpg_valve",
+      "Flammenmelder": "flame_detector",
+      "Fremdbelüftung": "external_ventilation",
+      "Fremdentlüftung": "external_venting",
+      "Keine Funktion": "no_function_2",
+      "Ohne Funktion": "no_function",
+      "Pumpe bei externer Brenneranforderung": "pump_for_external_burner_demand",
+      "Speicherladepumpe": "cylinder_charging_pump",
+      "Umschaltventil": "diverter_valve",
+      "Versorgungsventil": "supply_valve",
+      "Zirkulationspumpe": "dhw_circulation_pump",
+      "Zirkulationspumpe 100%": "dhw_circulation_pump_100_percent",
+      "Zirkulationspumpe 20%": "dhw_circulation_pump_20_percent",
+      "Zirkulationspumpe 50%": "dhw_circulation_pump_50_percent",
+      "Zubringerpumpe": "feed_pump",
+      "Zuluftklappe": "supply_air_damper",
+      "Ölabsperrventil": "oil_shut_off_valve"
+    },
+    "programming_unit_function": {
+      "Mischermodul 1": "mixer_module_1",
+      "Mischermodul 2": "mixer_module_2",
+      "Mischermodul 3": "mixer_module_3",
+      "Mischermodul 4": "mixer_module_4",
+      "Mischermodul 5": "mixer_module_5",
+      "Mischermodul 6": "mixer_module_6",
+      "Mischermodul 7": "mixer_module_7",
+      "System": "system"
+    },
+    "pump_control_lead_boiler_code": {
+      "Pumpensteuerung Führungskessel aus": "pump_control_lead_boiler_off",
+      "Pumpensteuerung Führungskessel ein": "pump_control_lead_boiler_on"
+    },
+    "pump_control_type_code": {
+      "Festwert": "constant",
+      "Linear": "linear",
+      "Spreizungsregelung": "spread_control",
+      "dT": "dt"
+    },
+    "pv_status": {
+      "Aus": "off",
+      "EVU-Sperre": "evu_lock",
+      "Einschaltbefehl": "switch_on_command",
+      "Einschaltempfehlung": "recommended_power_on",
+      "Normalbetrieb": "normal_operating_mode",
+      "PV-Anhebung aktiv": "pv_increase"
+    },
+    "selection_boiler_sequence_code": {
+      "A": "a",
+      "B": "b",
+      "C": "c",
+      "D": "d"
+    },
+    "sg_pv_code": {
+      "PV": "pv",
+      "SG": "sg"
+    },
+    "sg_status": {
+      "Aus": "off",
+      "EVU-Sperre": "evu_lock",
+      "Einschaltbefehl": "switch_on_command",
+      "Einschaltempfehlung": "recommended_power_on",
+      "Normalbetrieb": "normal_operating_mode"
+    },
+    "smart_grid_code": {
+      "EVU_PV": "evu_pv",
+      "EVU_TPW": "evu_tpw",
+      "SG0_SG1": "sg0_sg1"
+    },
+    "smarthome_program_selection": {
+      "Auto": "auto",
+      "Automatikbetrieb": "automatic_mode",
+      "Heizbetrieb": "heating_mode",
+      "Permanent": "permanent",
+      "Sparbetrieb": "economy_mode",
+      "Standby": "standby"
+    },
+    "smarthome_system": {
+      "alphaEOS": "alphaeos",
+      "wibutler Pro": "wibutler_pro"
+    },
+    "status": {
+      "Mond": "moon",
+      "Schornstein": "flue",
+      "Sonne": "sun",
+      "Standby": "standby",
+      "Wasserhahn": "water_tap"
+    },
+    "status_filter": {
+      "Filter wechseln": "change_filter",
+      "OK": "ok"
+    },
+    "status_heat_pump": {
+      "AT Absch.": "at_shutd",
+      "Abtaubetrieb": "defrost_mode",
+      "Betauung": "condensation",
+      "Deaktiviert (1)": "deactivated_1",
+      "Deaktiviert (2)": "deactivated_2",
+      "EVU Sperre": "power_off",
+      "Ein": "on",
+      "Heißg. > Max.": "hot_gas_gt_max",
+      "Kühlung Pas.": "pass_cooling",
+      "Nachspülen": "post_flush",
+      "Sole < Min.": "brine_lt_min",
+      "Sperrzeit (8)": "blocking_time_8",
+      "Sperrzeit (9)": "blocking_time_9",
+      "Standby": "standby",
+      "Störung": "fault",
+      "VL/RL > Max": "fl_rt_gt_max",
+      "Vorspülen": "pre_flush"
+    },
+    "status_io_module": {
+      "Nicht vorhanden": "not_available",
+      "Vorhanden": "available"
+    },
+    "status_of_additional_heat_generator": {
+      "AT Abschaltg.": "ot_shutdown",
+      "Abtaubetrieb": "defrost_mode",
+      "Aktive Kühlung": "active_cooling",
+      "Betrieb": "operation",
+      "Deaktiviert": "deactivated",
+      "Deaktiviert (1)": "deactivated_1",
+      "Deaktiviert (2)": "deactivated_2",
+      "EVU Sperre": "power_off",
+      "Ein": "on",
+      "MaxTH": "maximum_thermostat",
+      "Nachspülen": "post_flush",
+      "Sperrzeit (8)": "blocking_time_8",
+      "Sperrzeit (9)": "blocking_time_9",
+      "Standby": "standby",
+      "Störung": "fault",
+      "TPW": "tpw",
+      "TPW/MaxTh (15)": "dpm_maxth_15",
+      "TPW/MaxTh (17)": "dpm_maxth_17",
+      "TPW/maxTh": "dpm_maxth",
+      "Test": "test",
+      "VL/RL > Max.": "fl_rt_gt_max",
+      "Vorspülen": "pre_flush",
+      "Zuluft < min": "supply_air_lt_min",
+      "Über Parameter deaktiviert": "deactivated_via_parameter"
+    },
+    "status_solar_cylinder": {
+      "Frostschutzfunktion aktiv": "frost_protection_function_active",
+      "Keine Aktivität": "no_activity",
+      "Kollektorkühlfunktion aktiv": "collector_cooling_function_active",
+      "Röhrenkollektorfunktion aktiv": "tube_collector_function_active",
+      "Rückkühlfunktion aktiv": "reverse_cooling_function_active",
+      "Solarkreispumpentaktsperre aktiv": "solar_circuit_pump_cycle_block_active",
+      "Solarladung aktiv": "solar_heating_active",
+      "Unterdrückung FC 65": "fc_65_suppression"
+    },
+    "status_solar_cylinder_1": {
+      "Bypassbetrieb": "bypass_mode",
+      "Frostschutzfunktion aktiv": "frost_protection_function_active",
+      "Keine Aktivität": "no_activity",
+      "Kollektorkühlfunktion aktiv": "collector_cooling_function_active",
+      "Röhrenkollektorfunktion aktiv": "tube_collector_function_active",
+      "Rückkühlfunktion aktiv": "reverse_cooling_function_active",
+      "Solarkreispumpentaktsperre aktiv": "solar_circuit_pump_cycle_block_active",
+      "Speicherladung Nachrangbetrieb": "cylinder_charging_lag_mode",
+      "Speicherladung Parallelbetrieb": "cylinder_charging_parallel_mode",
+      "Speicherladung Vorrangbetrieb": "cylinder_charging_priority_mode",
+      "Sperrzeit Solarkreispumpe aktiv": "solar_circuit_pump_blocking_time_active",
+      "Stillstandszeit aktiv": "idle_time_active",
+      "Unterdrückung FC 65": "fc_65_suppression"
+    },
+    "status_solar_cylinder_2": {
+      "Bypassbetrieb": "bypass_mode",
+      "Frostschutzfunktion aktiv": "frost_protection_function_active",
+      "Keine Aktivität": "no_activity",
+      "Kollektorkühlfunktion aktiv": "collector_cooling_function_active",
+      "Röhrenkollektorfunktion aktiv": "tube_collector_function_active",
+      "Rückkühlfunktion aktiv": "reverse_cooling_function_active",
+      "Solarkreispumpentaktsperre aktiv": "solar_circuit_pump_cycle_block_active",
+      "Speicherladung Nachrangbetrieb": "cylinder_charging_lag_mode",
+      "Speicherladung Parallelbetrieb": "cylinder_charging_parallel_mode",
+      "Speicherladung Vorrangbetrieb": "cylinder_charging_priority_mode",
+      "Sperrzeit Solarkreispumpe aktiv": "solar_circuit_pump_blocking_time_active",
+      "Stillstandszeit aktiv": "idle_time_active",
+      "Unterdrückung FC 65": "fc_65_suppression"
+    },
+    "status_solar_cylinder_3": {
+      "Bypassbetrieb": "bypass_mode",
+      "Frostschutzfunktion aktiv": "frost_protection_function_active",
+      "Keine Aktivität": "no_activity",
+      "Kollektorkühlfunktion aktiv": "collector_cooling_function_active",
+      "Röhrenkollektorfunktion aktiv": "tube_collector_function_active",
+      "Rückkühlfunktion aktiv": "reverse_cooling_function_active",
+      "Solarkreispumpentaktsperre aktiv": "solar_circuit_pump_cycle_block_active",
+      "Speicherladung Nachrangbetrieb": "cylinder_charging_lag_mode",
+      "Speicherladung Parallelbetrieb": "cylinder_charging_parallel_mode",
+      "Speicherladung Vorrangbetrieb": "cylinder_charging_priority_mode",
+      "Sperrzeit Solarkreispumpe aktiv": "solar_circuit_pump_blocking_time_active",
+      "Stillstandszeit aktiv": "idle_time_active",
+      "Unterdrückung FC 65": "fc_65_suppression"
+    },
+    "supply_air_fan_mode_switching_input_1_code": {
+      "Absoluter Mind.durchsatz 50 m³/h": "absolute_min_flow_rate_50_m3_h",
+      "Keine Ansteuerung Zuluftventilator": "no_switching_of_supply_air_fan",
+      "Luftdurchsatz Stufe 1": "air_flow_rate_stage_1",
+      "Luftdurchsatz Stufe 2": "air_flow_rate_stage_2",
+      "Luftdurchsatz Stufe 3": "air_flow_rate_stage_3",
+      "Max. Luftdurchsatz": "max_air_throughput",
+      "Stufenschalter": "step_switch",
+      "Zuluftventilator aus": "supply_air_fan_off"
+    },
+    "supply_air_fan_mode_switching_input_2_code": {
+      "Absoluter Mind.durchsatz 50 m³/h": "absolute_min_flow_rate_50_m3_h",
+      "Keine Ansteuerung Zuluftventilator": "no_switching_of_supply_air_fan",
+      "Luftdurchsatz Stufe 1": "air_flow_rate_stage_1",
+      "Luftdurchsatz Stufe 2": "air_flow_rate_stage_2",
+      "Luftdurchsatz Stufe 3": "air_flow_rate_stage_3",
+      "Max. Luftdurchsatz": "max_air_throughput",
+      "Stufenschalter": "step_switch",
+      "Zuluftventilator aus": "supply_air_fan_off"
+    },
+    "switching_input_conditions_1_code": {
+      "Aus": "off",
+      "Bypass-Ansteuerung": "bypass_control",
+      "Ein": "on",
+      "Ein, sofern Bedingungen Bypass geöffnet erfüllt": "on_if_conditions_met_for_bypass_open",
+      "Schlafzimmerklappe": "bedroom_damper"
+    },
+    "switching_input_conditions_2_code": {
+      "Aus": "off",
+      "Bypass-Ansteuerung": "bypass_control",
+      "Ein": "on",
+      "Ein, sofern Bedingungen Bypass geöffnet erfüllt": "on_if_conditions_met_for_bypass_open",
+      "Schlafzimmerklappe": "bedroom_damper"
+    },
+    "system_configuration_code": {
+      "1": "1",
+      "11": "11",
+      "12": "12",
+      "14": "14",
+      "15": "15",
+      "2": "2",
+      "33": "33",
+      "34": "34",
+      "5": "5",
+      "51": "51",
+      "52": "52",
+      "60": "60",
+      "Konfiguration 1": "configuration_1",
+      "Konfiguration 11": "configuration_11",
+      "Konfiguration 12": "configuration_12",
+      "Konfiguration 13": "configuration_13",
+      "Konfiguration 14": "configuration_14",
+      "Konfiguration 15": "configuration_15",
+      "Konfiguration 2": "configuration_2",
+      "Konfiguration 21": "configuration_21",
+      "Konfiguration 22": "configuration_22",
+      "Konfiguration 3": "configuration_3",
+      "Konfiguration 31": "configuration_31",
+      "Konfiguration 32": "configuration_32",
+      "Konfiguration 33": "configuration_33",
+      "Konfiguration 34": "configuration_34",
+      "Konfiguration 35": "configuration_35",
+      "Konfiguration 4": "configuration_4",
+      "Konfiguration 41": "configuration_41",
+      "Konfiguration 42": "configuration_42",
+      "Konfiguration 5": "configuration_5",
+      "Konfiguration 51": "configuration_51",
+      "Konfiguration 52": "configuration_52"
+    },
+    "time_program": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "Tagesprogramm": "day_program",
+      "Wochenprog. (App)": "week_program_app"
+    },
+    "time_program_for_dhw_from_bm0": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "time_program_for_dhw_from_bm1": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "time_program_for_dhw_from_bm2": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "time_program_for_dhw_from_bm3": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "time_program_for_dhw_from_bm4": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "time_program_for_dhw_from_bm5": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "time_program_for_dhw_from_bm6": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "time_program_for_dhw_from_bm7": {
+      "1": "1",
+      "2": "2",
+      "3": "3"
+    },
+    "tube_collector_function_code": {
+      "Nicht aktiv": "inactive",
+      "Über Temperaturanstieg": "via_temperature_increase",
+      "Über Zeit": "over_time"
+    },
+    "two_stage_burner_operation_code": {
+      "CH1_DHW1": "ch1_dhw1",
+      "CH1_DHW2": "ch1_dhw2",
+      "CH2_DHW1": "ch2_dhw1",
+      "CH2_DHW2": "ch2_dhw2",
+      "CH2_DHW2AC": "ch2_dhw2ac"
+    },
+    "type": {
+      "CGB-2": "cgb_2",
+      "CGB-2-38/55": "cgb_2_38_55",
+      "CGB-2-75/100": "cgb_2_75_100",
+      "COB-2": "cob_2",
+      "MGK-2": "mgk_2",
+      "TGB-2": "tgb_2",
+      "TOB": "tob"
+    },
+    "type_of_additional_heat_generator_add_hg_at_programmable_output_2_a2_code": {
+      "EEQ": "eeq",
+      "Keiner": "none",
+      "ZWE < 10 L": "add_hg_lt_10_l",
+      "ZWE > 10 L": "add_hg_gt_10_l",
+      "eHZ Samm": "el_htg_header",
+      "eHZ WW": "el_htg_dhw"
+    },
+    "type_of_electric_booster_heater_code": {
+      "2 kW": "2_kw",
+      "3 kW": "3_kw",
+      "4 kW": "4_kw",
+      "6 kW": "6_kw",
+      "9 kW": "9_kw",
+      "Keine": "none"
+    },
+    "type_of_time_program_code": {
+      "Tagesprogramm": "day_program",
+      "Wochenprog. (App)": "week_program_app"
+    },
+    "ventilation_demand": {
+      "Aus": "off",
+      "Automatik AUS": "automatic_off",
+      "Automatik EIN": "automatic_on",
+      "Feuchteschutz": "moisture_protection",
+      "Initialisierung": "initialisation",
+      "Nennlüftung": "nominal_ventilation",
+      "Reduzierte Lüftung": "reduced_ventilation",
+      "SmartHome": "smarthome",
+      "Störung": "fault",
+      "Zeitweise Intensivlüftung": "temporary_intensive_ventilation",
+      "Zeitweiser Feuchteschutz": "temporary_moisture_protection"
+    },
+    "ventilation_level_set": {
+      "Stufe 0": "stage_0",
+      "Stufe 1": "stage_1",
+      "Stufe 2": "stage_2",
+      "Stufe 3": "stage_3"
+    },
+    "ventilation_program_selection": {
+      "Auto": "auto",
+      "Feuchteschutz": "moisture_protection",
+      "Manuell": "manual",
+      "Nennlüftung": "nominal_ventilation",
+      "Reduzierte Lüftung": "reduced_ventilation"
+    },
+    "ventilation_stage": {
+      "Stufe 0": "stage_0",
+      "Stufe 1": "stage_1",
+      "Stufe 2": "stage_2",
+      "Stufe 3": "stage_3"
+    },
+    "ventilation_status": {
+      "Intensivlüftung": "intensive_ventilation",
+      "Lüftung Feuchteschutz": "moisture_protection_ventilation",
+      "Nennlüftung": "nominal_ventilation",
+      "Reduzierte Lüftung": "reduced_ventilation"
+    },
+    "ventilation_time_program": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "Tagesprogramm": "day_program",
+      "Wochenprog. (App)": "week_program_app"
+    },
+    "winter_summertime_changeover": {
+      "Aus": "off",
+      "Auto": "auto"
+    },
+    "winter_summertime_changeover_code": {
+      "Aus": "off",
+      "Auto": "auto"
+    },
+    "wireless_connection_quality": {
+      "Ausreichend": "sufficient",
+      "Schwach": "weak",
+      "Sehr gut": "very_good",
+      "keine Verbindung": "no_connection"
+    },
+    "ww_control_code": {
+      "Kesself.": "boiler_sensor",
+      "Sammlerf.": "collector_sensor"
+    }
   }
 }

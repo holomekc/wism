@@ -2229,15 +2229,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Αναλογική είσοδος Ε1 ψηφιακή ({code})",
         "state": {
-          "closed_3": "κλειστό",
-          "open_3": "ανοιχτό"
+          "closed": "κλειστό",
+          "open": "ανοιχτό"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Αναλογική είσοδος Ε2 ψηφιακή ({code})",
         "state": {
-          "closed_3": "κλειστό",
-          "open_3": "ανοιχτό"
+          "closed": "κλειστό",
+          "open": "ανοιχτό"
         }
       },
       "analogue_remote_control": {
@@ -2304,7 +2304,7 @@
         "state": {
           "anti_cycle": "Φραγή χρονισμού",
           "dt_too_wide": "Μεγάλη διαστολή",
-          "fault_2": "Βλάβη",
+          "fault": "Βλάβη",
           "flue_gas_damper": "Κλαπέτο καυσαερίων",
           "gas_pressure": "Πίεση αερίου",
           "gradient_monitoring": "Επιτήρηση κλίσης",
@@ -2339,7 +2339,7 @@
           "closing": "Κλείνει",
           "fault": "Σφάλμα",
           "initialisation": "Αρχικοποίηση",
-          "open_2": "Ανοιχτό",
+          "open": "Ανοιχτό",
           "opening": "Άνοιγμα"
         }
       },
@@ -2359,8 +2359,8 @@
           "deactivated_1": "Απενεργοποιημένο (1)",
           "deactivated_2": "Απενεργοποιημένο (2)",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
-          "fl_rt_gt_max_2": "ΠΡ/ΕΠ>Μέγ.",
+          "fault": "Βλάβη",
+          "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "post_flush": "Μετάπλυση",
           "power_off": "Φραγή ΔΕΗ",
@@ -2375,7 +2375,7 @@
         "state": {
           "dew_point_monitor": "Επιτηρητής σημείου δρόσου",
           "fault_message_input": "Είσοδος αναφοράς βλάβης",
-          "no_function_2": "Χωρίς λειτουργία",
+          "no_function": "Χωρίς λειτουργία",
           "on_off_switch": "Διακόπτης εγκατάστασης"
         }
       },
@@ -2507,7 +2507,7 @@
       "dpm_status": {
         "state": {
           "closed": "Κλειστό",
-          "open_2": "Ανοιχτό"
+          "open": "Ανοιχτό"
         }
       },
       "ebus_feed_code": {
@@ -2536,7 +2536,7 @@
           "deactivated_2": "Απενεργοποιημένο (2)",
           "deactivated_via_parameter": "Απενεργοποιήθηκε μέσω παραμέτρου",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
+          "fault": "Βλάβη",
           "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "fl_rt_gt_max_2": "ΠΡ/ΕΠ>Μέγ.",
           "hot_gas_gt_max": "Θερμό αέριο>Μέγ.",
@@ -2555,7 +2555,7 @@
         "name": "Ηλεκτρική βαλβίδα",
         "state": {
           "closed": "Κλειστό",
-          "open_2": "Ανοιχτό"
+          "open": "Ανοιχτό"
         }
       },
       "external_activation_code": {
@@ -2684,7 +2684,7 @@
           "dhw_circulation_pump_20_percent": "Κυκλοφορητής ανακυκλοφορίας 20%",
           "dhw_circulation_pump_50_percent": "Κυκλοφορητής ανακυκλοφορίας 50%",
           "flame_detector": "Ανιχνευτής φλόγας",
-          "no_function_2": "Χωρίς λειτουργία"
+          "no_function": "Χωρίς λειτουργία"
         }
       },
       "function_of_output_a1_code": {
@@ -2807,8 +2807,8 @@
         "state": {
           "automatic_cooling_off": "Αυτόματη ψύξη Off",
           "automatic_cooling_on": "Αυτόματη ψύξη On",
-          "automatic_off_2": "Αυτόματο off",
-          "automatic_on_2": "Αυτόματο on",
+          "automatic_off": "Αυτόματο off",
+          "automatic_on": "Αυτόματο on",
           "deactivated": "Απενεργοποιημένο",
           "economy_mode": "Λειτουργία οικονομίας",
           "emissions_test": "Καπνοδοχοκαθαριστής",
@@ -2829,7 +2829,7 @@
           "dpm_triggered": "ΑΣΔ ενεργοποιήθηκε",
           "heating_mode": "Λειτουργία θέρμανσης",
           "ot_frost_protection": "ΑΤ εξωτ. θερμ. προστασία παγετού",
-          "ot_shutdown_2": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
+          "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "prioritize_heating_over_cooling": "Προτεραιότητα θέρμανσης έναντι ψύξης",
           "rt_frost_protection": "RT Θερμ. χώρου, προστασία παγετού",
           "rt_shutdown": "RT Θερμ. χώρου, απενεργοποίηση",
@@ -2866,8 +2866,8 @@
           "deactivated_1": "Απενεργοποιημένο (1)",
           "deactivated_2": "Απενεργοποιημένο (2)",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
-          "fl_rt_gt_max_2": "ΠΡ/ΕΠ>Μέγ.",
+          "fault": "Βλάβη",
+          "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "post_flush": "Μετάπλυση",
           "power_off": "Φραγή ΔΕΗ",
@@ -2881,22 +2881,22 @@
         "name": "Είσοδος Ε1",
         "state": {
           "closed": "Κλειστό",
-          "closed_3": "κλειστό",
-          "open_2": "Ανοιχτό",
-          "open_3": "ανοιχτό"
+          "closed_2": "κλειστό",
+          "open": "Ανοιχτό",
+          "open_2": "ανοιχτό"
         }
       },
       "input_e3": {
         "name": "Είσοδος Ε3",
         "state": {
           "closed": "Κλειστό",
-          "open_2": "Ανοιχτό"
+          "open": "Ανοιχτό"
         }
       },
       "input_e4": {
         "state": {
           "closed": "Κλειστό",
-          "open_2": "Ανοιχτό"
+          "open": "Ανοιχτό"
         }
       },
       "input_selection_1_code": {
@@ -2975,8 +2975,8 @@
         "state": {
           "automatic_cooling_off": "Αυτόματη ψύξη Off",
           "automatic_cooling_on": "Αυτόματη ψύξη On",
-          "automatic_off_2": "Αυτόματο off",
-          "automatic_on_2": "Αυτόματο on",
+          "automatic_off": "Αυτόματο off",
+          "automatic_on": "Αυτόματο on",
           "deactivated": "Απενεργοποιημένο",
           "economy_mode": "Λειτουργία οικονομίας",
           "emissions_test": "Καπνοδοχοκαθαριστής",
@@ -2997,7 +2997,7 @@
           "dpm_triggered": "ΑΣΔ ενεργοποιήθηκε",
           "heating_mode": "Λειτουργία θέρμανσης",
           "ot_frost_protection": "ΑΤ εξωτ. θερμ. προστασία παγετού",
-          "ot_shutdown_2": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
+          "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "prioritize_heating_over_cooling": "Προτεραιότητα θέρμανσης έναντι ψύξης",
           "rt_frost_protection": "RT Θερμ. χώρου, προστασία παγετού",
           "rt_shutdown": "RT Θερμ. χώρου, απενεργοποίηση",
@@ -3078,7 +3078,7 @@
           "defrost_mode": "Λειτουργία απόψυξης",
           "dhw_frost_protection": "Προστασία παγετού ζεστού νερού χρήσης",
           "dhw_mode": "Λειτουργία ζεστού νερού χρήσης",
-          "dhw_run_on_2": "Υστέρηση ζεστού νερού χρήσης",
+          "dhw_run_on": "Υστέρηση ζεστού νερού χρήσης",
           "flow_rate_low": "Ροή χαμηλή",
           "frost_protection_hc": "Προστασία παγετού κυκλώματος θέρμανσης",
           "heating_mode": "Λειτουργία θέρμανσης",
@@ -3181,7 +3181,7 @@
           "none": "Κανένα",
           "pool": "Πισίνα",
           "rt": "RT Θερμοστάτης χώρου",
-          "rt_dhw_2": "RT/WW Θερμοστάτης χώρου/Ζεστό νερό χρήσης",
+          "rt_dhw": "RT/WW Θερμοστάτης χώρου/Ζεστό νερό χρήσης",
           "tpw": "TPW Επιτηρητής σημείου δρόσου"
         }
       },
@@ -3196,7 +3196,7 @@
           "flue_gas_damper_supply_air_damper": "Κλαπέτο καυσαερίων / κλαπέτο αέρα προσαγωγής",
           "flue_gas_damper_supply_air_damper_2": "Κλαπέτο καυσαερίων/κλαπέτο αέρα προσαγωγής",
           "header_sensor": "Αισθητήρας δοχείου συλλογής",
-          "maximum_thermostat_2": "Θερμοστάτης ασφαλείας",
+          "maximum_thermostat": "Θερμοστάτης ασφαλείας",
           "maximum_thermostat_system_pressure_switch": "Θερμοστάτης ασφαλείας/επιτηρητής πίεσης εγκατάστασης",
           "no_function": "Καμία λειτουργία",
           "no_function_2": "Χωρίς λειτουργία",
@@ -3240,8 +3240,8 @@
           "flame_detector": "Ανιχνευτής φλόγας",
           "flue_gas_damper_supply_air_damper": "Κλαπέτο καυσαερίων / κλαπέτο αέρα προσαγωγής",
           "flue_gas_damper_supply_air_damper_2": "Κλαπέτο καυσαερίων/κλαπέτο αέρα προσαγωγής",
-          "no_function": "Καμία λειτουργία",
-          "no_function_2": "Χωρίς λειτουργία",
+          "no_function": "Χωρίς λειτουργία",
+          "no_function_2": "Καμία λειτουργία",
           "oil_shut_off_valve": "Βαλβίδα διακοπής πετρελαίου",
           "output_a1_on": "Έξοδος Α1 On",
           "pump_for_external_burner_demand": "Κυκλοφορητής σε εξωτερική απαίτηση καυστήρα",
@@ -3336,7 +3336,7 @@
           "deactivated_1": "Απενεργοποιημένο (1)",
           "deactivated_2": "Απενεργοποιημένο (2)",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
+          "fault": "Βλάβη",
           "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "hot_gas_gt_max": "Θερμό αέριο>Μέγ.",
           "pass_cooling": "Παθητική ψύξη",
@@ -3363,8 +3363,8 @@
           "deactivated_2": "Απενεργοποιημένο (2)",
           "deactivated_via_parameter": "Απενεργοποιήθηκε μέσω παραμέτρου",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
-          "fl_rt_gt_max_2": "ΠΡ/ΕΠ>Μέγ.",
+          "fault": "Βλάβη",
+          "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "post_flush": "Μετάπλυση",
           "power_off": "Φραγή ΔΕΗ",
@@ -3558,7 +3558,7 @@
           "add_hg_lt_10_l": "Δεύτερη πηγή ενέργειας < 10 L",
           "el_htg_dhw": "ηλ. αντίσταση ζεστού νερού χρήσης",
           "el_htg_header": "ηλ. αντίσταση δοχείου συλλογής",
-          "none_2": "Κανένας"
+          "none": "Κανένας"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -3577,7 +3577,7 @@
         "state": {
           "automatic_off": "Αυτόματο OFF",
           "automatic_on": "Αυτόματο ON",
-          "fault_2": "Βλάβη",
+          "fault": "Βλάβη",
           "initialisation": "Αρχικοποίηση",
           "moisture_protection": "Προστασία υγρασίας",
           "nominal_ventilation": "Ονομαστικός αερισμός",
@@ -3763,8 +3763,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Αναλογική είσοδος Ε1 ψηφιακή ({code})",
         "state": {
-          "closed_3": "κλειστό",
-          "open_3": "ανοιχτό"
+          "closed": "κλειστό",
+          "open": "ανοιχτό"
         }
       },
       "analogue_input_e2_code": {
@@ -3773,8 +3773,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Αναλογική είσοδος Ε2 ψηφιακή ({code})",
         "state": {
-          "closed_3": "κλειστό",
-          "open_3": "ανοιχτό"
+          "closed": "κλειστό",
+          "open": "ανοιχτό"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -3967,7 +3967,7 @@
         "state": {
           "anti_cycle": "Φραγή χρονισμού",
           "dt_too_wide": "Μεγάλη διαστολή",
-          "fault_2": "Βλάβη",
+          "fault": "Βλάβη",
           "flue_gas_damper": "Κλαπέτο καυσαερίων",
           "gas_pressure": "Πίεση αερίου",
           "gradient_monitoring": "Επιτήρηση κλίσης",
@@ -4014,7 +4014,7 @@
           "closing": "Κλείνει",
           "fault": "Σφάλμα",
           "initialisation": "Αρχικοποίηση",
-          "open_2": "Ανοιχτό",
+          "open": "Ανοιχτό",
           "opening": "Άνοιγμα"
         }
       },
@@ -4076,8 +4076,8 @@
           "deactivated_1": "Απενεργοποιημένο (1)",
           "deactivated_2": "Απενεργοποιημένο (2)",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
-          "fl_rt_gt_max_2": "ΠΡ/ΕΠ>Μέγ.",
+          "fault": "Βλάβη",
+          "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "post_flush": "Μετάπλυση",
           "power_off": "Φραγή ΔΕΗ",
@@ -4098,7 +4098,7 @@
         "state": {
           "dew_point_monitor": "Επιτηρητής σημείου δρόσου",
           "fault_message_input": "Είσοδος αναφοράς βλάβης",
-          "no_function_2": "Χωρίς λειτουργία",
+          "no_function": "Χωρίς λειτουργία",
           "on_off_switch": "Διακόπτης εγκατάστασης"
         }
       },
@@ -4398,7 +4398,7 @@
       "dpm_status": {
         "state": {
           "closed": "Κλειστό",
-          "open_2": "Ανοιχτό"
+          "open": "Ανοιχτό"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -4457,7 +4457,7 @@
           "deactivated_2": "Απενεργοποιημένο (2)",
           "deactivated_via_parameter": "Απενεργοποιήθηκε μέσω παραμέτρου",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
+          "fault": "Βλάβη",
           "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "fl_rt_gt_max_2": "ΠΡ/ΕΠ>Μέγ.",
           "hot_gas_gt_max": "Θερμό αέριο>Μέγ.",
@@ -4479,7 +4479,7 @@
         "name": "Ηλεκτρική βαλβίδα",
         "state": {
           "closed": "Κλειστό",
-          "open_2": "Ανοιχτό"
+          "open": "Ανοιχτό"
         }
       },
       "end_date": {
@@ -4746,7 +4746,7 @@
           "dhw_circulation_pump_20_percent": "Κυκλοφορητής ανακυκλοφορίας 20%",
           "dhw_circulation_pump_50_percent": "Κυκλοφορητής ανακυκλοφορίας 50%",
           "flame_detector": "Ανιχνευτής φλόγας",
-          "no_function_2": "Χωρίς λειτουργία"
+          "no_function": "Χωρίς λειτουργία"
         }
       },
       "function_of_output_a1_code": {
@@ -4920,8 +4920,8 @@
         "state": {
           "automatic_cooling_off": "Αυτόματη ψύξη Off",
           "automatic_cooling_on": "Αυτόματη ψύξη On",
-          "automatic_off_2": "Αυτόματο off",
-          "automatic_on_2": "Αυτόματο on",
+          "automatic_off": "Αυτόματο off",
+          "automatic_on": "Αυτόματο on",
           "deactivated": "Απενεργοποιημένο",
           "economy_mode": "Λειτουργία οικονομίας",
           "emissions_test": "Καπνοδοχοκαθαριστής",
@@ -4951,7 +4951,7 @@
           "dpm_triggered": "ΑΣΔ ενεργοποιήθηκε",
           "heating_mode": "Λειτουργία θέρμανσης",
           "ot_frost_protection": "ΑΤ εξωτ. θερμ. προστασία παγετού",
-          "ot_shutdown_2": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
+          "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "prioritize_heating_over_cooling": "Προτεραιότητα θέρμανσης έναντι ψύξης",
           "rt_frost_protection": "RT Θερμ. χώρου, προστασία παγετού",
           "rt_shutdown": "RT Θερμ. χώρου, απενεργοποίηση",
@@ -5045,8 +5045,8 @@
           "deactivated_1": "Απενεργοποιημένο (1)",
           "deactivated_2": "Απενεργοποιημένο (2)",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
-          "fl_rt_gt_max_2": "ΠΡ/ΕΠ>Μέγ.",
+          "fault": "Βλάβη",
+          "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "post_flush": "Μετάπλυση",
           "power_off": "Φραγή ΔΕΗ",
@@ -5105,9 +5105,9 @@
         "name": "Είσοδος Ε1",
         "state": {
           "closed": "Κλειστό",
-          "closed_3": "κλειστό",
-          "open_2": "Ανοιχτό",
-          "open_3": "ανοιχτό"
+          "closed_2": "κλειστό",
+          "open": "Ανοιχτό",
+          "open_2": "ανοιχτό"
         }
       },
       "input_e1_code": {
@@ -5120,7 +5120,7 @@
         "name": "Είσοδος Ε3",
         "state": {
           "closed": "Κλειστό",
-          "open_2": "Ανοιχτό"
+          "open": "Ανοιχτό"
         }
       },
       "input_e3_code": {
@@ -5129,7 +5129,7 @@
       "input_e4": {
         "state": {
           "closed": "Κλειστό",
-          "open_2": "Ανοιχτό"
+          "open": "Ανοιχτό"
         }
       },
       "input_selection_1_code": {
@@ -5331,8 +5331,8 @@
         "state": {
           "automatic_cooling_off": "Αυτόματη ψύξη Off",
           "automatic_cooling_on": "Αυτόματη ψύξη On",
-          "automatic_off_2": "Αυτόματο off",
-          "automatic_on_2": "Αυτόματο on",
+          "automatic_off": "Αυτόματο off",
+          "automatic_on": "Αυτόματο on",
           "deactivated": "Απενεργοποιημένο",
           "economy_mode": "Λειτουργία οικονομίας",
           "emissions_test": "Καπνοδοχοκαθαριστής",
@@ -5353,7 +5353,7 @@
           "dpm_triggered": "ΑΣΔ ενεργοποιήθηκε",
           "heating_mode": "Λειτουργία θέρμανσης",
           "ot_frost_protection": "ΑΤ εξωτ. θερμ. προστασία παγετού",
-          "ot_shutdown_2": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
+          "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "prioritize_heating_over_cooling": "Προτεραιότητα θέρμανσης έναντι ψύξης",
           "rt_frost_protection": "RT Θερμ. χώρου, προστασία παγετού",
           "rt_shutdown": "RT Θερμ. χώρου, απενεργοποίηση",
@@ -5367,7 +5367,7 @@
       "mixer_motor": {
         "name": "Κινητήρας ανάμιξης",
         "state": {
-          "closed_2": "Προς",
+          "closed": "Προς",
           "open": "Ανοιχτό"
         }
       },
@@ -5498,7 +5498,7 @@
           "defrost_mode": "Λειτουργία απόψυξης",
           "dhw_frost_protection": "Προστασία παγετού ζεστού νερού χρήσης",
           "dhw_mode": "Λειτουργία ζεστού νερού χρήσης",
-          "dhw_run_on_2": "Υστέρηση ζεστού νερού χρήσης",
+          "dhw_run_on": "Υστέρηση ζεστού νερού χρήσης",
           "flow_rate_low": "Ροή χαμηλή",
           "frost_protection_hc": "Προστασία παγετού κυκλώματος θέρμανσης",
           "heating_mode": "Λειτουργία θέρμανσης",
@@ -5670,7 +5670,7 @@
           "none": "Κανένα",
           "pool": "Πισίνα",
           "rt": "RT Θερμοστάτης χώρου",
-          "rt_dhw_2": "RT/WW Θερμοστάτης χώρου/Ζεστό νερό χρήσης",
+          "rt_dhw": "RT/WW Θερμοστάτης χώρου/Ζεστό νερό χρήσης",
           "tpw": "TPW Επιτηρητής σημείου δρόσου"
         }
       },
@@ -5685,7 +5685,7 @@
           "flue_gas_damper_supply_air_damper": "Κλαπέτο καυσαερίων / κλαπέτο αέρα προσαγωγής",
           "flue_gas_damper_supply_air_damper_2": "Κλαπέτο καυσαερίων/κλαπέτο αέρα προσαγωγής",
           "header_sensor": "Αισθητήρας δοχείου συλλογής",
-          "maximum_thermostat_2": "Θερμοστάτης ασφαλείας",
+          "maximum_thermostat": "Θερμοστάτης ασφαλείας",
           "maximum_thermostat_system_pressure_switch": "Θερμοστάτης ασφαλείας/επιτηρητής πίεσης εγκατάστασης",
           "no_function": "Καμία λειτουργία",
           "no_function_2": "Χωρίς λειτουργία",
@@ -5729,8 +5729,8 @@
           "flame_detector": "Ανιχνευτής φλόγας",
           "flue_gas_damper_supply_air_damper": "Κλαπέτο καυσαερίων / κλαπέτο αέρα προσαγωγής",
           "flue_gas_damper_supply_air_damper_2": "Κλαπέτο καυσαερίων/κλαπέτο αέρα προσαγωγής",
-          "no_function": "Καμία λειτουργία",
-          "no_function_2": "Χωρίς λειτουργία",
+          "no_function": "Χωρίς λειτουργία",
+          "no_function_2": "Καμία λειτουργία",
           "oil_shut_off_valve": "Βαλβίδα διακοπής πετρελαίου",
           "output_a1_on": "Έξοδος Α1 On",
           "pump_for_external_burner_demand": "Κυκλοφορητής σε εξωτερική απαίτηση καυστήρα",
@@ -6128,7 +6128,7 @@
           "deactivated_1": "Απενεργοποιημένο (1)",
           "deactivated_2": "Απενεργοποιημένο (2)",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
+          "fault": "Βλάβη",
           "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "hot_gas_gt_max": "Θερμό αέριο>Μέγ.",
           "pass_cooling": "Παθητική ψύξη",
@@ -6155,8 +6155,8 @@
           "deactivated_2": "Απενεργοποιημένο (2)",
           "deactivated_via_parameter": "Απενεργοποιήθηκε μέσω παραμέτρου",
           "defrost_mode": "Λειτουργία απόψυξης",
-          "fault_2": "Βλάβη",
-          "fl_rt_gt_max_2": "ΠΡ/ΕΠ>Μέγ.",
+          "fault": "Βλάβη",
+          "fl_rt_gt_max": "ΠΡ/ΕΠ>Μέγ.",
           "ot_shutdown": "ΑΤ απενεργοποίηση εξωτ. θερμ.",
           "post_flush": "Μετάπλυση",
           "power_off": "Φραγή ΔΕΗ",
@@ -6491,7 +6491,7 @@
           "add_hg_lt_10_l": "Δεύτερη πηγή ενέργειας < 10 L",
           "el_htg_dhw": "ηλ. αντίσταση ζεστού νερού χρήσης",
           "el_htg_header": "ηλ. αντίσταση δοχείου συλλογής",
-          "none_2": "Κανένας"
+          "none": "Κανένας"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -6531,7 +6531,7 @@
         "state": {
           "automatic_off": "Αυτόματο OFF",
           "automatic_on": "Αυτόματο ON",
-          "fault_2": "Βλάβη",
+          "fault": "Βλάβη",
           "initialisation": "Αρχικοποίηση",
           "moisture_protection": "Προστασία υγρασίας",
           "nominal_ventilation": "Ονομαστικός αερισμός",

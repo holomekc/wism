@@ -2645,15 +2645,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogeingang E1 digital ({code})",
         "state": {
-          "closed_3": "geschlossen",
-          "open_3": "offen"
+          "closed": "geschlossen",
+          "open": "offen"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analogeingang E2 digital ({code})",
         "state": {
-          "closed_3": "geschlossen",
-          "open_3": "offen"
+          "closed": "geschlossen",
+          "open": "offen"
         }
       },
       "analogue_remote_control": {
@@ -2731,7 +2731,7 @@
         "state": {
           "anti_cycle": "Taktsperre",
           "dt_too_wide": "Spreizung hoch",
-          "fault_2": "Störung",
+          "fault": "Störung",
           "flue_gas_damper": "Abgasklappe",
           "gas_pressure": "Gasdruck",
           "gradient_monitoring": "Gradienten Überwachung",
@@ -2770,7 +2770,7 @@
           "closing": "Schließt",
           "fault": "Fehler",
           "initialisation": "Initialisierung",
-          "open_2": "Geöffnet",
+          "open": "Geöffnet",
           "opening": "Öffnet"
         }
       },
@@ -2791,10 +2791,10 @@
           "deactivated_1": "Deaktiviert (1)",
           "deactivated_2": "Deaktiviert (2)",
           "defrost_mode": "Abtaubetrieb",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Störung",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Störung",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "operation": "Betrieb",
           "ot_shutdown": "AT Abschaltg.",
@@ -2809,7 +2809,7 @@
         "state": {
           "dew_point_monitor": "Taupunktwächter",
           "fault_message_input": "Störmeldeeingang",
-          "no_function_2": "Ohne Funktion",
+          "no_function": "Ohne Funktion",
           "on_off_switch": "Anlagenschalter"
         }
       },
@@ -2957,7 +2957,7 @@
         "name": "Status TPW",
         "state": {
           "closed": "Geschlossen",
-          "open_2": "Geöffnet"
+          "open": "Geöffnet"
         }
       },
       "ebus_feed_code": {
@@ -2988,10 +2988,10 @@
           "deactivated_2": "Deaktiviert (2)",
           "deactivated_via_parameter": "Über Parameter deaktiviert",
           "defrost_mode": "Abtaubetrieb",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Störung",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Störung",
           "fl_rt_gt_max": "VL/RL > Max",
           "fl_rt_gt_max_2": "VL/RL > Max.",
           "hot_gas_gt_max": "Heißg. > Max.",
@@ -3010,7 +3010,7 @@
         "name": "Elektrisches Ventil",
         "state": {
           "closed": "Geschlossen",
-          "open_2": "Geöffnet"
+          "open": "Geöffnet"
         }
       },
       "external_activation_code": {
@@ -3159,7 +3159,7 @@
           "dhw_circulation_pump_20_percent": "Zirkulationspumpe 20%",
           "dhw_circulation_pump_50_percent": "Zirkulationspumpe 50%",
           "flame_detector": "Flammenmelder",
-          "no_function_2": "Ohne Funktion"
+          "no_function": "Ohne Funktion"
         }
       },
       "function_of_output_a1_code": {
@@ -3290,8 +3290,8 @@
         "state": {
           "automatic_cooling_off": "Automatik Kühlen Aus",
           "automatic_cooling_on": "Automatik Kühlen Ein",
-          "automatic_off_2": "Automatik aus",
-          "automatic_on_2": "Automatik ein",
+          "automatic_off": "Automatik aus",
+          "automatic_on": "Automatik ein",
           "deactivated": "Deaktiviert",
           "economy_mode": "Sparbetrieb",
           "emissions_test": "Schornsteinfeger",
@@ -3314,7 +3314,7 @@
           "heating_mode": "Heizbetrieb",
           "off": "Aus",
           "ot_frost_protection": "AT Frostschutz",
-          "ot_shutdown_2": "AT Abschaltung",
+          "ot_shutdown": "AT Abschaltung",
           "prioritize_heating_over_cooling": "Heizvorrang vor Kühlen",
           "rt_frost_protection": "RT Frostschutz",
           "rt_shutdown": "RT Abschaltung",
@@ -3333,8 +3333,8 @@
       "high_limit_safety_cut_out": {
         "name": "Sicherheitstemperaturbegrenzer",
         "state": {
-          "ok_2": "i. O.",
-          "ok_3": "i.O.",
+          "ok": "i. O.",
+          "ok_2": "i.O.",
           "triggered": "Ausgelöst"
         }
       },
@@ -3354,10 +3354,10 @@
           "deactivated_1": "Deaktiviert (1)",
           "deactivated_2": "Deaktiviert (2)",
           "defrost_mode": "Abtaubetrieb",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Störung",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Störung",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "on": "Ein",
           "ot_shutdown": "AT Abschaltg.",
           "post_flush": "Nachspülen",
@@ -3378,23 +3378,23 @@
         "name": "Eingang E1",
         "state": {
           "closed": "Geschlossen",
-          "closed_3": "geschlossen",
-          "open_2": "Geöffnet",
-          "open_3": "offen"
+          "closed_2": "geschlossen",
+          "open": "Geöffnet",
+          "open_2": "offen"
         }
       },
       "input_e3": {
         "name": "Eingang E3",
         "state": {
           "closed": "Geschlossen",
-          "open_2": "Geöffnet"
+          "open": "Geöffnet"
         }
       },
       "input_e4": {
         "name": "Eingang E4",
         "state": {
           "closed": "Geschlossen",
-          "open_2": "Geöffnet"
+          "open": "Geöffnet"
         }
       },
       "input_selection_1_code": {
@@ -3474,8 +3474,8 @@
         "state": {
           "automatic_cooling_off": "Automatik Kühlen Aus",
           "automatic_cooling_on": "Automatik Kühlen Ein",
-          "automatic_off_2": "Automatik aus",
-          "automatic_on_2": "Automatik ein",
+          "automatic_off": "Automatik aus",
+          "automatic_on": "Automatik ein",
           "deactivated": "Deaktiviert",
           "economy_mode": "Sparbetrieb",
           "emissions_test": "Schornsteinfeger",
@@ -3498,7 +3498,7 @@
           "heating_mode": "Heizbetrieb",
           "off": "Aus",
           "ot_frost_protection": "AT Frostschutz",
-          "ot_shutdown_2": "AT Abschaltung",
+          "ot_shutdown": "AT Abschaltung",
           "prioritize_heating_over_cooling": "Heizvorrang vor Kühlen",
           "rt_frost_protection": "RT Frostschutz",
           "rt_shutdown": "RT Abschaltung",
@@ -3519,8 +3519,8 @@
       "operating_mode": {
         "name": "Betriebsart",
         "state": {
-          "active_cooling": "Aktive Kühlung",
-          "active_cooling_2": "Kühlung Akt.",
+          "active_cooling": "Kühlung Akt.",
+          "active_cooling_2": "Aktive Kühlung",
           "automatic_mode": "Automatikbetrieb",
           "bms": "GLT",
           "bms_mode": "GLT-Betrieb",
@@ -3538,9 +3538,9 @@
           "dhw_heating": "WW Ladung",
           "dhw_mode": "Warmwasserbetrieb",
           "dhw_quick_start": "Warmwasser Schnellstart",
-          "dhw_run_on": "Nachlauf WW",
-          "dhw_run_on_2": "WW-Nachlauf",
-          "dhw_run_on_3": "Warmwassernachlauf",
+          "dhw_run_on": "Warmwassernachlauf",
+          "dhw_run_on_2": "Nachlauf WW",
+          "dhw_run_on_3": "WW-Nachlauf",
           "emissions_test": "Schornsteinfeger",
           "external_deactivation": "Externe Deaktivierung",
           "flow_rate_low": "Durchfluss gering",
@@ -3585,7 +3585,7 @@
           "defrost_mode": "Abtaubetrieb",
           "dhw_frost_protection": "Frostschutz Warmwasser",
           "dhw_mode": "Warmwasserbetrieb",
-          "dhw_run_on_2": "WW-Nachlauf",
+          "dhw_run_on": "WW-Nachlauf",
           "flow_rate_low": "Durchfluss gering",
           "frost_protection_hc": "Frostschutz HK",
           "heating_mode": "Heizbetrieb",
@@ -3682,7 +3682,7 @@
           "dhw": "WW",
           "dhw_circ": "Zirk",
           "none": "Keine",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -3696,7 +3696,7 @@
           "flue_gas_damper_supply_air_damper": "Abgasklappe / Zuluftklappe",
           "flue_gas_damper_supply_air_damper_2": "Abgasklappe/Zuluftklappe",
           "header_sensor": "Sammlerfühler",
-          "maximum_thermostat_2": "Maximalthermostat",
+          "maximum_thermostat": "Maximalthermostat",
           "maximum_thermostat_system_pressure_switch": "Maximalthermostat/Anlagendruckwächter",
           "no_function": "Keine Funktion",
           "no_function_2": "Ohne Funktion",
@@ -3722,8 +3722,8 @@
         "name": "Parametrierbarer Ausgang A1 ({code})",
         "state": {
           "alarm_output": "Alarmausgang",
-          "bypass_pump_for_return_temperature_raising": "Bypasspumpe Rücklaufanhebung",
-          "bypass_pump_for_return_temperature_raising_2": "Bypasspumpe für Rücklaufanhebung",
+          "bypass_pump_for_return_temperature_raising": "Bypasspumpe für Rücklaufanhebung",
+          "bypass_pump_for_return_temperature_raising_2": "Bypasspumpe Rücklaufanhebung",
           "cylinder_charging_pump": "Speicherladepumpe",
           "dhw_circulation_pump": "Zirkulationspumpe",
           "dhw_circulation_pump_100_percent": "Zirkulationspumpe 100%",
@@ -3738,8 +3738,8 @@
           "flame_detector": "Flammenmelder",
           "flue_gas_damper_supply_air_damper": "Abgasklappe / Zuluftklappe",
           "flue_gas_damper_supply_air_damper_2": "Abgasklappe/Zuluftklappe",
-          "no_function": "Keine Funktion",
-          "no_function_2": "Ohne Funktion",
+          "no_function": "Ohne Funktion",
+          "no_function_2": "Keine Funktion",
           "oil_shut_off_valve": "Ölabsperrventil",
           "output_a1_on": "Ausgang A1 Ein",
           "pump_for_external_burner_demand": "Pumpe bei externer Brenneranforderung",
@@ -3833,7 +3833,7 @@
           "deactivated_1": "Deaktiviert (1)",
           "deactivated_2": "Deaktiviert (2)",
           "defrost_mode": "Abtaubetrieb",
-          "fault_2": "Störung",
+          "fault": "Störung",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Heißg. > Max.",
           "on": "Ein",
@@ -3861,11 +3861,11 @@
           "deactivated_2": "Deaktiviert (2)",
           "deactivated_via_parameter": "Über Parameter deaktiviert",
           "defrost_mode": "Abtaubetrieb",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Störung",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Störung",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "on": "Ein",
           "operation": "Betrieb",
@@ -4067,7 +4067,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ Samm",
-          "none_2": "Keiner"
+          "none": "Keiner"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4093,7 +4093,7 @@
         "state": {
           "automatic_off": "Automatik AUS",
           "automatic_on": "Automatik EIN",
-          "fault_2": "Störung",
+          "fault": "Störung",
           "initialisation": "Initialisierung",
           "moisture_protection": "Feuchteschutz",
           "nominal_ventilation": "Nennlüftung",
@@ -4318,8 +4318,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogeingang E1 digital ({code})",
         "state": {
-          "closed_3": "geschlossen",
-          "open_3": "offen"
+          "closed": "geschlossen",
+          "open": "offen"
         }
       },
       "analogue_input_e2_code": {
@@ -4328,8 +4328,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analogeingang E2 digital ({code})",
         "state": {
-          "closed_3": "geschlossen",
-          "open_3": "offen"
+          "closed": "geschlossen",
+          "open": "offen"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4548,7 +4548,7 @@
         "state": {
           "anti_cycle": "Taktsperre",
           "dt_too_wide": "Spreizung hoch",
-          "fault_2": "Störung",
+          "fault": "Störung",
           "flue_gas_damper": "Abgasklappe",
           "gas_pressure": "Gasdruck",
           "gradient_monitoring": "Gradienten Überwachung",
@@ -4599,7 +4599,7 @@
           "closing": "Schließt",
           "fault": "Fehler",
           "initialisation": "Initialisierung",
-          "open_2": "Geöffnet",
+          "open": "Geöffnet",
           "opening": "Öffnet"
         }
       },
@@ -4680,10 +4680,10 @@
           "deactivated_1": "Deaktiviert (1)",
           "deactivated_2": "Deaktiviert (2)",
           "defrost_mode": "Abtaubetrieb",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Störung",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Störung",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "operation": "Betrieb",
           "ot_shutdown": "AT Abschaltg.",
@@ -4704,7 +4704,7 @@
         "state": {
           "dew_point_monitor": "Taupunktwächter",
           "fault_message_input": "Störmeldeeingang",
-          "no_function_2": "Ohne Funktion",
+          "no_function": "Ohne Funktion",
           "on_off_switch": "Anlagenschalter"
         }
       },
@@ -5044,7 +5044,7 @@
         "name": "Status TPW",
         "state": {
           "closed": "Geschlossen",
-          "open_2": "Geöffnet"
+          "open": "Geöffnet"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5120,10 +5120,10 @@
           "deactivated_2": "Deaktiviert (2)",
           "deactivated_via_parameter": "Über Parameter deaktiviert",
           "defrost_mode": "Abtaubetrieb",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Störung",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Störung",
           "fl_rt_gt_max": "VL/RL > Max",
           "fl_rt_gt_max_2": "VL/RL > Max.",
           "hot_gas_gt_max": "Heißg. > Max.",
@@ -5145,7 +5145,7 @@
         "name": "Elektrisches Ventil",
         "state": {
           "closed": "Geschlossen",
-          "open_2": "Geöffnet"
+          "open": "Geöffnet"
         }
       },
       "end_date": {
@@ -5438,7 +5438,7 @@
           "dhw_circulation_pump_20_percent": "Zirkulationspumpe 20%",
           "dhw_circulation_pump_50_percent": "Zirkulationspumpe 50%",
           "flame_detector": "Flammenmelder",
-          "no_function_2": "Ohne Funktion"
+          "no_function": "Ohne Funktion"
         }
       },
       "function_of_output_a1_code": {
@@ -5623,8 +5623,8 @@
         "state": {
           "automatic_cooling_off": "Automatik Kühlen Aus",
           "automatic_cooling_on": "Automatik Kühlen Ein",
-          "automatic_off_2": "Automatik aus",
-          "automatic_on_2": "Automatik ein",
+          "automatic_off": "Automatik aus",
+          "automatic_on": "Automatik ein",
           "deactivated": "Deaktiviert",
           "economy_mode": "Sparbetrieb",
           "emissions_test": "Schornsteinfeger",
@@ -5656,7 +5656,7 @@
           "heating_mode": "Heizbetrieb",
           "off": "Aus",
           "ot_frost_protection": "AT Frostschutz",
-          "ot_shutdown_2": "AT Abschaltung",
+          "ot_shutdown": "AT Abschaltung",
           "prioritize_heating_over_cooling": "Heizvorrang vor Kühlen",
           "rt_frost_protection": "RT Frostschutz",
           "rt_shutdown": "RT Abschaltung",
@@ -5705,8 +5705,8 @@
       "high_limit_safety_cut_out": {
         "name": "Sicherheitstemperaturbegrenzer",
         "state": {
-          "ok_2": "i. O.",
-          "ok_3": "i.O.",
+          "ok": "i. O.",
+          "ok_2": "i.O.",
           "triggered": "Ausgelöst"
         }
       },
@@ -5753,10 +5753,10 @@
           "deactivated_1": "Deaktiviert (1)",
           "deactivated_2": "Deaktiviert (2)",
           "defrost_mode": "Abtaubetrieb",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Störung",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Störung",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "on": "Ein",
           "ot_shutdown": "AT Abschaltg.",
           "post_flush": "Nachspülen",
@@ -5840,9 +5840,9 @@
         "name": "Eingang E1",
         "state": {
           "closed": "Geschlossen",
-          "closed_3": "geschlossen",
-          "open_2": "Geöffnet",
-          "open_3": "offen"
+          "closed_2": "geschlossen",
+          "open": "Geöffnet",
+          "open_2": "offen"
         }
       },
       "input_e1_code": {
@@ -5855,7 +5855,7 @@
         "name": "Eingang E3",
         "state": {
           "closed": "Geschlossen",
-          "open_2": "Geöffnet"
+          "open": "Geöffnet"
         }
       },
       "input_e3_code": {
@@ -5865,7 +5865,7 @@
         "name": "Eingang E4",
         "state": {
           "closed": "Geschlossen",
-          "open_2": "Geöffnet"
+          "open": "Geöffnet"
         }
       },
       "input_selection_1_code": {
@@ -6125,8 +6125,8 @@
         "state": {
           "automatic_cooling_off": "Automatik Kühlen Aus",
           "automatic_cooling_on": "Automatik Kühlen Ein",
-          "automatic_off_2": "Automatik aus",
-          "automatic_on_2": "Automatik ein",
+          "automatic_off": "Automatik aus",
+          "automatic_on": "Automatik ein",
           "deactivated": "Deaktiviert",
           "economy_mode": "Sparbetrieb",
           "emissions_test": "Schornsteinfeger",
@@ -6152,7 +6152,7 @@
           "heating_mode": "Heizbetrieb",
           "off": "Aus",
           "ot_frost_protection": "AT Frostschutz",
-          "ot_shutdown_2": "AT Abschaltung",
+          "ot_shutdown": "AT Abschaltung",
           "prioritize_heating_over_cooling": "Heizvorrang vor Kühlen",
           "rt_frost_protection": "RT Frostschutz",
           "rt_shutdown": "RT Abschaltung",
@@ -6166,7 +6166,7 @@
       "mixer_motor": {
         "name": "Mischermotor",
         "state": {
-          "closed_2": "Zu",
+          "closed": "Zu",
           "off": "Aus",
           "open": "Auf"
         }
@@ -6268,8 +6268,8 @@
       "operating_mode": {
         "name": "Betriebsart",
         "state": {
-          "active_cooling": "Aktive Kühlung",
-          "active_cooling_2": "Kühlung Akt.",
+          "active_cooling": "Kühlung Akt.",
+          "active_cooling_2": "Aktive Kühlung",
           "automatic_mode": "Automatikbetrieb",
           "bms": "GLT",
           "bms_mode": "GLT-Betrieb",
@@ -6287,9 +6287,9 @@
           "dhw_heating": "WW Ladung",
           "dhw_mode": "Warmwasserbetrieb",
           "dhw_quick_start": "Warmwasser Schnellstart",
-          "dhw_run_on": "Nachlauf WW",
-          "dhw_run_on_2": "WW-Nachlauf",
-          "dhw_run_on_3": "Warmwassernachlauf",
+          "dhw_run_on": "Warmwassernachlauf",
+          "dhw_run_on_2": "Nachlauf WW",
+          "dhw_run_on_3": "WW-Nachlauf",
           "emissions_test": "Schornsteinfeger",
           "external_deactivation": "Externe Deaktivierung",
           "flow_rate_low": "Durchfluss gering",
@@ -6340,7 +6340,7 @@
           "defrost_mode": "Abtaubetrieb",
           "dhw_frost_protection": "Frostschutz Warmwasser",
           "dhw_mode": "Warmwasserbetrieb",
-          "dhw_run_on_2": "WW-Nachlauf",
+          "dhw_run_on": "WW-Nachlauf",
           "flow_rate_low": "Durchfluss gering",
           "frost_protection_hc": "Frostschutz HK",
           "heating_mode": "Heizbetrieb",
@@ -6521,7 +6521,7 @@
           "dhw": "WW",
           "dhw_circ": "Zirk",
           "none": "Keine",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -6535,7 +6535,7 @@
           "flue_gas_damper_supply_air_damper": "Abgasklappe / Zuluftklappe",
           "flue_gas_damper_supply_air_damper_2": "Abgasklappe/Zuluftklappe",
           "header_sensor": "Sammlerfühler",
-          "maximum_thermostat_2": "Maximalthermostat",
+          "maximum_thermostat": "Maximalthermostat",
           "maximum_thermostat_system_pressure_switch": "Maximalthermostat/Anlagendruckwächter",
           "no_function": "Keine Funktion",
           "no_function_2": "Ohne Funktion",
@@ -6561,8 +6561,8 @@
         "name": "Parametrierbarer Ausgang A1 ({code})",
         "state": {
           "alarm_output": "Alarmausgang",
-          "bypass_pump_for_return_temperature_raising": "Bypasspumpe Rücklaufanhebung",
-          "bypass_pump_for_return_temperature_raising_2": "Bypasspumpe für Rücklaufanhebung",
+          "bypass_pump_for_return_temperature_raising": "Bypasspumpe für Rücklaufanhebung",
+          "bypass_pump_for_return_temperature_raising_2": "Bypasspumpe Rücklaufanhebung",
           "cylinder_charging_pump": "Speicherladepumpe",
           "dhw_circulation_pump": "Zirkulationspumpe",
           "dhw_circulation_pump_100_percent": "Zirkulationspumpe 100%",
@@ -6577,8 +6577,8 @@
           "flame_detector": "Flammenmelder",
           "flue_gas_damper_supply_air_damper": "Abgasklappe / Zuluftklappe",
           "flue_gas_damper_supply_air_damper_2": "Abgasklappe/Zuluftklappe",
-          "no_function": "Keine Funktion",
-          "no_function_2": "Ohne Funktion",
+          "no_function": "Ohne Funktion",
+          "no_function_2": "Keine Funktion",
           "oil_shut_off_valve": "Ölabsperrventil",
           "output_a1_on": "Ausgang A1 Ein",
           "pump_for_external_burner_demand": "Pumpe bei externer Brenneranforderung",
@@ -7014,7 +7014,7 @@
           "deactivated_1": "Deaktiviert (1)",
           "deactivated_2": "Deaktiviert (2)",
           "defrost_mode": "Abtaubetrieb",
-          "fault_2": "Störung",
+          "fault": "Störung",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Heißg. > Max.",
           "on": "Ein",
@@ -7042,11 +7042,11 @@
           "deactivated_2": "Deaktiviert (2)",
           "deactivated_via_parameter": "Über Parameter deaktiviert",
           "defrost_mode": "Abtaubetrieb",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Störung",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Störung",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "on": "Ein",
           "operation": "Betrieb",
@@ -7410,7 +7410,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ Samm",
-          "none_2": "Keiner"
+          "none": "Keiner"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7457,7 +7457,7 @@
         "state": {
           "automatic_off": "Automatik AUS",
           "automatic_on": "Automatik EIN",
-          "fault_2": "Störung",
+          "fault": "Störung",
           "initialisation": "Initialisierung",
           "moisture_protection": "Feuchteschutz",
           "nominal_ventilation": "Nennlüftung",

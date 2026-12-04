@@ -2607,15 +2607,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Entrada analógica E1 digital ({code})",
         "state": {
-          "closed_3": "fechado",
-          "open_3": "aberto"
+          "closed": "fechado",
+          "open": "aberto"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Entrada analógica E2 digital ({code})",
         "state": {
-          "closed_3": "fechado",
-          "open_3": "aberto"
+          "closed": "fechado",
+          "open": "aberto"
         }
       },
       "analogue_remote_control": {
@@ -2694,7 +2694,7 @@
         "state": {
           "anti_cycle": "Bloqueio ciclo.",
           "dt_too_wide": "Diferencial elevado",
-          "fault_2": "Avaria",
+          "fault": "Avaria",
           "flue_gas_damper": "Vál. de gases de combustão",
           "gas_pressure": "Pressão do gás",
           "gradient_monitoring": "Monitorização gradiente",
@@ -2733,7 +2733,7 @@
           "closing": "Fecha",
           "fault": "Erro",
           "initialisation": "Inicialização",
-          "open_2": "Aberto",
+          "open": "Aberto",
           "opening": "Aberto"
         }
       },
@@ -2754,10 +2754,10 @@
           "deactivated_1": "Desativado (1)",
           "deactivated_2": "Desativado (2)",
           "defrost_mode": "Modo de descongelação",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Avaria",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Avaria",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "TerMáx",
           "operation": "Operação",
           "ot_shutdown": "AT desativ.",
@@ -2775,7 +2775,7 @@
         "state": {
           "dew_point_monitor": "Monitor pt. orvalho",
           "fault_message_input": "Entrada mens. avaria",
-          "no_function_2": "Sem função",
+          "no_function": "Sem função",
           "on_off_switch": "Interrup. unidade"
         }
       },
@@ -2925,7 +2925,7 @@
         "name": "Estado CPO",
         "state": {
           "closed": "Fechado",
-          "open_2": "Aberto"
+          "open": "Aberto"
         }
       },
       "ebus_feed_code": {
@@ -2956,10 +2956,10 @@
           "deactivated_2": "Desativado (2)",
           "deactivated_via_parameter": "Desativado através de parâmetros",
           "defrost_mode": "Modo de descongelação",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Avaria",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Avaria",
           "fl_rt_gt_max": "VL/RL > Max",
           "fl_rt_gt_max_2": "VL/RL > Max.",
           "hot_gas_gt_max": "Gás de aquec. > Máx.",
@@ -2981,7 +2981,7 @@
         "name": "Válvula elétrica",
         "state": {
           "closed": "Fechado",
-          "open_2": "Aberto"
+          "open": "Aberto"
         }
       },
       "external_activation_code": {
@@ -3133,7 +3133,7 @@
           "dhw_circulation_pump_20_percent": "Bomba de circulação 20%",
           "dhw_circulation_pump_50_percent": "Bomba de circulação 50%",
           "flame_detector": "Detetor de chama",
-          "no_function_2": "Sem função"
+          "no_function": "Sem função"
         }
       },
       "function_of_output_a1_code": {
@@ -3265,8 +3265,8 @@
         "state": {
           "automatic_cooling_off": "Autom. arref. deslig",
           "automatic_cooling_on": "Autom. arref. lig",
-          "automatic_off_2": "Automático desligado",
-          "automatic_on_2": "Automático ligado",
+          "automatic_off": "Automático desligado",
+          "automatic_on": "Automático ligado",
           "deactivated": "Desativado",
           "economy_mode": "Modo de poupança",
           "emissions_test": "Limpa-chaminés",
@@ -3290,7 +3290,7 @@
           "heating_mode": "Modo de aquecimento",
           "off": "Desl.",
           "ot_frost_protection": "AT Proteção antigelo",
-          "ot_shutdown_2": "AT desativação",
+          "ot_shutdown": "AT desativação",
           "prioritize_heating_over_cooling": "Aquec. prior. antes arrefec.",
           "rt_frost_protection": "RT Proteção antigelo",
           "rt_shutdown": "RT Desativação",
@@ -3309,8 +3309,8 @@
       "high_limit_safety_cut_out": {
         "name": "Limitador de temperatura de segurança",
         "state": {
-          "ok_2": "O. K.",
-          "ok_3": "O.K.",
+          "ok": "O. K.",
+          "ok_2": "O.K.",
           "triggered": "Acionado"
         }
       },
@@ -3330,10 +3330,10 @@
           "deactivated_1": "Desativado (1)",
           "deactivated_2": "Desativado (2)",
           "defrost_mode": "Modo de descongelação",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Avaria",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Avaria",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "on": "ligada",
           "ot_shutdown": "AT desativ.",
           "post_flush": "Lavagem",
@@ -3356,23 +3356,23 @@
         "name": "Entrada E1",
         "state": {
           "closed": "Fechado",
-          "closed_3": "fechado",
-          "open_2": "Aberto",
-          "open_3": "aberto"
+          "closed_2": "fechado",
+          "open": "Aberto",
+          "open_2": "aberto"
         }
       },
       "input_e3": {
         "name": "Entrada E3",
         "state": {
           "closed": "Fechado",
-          "open_2": "Aberto"
+          "open": "Aberto"
         }
       },
       "input_e4": {
         "name": "Entrada E4",
         "state": {
           "closed": "Fechado",
-          "open_2": "Aberto"
+          "open": "Aberto"
         }
       },
       "input_selection_1_code": {
@@ -3452,8 +3452,8 @@
         "state": {
           "automatic_cooling_off": "Autom. arref. deslig",
           "automatic_cooling_on": "Autom. arref. lig",
-          "automatic_off_2": "Automático desligado",
-          "automatic_on_2": "Automático ligado",
+          "automatic_off": "Automático desligado",
+          "automatic_on": "Automático ligado",
           "deactivated": "Desativado",
           "economy_mode": "Modo de poupança",
           "emissions_test": "Limpa-chaminés",
@@ -3477,7 +3477,7 @@
           "heating_mode": "Modo de aquecimento",
           "off": "Desl.",
           "ot_frost_protection": "AT Proteção antigelo",
-          "ot_shutdown_2": "AT desativação",
+          "ot_shutdown": "AT desativação",
           "prioritize_heating_over_cooling": "Aquec. prior. antes arrefec.",
           "rt_frost_protection": "RT Proteção antigelo",
           "rt_shutdown": "RT Desativação",
@@ -3498,8 +3498,8 @@
       "operating_mode": {
         "name": "Modo operacional",
         "state": {
-          "active_cooling": "Refrigeração ativa",
-          "active_cooling_2": "Arrefecimento ativo",
+          "active_cooling": "Arrefecimento ativo",
+          "active_cooling_2": "Refrigeração ativa",
           "automatic_mode": "Modo automático",
           "bms_mode": "Modo BMS",
           "calibration": "Calibragem",
@@ -3516,9 +3516,9 @@
           "dhw_heating": "Carga AQ",
           "dhw_mode": "Modo de água quente",
           "dhw_quick_start": "Água quente arranque rápido",
-          "dhw_run_on": "Funcionamento residual AQ",
-          "dhw_run_on_2": "AQ - Funcionamento residual",
-          "dhw_run_on_3": "Funcionamento residual de água quente",
+          "dhw_run_on": "Funcionamento residual de água quente",
+          "dhw_run_on_2": "Funcionamento residual AQ",
+          "dhw_run_on_3": "AQ - Funcionamento residual",
           "emissions_test": "Limpa-chaminés",
           "external_deactivation": "Desativação externa",
           "flow_rate_low": "Caudal baixo",
@@ -3566,7 +3566,7 @@
           "defrost_mode": "Modo de descongelação",
           "dhw_frost_protection": "Proteção antigelo água quente",
           "dhw_mode": "Modo de água quente",
-          "dhw_run_on_2": "AQ - Funcionamento residual",
+          "dhw_run_on": "AQ - Funcionamento residual",
           "flow_rate_low": "Caudal baixo",
           "frost_protection_hc": "Proteção antigelo HK",
           "heating_mode": "Modo de aquecimento",
@@ -3669,7 +3669,7 @@
           "dhw": "WW",
           "dhw_circ": "Zirk",
           "none": "Nenhuma",
-          "rt_dhw_2": "RT/WW",
+          "rt_dhw": "RT/WW",
           "tpw": "CPO"
         }
       },
@@ -3684,7 +3684,7 @@
           "flue_gas_damper_supply_air_damper": "Vál. de gases de combustão / vál. do ar de entrada",
           "flue_gas_damper_supply_air_damper_2": "Vál. de gases de combustão/vál. do ar de entrada",
           "header_sensor": "Sensor do coletor",
-          "maximum_thermostat_2": "Termóstato máximo",
+          "maximum_thermostat": "Termóstato máximo",
           "maximum_thermostat_system_pressure_switch": "Termóstato máximo/monitor de pressão da unidade",
           "no_function": "Sem função",
           "no_function_2": "Sem função",
@@ -3711,8 +3711,8 @@
         "name": "Saída parametrizável A1 ({code})",
         "state": {
           "alarm_output": "Saída de alarme",
-          "bypass_pump_for_return_temperature_raising": "Bomba bypass aumento da temp. de retorno",
-          "bypass_pump_for_return_temperature_raising_2": "Bomba bypass para aumento da temp. de retorno",
+          "bypass_pump_for_return_temperature_raising": "Bomba bypass para aumento da temp. de retorno",
+          "bypass_pump_for_return_temperature_raising_2": "Bomba bypass aumento da temp. de retorno",
           "cylinder_charging_pump": "Bomba de carga do acumulador",
           "dhw_circulation_pump": "Bomba de circulação",
           "dhw_circulation_pump_100_percent": "Bomba de circulação 100%",
@@ -3834,7 +3834,7 @@
           "deactivated_1": "Desativado (1)",
           "deactivated_2": "Desativado (2)",
           "defrost_mode": "Modo de descongelação",
-          "fault_2": "Avaria",
+          "fault": "Avaria",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Gás de aquec. > Máx.",
           "on": "ligada",
@@ -3863,11 +3863,11 @@
           "deactivated_2": "Desativado (2)",
           "deactivated_via_parameter": "Desativado através de parâmetros",
           "defrost_mode": "Modo de descongelação",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Avaria",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Avaria",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "TerMáx",
           "on": "ligada",
           "operation": "Operação",
@@ -4072,7 +4072,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "AqE AQ",
           "el_htg_header": "AqE colet.",
-          "none_2": "Nenhum"
+          "none": "Nenhum"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4098,7 +4098,7 @@
         "state": {
           "automatic_off": "Automático DESLIGADO",
           "automatic_on": "Automático LIGADO",
-          "fault_2": "Avaria",
+          "fault": "Avaria",
           "initialisation": "Inicialização",
           "moisture_protection": "Proteção contra humidade",
           "nominal_ventilation": "Ventilação nominal",
@@ -4320,8 +4320,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Entrada analógica E1 digital ({code})",
         "state": {
-          "closed_3": "fechado",
-          "open_3": "aberto"
+          "closed": "fechado",
+          "open": "aberto"
         }
       },
       "analogue_input_e2_code": {
@@ -4330,8 +4330,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Entrada analógica E2 digital ({code})",
         "state": {
-          "closed_3": "fechado",
-          "open_3": "aberto"
+          "closed": "fechado",
+          "open": "aberto"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4551,7 +4551,7 @@
         "state": {
           "anti_cycle": "Bloqueio ciclo.",
           "dt_too_wide": "Diferencial elevado",
-          "fault_2": "Avaria",
+          "fault": "Avaria",
           "flue_gas_damper": "Vál. de gases de combustão",
           "gas_pressure": "Pressão do gás",
           "gradient_monitoring": "Monitorização gradiente",
@@ -4602,7 +4602,7 @@
           "closing": "Fecha",
           "fault": "Erro",
           "initialisation": "Inicialização",
-          "open_2": "Aberto",
+          "open": "Aberto",
           "opening": "Aberto"
         }
       },
@@ -4683,10 +4683,10 @@
           "deactivated_1": "Desativado (1)",
           "deactivated_2": "Desativado (2)",
           "defrost_mode": "Modo de descongelação",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Avaria",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Avaria",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "TerMáx",
           "operation": "Operação",
           "ot_shutdown": "AT desativ.",
@@ -4710,7 +4710,7 @@
         "state": {
           "dew_point_monitor": "Monitor pt. orvalho",
           "fault_message_input": "Entrada mens. avaria",
-          "no_function_2": "Sem função",
+          "no_function": "Sem função",
           "on_off_switch": "Interrup. unidade"
         }
       },
@@ -5052,7 +5052,7 @@
         "name": "Estado CPO",
         "state": {
           "closed": "Fechado",
-          "open_2": "Aberto"
+          "open": "Aberto"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5128,10 +5128,10 @@
           "deactivated_2": "Desativado (2)",
           "deactivated_via_parameter": "Desativado através de parâmetros",
           "defrost_mode": "Modo de descongelação",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Avaria",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Avaria",
           "fl_rt_gt_max": "VL/RL > Max",
           "fl_rt_gt_max_2": "VL/RL > Max.",
           "hot_gas_gt_max": "Gás de aquec. > Máx.",
@@ -5156,7 +5156,7 @@
         "name": "Válvula elétrica",
         "state": {
           "closed": "Fechado",
-          "open_2": "Aberto"
+          "open": "Aberto"
         }
       },
       "end_date": {
@@ -5455,7 +5455,7 @@
           "dhw_circulation_pump_20_percent": "Bomba de circulação 20%",
           "dhw_circulation_pump_50_percent": "Bomba de circulação 50%",
           "flame_detector": "Detetor de chama",
-          "no_function_2": "Sem função"
+          "no_function": "Sem função"
         }
       },
       "function_of_output_a1_code": {
@@ -5641,8 +5641,8 @@
         "state": {
           "automatic_cooling_off": "Autom. arref. deslig",
           "automatic_cooling_on": "Autom. arref. lig",
-          "automatic_off_2": "Automático desligado",
-          "automatic_on_2": "Automático ligado",
+          "automatic_off": "Automático desligado",
+          "automatic_on": "Automático ligado",
           "deactivated": "Desativado",
           "economy_mode": "Modo de poupança",
           "emissions_test": "Limpa-chaminés",
@@ -5675,7 +5675,7 @@
           "heating_mode": "Modo de aquecimento",
           "off": "Desl.",
           "ot_frost_protection": "AT Proteção antigelo",
-          "ot_shutdown_2": "AT desativação",
+          "ot_shutdown": "AT desativação",
           "prioritize_heating_over_cooling": "Aquec. prior. antes arrefec.",
           "rt_frost_protection": "RT Proteção antigelo",
           "rt_shutdown": "RT Desativação",
@@ -5727,8 +5727,8 @@
       "high_limit_safety_cut_out": {
         "name": "Limitador de temperatura de segurança",
         "state": {
-          "ok_2": "O. K.",
-          "ok_3": "O.K.",
+          "ok": "O. K.",
+          "ok_2": "O.K.",
           "triggered": "Acionado"
         }
       },
@@ -5775,10 +5775,10 @@
           "deactivated_1": "Desativado (1)",
           "deactivated_2": "Desativado (2)",
           "defrost_mode": "Modo de descongelação",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Avaria",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Avaria",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "on": "ligada",
           "ot_shutdown": "AT desativ.",
           "post_flush": "Lavagem",
@@ -5864,9 +5864,9 @@
         "name": "Entrada E1",
         "state": {
           "closed": "Fechado",
-          "closed_3": "fechado",
-          "open_2": "Aberto",
-          "open_3": "aberto"
+          "closed_2": "fechado",
+          "open": "Aberto",
+          "open_2": "aberto"
         }
       },
       "input_e1_code": {
@@ -5879,7 +5879,7 @@
         "name": "Entrada E3",
         "state": {
           "closed": "Fechado",
-          "open_2": "Aberto"
+          "open": "Aberto"
         }
       },
       "input_e3_code": {
@@ -5889,7 +5889,7 @@
         "name": "Entrada E4",
         "state": {
           "closed": "Fechado",
-          "open_2": "Aberto"
+          "open": "Aberto"
         }
       },
       "input_selection_1_code": {
@@ -6158,8 +6158,8 @@
         "state": {
           "automatic_cooling_off": "Autom. arref. deslig",
           "automatic_cooling_on": "Autom. arref. lig",
-          "automatic_off_2": "Automático desligado",
-          "automatic_on_2": "Automático ligado",
+          "automatic_off": "Automático desligado",
+          "automatic_on": "Automático ligado",
           "deactivated": "Desativado",
           "economy_mode": "Modo de poupança",
           "emissions_test": "Limpa-chaminés",
@@ -6186,7 +6186,7 @@
           "heating_mode": "Modo de aquecimento",
           "off": "Desl.",
           "ot_frost_protection": "AT Proteção antigelo",
-          "ot_shutdown_2": "AT desativação",
+          "ot_shutdown": "AT desativação",
           "prioritize_heating_over_cooling": "Aquec. prior. antes arrefec.",
           "rt_frost_protection": "RT Proteção antigelo",
           "rt_shutdown": "RT Desativação",
@@ -6200,7 +6200,7 @@
       "mixer_motor": {
         "name": "Motor do misturador",
         "state": {
-          "closed_2": "Fech.",
+          "closed": "Fech.",
           "off": "Desl.",
           "open": "Aberto"
         }
@@ -6305,8 +6305,8 @@
       "operating_mode": {
         "name": "Modo operacional",
         "state": {
-          "active_cooling": "Refrigeração ativa",
-          "active_cooling_2": "Arrefecimento ativo",
+          "active_cooling": "Arrefecimento ativo",
+          "active_cooling_2": "Refrigeração ativa",
           "automatic_mode": "Modo automático",
           "bms_mode": "Modo BMS",
           "calibration": "Calibragem",
@@ -6323,9 +6323,9 @@
           "dhw_heating": "Carga AQ",
           "dhw_mode": "Modo de água quente",
           "dhw_quick_start": "Água quente arranque rápido",
-          "dhw_run_on": "Funcionamento residual AQ",
-          "dhw_run_on_2": "AQ - Funcionamento residual",
-          "dhw_run_on_3": "Funcionamento residual de água quente",
+          "dhw_run_on": "Funcionamento residual de água quente",
+          "dhw_run_on_2": "Funcionamento residual AQ",
+          "dhw_run_on_3": "AQ - Funcionamento residual",
           "emissions_test": "Limpa-chaminés",
           "external_deactivation": "Desativação externa",
           "flow_rate_low": "Caudal baixo",
@@ -6379,7 +6379,7 @@
           "defrost_mode": "Modo de descongelação",
           "dhw_frost_protection": "Proteção antigelo água quente",
           "dhw_mode": "Modo de água quente",
-          "dhw_run_on_2": "AQ - Funcionamento residual",
+          "dhw_run_on": "AQ - Funcionamento residual",
           "flow_rate_low": "Caudal baixo",
           "frost_protection_hc": "Proteção antigelo HK",
           "heating_mode": "Modo de aquecimento",
@@ -6566,7 +6566,7 @@
           "dhw": "WW",
           "dhw_circ": "Zirk",
           "none": "Nenhuma",
-          "rt_dhw_2": "RT/WW",
+          "rt_dhw": "RT/WW",
           "tpw": "CPO"
         }
       },
@@ -6581,7 +6581,7 @@
           "flue_gas_damper_supply_air_damper": "Vál. de gases de combustão / vál. do ar de entrada",
           "flue_gas_damper_supply_air_damper_2": "Vál. de gases de combustão/vál. do ar de entrada",
           "header_sensor": "Sensor do coletor",
-          "maximum_thermostat_2": "Termóstato máximo",
+          "maximum_thermostat": "Termóstato máximo",
           "maximum_thermostat_system_pressure_switch": "Termóstato máximo/monitor de pressão da unidade",
           "no_function": "Sem função",
           "no_function_2": "Sem função",
@@ -6608,8 +6608,8 @@
         "name": "Saída parametrizável A1 ({code})",
         "state": {
           "alarm_output": "Saída de alarme",
-          "bypass_pump_for_return_temperature_raising": "Bomba bypass aumento da temp. de retorno",
-          "bypass_pump_for_return_temperature_raising_2": "Bomba bypass para aumento da temp. de retorno",
+          "bypass_pump_for_return_temperature_raising": "Bomba bypass para aumento da temp. de retorno",
+          "bypass_pump_for_return_temperature_raising_2": "Bomba bypass aumento da temp. de retorno",
           "cylinder_charging_pump": "Bomba de carga do acumulador",
           "dhw_circulation_pump": "Bomba de circulação",
           "dhw_circulation_pump_100_percent": "Bomba de circulação 100%",
@@ -7076,7 +7076,7 @@
           "deactivated_1": "Desativado (1)",
           "deactivated_2": "Desativado (2)",
           "defrost_mode": "Modo de descongelação",
-          "fault_2": "Avaria",
+          "fault": "Avaria",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Gás de aquec. > Máx.",
           "on": "ligada",
@@ -7105,11 +7105,11 @@
           "deactivated_2": "Desativado (2)",
           "deactivated_via_parameter": "Desativado através de parâmetros",
           "defrost_mode": "Modo de descongelação",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Avaria",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Avaria",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "TerMáx",
           "on": "ligada",
           "operation": "Operação",
@@ -7479,7 +7479,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "AqE AQ",
           "el_htg_header": "AqE colet.",
-          "none_2": "Nenhum"
+          "none": "Nenhum"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7526,7 +7526,7 @@
         "state": {
           "automatic_off": "Automático DESLIGADO",
           "automatic_on": "Automático LIGADO",
-          "fault_2": "Avaria",
+          "fault": "Avaria",
           "initialisation": "Inicialização",
           "moisture_protection": "Proteção contra humidade",
           "nominal_ventilation": "Ventilação nominal",

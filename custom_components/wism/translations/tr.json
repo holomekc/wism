@@ -2621,15 +2621,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analog giriş E1 dijital ({code})",
         "state": {
-          "closed_3": "Kapalı",
-          "open_3": "Açık"
+          "closed": "Kapalı",
+          "open": "Açık"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analog giriş E2 dijital ({code})",
         "state": {
-          "closed_3": "Kapalı",
-          "open_3": "Açık"
+          "closed": "Kapalı",
+          "open": "Açık"
         }
       },
       "analogue_remote_control": {
@@ -2708,7 +2708,7 @@
         "state": {
           "anti_cycle": "Devir blokajı",
           "dt_too_wide": "dT yüksek",
-          "fault_2": "Arıza",
+          "fault": "Arıza",
           "flue_gas_damper": "Baca gazı klapesi",
           "gas_pressure": "Gaz basıncı",
           "gradient_monitoring": "Gradyant denetimi",
@@ -2748,7 +2748,7 @@
           "closing": "Kapatıyor",
           "fault": "Hata",
           "initialisation": "Kurulum",
-          "open_2": "Açık",
+          "open": "Açık",
           "opening": "Açıyor"
         }
       },
@@ -2769,10 +2769,10 @@
           "deactivated_1": "Devre dışı (1)",
           "deactivated_2": "Devre dışı (2)",
           "defrost_mode": "Buz çözme modu",
-          "dpm_maxth_2_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
-          "dpm_maxth_2_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
-          "fault_2": "Arıza",
-          "fl_rt_gt_max_2": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
+          "dpm_maxth_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
+          "dpm_maxth_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
+          "fault": "Arıza",
+          "fl_rt_gt_max": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
           "maximum_thermostat": "MaxTH",
           "operation": "İşletim",
           "ot_shutdown": "Dış hava sıcaklığı kapatma",
@@ -2787,7 +2787,7 @@
         "state": {
           "dew_point_monitor": "Yoğuşma noktası deneticisi",
           "fault_message_input": "Arıza bildirim girişi",
-          "no_function_2": "İşlevsiz",
+          "no_function": "İşlevsiz",
           "on_off_switch": "Tesis şalteri"
         }
       },
@@ -2876,7 +2876,7 @@
         "name": "Kullanım suyu İşletim tipi",
         "state": {
           "comfort": "Konfor",
-          "eco_2": "Eko",
+          "eco": "Eko",
           "efficient": "Verimli",
           "fast": "Hızlı"
         }
@@ -2892,14 +2892,14 @@
         "name": "Kullanım suyu Hızlı başlatma",
         "state": {
           "comfort": "Konfor",
-          "eco_2": "Eko"
+          "eco": "Eko"
         }
       },
       "dhw_quick_start_code": {
         "name": "Kullanım suyu Hızlı başlatma ({code})",
         "state": {
           "comfort": "Konfor",
-          "eco_2": "Eko"
+          "eco": "Eko"
         }
       },
       "dhw_status": {
@@ -2950,7 +2950,7 @@
         "name": "TPW durumu",
         "state": {
           "closed": "Kapalı",
-          "open_2": "Açık"
+          "open": "Açık"
         }
       },
       "ebus_feed_code": {
@@ -2983,10 +2983,10 @@
           "deactivated_2": "Devre dışı (2)",
           "deactivated_via_parameter": "Parametre üzerinden devre dışı",
           "defrost_mode": "Buz çözme modu",
-          "dpm_maxth_2_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
-          "dpm_maxth_2_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
-          "dpm_maxth_3": "TPW yoğuşma sensörü/maksTh limit termostat",
-          "fault_2": "Arıza",
+          "dpm_maxth": "TPW yoğuşma sensörü/maksTh limit termostat",
+          "dpm_maxth_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
+          "dpm_maxth_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
+          "fault": "Arıza",
           "fl_rt_gt_max": "Gidiş/Dönüş > Maks.",
           "fl_rt_gt_max_2": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
           "hot_gas_gt_max": "Kazan > Maks.",
@@ -3005,7 +3005,7 @@
         "name": "Elektrikli vana",
         "state": {
           "closed": "Kapalı",
-          "open_2": "Açık"
+          "open": "Açık"
         }
       },
       "external_activation_code": {
@@ -3169,7 +3169,7 @@
           "dhw_circulation_pump_20_percent": "Sirkülasyon pompası %20",
           "dhw_circulation_pump_50_percent": "Sirkülasyon pompası %50",
           "flame_detector": "Alev dedektörü",
-          "no_function_2": "İşlevsiz"
+          "no_function": "İşlevsiz"
         }
       },
       "function_of_output_a1_code": {
@@ -3307,8 +3307,8 @@
         "state": {
           "automatic_cooling_off": "Otomatik soğutma kapalı",
           "automatic_cooling_on": "Otomatik soğutma açık",
-          "automatic_off_2": "Otomatik kapalı",
-          "automatic_on_2": "Otomatik açık",
+          "automatic_off": "Otomatik kapalı",
+          "automatic_on": "Otomatik açık",
           "deactivated": "Devre dışı",
           "economy_mode": "Tasarruf modu",
           "emissions_test": "Baca temizleyicisi",
@@ -3328,11 +3328,11 @@
           "cooling_mode": "Soğutma modu",
           "dhw_priority": "Sıcak su işlemi",
           "dpm_triggered": "Yoğuşma sensörü tetiklendi",
-          "eco_2": "Eko",
+          "eco": "Eko",
           "heating_mode": "Isıtma işletimi",
           "off": "Kapalı",
           "ot_frost_protection": "Dış hava sıcaklığı donma koruması",
-          "ot_shutdown_2": "Dış hava sıcaklığı kapatma",
+          "ot_shutdown": "Dış hava sıcaklığı kapatma",
           "prioritize_heating_over_cooling": "Soğutmadan önce ısıtma önceliği",
           "rt_frost_protection": "Oda termostatı donma koruması",
           "rt_shutdown": "Oda termostatı kapatma",
@@ -3351,8 +3351,8 @@
       "high_limit_safety_cut_out": {
         "name": "Emniyet sıcaklık sensörü",
         "state": {
+          "ok": "İyonizasyon",
           "ok_2": "İyonizasyon",
-          "ok_3": "İyonizasyon",
           "triggered": "Tetiklendi"
         }
       },
@@ -3372,10 +3372,10 @@
           "deactivated_1": "Devre dışı (1)",
           "deactivated_2": "Devre dışı (2)",
           "defrost_mode": "Buz çözme modu",
-          "dpm_maxth_2_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
-          "dpm_maxth_2_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
-          "fault_2": "Arıza",
-          "fl_rt_gt_max_2": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
+          "dpm_maxth_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
+          "dpm_maxth_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
+          "fault": "Arıza",
+          "fl_rt_gt_max": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
           "on": "Açık",
           "ot_shutdown": "Dış hava sıcaklığı kapatma",
           "post_flush": "Son süpürme",
@@ -3396,23 +3396,23 @@
         "name": "Giriş E1",
         "state": {
           "closed": "Kapalı",
-          "closed_3": "Kapalı",
-          "open_2": "Açık",
-          "open_3": "Açık"
+          "closed_2": "Kapalı",
+          "open": "Açık",
+          "open_2": "Açık"
         }
       },
       "input_e3": {
         "name": "Giriş E3",
         "state": {
           "closed": "Kapalı",
-          "open_2": "Açık"
+          "open": "Açık"
         }
       },
       "input_e4": {
         "name": "E4 girişi",
         "state": {
           "closed": "Kapalı",
-          "open_2": "Açık"
+          "open": "Açık"
         }
       },
       "input_selection_1_code": {
@@ -3492,8 +3492,8 @@
         "state": {
           "automatic_cooling_off": "Otomatik soğutma kapalı",
           "automatic_cooling_on": "Otomatik soğutma açık",
-          "automatic_off_2": "Otomatik kapalı",
-          "automatic_on_2": "Otomatik açık",
+          "automatic_off": "Otomatik kapalı",
+          "automatic_on": "Otomatik açık",
           "deactivated": "Devre dışı",
           "economy_mode": "Tasarruf modu",
           "emissions_test": "Baca temizleyicisi",
@@ -3513,11 +3513,11 @@
           "cooling_mode": "Soğutma modu",
           "dhw_priority": "Sıcak su işlemi",
           "dpm_triggered": "Yoğuşma sensörü tetiklendi",
-          "eco_2": "Eko",
+          "eco": "Eko",
           "heating_mode": "Isıtma işletimi",
           "off": "Kapalı",
           "ot_frost_protection": "Dış hava sıcaklığı donma koruması",
-          "ot_shutdown_2": "Dış hava sıcaklığı kapatma",
+          "ot_shutdown": "Dış hava sıcaklığı kapatma",
           "prioritize_heating_over_cooling": "Soğutmadan önce ısıtma önceliği",
           "rt_frost_protection": "Oda termostatı donma koruması",
           "rt_shutdown": "Oda termostatı kapatma",
@@ -3538,8 +3538,8 @@
       "operating_mode": {
         "name": "İşletim modu",
         "state": {
-          "active_cooling": "Etkin soğutma",
-          "active_cooling_2": "Soğutma etkin",
+          "active_cooling": "Soğutma etkin",
+          "active_cooling_2": "Etkin soğutma",
           "automatic_mode": "Otomatik işletim",
           "bms": "BYS",
           "bms_mode": "BYS işletimi",
@@ -3557,8 +3557,8 @@
           "dhw_heating": "Kul.suyu dolumu",
           "dhw_mode": "Kullanım suyu işletimi",
           "dhw_quick_start": "Kullanım suyu Hızlı başlatma",
-          "dhw_run_on": "Kul.suyu fazla çalışma",
-          "dhw_run_on_2": "Kullanım suyu fazla çalışması",
+          "dhw_run_on": "Kullanım suyu fazla çalışması",
+          "dhw_run_on_2": "Kul.suyu fazla çalışma",
           "dhw_run_on_3": "Kullanım suyu fazla çalışması",
           "emissions_test": "Baca temizleyicisi",
           "external_deactivation": "Harici devre dışı bırakma",
@@ -3607,7 +3607,7 @@
           "defrost_mode": "Buz çözme modu",
           "dhw_frost_protection": "Kullanım suyu donma koruması",
           "dhw_mode": "Kullanım suyu işletimi",
-          "dhw_run_on_2": "Kullanım suyu fazla çalışması",
+          "dhw_run_on": "Kullanım suyu fazla çalışması",
           "flow_rate_low": "Debi fazla düşük",
           "frost_protection_hc": "Isıtma devre donma koruması",
           "heating_mode": "Isıtma işletimi",
@@ -3712,7 +3712,7 @@
           "none": "Yok",
           "pool": "Havuz",
           "rt": "Oda termostatı",
-          "rt_dhw_2": "Oda termostatı/kullanım suyu"
+          "rt_dhw": "Oda termostatı/kullanım suyu"
         }
       },
       "programmable_input_e1_code": {
@@ -3726,7 +3726,7 @@
           "flue_gas_damper_supply_air_damper": "Baca gazı / Besleme havası klapesi",
           "flue_gas_damper_supply_air_damper_2": "Baca gazı / Besleme havası klapesi",
           "header_sensor": "Denge kabı sensörü",
-          "maximum_thermostat_2": "Maksimum termostat",
+          "maximum_thermostat": "Maksimum termostat",
           "maximum_thermostat_system_pressure_switch": "Maksimum termostat/Sistem basınç presosatatı",
           "no_function": "Fonksiyon yok",
           "no_function_2": "İşlevsiz",
@@ -3753,8 +3753,8 @@
         "name": "Parametrelendirilebilir A1 çıkışı ({code})",
         "state": {
           "alarm_output": "Alarm çıkışı",
-          "bypass_pump_for_return_temperature_raising": "Dönüş suyu yükseltmesi baypas pompası",
-          "bypass_pump_for_return_temperature_raising_2": "Dönüş suyu yükseltmesi için baypas pompası",
+          "bypass_pump_for_return_temperature_raising": "Dönüş suyu yükseltmesi için baypas pompası",
+          "bypass_pump_for_return_temperature_raising_2": "Dönüş suyu yükseltmesi baypas pompası",
           "cylinder_charging_pump": "Boyler besleme pompası",
           "dhw_circulation_pump": "Sirkülasyon pompası",
           "dhw_circulation_pump_100_percent": "Sirkülasyon pompası %100",
@@ -3769,8 +3769,8 @@
           "flame_detector": "Alev dedektörü",
           "flue_gas_damper_supply_air_damper": "Baca gazı / Besleme havası klapesi",
           "flue_gas_damper_supply_air_damper_2": "Baca gazı / Besleme havası klapesi",
-          "no_function": "Fonksiyon yok",
-          "no_function_2": "İşlevsiz",
+          "no_function": "İşlevsiz",
+          "no_function_2": "Fonksiyon yok",
           "oil_shut_off_valve": "Sıvı yakıt kesme vanası",
           "output_a1_on": "Çıkış A1 Açık",
           "pump_for_external_burner_demand": "Harici yakıcı isteminde pompa",
@@ -3876,7 +3876,7 @@
           "deactivated_1": "Devre dışı (1)",
           "deactivated_2": "Devre dışı (2)",
           "defrost_mode": "Buz çözme modu",
-          "fault_2": "Arıza",
+          "fault": "Arıza",
           "fl_rt_gt_max": "Gidiş/Dönüş > Maks.",
           "hot_gas_gt_max": "Kazan > Maks.",
           "on": "Açık",
@@ -3904,11 +3904,11 @@
           "deactivated_2": "Devre dışı (2)",
           "deactivated_via_parameter": "Parametre üzerinden devre dışı",
           "defrost_mode": "Buz çözme modu",
-          "dpm_maxth_2_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
-          "dpm_maxth_2_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
-          "dpm_maxth_3": "TPW yoğuşma sensörü/maksTh limit termostat",
-          "fault_2": "Arıza",
-          "fl_rt_gt_max_2": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
+          "dpm_maxth": "TPW yoğuşma sensörü/maksTh limit termostat",
+          "dpm_maxth_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
+          "dpm_maxth_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
+          "fault": "Arıza",
+          "fl_rt_gt_max": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
           "maximum_thermostat": "MaxTH",
           "on": "Açık",
           "operation": "İşletim",
@@ -4110,7 +4110,7 @@
           "add_hg_lt_10_l": "ZWE (ilave ısı üretici) < 10 L",
           "el_htg_dhw": "Kul. suyu elektrikli ısıtıcı",
           "el_htg_header": "Kolektör elektrikli ısıtıcı",
-          "none_2": "Yoktur"
+          "none": "Yoktur"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4136,7 +4136,7 @@
         "state": {
           "automatic_off": "Otomatik KAPALI",
           "automatic_on": "Otomatik AÇIK",
-          "fault_2": "Arıza",
+          "fault": "Arıza",
           "initialisation": "Kurulum",
           "moisture_protection": "Nem koruması",
           "nominal_ventilation": "Nominal havalandırma",
@@ -4364,8 +4364,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analog giriş E1 dijital ({code})",
         "state": {
-          "closed_3": "Kapalı",
-          "open_3": "Açık"
+          "closed": "Kapalı",
+          "open": "Açık"
         }
       },
       "analogue_input_e2_code": {
@@ -4374,8 +4374,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analog giriş E2 dijital ({code})",
         "state": {
-          "closed_3": "Kapalı",
-          "open_3": "Açık"
+          "closed": "Kapalı",
+          "open": "Açık"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4595,7 +4595,7 @@
         "state": {
           "anti_cycle": "Devir blokajı",
           "dt_too_wide": "dT yüksek",
-          "fault_2": "Arıza",
+          "fault": "Arıza",
           "flue_gas_damper": "Baca gazı klapesi",
           "gas_pressure": "Gaz basıncı",
           "gradient_monitoring": "Gradyant denetimi",
@@ -4647,7 +4647,7 @@
           "closing": "Kapatıyor",
           "fault": "Hata",
           "initialisation": "Kurulum",
-          "open_2": "Açık",
+          "open": "Açık",
           "opening": "Açıyor"
         }
       },
@@ -4728,10 +4728,10 @@
           "deactivated_1": "Devre dışı (1)",
           "deactivated_2": "Devre dışı (2)",
           "defrost_mode": "Buz çözme modu",
-          "dpm_maxth_2_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
-          "dpm_maxth_2_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
-          "fault_2": "Arıza",
-          "fl_rt_gt_max_2": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
+          "dpm_maxth_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
+          "dpm_maxth_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
+          "fault": "Arıza",
+          "fl_rt_gt_max": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
           "maximum_thermostat": "MaxTH",
           "operation": "İşletim",
           "ot_shutdown": "Dış hava sıcaklığı kapatma",
@@ -4752,7 +4752,7 @@
         "state": {
           "dew_point_monitor": "Yoğuşma noktası deneticisi",
           "fault_message_input": "Arıza bildirim girişi",
-          "no_function_2": "İşlevsiz",
+          "no_function": "İşlevsiz",
           "on_off_switch": "Tesis şalteri"
         }
       },
@@ -4997,7 +4997,7 @@
         "name": "Kullanım suyu İşletim tipi",
         "state": {
           "comfort": "Konfor",
-          "eco_2": "Eko",
+          "eco": "Eko",
           "efficient": "Verimli",
           "fast": "Hızlı"
         }
@@ -5022,14 +5022,14 @@
         "name": "Kullanım suyu Hızlı başlatma",
         "state": {
           "comfort": "Konfor",
-          "eco_2": "Eko"
+          "eco": "Eko"
         }
       },
       "dhw_quick_start_code": {
         "name": "Kullanım suyu Hızlı başlatma ({code})",
         "state": {
           "comfort": "Konfor",
-          "eco_2": "Eko"
+          "eco": "Eko"
         }
       },
       "dhw_quick_start_code_2": {
@@ -5107,7 +5107,7 @@
         "name": "TPW durumu",
         "state": {
           "closed": "Kapalı",
-          "open_2": "Açık"
+          "open": "Açık"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5188,10 +5188,10 @@
           "deactivated_2": "Devre dışı (2)",
           "deactivated_via_parameter": "Parametre üzerinden devre dışı",
           "defrost_mode": "Buz çözme modu",
-          "dpm_maxth_2_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
-          "dpm_maxth_2_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
-          "dpm_maxth_3": "TPW yoğuşma sensörü/maksTh limit termostat",
-          "fault_2": "Arıza",
+          "dpm_maxth": "TPW yoğuşma sensörü/maksTh limit termostat",
+          "dpm_maxth_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
+          "dpm_maxth_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
+          "fault": "Arıza",
           "fl_rt_gt_max": "Gidiş/Dönüş > Maks.",
           "fl_rt_gt_max_2": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
           "hot_gas_gt_max": "Kazan > Maks.",
@@ -5213,7 +5213,7 @@
         "name": "Elektrikli vana",
         "state": {
           "closed": "Kapalı",
-          "open_2": "Açık"
+          "open": "Açık"
         }
       },
       "end_date": {
@@ -5527,7 +5527,7 @@
           "dhw_circulation_pump_20_percent": "Sirkülasyon pompası %20",
           "dhw_circulation_pump_50_percent": "Sirkülasyon pompası %50",
           "flame_detector": "Alev dedektörü",
-          "no_function_2": "İşlevsiz"
+          "no_function": "İşlevsiz"
         }
       },
       "function_of_output_a1_code": {
@@ -5719,8 +5719,8 @@
         "state": {
           "automatic_cooling_off": "Otomatik soğutma kapalı",
           "automatic_cooling_on": "Otomatik soğutma açık",
-          "automatic_off_2": "Otomatik kapalı",
-          "automatic_on_2": "Otomatik açık",
+          "automatic_off": "Otomatik kapalı",
+          "automatic_on": "Otomatik açık",
           "deactivated": "Devre dışı",
           "economy_mode": "Tasarruf modu",
           "emissions_test": "Baca temizleyicisi",
@@ -5749,11 +5749,11 @@
           "cooling_mode": "Soğutma modu",
           "dhw_priority": "Sıcak su işlemi",
           "dpm_triggered": "Yoğuşma sensörü tetiklendi",
-          "eco_2": "Eko",
+          "eco": "Eko",
           "heating_mode": "Isıtma işletimi",
           "off": "Kapalı",
           "ot_frost_protection": "Dış hava sıcaklığı donma koruması",
-          "ot_shutdown_2": "Dış hava sıcaklığı kapatma",
+          "ot_shutdown": "Dış hava sıcaklığı kapatma",
           "prioritize_heating_over_cooling": "Soğutmadan önce ısıtma önceliği",
           "rt_frost_protection": "Oda termostatı donma koruması",
           "rt_shutdown": "Oda termostatı kapatma",
@@ -5805,8 +5805,8 @@
       "high_limit_safety_cut_out": {
         "name": "Emniyet sıcaklık sensörü",
         "state": {
+          "ok": "İyonizasyon",
           "ok_2": "İyonizasyon",
-          "ok_3": "İyonizasyon",
           "triggered": "Tetiklendi"
         }
       },
@@ -5853,10 +5853,10 @@
           "deactivated_1": "Devre dışı (1)",
           "deactivated_2": "Devre dışı (2)",
           "defrost_mode": "Buz çözme modu",
-          "dpm_maxth_2_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
-          "dpm_maxth_2_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
-          "fault_2": "Arıza",
-          "fl_rt_gt_max_2": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
+          "dpm_maxth_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
+          "dpm_maxth_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
+          "fault": "Arıza",
+          "fl_rt_gt_max": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
           "on": "Açık",
           "ot_shutdown": "Dış hava sıcaklığı kapatma",
           "post_flush": "Son süpürme",
@@ -5940,9 +5940,9 @@
         "name": "Giriş E1",
         "state": {
           "closed": "Kapalı",
-          "closed_3": "Kapalı",
-          "open_2": "Açık",
-          "open_3": "Açık"
+          "closed_2": "Kapalı",
+          "open": "Açık",
+          "open_2": "Açık"
         }
       },
       "input_e1_code": {
@@ -5955,7 +5955,7 @@
         "name": "Giriş E3",
         "state": {
           "closed": "Kapalı",
-          "open_2": "Açık"
+          "open": "Açık"
         }
       },
       "input_e3_code": {
@@ -5965,7 +5965,7 @@
         "name": "E4 girişi",
         "state": {
           "closed": "Kapalı",
-          "open_2": "Açık"
+          "open": "Açık"
         }
       },
       "input_selection_1_code": {
@@ -6231,8 +6231,8 @@
         "state": {
           "automatic_cooling_off": "Otomatik soğutma kapalı",
           "automatic_cooling_on": "Otomatik soğutma açık",
-          "automatic_off_2": "Otomatik kapalı",
-          "automatic_on_2": "Otomatik açık",
+          "automatic_off": "Otomatik kapalı",
+          "automatic_on": "Otomatik açık",
           "deactivated": "Devre dışı",
           "economy_mode": "Tasarruf modu",
           "emissions_test": "Baca temizleyicisi",
@@ -6255,11 +6255,11 @@
           "cooling_mode": "Soğutma modu",
           "dhw_priority": "Sıcak su işlemi",
           "dpm_triggered": "Yoğuşma sensörü tetiklendi",
-          "eco_2": "Eko",
+          "eco": "Eko",
           "heating_mode": "Isıtma işletimi",
           "off": "Kapalı",
           "ot_frost_protection": "Dış hava sıcaklığı donma koruması",
-          "ot_shutdown_2": "Dış hava sıcaklığı kapatma",
+          "ot_shutdown": "Dış hava sıcaklığı kapatma",
           "prioritize_heating_over_cooling": "Soğutmadan önce ısıtma önceliği",
           "rt_frost_protection": "Oda termostatı donma koruması",
           "rt_shutdown": "Oda termostatı kapatma",
@@ -6273,7 +6273,7 @@
       "mixer_motor": {
         "name": "Karışım vanası",
         "state": {
-          "closed_2": "..e",
+          "closed": "..e",
           "off": "Kapalı",
           "open": "Açık"
         }
@@ -6378,8 +6378,8 @@
       "operating_mode": {
         "name": "İşletim modu",
         "state": {
-          "active_cooling": "Etkin soğutma",
-          "active_cooling_2": "Soğutma etkin",
+          "active_cooling": "Soğutma etkin",
+          "active_cooling_2": "Etkin soğutma",
           "automatic_mode": "Otomatik işletim",
           "bms": "BYS",
           "bms_mode": "BYS işletimi",
@@ -6397,8 +6397,8 @@
           "dhw_heating": "Kul.suyu dolumu",
           "dhw_mode": "Kullanım suyu işletimi",
           "dhw_quick_start": "Kullanım suyu Hızlı başlatma",
-          "dhw_run_on": "Kul.suyu fazla çalışma",
-          "dhw_run_on_2": "Kullanım suyu fazla çalışması",
+          "dhw_run_on": "Kullanım suyu fazla çalışması",
+          "dhw_run_on_2": "Kul.suyu fazla çalışma",
           "dhw_run_on_3": "Kullanım suyu fazla çalışması",
           "emissions_test": "Baca temizleyicisi",
           "external_deactivation": "Harici devre dışı bırakma",
@@ -6453,7 +6453,7 @@
           "defrost_mode": "Buz çözme modu",
           "dhw_frost_protection": "Kullanım suyu donma koruması",
           "dhw_mode": "Kullanım suyu işletimi",
-          "dhw_run_on_2": "Kullanım suyu fazla çalışması",
+          "dhw_run_on": "Kullanım suyu fazla çalışması",
           "flow_rate_low": "Debi fazla düşük",
           "frost_protection_hc": "Isıtma devre donma koruması",
           "heating_mode": "Isıtma işletimi",
@@ -6642,7 +6642,7 @@
           "none": "Yok",
           "pool": "Havuz",
           "rt": "Oda termostatı",
-          "rt_dhw_2": "Oda termostatı/kullanım suyu"
+          "rt_dhw": "Oda termostatı/kullanım suyu"
         }
       },
       "programmable_input_e1_code": {
@@ -6656,7 +6656,7 @@
           "flue_gas_damper_supply_air_damper": "Baca gazı / Besleme havası klapesi",
           "flue_gas_damper_supply_air_damper_2": "Baca gazı / Besleme havası klapesi",
           "header_sensor": "Denge kabı sensörü",
-          "maximum_thermostat_2": "Maksimum termostat",
+          "maximum_thermostat": "Maksimum termostat",
           "maximum_thermostat_system_pressure_switch": "Maksimum termostat/Sistem basınç presosatatı",
           "no_function": "Fonksiyon yok",
           "no_function_2": "İşlevsiz",
@@ -6683,8 +6683,8 @@
         "name": "Parametrelendirilebilir A1 çıkışı ({code})",
         "state": {
           "alarm_output": "Alarm çıkışı",
-          "bypass_pump_for_return_temperature_raising": "Dönüş suyu yükseltmesi baypas pompası",
-          "bypass_pump_for_return_temperature_raising_2": "Dönüş suyu yükseltmesi için baypas pompası",
+          "bypass_pump_for_return_temperature_raising": "Dönüş suyu yükseltmesi için baypas pompası",
+          "bypass_pump_for_return_temperature_raising_2": "Dönüş suyu yükseltmesi baypas pompası",
           "cylinder_charging_pump": "Boyler besleme pompası",
           "dhw_circulation_pump": "Sirkülasyon pompası",
           "dhw_circulation_pump_100_percent": "Sirkülasyon pompası %100",
@@ -6699,8 +6699,8 @@
           "flame_detector": "Alev dedektörü",
           "flue_gas_damper_supply_air_damper": "Baca gazı / Besleme havası klapesi",
           "flue_gas_damper_supply_air_damper_2": "Baca gazı / Besleme havası klapesi",
-          "no_function": "Fonksiyon yok",
-          "no_function_2": "İşlevsiz",
+          "no_function": "İşlevsiz",
+          "no_function_2": "Fonksiyon yok",
           "oil_shut_off_valve": "Sıvı yakıt kesme vanası",
           "output_a1_on": "Çıkış A1 Açık",
           "pump_for_external_burner_demand": "Harici yakıcı isteminde pompa",
@@ -7151,7 +7151,7 @@
           "deactivated_1": "Devre dışı (1)",
           "deactivated_2": "Devre dışı (2)",
           "defrost_mode": "Buz çözme modu",
-          "fault_2": "Arıza",
+          "fault": "Arıza",
           "fl_rt_gt_max": "Gidiş/Dönüş > Maks.",
           "hot_gas_gt_max": "Kazan > Maks.",
           "on": "Açık",
@@ -7179,11 +7179,11 @@
           "deactivated_2": "Devre dışı (2)",
           "deactivated_via_parameter": "Parametre üzerinden devre dışı",
           "defrost_mode": "Buz çözme modu",
-          "dpm_maxth_2_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
-          "dpm_maxth_2_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
-          "dpm_maxth_3": "TPW yoğuşma sensörü/maksTh limit termostat",
-          "fault_2": "Arıza",
-          "fl_rt_gt_max_2": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
+          "dpm_maxth": "TPW yoğuşma sensörü/maksTh limit termostat",
+          "dpm_maxth_15": "TPW yoğuşma sensörü/MaksTh limit termostat (15)",
+          "dpm_maxth_17": "TPW yoğuşma sensörü/MaksTh limit termostat (17)",
+          "fault": "Arıza",
+          "fl_rt_gt_max": "VL gidiş sensörü /RL dönüş sensörü > Maks.",
           "maximum_thermostat": "MaxTH",
           "on": "Açık",
           "operation": "İşletim",
@@ -7550,7 +7550,7 @@
           "add_hg_lt_10_l": "ZWE (ilave ısı üretici) < 10 L",
           "el_htg_dhw": "Kul. suyu elektrikli ısıtıcı",
           "el_htg_header": "Kolektör elektrikli ısıtıcı",
-          "none_2": "Yoktur"
+          "none": "Yoktur"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7597,7 +7597,7 @@
         "state": {
           "automatic_off": "Otomatik KAPALI",
           "automatic_on": "Otomatik AÇIK",
-          "fault_2": "Arıza",
+          "fault": "Arıza",
           "initialisation": "Kurulum",
           "moisture_protection": "Nem koruması",
           "nominal_ventilation": "Nominal havalandırma",

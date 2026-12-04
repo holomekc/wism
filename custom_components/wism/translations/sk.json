@@ -2613,15 +2613,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analógový vstup E1  ̶  digitálny ({code})",
         "state": {
-          "closed_3": "uzatvorený",
-          "open_3": "otvorený"
+          "closed": "uzatvorený",
+          "open": "otvorený"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analógový vstup E2  ̶  digitálny ({code})",
         "state": {
-          "closed_3": "uzatvorený",
-          "open_3": "otvorený"
+          "closed": "uzatvorený",
+          "open": "otvorený"
         }
       },
       "analogue_remote_control": {
@@ -2700,7 +2700,7 @@
         "state": {
           "anti_cycle": "Blokovanie taktovania",
           "dt_too_wide": "Vysoký teplotný spád",
-          "fault_2": "Porucha",
+          "fault": "Porucha",
           "flue_gas_damper": "Spalinová klapka",
           "gas_pressure": "Tlak plynu",
           "gradient_monitoring": "Kontrola gradientov",
@@ -2739,7 +2739,7 @@
           "closing": "Zatvára",
           "fault": "Chyba",
           "initialisation": "Inicializácia",
-          "open_2": "Otvorený",
+          "open": "Otvorený",
           "opening": "Otvára"
         }
       },
@@ -2760,10 +2760,10 @@
           "deactivated_1": "Deaktivovaný (1)",
           "deactivated_2": "Deaktivovaný (2)",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Porucha",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Porucha",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "operation": "prevádzka",
           "ot_shutdown": "AT Odpojenie",
@@ -2779,7 +2779,7 @@
         "state": {
           "dew_point_monitor": "Snímač ros. bodu",
           "fault_message_input": "vstup hlásení o poruche",
-          "no_function_2": "Bez funkcie",
+          "no_function": "Bez funkcie",
           "on_off_switch": "Spínač zariadenia"
         }
       },
@@ -2930,7 +2930,7 @@
         "name": "stav TPW",
         "state": {
           "closed": "zatvorený",
-          "open_2": "Otvorený"
+          "open": "Otvorený"
         }
       },
       "ebus_feed_code": {
@@ -2961,10 +2961,10 @@
           "deactivated_2": "Deaktivovaný (2)",
           "deactivated_via_parameter": "Deaktivované cez parametre",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Porucha",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Porucha",
           "fl_rt_gt_max": "VL/RL > Max",
           "fl_rt_gt_max_2": "VL/RL > Max.",
           "hot_gas_gt_max": "Hor.pl. > Max.",
@@ -2984,7 +2984,7 @@
         "name": "Elektrický ventil",
         "state": {
           "closed": "zatvorený",
-          "open_2": "Otvorený"
+          "open": "Otvorený"
         }
       },
       "external_activation_code": {
@@ -3136,7 +3136,7 @@
           "dhw_circulation_pump_20_percent": "Cirkulačné čerpadlo 20 %",
           "dhw_circulation_pump_50_percent": "Cirkulačné čerpadlo 50 %",
           "flame_detector": "Signalizátor plameňa",
-          "no_function_2": "Bez funkcie"
+          "no_function": "Bez funkcie"
         }
       },
       "function_of_output_a1_code": {
@@ -3268,8 +3268,8 @@
         "state": {
           "automatic_cooling_off": "Automatické chladenie vyp.",
           "automatic_cooling_on": "Automatické chladenie zap.",
-          "automatic_off_2": "Automatika vyp.",
-          "automatic_on_2": "Automatika zap.",
+          "automatic_off": "Automatika vyp.",
+          "automatic_on": "Automatika zap.",
           "deactivated": "Deaktivovaný",
           "economy_mode": "Úsporná prevádzka",
           "emissions_test": "Servisný technik",
@@ -3293,7 +3293,7 @@
           "heating_mode": "Vykurovanie",
           "off": "VYP",
           "ot_frost_protection": "AT Protimrazová ochrana",
-          "ot_shutdown_2": "AT Odpojenie",
+          "ot_shutdown": "AT Odpojenie",
           "prioritize_heating_over_cooling": "Proces ohrevu pred chladením",
           "rt_frost_protection": "Priestorový termostat  ̶  protimrazová chrana",
           "rt_shutdown": "Priestorový termostat   ̶  vypnutie",
@@ -3331,10 +3331,10 @@
           "deactivated_1": "Deaktivovaný (1)",
           "deactivated_2": "Deaktivovaný (2)",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Porucha",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Porucha",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "on": "ZAP",
           "ot_shutdown": "AT Odpojenie",
           "post_flush": "Prepláchnuť",
@@ -3356,23 +3356,23 @@
         "name": "Vstup E1",
         "state": {
           "closed": "zatvorený",
-          "closed_3": "uzatvorený",
-          "open_2": "Otvorený",
-          "open_3": "otvorený"
+          "closed_2": "uzatvorený",
+          "open": "Otvorený",
+          "open_2": "otvorený"
         }
       },
       "input_e3": {
         "name": "Vstup E3",
         "state": {
           "closed": "zatvorený",
-          "open_2": "Otvorený"
+          "open": "Otvorený"
         }
       },
       "input_e4": {
         "name": "vstup E4",
         "state": {
           "closed": "zatvorený",
-          "open_2": "Otvorený"
+          "open": "Otvorený"
         }
       },
       "input_selection_1_code": {
@@ -3452,8 +3452,8 @@
         "state": {
           "automatic_cooling_off": "Automatické chladenie vyp.",
           "automatic_cooling_on": "Automatické chladenie zap.",
-          "automatic_off_2": "Automatika vyp.",
-          "automatic_on_2": "Automatika zap.",
+          "automatic_off": "Automatika vyp.",
+          "automatic_on": "Automatika zap.",
           "deactivated": "Deaktivovaný",
           "economy_mode": "Úsporná prevádzka",
           "emissions_test": "Servisný technik",
@@ -3477,7 +3477,7 @@
           "heating_mode": "Vykurovanie",
           "off": "VYP",
           "ot_frost_protection": "AT Protimrazová ochrana",
-          "ot_shutdown_2": "AT Odpojenie",
+          "ot_shutdown": "AT Odpojenie",
           "prioritize_heating_over_cooling": "Proces ohrevu pred chladením",
           "rt_frost_protection": "Priestorový termostat  ̶  protimrazová chrana",
           "rt_shutdown": "Priestorový termostat   ̶  vypnutie",
@@ -3498,8 +3498,8 @@
       "operating_mode": {
         "name": "prevádzkový režim",
         "state": {
-          "active_cooling": "Aktívne chladenie",
-          "active_cooling_2": "Chladenie akt.",
+          "active_cooling": "Chladenie akt.",
+          "active_cooling_2": "Aktívne chladenie",
           "automatic_mode": "Automatická prevádzka",
           "bms_mode": "prevádzka BMS",
           "calibration": "Kalibrácia",
@@ -3516,8 +3516,8 @@
           "dhw_heating": "Ohrev vody",
           "dhw_mode": "Ohrev vody",
           "dhw_quick_start": "Rýchly nábeh ohrevu vody",
-          "dhw_run_on": "Dobeh OPV",
-          "dhw_run_on_2": "Dobeh ohrevu vody",
+          "dhw_run_on": "Dobeh ohrevu vody",
+          "dhw_run_on_2": "Dobeh OPV",
           "dhw_run_on_3": "Dobeh ohrevu vody",
           "emissions_test": "Servisný technik",
           "external_deactivation": "Externá deaktivácia",
@@ -3564,7 +3564,7 @@
           "defrost_mode": "Odmrazovacia prevádzka",
           "dhw_frost_protection": "Protimrazová ochrana ohrievača vody",
           "dhw_mode": "Ohrev vody",
-          "dhw_run_on_2": "Dobeh ohrevu vody",
+          "dhw_run_on": "Dobeh ohrevu vody",
           "flow_rate_low": "Prietok malý",
           "frost_protection_hc": "Protimraz. ochrana VO",
           "heating_mode": "Vykurovanie",
@@ -3665,7 +3665,7 @@
           "dhw": "WW",
           "dhw_circ": "Zirk",
           "none": "Žiadna",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -3679,7 +3679,7 @@
           "flue_gas_damper_supply_air_damper": "Spalinová klapka/klapka prívodu vzduchu",
           "flue_gas_damper_supply_air_damper_2": "Spalinová klapka/klapka prívodu vzduchu",
           "header_sensor": "Snímač zberača",
-          "maximum_thermostat_2": "Poistný termostat",
+          "maximum_thermostat": "Poistný termostat",
           "maximum_thermostat_system_pressure_switch": "Poistný termostat/obmedzovač tlaku v systéme",
           "no_function": "Bez funkcie",
           "no_function_2": "Bez funkcie",
@@ -3831,7 +3831,7 @@
           "deactivated_1": "Deaktivovaný (1)",
           "deactivated_2": "Deaktivovaný (2)",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "fault_2": "Porucha",
+          "fault": "Porucha",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Hor.pl. > Max.",
           "on": "ZAP",
@@ -3860,11 +3860,11 @@
           "deactivated_2": "Deaktivovaný (2)",
           "deactivated_via_parameter": "Deaktivované cez parametre",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Porucha",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Porucha",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "on": "ZAP",
           "operation": "prevádzka",
@@ -4074,7 +4074,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ zber.",
-          "none_2": "žiadny"
+          "none": "žiadny"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4100,7 +4100,7 @@
         "state": {
           "automatic_off": "Automatika VYP.",
           "automatic_on": "Automatika ZAP.",
-          "fault_2": "Porucha",
+          "fault": "Porucha",
           "initialisation": "Inicializácia",
           "moisture_protection": "Ochrana proti vlhkosti",
           "nominal_ventilation": "Menovité vetranie",
@@ -4323,8 +4323,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analógový vstup E1  ̶  digitálny ({code})",
         "state": {
-          "closed_3": "uzatvorený",
-          "open_3": "otvorený"
+          "closed": "uzatvorený",
+          "open": "otvorený"
         }
       },
       "analogue_input_e2_code": {
@@ -4333,8 +4333,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analógový vstup E2  ̶  digitálny ({code})",
         "state": {
-          "closed_3": "uzatvorený",
-          "open_3": "otvorený"
+          "closed": "uzatvorený",
+          "open": "otvorený"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4554,7 +4554,7 @@
         "state": {
           "anti_cycle": "Blokovanie taktovania",
           "dt_too_wide": "Vysoký teplotný spád",
-          "fault_2": "Porucha",
+          "fault": "Porucha",
           "flue_gas_damper": "Spalinová klapka",
           "gas_pressure": "Tlak plynu",
           "gradient_monitoring": "Kontrola gradientov",
@@ -4605,7 +4605,7 @@
           "closing": "Zatvára",
           "fault": "Chyba",
           "initialisation": "Inicializácia",
-          "open_2": "Otvorený",
+          "open": "Otvorený",
           "opening": "Otvára"
         }
       },
@@ -4686,10 +4686,10 @@
           "deactivated_1": "Deaktivovaný (1)",
           "deactivated_2": "Deaktivovaný (2)",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Porucha",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Porucha",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "operation": "prevádzka",
           "ot_shutdown": "AT Odpojenie",
@@ -4711,7 +4711,7 @@
         "state": {
           "dew_point_monitor": "Snímač ros. bodu",
           "fault_message_input": "vstup hlásení o poruche",
-          "no_function_2": "Bez funkcie",
+          "no_function": "Bez funkcie",
           "on_off_switch": "Spínač zariadenia"
         }
       },
@@ -5054,7 +5054,7 @@
         "name": "stav TPW",
         "state": {
           "closed": "zatvorený",
-          "open_2": "Otvorený"
+          "open": "Otvorený"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5130,10 +5130,10 @@
           "deactivated_2": "Deaktivovaný (2)",
           "deactivated_via_parameter": "Deaktivované cez parametre",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Porucha",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Porucha",
           "fl_rt_gt_max": "VL/RL > Max",
           "fl_rt_gt_max_2": "VL/RL > Max.",
           "hot_gas_gt_max": "Hor.pl. > Max.",
@@ -5156,7 +5156,7 @@
         "name": "Elektrický ventil",
         "state": {
           "closed": "zatvorený",
-          "open_2": "Otvorený"
+          "open": "Otvorený"
         }
       },
       "end_date": {
@@ -5458,7 +5458,7 @@
           "dhw_circulation_pump_20_percent": "Cirkulačné čerpadlo 20 %",
           "dhw_circulation_pump_50_percent": "Cirkulačné čerpadlo 50 %",
           "flame_detector": "Signalizátor plameňa",
-          "no_function_2": "Bez funkcie"
+          "no_function": "Bez funkcie"
         }
       },
       "function_of_output_a1_code": {
@@ -5644,8 +5644,8 @@
         "state": {
           "automatic_cooling_off": "Automatické chladenie vyp.",
           "automatic_cooling_on": "Automatické chladenie zap.",
-          "automatic_off_2": "Automatika vyp.",
-          "automatic_on_2": "Automatika zap.",
+          "automatic_off": "Automatika vyp.",
+          "automatic_on": "Automatika zap.",
           "deactivated": "Deaktivovaný",
           "economy_mode": "Úsporná prevádzka",
           "emissions_test": "Servisný technik",
@@ -5678,7 +5678,7 @@
           "heating_mode": "Vykurovanie",
           "off": "VYP",
           "ot_frost_protection": "AT Protimrazová ochrana",
-          "ot_shutdown_2": "AT Odpojenie",
+          "ot_shutdown": "AT Odpojenie",
           "prioritize_heating_over_cooling": "Proces ohrevu pred chladením",
           "rt_frost_protection": "Priestorový termostat  ̶  protimrazová chrana",
           "rt_shutdown": "Priestorový termostat   ̶  vypnutie",
@@ -5776,10 +5776,10 @@
           "deactivated_1": "Deaktivovaný (1)",
           "deactivated_2": "Deaktivovaný (2)",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Porucha",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Porucha",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "on": "ZAP",
           "ot_shutdown": "AT Odpojenie",
           "post_flush": "Prepláchnuť",
@@ -5864,9 +5864,9 @@
         "name": "Vstup E1",
         "state": {
           "closed": "zatvorený",
-          "closed_3": "uzatvorený",
-          "open_2": "Otvorený",
-          "open_3": "otvorený"
+          "closed_2": "uzatvorený",
+          "open": "Otvorený",
+          "open_2": "otvorený"
         }
       },
       "input_e1_code": {
@@ -5879,7 +5879,7 @@
         "name": "Vstup E3",
         "state": {
           "closed": "zatvorený",
-          "open_2": "Otvorený"
+          "open": "Otvorený"
         }
       },
       "input_e3_code": {
@@ -5889,7 +5889,7 @@
         "name": "vstup E4",
         "state": {
           "closed": "zatvorený",
-          "open_2": "Otvorený"
+          "open": "Otvorený"
         }
       },
       "input_selection_1_code": {
@@ -6155,8 +6155,8 @@
         "state": {
           "automatic_cooling_off": "Automatické chladenie vyp.",
           "automatic_cooling_on": "Automatické chladenie zap.",
-          "automatic_off_2": "Automatika vyp.",
-          "automatic_on_2": "Automatika zap.",
+          "automatic_off": "Automatika vyp.",
+          "automatic_on": "Automatika zap.",
           "deactivated": "Deaktivovaný",
           "economy_mode": "Úsporná prevádzka",
           "emissions_test": "Servisný technik",
@@ -6183,7 +6183,7 @@
           "heating_mode": "Vykurovanie",
           "off": "VYP",
           "ot_frost_protection": "AT Protimrazová ochrana",
-          "ot_shutdown_2": "AT Odpojenie",
+          "ot_shutdown": "AT Odpojenie",
           "prioritize_heating_over_cooling": "Proces ohrevu pred chladením",
           "rt_frost_protection": "Priestorový termostat  ̶  protimrazová chrana",
           "rt_shutdown": "Priestorový termostat   ̶  vypnutie",
@@ -6197,7 +6197,7 @@
       "mixer_motor": {
         "name": "Motor zmiešavača",
         "state": {
-          "closed_2": "Zatvorený",
+          "closed": "Zatvorený",
           "off": "VYP",
           "open": "Otvorený"
         }
@@ -6302,8 +6302,8 @@
       "operating_mode": {
         "name": "prevádzkový režim",
         "state": {
-          "active_cooling": "Aktívne chladenie",
-          "active_cooling_2": "Chladenie akt.",
+          "active_cooling": "Chladenie akt.",
+          "active_cooling_2": "Aktívne chladenie",
           "automatic_mode": "Automatická prevádzka",
           "bms_mode": "prevádzka BMS",
           "calibration": "Kalibrácia",
@@ -6320,8 +6320,8 @@
           "dhw_heating": "Ohrev vody",
           "dhw_mode": "Ohrev vody",
           "dhw_quick_start": "Rýchly nábeh ohrevu vody",
-          "dhw_run_on": "Dobeh OPV",
-          "dhw_run_on_2": "Dobeh ohrevu vody",
+          "dhw_run_on": "Dobeh ohrevu vody",
+          "dhw_run_on_2": "Dobeh OPV",
           "dhw_run_on_3": "Dobeh ohrevu vody",
           "emissions_test": "Servisný technik",
           "external_deactivation": "Externá deaktivácia",
@@ -6374,7 +6374,7 @@
           "defrost_mode": "Odmrazovacia prevádzka",
           "dhw_frost_protection": "Protimrazová ochrana ohrievača vody",
           "dhw_mode": "Ohrev vody",
-          "dhw_run_on_2": "Dobeh ohrevu vody",
+          "dhw_run_on": "Dobeh ohrevu vody",
           "flow_rate_low": "Prietok malý",
           "frost_protection_hc": "Protimraz. ochrana VO",
           "heating_mode": "Vykurovanie",
@@ -6559,7 +6559,7 @@
           "dhw": "WW",
           "dhw_circ": "Zirk",
           "none": "Žiadna",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -6573,7 +6573,7 @@
           "flue_gas_damper_supply_air_damper": "Spalinová klapka/klapka prívodu vzduchu",
           "flue_gas_damper_supply_air_damper_2": "Spalinová klapka/klapka prívodu vzduchu",
           "header_sensor": "Snímač zberača",
-          "maximum_thermostat_2": "Poistný termostat",
+          "maximum_thermostat": "Poistný termostat",
           "maximum_thermostat_system_pressure_switch": "Poistný termostat/obmedzovač tlaku v systéme",
           "no_function": "Bez funkcie",
           "no_function_2": "Bez funkcie",
@@ -7070,7 +7070,7 @@
           "deactivated_1": "Deaktivovaný (1)",
           "deactivated_2": "Deaktivovaný (2)",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "fault_2": "Porucha",
+          "fault": "Porucha",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Hor.pl. > Max.",
           "on": "ZAP",
@@ -7099,11 +7099,11 @@
           "deactivated_2": "Deaktivovaný (2)",
           "deactivated_via_parameter": "Deaktivované cez parametre",
           "defrost_mode": "Odmrazovacia prevádzka",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Porucha",
-          "fl_rt_gt_max_2": "VL/RL > Max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Porucha",
+          "fl_rt_gt_max": "VL/RL > Max.",
           "maximum_thermostat": "MaxTH",
           "on": "ZAP",
           "operation": "prevádzka",
@@ -7478,7 +7478,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ zber.",
-          "none_2": "žiadny"
+          "none": "žiadny"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7525,7 +7525,7 @@
         "state": {
           "automatic_off": "Automatika VYP.",
           "automatic_on": "Automatika ZAP.",
-          "fault_2": "Porucha",
+          "fault": "Porucha",
           "initialisation": "Inicializácia",
           "moisture_protection": "Ochrana proti vlhkosti",
           "nominal_ventilation": "Menovité vetranie",

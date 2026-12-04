@@ -2622,15 +2622,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Аналогов вход Е1 дигитален ({code})",
         "state": {
-          "closed_3": "затворено",
-          "open_3": "отворени"
+          "closed": "затворено",
+          "open": "отворени"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Аналогов вход Е2 дигитален ({code})",
         "state": {
-          "closed_3": "затворено",
-          "open_3": "отворени"
+          "closed": "затворено",
+          "open": "отворени"
         }
       },
       "analogue_remote_control": {
@@ -2710,7 +2710,7 @@
         "state": {
           "anti_cycle": "Тактово блокиране",
           "dt_too_wide": "Високо разширение",
-          "fault_2": "Повреда",
+          "fault": "Повреда",
           "flue_gas_damper": "Клапа за отработен въздух",
           "gas_pressure": "Газово налягане",
           "gradient_monitoring": "Градиенти наблюдение",
@@ -2750,7 +2750,7 @@
           "closing": "Затваря",
           "fault": "Грешка",
           "initialisation": "Инициализиране",
-          "open_2": "Отворено",
+          "open": "Отворено",
           "opening": "Отваря"
         }
       },
@@ -2771,10 +2771,10 @@
           "deactivated_1": "Деактивиран (1)",
           "deactivated_2": "Деактивиран (2)",
           "defrost_mode": "Режим на размразяване",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Повреда",
-          "fl_rt_gt_max_2": "VL/RL > Макс.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Повреда",
+          "fl_rt_gt_max": "VL/RL > Макс.",
           "maximum_thermostat": "Макс. т-т",
           "operation": "работа",
           "ot_shutdown": "АТ Изкл.",
@@ -2791,7 +2791,7 @@
         "state": {
           "dew_point_monitor": "Сензор за точка на размразяване",
           "fault_message_input": "Вх. съобщ. за повр.",
-          "no_function_2": "Без функция",
+          "no_function": "Без функция",
           "on_off_switch": "Превкл. на съоръж."
         }
       },
@@ -2880,7 +2880,7 @@
         "name": "Режим на работа \"Топла вода\"",
         "state": {
           "comfort": "Комфорт",
-          "eco_2": "Еко",
+          "eco": "Еко",
           "efficient": "ефективен",
           "fast": "бърз"
         }
@@ -2896,14 +2896,14 @@
         "name": "Топла вода бърз старт",
         "state": {
           "comfort": "Комфорт",
-          "eco_2": "Еко"
+          "eco": "Еко"
         }
       },
       "dhw_quick_start_code": {
         "name": "Топла вода бърз старт ({code})",
         "state": {
           "comfort": "Комфорт",
-          "eco_2": "Еко"
+          "eco": "Еко"
         }
       },
       "dhw_status": {
@@ -2955,7 +2955,7 @@
         "name": "статус на точката на оросяване",
         "state": {
           "closed": "Затворено",
-          "open_2": "Отворено"
+          "open": "Отворено"
         }
       },
       "ebus_feed_code": {
@@ -2988,10 +2988,10 @@
           "deactivated_2": "Деактивиран (2)",
           "deactivated_via_parameter": "Деактивиран чрез параметър",
           "defrost_mode": "Режим на размразяване",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Повреда",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Повреда",
           "fl_rt_gt_max": "VL/RL > Макс.",
           "fl_rt_gt_max_2": "VL/RL > Макс.",
           "hot_gas_gt_max": "Гор. > Макс.",
@@ -3012,7 +3012,7 @@
         "name": "Еелктрически клапан",
         "state": {
           "closed": "Затворено",
-          "open_2": "Отворено"
+          "open": "Отворено"
         }
       },
       "external_activation_code": {
@@ -3167,7 +3167,7 @@
           "dhw_circulation_pump_20_percent": "Циркулационна помпа 20%",
           "dhw_circulation_pump_50_percent": "Циркулационна помпа 50%",
           "flame_detector": "Сензор за пламък",
-          "no_function_2": "Без функция"
+          "no_function": "Без функция"
         }
       },
       "function_of_output_a1_code": {
@@ -3307,8 +3307,8 @@
         "state": {
           "automatic_cooling_off": "Автоматика на охлаждане изкл.",
           "automatic_cooling_on": "Автоматика на охлаждане вкл.",
-          "automatic_off_2": "Автоматика изкл.",
-          "automatic_on_2": "Автоматика вкл.",
+          "automatic_off": "Автоматика изкл.",
+          "automatic_on": "Автоматика вкл.",
           "deactivated": "Деактивиран",
           "economy_mode": "Пестелив режим",
           "emissions_test": "Почистване на комина",
@@ -3329,11 +3329,11 @@
           "cooling_mode": "охлаждащ режим",
           "dhw_priority": "предимство на топлата вода",
           "dpm_triggered": "Точка оросяв. вкл.",
-          "eco_2": "Еко",
+          "eco": "Еко",
           "heating_mode": "Отоплителен режим",
           "off": "Изкл.",
           "ot_frost_protection": "АТ Защита от замръзване",
-          "ot_shutdown_2": "АТ Изключване",
+          "ot_shutdown": "АТ Изключване",
           "prioritize_heating_over_cooling": "Отопл. приор. преди охл.",
           "rt_frost_protection": "RТ Защита от замръзване",
           "rt_shutdown": "RТ Изключване",
@@ -3352,8 +3352,8 @@
       "high_limit_safety_cut_out": {
         "name": "Предпазен температурен регулатор",
         "state": {
+          "ok": "в ред",
           "ok_2": "в ред",
-          "ok_3": "в ред",
           "triggered": "Задействан"
         }
       },
@@ -3373,10 +3373,10 @@
           "deactivated_1": "Деактивиран (1)",
           "deactivated_2": "Деактивиран (2)",
           "defrost_mode": "Режим на размразяване",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Повреда",
-          "fl_rt_gt_max_2": "VL/RL > Макс.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Повреда",
+          "fl_rt_gt_max": "VL/RL > Макс.",
           "on": "Вкл.",
           "ot_shutdown": "АТ Изкл.",
           "post_flush": "Допълнително изплакване",
@@ -3399,23 +3399,23 @@
         "name": "Вход Е1",
         "state": {
           "closed": "Затворено",
-          "closed_3": "затворено",
-          "open_2": "Отворено",
-          "open_3": "отворени"
+          "closed_2": "затворено",
+          "open": "Отворено",
+          "open_2": "отворени"
         }
       },
       "input_e3": {
         "name": "Вход Е3",
         "state": {
           "closed": "Затворено",
-          "open_2": "Отворено"
+          "open": "Отворено"
         }
       },
       "input_e4": {
         "name": "вход Е4",
         "state": {
           "closed": "Затворено",
-          "open_2": "Отворено"
+          "open": "Отворено"
         }
       },
       "input_selection_1_code": {
@@ -3497,8 +3497,8 @@
         "state": {
           "automatic_cooling_off": "Автоматика на охлаждане изкл.",
           "automatic_cooling_on": "Автоматика на охлаждане вкл.",
-          "automatic_off_2": "Автоматика изкл.",
-          "automatic_on_2": "Автоматика вкл.",
+          "automatic_off": "Автоматика изкл.",
+          "automatic_on": "Автоматика вкл.",
           "deactivated": "Деактивиран",
           "economy_mode": "Пестелив режим",
           "emissions_test": "Почистване на комина",
@@ -3519,11 +3519,11 @@
           "cooling_mode": "охлаждащ режим",
           "dhw_priority": "предимство на топлата вода",
           "dpm_triggered": "Точка оросяв. вкл.",
-          "eco_2": "Еко",
+          "eco": "Еко",
           "heating_mode": "Отоплителен режим",
           "off": "Изкл.",
           "ot_frost_protection": "АТ Защита от замръзване",
-          "ot_shutdown_2": "АТ Изключване",
+          "ot_shutdown": "АТ Изключване",
           "prioritize_heating_over_cooling": "Отопл. приор. преди охл.",
           "rt_frost_protection": "RТ Защита от замръзване",
           "rt_shutdown": "RТ Изключване",
@@ -3544,8 +3544,8 @@
       "operating_mode": {
         "name": "Режим на работа",
         "state": {
-          "active_cooling": "Активно охлаждане",
-          "active_cooling_2": "Охлаждане акт.",
+          "active_cooling": "Охлаждане акт.",
+          "active_cooling_2": "Активно охлаждане",
           "automatic_mode": "Автоматичен режим",
           "bms": "GLT",
           "bms_mode": "GLT режим",
@@ -3563,9 +3563,9 @@
           "dhw_heating": "Зареждане ТВ",
           "dhw_mode": "Режим за топла вода",
           "dhw_quick_start": "Топла вода бърз старт",
-          "dhw_run_on": "Допълнителна работа ТВ",
+          "dhw_run_on": "Допълнителна работа на топлата вода",
           "dhw_run_on_2": "Допълнителна работа ТВ",
-          "dhw_run_on_3": "Допълнителна работа на топлата вода",
+          "dhw_run_on_3": "Допълнителна работа ТВ",
           "emissions_test": "Почистване на комина",
           "external_deactivation": "Външно деактивиране",
           "flow_rate_low": "Нисък дебит",
@@ -3615,7 +3615,7 @@
           "defrost_mode": "Режим на размразяване",
           "dhw_frost_protection": "Защита от замръзване топла вода",
           "dhw_mode": "Режим за топла вода",
-          "dhw_run_on_2": "Допълнителна работа ТВ",
+          "dhw_run_on": "Допълнителна работа ТВ",
           "flow_rate_low": "Нисък дебит",
           "frost_protection_hc": "Защита от студ HK",
           "heating_mode": "Отоплителен режим",
@@ -3724,7 +3724,7 @@
           "flow": "Поток",
           "none": "Няма",
           "pool": "басейн",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -3738,7 +3738,7 @@
           "flue_gas_damper_supply_air_damper": "Клапа за отработен газ / клапа за подаване на въздух",
           "flue_gas_damper_supply_air_damper_2": "Клапа за отработен газ/клапа за подаване на въздух",
           "header_sensor": "Сензор на колектора",
-          "maximum_thermostat_2": "Максимален термостат",
+          "maximum_thermostat": "Максимален термостат",
           "maximum_thermostat_system_pressure_switch": "Максимален термостат/сензор за налягане на съоръжението",
           "no_function": "Няма функция",
           "no_function_2": "Без функция",
@@ -3766,8 +3766,8 @@
         "name": "Конфигурируем изход А1 ({code})",
         "state": {
           "alarm_output": "Алармен изход",
-          "bypass_pump_for_return_temperature_raising": "Байпас помпа повдигане на обратния поток",
-          "bypass_pump_for_return_temperature_raising_2": "Байпас помпа за повдигане на обратния поток",
+          "bypass_pump_for_return_temperature_raising": "Байпас помпа за повдигане на обратния поток",
+          "bypass_pump_for_return_temperature_raising_2": "Байпас помпа повдигане на обратния поток",
           "cylinder_charging_pump": "Помпа за зареждане на резервоара",
           "dhw_circulation_pump": "Циркулационна помпа",
           "dhw_circulation_pump_100_percent": "Циркулационна помпа 100%",
@@ -3782,8 +3782,8 @@
           "flame_detector": "Сензор за пламък",
           "flue_gas_damper_supply_air_damper": "Клапа за отработен газ / клапа за подаване на въздух",
           "flue_gas_damper_supply_air_damper_2": "Клапа за отработен газ/клапа за подаване на въздух",
-          "no_function": "Няма функция",
-          "no_function_2": "Без функция",
+          "no_function": "Без функция",
+          "no_function_2": "Няма функция",
           "oil_shut_off_valve": "Спирателен клапан масло",
           "output_a1_on": "Изход А1 включен",
           "pump_for_external_burner_demand": "Помпа при външно искане към горелката",
@@ -3887,7 +3887,7 @@
           "deactivated_1": "Деактивиран (1)",
           "deactivated_2": "Деактивиран (2)",
           "defrost_mode": "Режим на размразяване",
-          "fault_2": "Повреда",
+          "fault": "Повреда",
           "fl_rt_gt_max": "VL/RL > Макс.",
           "hot_gas_gt_max": "Гор. > Макс.",
           "on": "Вкл.",
@@ -3916,11 +3916,11 @@
           "deactivated_2": "Деактивиран (2)",
           "deactivated_via_parameter": "Деактивиран чрез параметър",
           "defrost_mode": "Режим на размразяване",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Повреда",
-          "fl_rt_gt_max_2": "VL/RL > Макс.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Повреда",
+          "fl_rt_gt_max": "VL/RL > Макс.",
           "maximum_thermostat": "Макс. т-т",
           "on": "Вкл.",
           "operation": "работа",
@@ -4124,7 +4124,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ кол.",
-          "none_2": "Няма"
+          "none": "Няма"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4150,7 +4150,7 @@
         "state": {
           "automatic_off": "Автоматика ИЗКЛ.",
           "automatic_on": "Автоматика ВКЛ.",
-          "fault_2": "Повреда",
+          "fault": "Повреда",
           "initialisation": "Инициализиране",
           "moisture_protection": "Защита от влага",
           "nominal_ventilation": "Номинално проветрение",
@@ -4379,8 +4379,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Аналогов вход Е1 дигитален ({code})",
         "state": {
-          "closed_3": "затворено",
-          "open_3": "отворени"
+          "closed": "затворено",
+          "open": "отворени"
         }
       },
       "analogue_input_e2_code": {
@@ -4389,8 +4389,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Аналогов вход Е2 дигитален ({code})",
         "state": {
-          "closed_3": "затворено",
-          "open_3": "отворени"
+          "closed": "затворено",
+          "open": "отворени"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4611,7 +4611,7 @@
         "state": {
           "anti_cycle": "Тактово блокиране",
           "dt_too_wide": "Високо разширение",
-          "fault_2": "Повреда",
+          "fault": "Повреда",
           "flue_gas_damper": "Клапа за отработен въздух",
           "gas_pressure": "Газово налягане",
           "gradient_monitoring": "Градиенти наблюдение",
@@ -4663,7 +4663,7 @@
           "closing": "Затваря",
           "fault": "Грешка",
           "initialisation": "Инициализиране",
-          "open_2": "Отворено",
+          "open": "Отворено",
           "opening": "Отваря"
         }
       },
@@ -4744,10 +4744,10 @@
           "deactivated_1": "Деактивиран (1)",
           "deactivated_2": "Деактивиран (2)",
           "defrost_mode": "Режим на размразяване",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Повреда",
-          "fl_rt_gt_max_2": "VL/RL > Макс.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Повреда",
+          "fl_rt_gt_max": "VL/RL > Макс.",
           "maximum_thermostat": "Макс. т-т",
           "operation": "работа",
           "ot_shutdown": "АТ Изкл.",
@@ -4770,7 +4770,7 @@
         "state": {
           "dew_point_monitor": "Сензор за точка на размразяване",
           "fault_message_input": "Вх. съобщ. за повр.",
-          "no_function_2": "Без функция",
+          "no_function": "Без функция",
           "on_off_switch": "Превкл. на съоръж."
         }
       },
@@ -5015,7 +5015,7 @@
         "name": "Режим на работа \"Топла вода\"",
         "state": {
           "comfort": "Комфорт",
-          "eco_2": "Еко",
+          "eco": "Еко",
           "efficient": "ефективен",
           "fast": "бърз"
         }
@@ -5040,14 +5040,14 @@
         "name": "Топла вода бърз старт",
         "state": {
           "comfort": "Комфорт",
-          "eco_2": "Еко"
+          "eco": "Еко"
         }
       },
       "dhw_quick_start_code": {
         "name": "Топла вода бърз старт ({code})",
         "state": {
           "comfort": "Комфорт",
-          "eco_2": "Еко"
+          "eco": "Еко"
         }
       },
       "dhw_quick_start_code_2": {
@@ -5126,7 +5126,7 @@
         "name": "статус на точката на оросяване",
         "state": {
           "closed": "Затворено",
-          "open_2": "Отворено"
+          "open": "Отворено"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5204,10 +5204,10 @@
           "deactivated_2": "Деактивиран (2)",
           "deactivated_via_parameter": "Деактивиран чрез параметър",
           "defrost_mode": "Режим на размразяване",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Повреда",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Повреда",
           "fl_rt_gt_max": "VL/RL > Макс.",
           "fl_rt_gt_max_2": "VL/RL > Макс.",
           "hot_gas_gt_max": "Гор. > Макс.",
@@ -5231,7 +5231,7 @@
         "name": "Еелктрически клапан",
         "state": {
           "closed": "Затворено",
-          "open_2": "Отворено"
+          "open": "Отворено"
         }
       },
       "end_date": {
@@ -5536,7 +5536,7 @@
           "dhw_circulation_pump_20_percent": "Циркулационна помпа 20%",
           "dhw_circulation_pump_50_percent": "Циркулационна помпа 50%",
           "flame_detector": "Сензор за пламък",
-          "no_function_2": "Без функция"
+          "no_function": "Без функция"
         }
       },
       "function_of_output_a1_code": {
@@ -5730,8 +5730,8 @@
         "state": {
           "automatic_cooling_off": "Автоматика на охлаждане изкл.",
           "automatic_cooling_on": "Автоматика на охлаждане вкл.",
-          "automatic_off_2": "Автоматика изкл.",
-          "automatic_on_2": "Автоматика вкл.",
+          "automatic_off": "Автоматика изкл.",
+          "automatic_on": "Автоматика вкл.",
           "deactivated": "Деактивиран",
           "economy_mode": "Пестелив режим",
           "emissions_test": "Почистване на комина",
@@ -5761,11 +5761,11 @@
           "cooling_mode": "охлаждащ режим",
           "dhw_priority": "предимство на топлата вода",
           "dpm_triggered": "Точка оросяв. вкл.",
-          "eco_2": "Еко",
+          "eco": "Еко",
           "heating_mode": "Отоплителен режим",
           "off": "Изкл.",
           "ot_frost_protection": "АТ Защита от замръзване",
-          "ot_shutdown_2": "АТ Изключване",
+          "ot_shutdown": "АТ Изключване",
           "prioritize_heating_over_cooling": "Отопл. приор. преди охл.",
           "rt_frost_protection": "RТ Защита от замръзване",
           "rt_shutdown": "RТ Изключване",
@@ -5817,8 +5817,8 @@
       "high_limit_safety_cut_out": {
         "name": "Предпазен температурен регулатор",
         "state": {
+          "ok": "в ред",
           "ok_2": "в ред",
-          "ok_3": "в ред",
           "triggered": "Задействан"
         }
       },
@@ -5865,10 +5865,10 @@
           "deactivated_1": "Деактивиран (1)",
           "deactivated_2": "Деактивиран (2)",
           "defrost_mode": "Режим на размразяване",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Повреда",
-          "fl_rt_gt_max_2": "VL/RL > Макс.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Повреда",
+          "fl_rt_gt_max": "VL/RL > Макс.",
           "on": "Вкл.",
           "ot_shutdown": "АТ Изкл.",
           "post_flush": "Допълнително изплакване",
@@ -5954,9 +5954,9 @@
         "name": "Вход Е1",
         "state": {
           "closed": "Затворено",
-          "closed_3": "затворено",
-          "open_2": "Отворено",
-          "open_3": "отворени"
+          "closed_2": "затворено",
+          "open": "Отворено",
+          "open_2": "отворени"
         }
       },
       "input_e1_code": {
@@ -5969,7 +5969,7 @@
         "name": "Вход Е3",
         "state": {
           "closed": "Затворено",
-          "open_2": "Отворено"
+          "open": "Отворено"
         }
       },
       "input_e3_code": {
@@ -5979,7 +5979,7 @@
         "name": "вход Е4",
         "state": {
           "closed": "Затворено",
-          "open_2": "Отворено"
+          "open": "Отворено"
         }
       },
       "input_selection_1_code": {
@@ -6247,8 +6247,8 @@
         "state": {
           "automatic_cooling_off": "Автоматика на охлаждане изкл.",
           "automatic_cooling_on": "Автоматика на охлаждане вкл.",
-          "automatic_off_2": "Автоматика изкл.",
-          "automatic_on_2": "Автоматика вкл.",
+          "automatic_off": "Автоматика изкл.",
+          "automatic_on": "Автоматика вкл.",
           "deactivated": "Деактивиран",
           "economy_mode": "Пестелив режим",
           "emissions_test": "Почистване на комина",
@@ -6272,11 +6272,11 @@
           "cooling_mode": "охлаждащ режим",
           "dhw_priority": "предимство на топлата вода",
           "dpm_triggered": "Точка оросяв. вкл.",
-          "eco_2": "Еко",
+          "eco": "Еко",
           "heating_mode": "Отоплителен режим",
           "off": "Изкл.",
           "ot_frost_protection": "АТ Защита от замръзване",
-          "ot_shutdown_2": "АТ Изключване",
+          "ot_shutdown": "АТ Изключване",
           "prioritize_heating_over_cooling": "Отопл. приор. преди охл.",
           "rt_frost_protection": "RТ Защита от замръзване",
           "rt_shutdown": "RТ Изключване",
@@ -6290,7 +6290,7 @@
       "mixer_motor": {
         "name": "Мотор на смесителя",
         "state": {
-          "closed_2": "Затворен",
+          "closed": "Затворен",
           "off": "Изкл.",
           "open": "Отворен"
         }
@@ -6395,8 +6395,8 @@
       "operating_mode": {
         "name": "Режим на работа",
         "state": {
-          "active_cooling": "Активно охлаждане",
-          "active_cooling_2": "Охлаждане акт.",
+          "active_cooling": "Охлаждане акт.",
+          "active_cooling_2": "Активно охлаждане",
           "automatic_mode": "Автоматичен режим",
           "bms": "GLT",
           "bms_mode": "GLT режим",
@@ -6414,9 +6414,9 @@
           "dhw_heating": "Зареждане ТВ",
           "dhw_mode": "Режим за топла вода",
           "dhw_quick_start": "Топла вода бърз старт",
-          "dhw_run_on": "Допълнителна работа ТВ",
+          "dhw_run_on": "Допълнителна работа на топлата вода",
           "dhw_run_on_2": "Допълнителна работа ТВ",
-          "dhw_run_on_3": "Допълнителна работа на топлата вода",
+          "dhw_run_on_3": "Допълнителна работа ТВ",
           "emissions_test": "Почистване на комина",
           "external_deactivation": "Външно деактивиране",
           "flow_rate_low": "Нисък дебит",
@@ -6472,7 +6472,7 @@
           "defrost_mode": "Режим на размразяване",
           "dhw_frost_protection": "Защита от замръзване топла вода",
           "dhw_mode": "Режим за топла вода",
-          "dhw_run_on_2": "Допълнителна работа ТВ",
+          "dhw_run_on": "Допълнителна работа ТВ",
           "flow_rate_low": "Нисък дебит",
           "frost_protection_hc": "Защита от студ HK",
           "heating_mode": "Отоплителен режим",
@@ -6665,7 +6665,7 @@
           "flow": "Поток",
           "none": "Няма",
           "pool": "басейн",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -6679,7 +6679,7 @@
           "flue_gas_damper_supply_air_damper": "Клапа за отработен газ / клапа за подаване на въздух",
           "flue_gas_damper_supply_air_damper_2": "Клапа за отработен газ/клапа за подаване на въздух",
           "header_sensor": "Сензор на колектора",
-          "maximum_thermostat_2": "Максимален термостат",
+          "maximum_thermostat": "Максимален термостат",
           "maximum_thermostat_system_pressure_switch": "Максимален термостат/сензор за налягане на съоръжението",
           "no_function": "Няма функция",
           "no_function_2": "Без функция",
@@ -6707,8 +6707,8 @@
         "name": "Конфигурируем изход А1 ({code})",
         "state": {
           "alarm_output": "Алармен изход",
-          "bypass_pump_for_return_temperature_raising": "Байпас помпа повдигане на обратния поток",
-          "bypass_pump_for_return_temperature_raising_2": "Байпас помпа за повдигане на обратния поток",
+          "bypass_pump_for_return_temperature_raising": "Байпас помпа за повдигане на обратния поток",
+          "bypass_pump_for_return_temperature_raising_2": "Байпас помпа повдигане на обратния поток",
           "cylinder_charging_pump": "Помпа за зареждане на резервоара",
           "dhw_circulation_pump": "Циркулационна помпа",
           "dhw_circulation_pump_100_percent": "Циркулационна помпа 100%",
@@ -6723,8 +6723,8 @@
           "flame_detector": "Сензор за пламък",
           "flue_gas_damper_supply_air_damper": "Клапа за отработен газ / клапа за подаване на въздух",
           "flue_gas_damper_supply_air_damper_2": "Клапа за отработен газ/клапа за подаване на въздух",
-          "no_function": "Няма функция",
-          "no_function_2": "Без функция",
+          "no_function": "Без функция",
+          "no_function_2": "Няма функция",
           "oil_shut_off_valve": "Спирателен клапан масло",
           "output_a1_on": "Изход А1 включен",
           "pump_for_external_burner_demand": "Помпа при външно искане към горелката",
@@ -7173,7 +7173,7 @@
           "deactivated_1": "Деактивиран (1)",
           "deactivated_2": "Деактивиран (2)",
           "defrost_mode": "Режим на размразяване",
-          "fault_2": "Повреда",
+          "fault": "Повреда",
           "fl_rt_gt_max": "VL/RL > Макс.",
           "hot_gas_gt_max": "Гор. > Макс.",
           "on": "Вкл.",
@@ -7202,11 +7202,11 @@
           "deactivated_2": "Деактивиран (2)",
           "deactivated_via_parameter": "Деактивиран чрез параметър",
           "defrost_mode": "Режим на размразяване",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Повреда",
-          "fl_rt_gt_max_2": "VL/RL > Макс.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Повреда",
+          "fl_rt_gt_max": "VL/RL > Макс.",
           "maximum_thermostat": "Макс. т-т",
           "on": "Вкл.",
           "operation": "работа",
@@ -7575,7 +7575,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ кол.",
-          "none_2": "Няма"
+          "none": "Няма"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7622,7 +7622,7 @@
         "state": {
           "automatic_off": "Автоматика ИЗКЛ.",
           "automatic_on": "Автоматика ВКЛ.",
-          "fault_2": "Повреда",
+          "fault": "Повреда",
           "initialisation": "Инициализиране",
           "moisture_protection": "Защита от влага",
           "nominal_ventilation": "Номинално проветрение",

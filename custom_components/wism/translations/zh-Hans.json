@@ -2172,15 +2172,15 @@
       "analogue_input_e1_digital_code": {
         "name": "模拟输入E1数字 ({code})",
         "state": {
-          "closed_3": "关闭",
-          "open_3": "打开"
+          "closed": "关闭",
+          "open": "打开"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "模拟输入E2数字 ({code})",
         "state": {
-          "closed_3": "关闭",
-          "open_3": "打开"
+          "closed": "关闭",
+          "open": "打开"
         }
       },
       "analogue_remote_control": {
@@ -2250,7 +2250,7 @@
         "state": {
           "anti_cycle": "反周期",
           "dt_too_wide": "dT过宽",
-          "fault_2": "故障",
+          "fault": "故障",
           "flue_gas_damper": "烟气风阀",
           "gas_pressure": "天然气压力",
           "gradient_monitoring": "梯度监控",
@@ -2290,7 +2290,7 @@
           "closing": "关闭",
           "fault": "故障",
           "initialisation": "初始化",
-          "open_2": "打开",
+          "open": "打开",
           "opening": "打开"
         }
       },
@@ -2310,8 +2310,8 @@
           "deactivated_1": "停用 (1)",
           "deactivated_2": "停用 (2)",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
-          "fl_rt_gt_max_2": "FL/RT>最大",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
           "ot_shutdown": "OT 关闭",
           "post_flush": "冲刷后",
           "power_off": "关闭电源",
@@ -2325,7 +2325,7 @@
         "state": {
           "dew_point_monitor": "露点监视器",
           "fault_message_input": "故障消息输入",
-          "no_function_2": "无功能",
+          "no_function": "无功能",
           "on_off_switch": "设备开关"
         }
       },
@@ -2474,7 +2474,7 @@
       "dpm_status": {
         "state": {
           "closed": "关闭",
-          "open_2": "打开"
+          "open": "打开"
         }
       },
       "ebus_feed_code": {
@@ -2506,7 +2506,7 @@
           "deactivated_2": "停用 (2)",
           "deactivated_via_parameter": "通过参数停用",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
+          "fault": "故障",
           "fl_rt_gt_max": "VL/RL >最大",
           "fl_rt_gt_max_2": "FL/RT>最大",
           "hot_gas_gt_max": "Heißg. >最大",
@@ -2525,7 +2525,7 @@
         "name": "电动阀",
         "state": {
           "closed": "关闭",
-          "open_2": "打开"
+          "open": "打开"
         }
       },
       "external_activation_code": {
@@ -2646,7 +2646,7 @@
           "dhw_circulation_pump_20_percent": "DHW循环泵20%",
           "dhw_circulation_pump_50_percent": "DHW循环泵50%",
           "flame_detector": "火焰探测器",
-          "no_function_2": "无功能"
+          "no_function": "无功能"
         }
       },
       "function_of_output_a1_code": {
@@ -2761,8 +2761,8 @@
         "state": {
           "automatic_cooling_off": "自动冷却关闭",
           "automatic_cooling_on": "自动冷却启动",
-          "automatic_off_2": "自动关闭",
-          "automatic_on_2": "自动打开",
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
           "deactivated": "停用",
           "economy_mode": "经济模式",
           "emissions_test": "烟道清扫",
@@ -2785,7 +2785,7 @@
           "heating_mode": "采暖模式",
           "off": "关闭",
           "ot_frost_protection": "OT 防冻保护",
-          "ot_shutdown_2": "OT 关闭",
+          "ot_shutdown": "OT 关闭",
           "prioritize_heating_over_cooling": "加热优先于冷却",
           "rt_frost_protection": "RT霜冻保护",
           "rt_shutdown": "RT关闭",
@@ -2805,8 +2805,8 @@
       "high_limit_safety_cut_out": {
         "name": "最大限度安全断流器",
         "state": {
+          "ok": "好",
           "ok_2": "好",
-          "ok_3": "好",
           "triggered": "已触发"
         }
       },
@@ -2826,8 +2826,8 @@
           "deactivated_1": "停用 (1)",
           "deactivated_2": "停用 (2)",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
-          "fl_rt_gt_max_2": "FL/RT>最大",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
           "on": "开启",
           "ot_shutdown": "OT 关闭",
           "post_flush": "冲刷后",
@@ -2842,22 +2842,22 @@
         "name": "输入E1",
         "state": {
           "closed": "关闭",
-          "closed_3": "关闭",
-          "open_2": "打开",
-          "open_3": "打开"
+          "closed_2": "关闭",
+          "open": "打开",
+          "open_2": "打开"
         }
       },
       "input_e3": {
         "name": "输入E3",
         "state": {
           "closed": "关闭",
-          "open_2": "打开"
+          "open": "打开"
         }
       },
       "input_e4": {
         "state": {
           "closed": "关闭",
-          "open_2": "打开"
+          "open": "打开"
         }
       },
       "input_selection_1_code": {
@@ -2937,8 +2937,8 @@
         "state": {
           "automatic_cooling_off": "自动冷却关闭",
           "automatic_cooling_on": "自动冷却启动",
-          "automatic_off_2": "自动关闭",
-          "automatic_on_2": "自动打开",
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
           "deactivated": "停用",
           "economy_mode": "经济模式",
           "emissions_test": "烟道清扫",
@@ -2961,7 +2961,7 @@
           "heating_mode": "采暖模式",
           "off": "关闭",
           "ot_frost_protection": "OT 防冻保护",
-          "ot_shutdown_2": "OT 关闭",
+          "ot_shutdown": "OT 关闭",
           "prioritize_heating_over_cooling": "加热优先于冷却",
           "rt_frost_protection": "RT霜冻保护",
           "rt_shutdown": "RT关闭",
@@ -2983,8 +2983,8 @@
       "operating_mode": {
         "name": "运行模式",
         "state": {
-          "active_cooling": "运行冷却",
-          "active_cooling_2": "主动冷却",
+          "active_cooling": "主动冷却",
+          "active_cooling_2": "运行冷却",
           "automatic_mode": "自动模式",
           "bms_mode": "BMS 模式",
           "calibration": "校准",
@@ -2999,8 +2999,8 @@
           "dhw_heating": "DHW生活热水加热",
           "dhw_mode": "DHW模式",
           "dhw_quick_start": "DHW快速启动",
-          "dhw_run_on": "生活热水DHW运行",
-          "dhw_run_on_2": "DHW运行中",
+          "dhw_run_on": "DHW运行中",
+          "dhw_run_on_2": "生活热水DHW运行",
           "dhw_run_on_3": "DHW运行中",
           "emissions_test": "烟道清扫",
           "external_deactivation": "外部停用",
@@ -3041,7 +3041,7 @@
           "defrost_mode": "除霜模式",
           "dhw_frost_protection": "DHW霜冻保护",
           "dhw_mode": "DHW模式",
-          "dhw_run_on_2": "DHW运行中",
+          "dhw_run_on": "DHW运行中",
           "flow_rate_low": "流量，低",
           "frost_protection_hc": "采暖时的防冻保护",
           "heating_mode": "采暖模式",
@@ -3158,7 +3158,7 @@
           "flue_gas_damper_supply_air_damper": "烟气风阀/ 供风风阀",
           "flue_gas_damper_supply_air_damper_2": "烟气风阀/ 供风风阀",
           "header_sensor": "耦合罐传感器",
-          "maximum_thermostat_2": "最高恒温器",
+          "maximum_thermostat": "最高恒温器",
           "maximum_thermostat_system_pressure_switch": "最高恒温器/系统压力调节",
           "no_function": "无功能",
           "no_function_2": "无功能",
@@ -3293,7 +3293,7 @@
           "deactivated_1": "停用 (1)",
           "deactivated_2": "停用 (2)",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
+          "fault": "故障",
           "fl_rt_gt_max": "VL/RL >最大",
           "hot_gas_gt_max": "Heißg. >最大",
           "on": "开启",
@@ -3321,8 +3321,8 @@
           "deactivated_2": "停用 (2)",
           "deactivated_via_parameter": "通过参数停用",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
-          "fl_rt_gt_max_2": "FL/RT>最大",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
           "on": "开启",
           "ot_shutdown": "OT 关闭",
           "post_flush": "冲刷后",
@@ -3517,7 +3517,7 @@
         "name": "输出端口A2处 辅助热源ZWE类型 （A2） ({code})",
         "state": {
           "el_htg_dhw": "eHZ 电加热 生活热水",
-          "none_2": "没有"
+          "none": "没有"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -3536,7 +3536,7 @@
         "state": {
           "automatic_off": "自动关闭",
           "automatic_on": "自动打开",
-          "fault_2": "故障",
+          "fault": "故障",
           "initialisation": "初始化",
           "moisture_protection": "防潮保护",
           "nominal_ventilation": "额定通风",
@@ -3723,8 +3723,8 @@
       "analogue_input_e1_digital_code": {
         "name": "模拟输入E1数字 ({code})",
         "state": {
-          "closed_3": "关闭",
-          "open_3": "打开"
+          "closed": "关闭",
+          "open": "打开"
         }
       },
       "analogue_input_e2_code": {
@@ -3733,8 +3733,8 @@
       "analogue_input_e2_digital_code": {
         "name": "模拟输入E2数字 ({code})",
         "state": {
-          "closed_3": "关闭",
-          "open_3": "打开"
+          "closed": "关闭",
+          "open": "打开"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -3930,7 +3930,7 @@
         "state": {
           "anti_cycle": "反周期",
           "dt_too_wide": "dT过宽",
-          "fault_2": "故障",
+          "fault": "故障",
           "flue_gas_damper": "烟气风阀",
           "gas_pressure": "天然气压力",
           "gradient_monitoring": "梯度监控",
@@ -3982,7 +3982,7 @@
           "closing": "关闭",
           "fault": "故障",
           "initialisation": "初始化",
-          "open_2": "打开",
+          "open": "打开",
           "opening": "打开"
         }
       },
@@ -4044,8 +4044,8 @@
           "deactivated_1": "停用 (1)",
           "deactivated_2": "停用 (2)",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
-          "fl_rt_gt_max_2": "FL/RT>最大",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
           "ot_shutdown": "OT 关闭",
           "post_flush": "冲刷后",
           "power_off": "关闭电源",
@@ -4065,7 +4065,7 @@
         "state": {
           "dew_point_monitor": "露点监视器",
           "fault_message_input": "故障消息输入",
-          "no_function_2": "无功能",
+          "no_function": "无功能",
           "on_off_switch": "设备开关"
         }
       },
@@ -4382,7 +4382,7 @@
       "dpm_status": {
         "state": {
           "closed": "关闭",
-          "open_2": "打开"
+          "open": "打开"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -4444,7 +4444,7 @@
           "deactivated_2": "停用 (2)",
           "deactivated_via_parameter": "通过参数停用",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
+          "fault": "故障",
           "fl_rt_gt_max": "VL/RL >最大",
           "fl_rt_gt_max_2": "FL/RT>最大",
           "hot_gas_gt_max": "Heißg. >最大",
@@ -4466,7 +4466,7 @@
         "name": "电动阀",
         "state": {
           "closed": "关闭",
-          "open_2": "打开"
+          "open": "打开"
         }
       },
       "end_date": {
@@ -4722,7 +4722,7 @@
           "dhw_circulation_pump_20_percent": "DHW循环泵20%",
           "dhw_circulation_pump_50_percent": "DHW循环泵50%",
           "flame_detector": "火焰探测器",
-          "no_function_2": "无功能"
+          "no_function": "无功能"
         }
       },
       "function_of_output_a1_code": {
@@ -4888,8 +4888,8 @@
         "state": {
           "automatic_cooling_off": "自动冷却关闭",
           "automatic_cooling_on": "自动冷却启动",
-          "automatic_off_2": "自动关闭",
-          "automatic_on_2": "自动打开",
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
           "deactivated": "停用",
           "economy_mode": "经济模式",
           "emissions_test": "烟道清扫",
@@ -4921,7 +4921,7 @@
           "heating_mode": "采暖模式",
           "off": "关闭",
           "ot_frost_protection": "OT 防冻保护",
-          "ot_shutdown_2": "OT 关闭",
+          "ot_shutdown": "OT 关闭",
           "prioritize_heating_over_cooling": "加热优先于冷却",
           "rt_frost_protection": "RT霜冻保护",
           "rt_shutdown": "RT关闭",
@@ -4971,8 +4971,8 @@
       "high_limit_safety_cut_out": {
         "name": "最大限度安全断流器",
         "state": {
+          "ok": "好",
           "ok_2": "好",
-          "ok_3": "好",
           "triggered": "已触发"
         }
       },
@@ -5019,8 +5019,8 @@
           "deactivated_1": "停用 (1)",
           "deactivated_2": "停用 (2)",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
-          "fl_rt_gt_max_2": "FL/RT>最大",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
           "on": "开启",
           "ot_shutdown": "OT 关闭",
           "post_flush": "冲刷后",
@@ -5080,9 +5080,9 @@
         "name": "输入E1",
         "state": {
           "closed": "关闭",
-          "closed_3": "关闭",
-          "open_2": "打开",
-          "open_3": "打开"
+          "closed_2": "关闭",
+          "open": "打开",
+          "open_2": "打开"
         }
       },
       "input_e1_code": {
@@ -5095,7 +5095,7 @@
         "name": "输入E3",
         "state": {
           "closed": "关闭",
-          "open_2": "打开"
+          "open": "打开"
         }
       },
       "input_e3_code": {
@@ -5104,7 +5104,7 @@
       "input_e4": {
         "state": {
           "closed": "关闭",
-          "open_2": "打开"
+          "open": "打开"
         }
       },
       "input_selection_1_code": {
@@ -5307,8 +5307,8 @@
         "state": {
           "automatic_cooling_off": "自动冷却关闭",
           "automatic_cooling_on": "自动冷却启动",
-          "automatic_off_2": "自动关闭",
-          "automatic_on_2": "自动打开",
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
           "deactivated": "停用",
           "economy_mode": "经济模式",
           "emissions_test": "烟道清扫",
@@ -5331,7 +5331,7 @@
           "heating_mode": "采暖模式",
           "off": "关闭",
           "ot_frost_protection": "OT 防冻保护",
-          "ot_shutdown_2": "OT 关闭",
+          "ot_shutdown": "OT 关闭",
           "prioritize_heating_over_cooling": "加热优先于冷却",
           "rt_frost_protection": "RT霜冻保护",
           "rt_shutdown": "RT关闭",
@@ -5346,7 +5346,7 @@
       "mixer_motor": {
         "name": "混水电动机",
         "state": {
-          "closed_2": "至",
+          "closed": "至",
           "off": "关闭",
           "open": "开"
         }
@@ -5409,8 +5409,8 @@
       "operating_mode": {
         "name": "运行模式",
         "state": {
-          "active_cooling": "运行冷却",
-          "active_cooling_2": "主动冷却",
+          "active_cooling": "主动冷却",
+          "active_cooling_2": "运行冷却",
           "automatic_mode": "自动模式",
           "bms_mode": "BMS 模式",
           "calibration": "校准",
@@ -5425,8 +5425,8 @@
           "dhw_heating": "DHW生活热水加热",
           "dhw_mode": "DHW模式",
           "dhw_quick_start": "DHW快速启动",
-          "dhw_run_on": "生活热水DHW运行",
-          "dhw_run_on_2": "DHW运行中",
+          "dhw_run_on": "DHW运行中",
+          "dhw_run_on_2": "生活热水DHW运行",
           "dhw_run_on_3": "DHW运行中",
           "emissions_test": "烟道清扫",
           "external_deactivation": "外部停用",
@@ -5470,7 +5470,7 @@
           "defrost_mode": "除霜模式",
           "dhw_frost_protection": "DHW霜冻保护",
           "dhw_mode": "DHW模式",
-          "dhw_run_on_2": "DHW运行中",
+          "dhw_run_on": "DHW运行中",
           "flow_rate_low": "流量，低",
           "frost_protection_hc": "采暖时的防冻保护",
           "heating_mode": "采暖模式",
@@ -5656,7 +5656,7 @@
           "flue_gas_damper_supply_air_damper": "烟气风阀/ 供风风阀",
           "flue_gas_damper_supply_air_damper_2": "烟气风阀/ 供风风阀",
           "header_sensor": "耦合罐传感器",
-          "maximum_thermostat_2": "最高恒温器",
+          "maximum_thermostat": "最高恒温器",
           "maximum_thermostat_system_pressure_switch": "最高恒温器/系统压力调节",
           "no_function": "无功能",
           "no_function_2": "无功能",
@@ -6091,7 +6091,7 @@
           "deactivated_1": "停用 (1)",
           "deactivated_2": "停用 (2)",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
+          "fault": "故障",
           "fl_rt_gt_max": "VL/RL >最大",
           "hot_gas_gt_max": "Heißg. >最大",
           "on": "开启",
@@ -6119,8 +6119,8 @@
           "deactivated_2": "停用 (2)",
           "deactivated_via_parameter": "通过参数停用",
           "defrost_mode": "除霜模式",
-          "fault_2": "故障",
-          "fl_rt_gt_max_2": "FL/RT>最大",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
           "on": "开启",
           "ot_shutdown": "OT 关闭",
           "post_flush": "冲刷后",
@@ -6444,7 +6444,7 @@
         "name": "输出端口A2处 辅助热源ZWE类型 （A2） ({code})",
         "state": {
           "el_htg_dhw": "eHZ 电加热 生活热水",
-          "none_2": "没有"
+          "none": "没有"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -6484,7 +6484,7 @@
         "state": {
           "automatic_off": "自动关闭",
           "automatic_on": "自动打开",
-          "fault_2": "故障",
+          "fault": "故障",
           "initialisation": "初始化",
           "moisture_protection": "防潮保护",
           "nominal_ventilation": "额定通风",

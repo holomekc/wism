@@ -2613,15 +2613,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogā ievade E1 digitāli ({code})",
         "state": {
-          "closed_3": "slēgts",
-          "open_3": "atvērta"
+          "closed": "slēgts",
+          "open": "atvērta"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analogā ievade E2 digitāli ({code})",
         "state": {
-          "closed_3": "slēgts",
-          "open_3": "atvērta"
+          "closed": "slēgts",
+          "open": "atvērta"
         }
       },
       "analogue_remote_control": {
@@ -2701,7 +2701,7 @@
         "state": {
           "anti_cycle": "Pret-cikls",
           "dt_too_wide": "dT pārāk plašs",
-          "fault_2": "Kļūme",
+          "fault": "Kļūme",
           "flue_gas_damper": "Dūmgāzes mitrinātājs",
           "gas_pressure": "Gāzes spiediens",
           "gradient_monitoring": "Gradienta pārraudzīšana",
@@ -2741,7 +2741,7 @@
           "closing": "Aizvēršana",
           "fault": "Kļūme",
           "initialisation": "Palaišana",
-          "open_2": "Atvērt",
+          "open": "Atvērt",
           "opening": "Atvere"
         }
       },
@@ -2762,8 +2762,8 @@
           "deactivated_1": "Deaktivizēts (1)",
           "deactivated_2": "Deaktivizēts (2)",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Kļūme",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "maximum_thermostat": "Maks. termostats",
           "operation": "Darbība",
           "ot_shutdown": "Izslēgt OT",
@@ -2780,7 +2780,7 @@
         "state": {
           "dew_point_monitor": "Kondensācijas kontrolieris",
           "fault_message_input": "Trauc. ziņ. ievade",
-          "no_function_2": "Nav funkcijas",
+          "no_function": "Nav funkcijas",
           "on_off_switch": "Sistēmas slēdzis"
         }
       },
@@ -2940,7 +2940,7 @@
         "name": "TPW statuss",
         "state": {
           "closed": "Aizvērts",
-          "open_2": "Atvērt"
+          "open": "Atvērt"
         }
       },
       "ebus_feed_code": {
@@ -2973,7 +2973,7 @@
           "deactivated_2": "Deaktivizēts (2)",
           "deactivated_via_parameter": "Deaktivizēts ar parametru",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
+          "fault": "Kļūme",
           "fl_rt_gt_max": "VL/RL > Maks.",
           "fl_rt_gt_max_2": "FL/RT > maks.",
           "hot_gas_gt_max": "Kar.gāz. > Maks.",
@@ -2994,7 +2994,7 @@
         "name": "Elektriskais vārsts",
         "state": {
           "closed": "Aizvērts",
-          "open_2": "Atvērt"
+          "open": "Atvērt"
         }
       },
       "external_activation_code": {
@@ -3142,7 +3142,7 @@
           "dhw_circulation_pump_20_percent": "MKŪ aprites sūknis 20 %",
           "dhw_circulation_pump_50_percent": "MKŪ aprites sūknis 50 %",
           "flame_detector": "Liesmas detektors",
-          "no_function_2": "Nav funkcijas"
+          "no_function": "Nav funkcijas"
         }
       },
       "function_of_output_a1_code": {
@@ -3274,8 +3274,8 @@
         "state": {
           "automatic_cooling_off": "Automāt.dzes.izsl.",
           "automatic_cooling_on": "Automāt.dzes.iesl.",
-          "automatic_off_2": "Automātiskā izslēgšana",
-          "automatic_on_2": "Automātiskā ieslēgšana",
+          "automatic_off": "Automātiskā izslēgšana",
+          "automatic_on": "Automātiskā ieslēgšana",
           "deactivated": "Deaktivizēts",
           "economy_mode": "Ekonomiskais režīms",
           "emissions_test": "Emisiju tests",
@@ -3299,7 +3299,7 @@
           "heating_mode": "Apkures režīms",
           "off": "Izslēgts",
           "ot_frost_protection": "OT pret sasalšanas aizsardzība",
-          "ot_shutdown_2": "Izslēgt OT",
+          "ot_shutdown": "Izslēgt OT",
           "prioritize_heating_over_cooling": "Apkures prioritāte pār dzesēš.",
           "rt_frost_protection": "RT pret sasalšanas aizsardzība",
           "rt_shutdown": "RT izslēgt",
@@ -3337,8 +3337,8 @@
           "deactivated_1": "Deaktivizēts (1)",
           "deactivated_2": "Deaktivizēts (2)",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Kļūme",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "on": "IESLĒGT",
           "ot_shutdown": "Izslēgt OT",
           "post_flush": "Pēc-izskalošana",
@@ -3361,23 +3361,23 @@
         "name": "Ievade E1",
         "state": {
           "closed": "Aizvērts",
-          "closed_3": "slēgts",
-          "open_2": "Atvērt",
-          "open_3": "atvērta"
+          "closed_2": "slēgts",
+          "open": "Atvērt",
+          "open_2": "atvērta"
         }
       },
       "input_e3": {
         "name": "Ievade E3",
         "state": {
           "closed": "Aizvērts",
-          "open_2": "Atvērt"
+          "open": "Atvērt"
         }
       },
       "input_e4": {
         "name": "E4 ievade",
         "state": {
           "closed": "Aizvērts",
-          "open_2": "Atvērt"
+          "open": "Atvērt"
         }
       },
       "input_selection_1_code": {
@@ -3457,8 +3457,8 @@
         "state": {
           "automatic_cooling_off": "Automāt.dzes.izsl.",
           "automatic_cooling_on": "Automāt.dzes.iesl.",
-          "automatic_off_2": "Automātiskā izslēgšana",
-          "automatic_on_2": "Automātiskā ieslēgšana",
+          "automatic_off": "Automātiskā izslēgšana",
+          "automatic_on": "Automātiskā ieslēgšana",
           "deactivated": "Deaktivizēts",
           "economy_mode": "Ekonomiskais režīms",
           "emissions_test": "Emisiju tests",
@@ -3482,7 +3482,7 @@
           "heating_mode": "Apkures režīms",
           "off": "Izslēgts",
           "ot_frost_protection": "OT pret sasalšanas aizsardzība",
-          "ot_shutdown_2": "Izslēgt OT",
+          "ot_shutdown": "Izslēgt OT",
           "prioritize_heating_over_cooling": "Apkures prioritāte pār dzesēš.",
           "rt_frost_protection": "RT pret sasalšanas aizsardzība",
           "rt_shutdown": "RT izslēgt",
@@ -3503,8 +3503,8 @@
       "operating_mode": {
         "name": "Darbības režīms",
         "state": {
-          "active_cooling": "Aktivizēt dzesēšanu",
-          "active_cooling_2": "Akt. dzesēšana",
+          "active_cooling": "Akt. dzesēšana",
+          "active_cooling_2": "Aktivizēt dzesēšanu",
           "automatic_mode": "Automātiskais režīms",
           "bms": "Ēku automatizētās vadības sistēma",
           "bms_mode": "GLT režīms",
@@ -3522,8 +3522,8 @@
           "dhw_heating": "Karstā ūdens uzpilde",
           "dhw_mode": "MKŪ režīms",
           "dhw_quick_start": "MKŪ ātrā palaišana",
-          "dhw_run_on": "Karstā ūdens inerces darbība",
-          "dhw_run_on_2": "MKŪ palaišana",
+          "dhw_run_on": "MKŪ palaišana",
+          "dhw_run_on_2": "Karstā ūdens inerces darbība",
           "dhw_run_on_3": "MKŪ palaišana",
           "emissions_test": "Emisiju tests",
           "external_deactivation": "Ārējā deaktivizācija",
@@ -3573,7 +3573,7 @@
           "defrost_mode": "Atsaldēšanas režīms",
           "dhw_frost_protection": "MKŪ pret sasalšanas aizsardzība",
           "dhw_mode": "MKŪ režīms",
-          "dhw_run_on_2": "MKŪ palaišana",
+          "dhw_run_on": "MKŪ palaišana",
           "flow_rate_low": "Plūsmas intensitāte, zema",
           "frost_protection_hc": "Apkures kont. aizsardzība pret aizsalšanu",
           "heating_mode": "Apkures režīms",
@@ -3679,7 +3679,7 @@
           "dhw": "KŪ",
           "dhw_circ": "Zirk",
           "none": "Nekas",
-          "rt_dhw_2": "RT/KŪ"
+          "rt_dhw": "RT/KŪ"
         }
       },
       "programmable_input_e1_code": {
@@ -3693,7 +3693,7 @@
           "flue_gas_damper_supply_air_damper": "Dūmgāzes mitrinātājs /piegādes gaisa mitrinātājs",
           "flue_gas_damper_supply_air_damper_2": "Dūmgāzes mitrinātājs / padeves gaisa slapētājs",
           "header_sensor": "Kolektora sensors",
-          "maximum_thermostat_2": "Maksimālais termostats",
+          "maximum_thermostat": "Maksimālais termostats",
           "maximum_thermostat_system_pressure_switch": "Maksimālais termostats / sistēmas spiediena slēdzis",
           "no_function": "Nav funkcijas",
           "no_function_2": "Nav funkcijas",
@@ -3843,7 +3843,7 @@
           "deactivated_1": "Deaktivizēts (1)",
           "deactivated_2": "Deaktivizēts (2)",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
+          "fault": "Kļūme",
           "fl_rt_gt_max": "VL/RL > Maks.",
           "hot_gas_gt_max": "Kar.gāz. > Maks.",
           "on": "IESLĒGT",
@@ -3872,8 +3872,8 @@
           "deactivated_2": "Deaktivizēts (2)",
           "deactivated_via_parameter": "Deaktivizēts ar parametru",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Kļūme",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "maximum_thermostat": "Maks. termostats",
           "on": "IESLĒGT",
           "operation": "Darbība",
@@ -4077,7 +4077,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "Elektriskā apsilde kolektoram",
-          "none_2": "nav"
+          "none": "nav"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4101,7 +4101,7 @@
         "state": {
           "automatic_off": "Automātiskā IZSLĒGŠANA",
           "automatic_on": "Automātiskā IESLĒGŠANA",
-          "fault_2": "Kļūme",
+          "fault": "Kļūme",
           "initialisation": "Palaišana",
           "moisture_protection": "Aizsardzība pret mitrumu",
           "nominal_ventilation": "Nominālā ventilācija",
@@ -4330,8 +4330,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogā ievade E1 digitāli ({code})",
         "state": {
-          "closed_3": "slēgts",
-          "open_3": "atvērta"
+          "closed": "slēgts",
+          "open": "atvērta"
         }
       },
       "analogue_input_e2_code": {
@@ -4340,8 +4340,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analogā ievade E2 digitāli ({code})",
         "state": {
-          "closed_3": "slēgts",
-          "open_3": "atvērta"
+          "closed": "slēgts",
+          "open": "atvērta"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4562,7 +4562,7 @@
         "state": {
           "anti_cycle": "Pret-cikls",
           "dt_too_wide": "dT pārāk plašs",
-          "fault_2": "Kļūme",
+          "fault": "Kļūme",
           "flue_gas_damper": "Dūmgāzes mitrinātājs",
           "gas_pressure": "Gāzes spiediens",
           "gradient_monitoring": "Gradienta pārraudzīšana",
@@ -4614,7 +4614,7 @@
           "closing": "Aizvēršana",
           "fault": "Kļūme",
           "initialisation": "Palaišana",
-          "open_2": "Atvērt",
+          "open": "Atvērt",
           "opening": "Atvere"
         }
       },
@@ -4695,8 +4695,8 @@
           "deactivated_1": "Deaktivizēts (1)",
           "deactivated_2": "Deaktivizēts (2)",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Kļūme",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "maximum_thermostat": "Maks. termostats",
           "operation": "Darbība",
           "ot_shutdown": "Izslēgt OT",
@@ -4719,7 +4719,7 @@
         "state": {
           "dew_point_monitor": "Kondensācijas kontrolieris",
           "fault_message_input": "Trauc. ziņ. ievade",
-          "no_function_2": "Nav funkcijas",
+          "no_function": "Nav funkcijas",
           "on_off_switch": "Sistēmas slēdzis"
         }
       },
@@ -5071,7 +5071,7 @@
         "name": "TPW statuss",
         "state": {
           "closed": "Aizvērts",
-          "open_2": "Atvērt"
+          "open": "Atvērt"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5149,7 +5149,7 @@
           "deactivated_2": "Deaktivizēts (2)",
           "deactivated_via_parameter": "Deaktivizēts ar parametru",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
+          "fault": "Kļūme",
           "fl_rt_gt_max": "VL/RL > Maks.",
           "fl_rt_gt_max_2": "FL/RT > maks.",
           "hot_gas_gt_max": "Kar.gāz. > Maks.",
@@ -5173,7 +5173,7 @@
         "name": "Elektriskais vārsts",
         "state": {
           "closed": "Aizvērts",
-          "open_2": "Atvērt"
+          "open": "Atvērt"
         }
       },
       "end_date": {
@@ -5471,7 +5471,7 @@
           "dhw_circulation_pump_20_percent": "MKŪ aprites sūknis 20 %",
           "dhw_circulation_pump_50_percent": "MKŪ aprites sūknis 50 %",
           "flame_detector": "Liesmas detektors",
-          "no_function_2": "Nav funkcijas"
+          "no_function": "Nav funkcijas"
         }
       },
       "function_of_output_a1_code": {
@@ -5657,8 +5657,8 @@
         "state": {
           "automatic_cooling_off": "Automāt.dzes.izsl.",
           "automatic_cooling_on": "Automāt.dzes.iesl.",
-          "automatic_off_2": "Automātiskā izslēgšana",
-          "automatic_on_2": "Automātiskā ieslēgšana",
+          "automatic_off": "Automātiskā izslēgšana",
+          "automatic_on": "Automātiskā ieslēgšana",
           "deactivated": "Deaktivizēts",
           "economy_mode": "Ekonomiskais režīms",
           "emissions_test": "Emisiju tests",
@@ -5691,7 +5691,7 @@
           "heating_mode": "Apkures režīms",
           "off": "Izslēgts",
           "ot_frost_protection": "OT pret sasalšanas aizsardzība",
-          "ot_shutdown_2": "Izslēgt OT",
+          "ot_shutdown": "Izslēgt OT",
           "prioritize_heating_over_cooling": "Apkures prioritāte pār dzesēš.",
           "rt_frost_protection": "RT pret sasalšanas aizsardzība",
           "rt_shutdown": "RT izslēgt",
@@ -5789,8 +5789,8 @@
           "deactivated_1": "Deaktivizēts (1)",
           "deactivated_2": "Deaktivizēts (2)",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Kļūme",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "on": "IESLĒGT",
           "ot_shutdown": "Izslēgt OT",
           "post_flush": "Pēc-izskalošana",
@@ -5876,9 +5876,9 @@
         "name": "Ievade E1",
         "state": {
           "closed": "Aizvērts",
-          "closed_3": "slēgts",
-          "open_2": "Atvērt",
-          "open_3": "atvērta"
+          "closed_2": "slēgts",
+          "open": "Atvērt",
+          "open_2": "atvērta"
         }
       },
       "input_e1_code": {
@@ -5891,7 +5891,7 @@
         "name": "Ievade E3",
         "state": {
           "closed": "Aizvērts",
-          "open_2": "Atvērt"
+          "open": "Atvērt"
         }
       },
       "input_e3_code": {
@@ -5901,7 +5901,7 @@
         "name": "E4 ievade",
         "state": {
           "closed": "Aizvērts",
-          "open_2": "Atvērt"
+          "open": "Atvērt"
         }
       },
       "input_selection_1_code": {
@@ -6167,8 +6167,8 @@
         "state": {
           "automatic_cooling_off": "Automāt.dzes.izsl.",
           "automatic_cooling_on": "Automāt.dzes.iesl.",
-          "automatic_off_2": "Automātiskā izslēgšana",
-          "automatic_on_2": "Automātiskā ieslēgšana",
+          "automatic_off": "Automātiskā izslēgšana",
+          "automatic_on": "Automātiskā ieslēgšana",
           "deactivated": "Deaktivizēts",
           "economy_mode": "Ekonomiskais režīms",
           "emissions_test": "Emisiju tests",
@@ -6195,7 +6195,7 @@
           "heating_mode": "Apkures režīms",
           "off": "Izslēgts",
           "ot_frost_protection": "OT pret sasalšanas aizsardzība",
-          "ot_shutdown_2": "Izslēgt OT",
+          "ot_shutdown": "Izslēgt OT",
           "prioritize_heating_over_cooling": "Apkures prioritāte pār dzesēš.",
           "rt_frost_protection": "RT pret sasalšanas aizsardzība",
           "rt_shutdown": "RT izslēgt",
@@ -6209,7 +6209,7 @@
       "mixer_motor": {
         "name": "Maisītāja dzinējs",
         "state": {
-          "closed_2": "Uz",
+          "closed": "Uz",
           "off": "Izslēgts",
           "open": "Atvērt"
         }
@@ -6314,8 +6314,8 @@
       "operating_mode": {
         "name": "Darbības režīms",
         "state": {
-          "active_cooling": "Aktivizēt dzesēšanu",
-          "active_cooling_2": "Akt. dzesēšana",
+          "active_cooling": "Akt. dzesēšana",
+          "active_cooling_2": "Aktivizēt dzesēšanu",
           "automatic_mode": "Automātiskais režīms",
           "bms": "Ēku automatizētās vadības sistēma",
           "bms_mode": "GLT režīms",
@@ -6333,8 +6333,8 @@
           "dhw_heating": "Karstā ūdens uzpilde",
           "dhw_mode": "MKŪ režīms",
           "dhw_quick_start": "MKŪ ātrā palaišana",
-          "dhw_run_on": "Karstā ūdens inerces darbība",
-          "dhw_run_on_2": "MKŪ palaišana",
+          "dhw_run_on": "MKŪ palaišana",
+          "dhw_run_on_2": "Karstā ūdens inerces darbība",
           "dhw_run_on_3": "MKŪ palaišana",
           "emissions_test": "Emisiju tests",
           "external_deactivation": "Ārējā deaktivizācija",
@@ -6390,7 +6390,7 @@
           "defrost_mode": "Atsaldēšanas režīms",
           "dhw_frost_protection": "MKŪ pret sasalšanas aizsardzība",
           "dhw_mode": "MKŪ režīms",
-          "dhw_run_on_2": "MKŪ palaišana",
+          "dhw_run_on": "MKŪ palaišana",
           "flow_rate_low": "Plūsmas intensitāte, zema",
           "frost_protection_hc": "Apkures kont. aizsardzība pret aizsalšanu",
           "heating_mode": "Apkures režīms",
@@ -6580,7 +6580,7 @@
           "dhw": "KŪ",
           "dhw_circ": "Zirk",
           "none": "Nekas",
-          "rt_dhw_2": "RT/KŪ"
+          "rt_dhw": "RT/KŪ"
         }
       },
       "programmable_input_e1_code": {
@@ -6594,7 +6594,7 @@
           "flue_gas_damper_supply_air_damper": "Dūmgāzes mitrinātājs /piegādes gaisa mitrinātājs",
           "flue_gas_damper_supply_air_damper_2": "Dūmgāzes mitrinātājs / padeves gaisa slapētājs",
           "header_sensor": "Kolektora sensors",
-          "maximum_thermostat_2": "Maksimālais termostats",
+          "maximum_thermostat": "Maksimālais termostats",
           "maximum_thermostat_system_pressure_switch": "Maksimālais termostats / sistēmas spiediena slēdzis",
           "no_function": "Nav funkcijas",
           "no_function_2": "Nav funkcijas",
@@ -7086,7 +7086,7 @@
           "deactivated_1": "Deaktivizēts (1)",
           "deactivated_2": "Deaktivizēts (2)",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
+          "fault": "Kļūme",
           "fl_rt_gt_max": "VL/RL > Maks.",
           "hot_gas_gt_max": "Kar.gāz. > Maks.",
           "on": "IESLĒGT",
@@ -7115,8 +7115,8 @@
           "deactivated_2": "Deaktivizēts (2)",
           "deactivated_via_parameter": "Deaktivizēts ar parametru",
           "defrost_mode": "Atsaldēšanas režīms",
-          "fault_2": "Kļūme",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Kļūme",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "maximum_thermostat": "Maks. termostats",
           "on": "IESLĒGT",
           "operation": "Darbība",
@@ -7485,7 +7485,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "Elektriskā apsilde kolektoram",
-          "none_2": "nav"
+          "none": "nav"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7530,7 +7530,7 @@
         "state": {
           "automatic_off": "Automātiskā IZSLĒGŠANA",
           "automatic_on": "Automātiskā IESLĒGŠANA",
-          "fault_2": "Kļūme",
+          "fault": "Kļūme",
           "initialisation": "Palaišana",
           "moisture_protection": "Aizsardzība pret mitrumu",
           "nominal_ventilation": "Nominālā ventilācija",

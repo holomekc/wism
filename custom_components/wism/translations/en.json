@@ -2727,15 +2727,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogue input E1 digital ({code})",
         "state": {
-          "closed_3": "Closed",
-          "open_3": "Open"
+          "closed": "Closed",
+          "open": "Open"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analogue input E2 digital ({code})",
         "state": {
-          "closed_3": "Closed",
-          "open_3": "Open"
+          "closed": "Closed",
+          "open": "Open"
         }
       },
       "analogue_remote_control": {
@@ -2815,7 +2815,7 @@
         "state": {
           "anti_cycle": "Anti-cycle",
           "dt_too_wide": "dT too wide",
-          "fault_2": "Fault",
+          "fault": "Fault",
           "flue_gas_damper": "Flue gas damper",
           "gas_pressure": "Gas pressure",
           "gradient_monitoring": "Gradient monitoring",
@@ -2855,7 +2855,7 @@
           "closing": "Closing",
           "fault": "Fault",
           "initialisation": "Initialisation",
-          "open_2": "Open",
+          "open": "Open",
           "opening": "Opening"
         }
       },
@@ -2876,10 +2876,10 @@
           "deactivated_1": "Deactivated (1)",
           "deactivated_2": "Deactivated (2)",
           "defrost_mode": "Defrost mode",
-          "dpm_maxth_2_15": "DPM/MaxTh (15)",
-          "dpm_maxth_2_17": "DPM/MaxTh (17)",
-          "fault_2": "Fault",
-          "fl_rt_gt_max_2": "FL/RT > max.",
+          "dpm_maxth_15": "DPM/MaxTh (15)",
+          "dpm_maxth_17": "DPM/MaxTh (17)",
+          "fault": "Fault",
+          "fl_rt_gt_max": "FL/RT > max.",
           "maximum_thermostat": "Maximum thermostat",
           "operation": "Operation",
           "ot_shutdown": "OT shutdown",
@@ -2897,7 +2897,7 @@
         "state": {
           "dew_point_monitor": "Dew point monitor",
           "fault_message_input": "Fault message input",
-          "no_function_2": "No function",
+          "no_function": "No function",
           "on_off_switch": "On/off switch"
         }
       },
@@ -3008,7 +3008,7 @@
         "name": "DHW operating mode",
         "state": {
           "comfort": "Comfort",
-          "eco_2": "Eco",
+          "eco": "Eco",
           "efficient": "Efficient",
           "fast": "Fast"
         }
@@ -3024,14 +3024,14 @@
         "name": "DHW quick start",
         "state": {
           "comfort": "Comfort",
-          "eco_2": "Eco"
+          "eco": "Eco"
         }
       },
       "dhw_quick_start_code": {
         "name": "DHW quick start ({code})",
         "state": {
           "comfort": "Comfort",
-          "eco_2": "Eco"
+          "eco": "Eco"
         }
       },
       "dhw_status": {
@@ -3095,7 +3095,7 @@
         "name": "DPM status",
         "state": {
           "closed": "Closed",
-          "open_2": "Open"
+          "open": "Open"
         }
       },
       "ebus_feed_code": {
@@ -3128,10 +3128,10 @@
           "deactivated_2": "Deactivated (2)",
           "deactivated_via_parameter": "Deactivated via parameter",
           "defrost_mode": "Defrost mode",
-          "dpm_maxth_2_15": "DPM/MaxTh (15)",
-          "dpm_maxth_2_17": "DPM/MaxTh (17)",
-          "dpm_maxth_3": "DPM/MaxTh",
-          "fault_2": "Fault",
+          "dpm_maxth": "DPM/MaxTh",
+          "dpm_maxth_15": "DPM/MaxTh (15)",
+          "dpm_maxth_17": "DPM/MaxTh (17)",
+          "fault": "Fault",
           "fl_rt_gt_max": "FL/RT > max.",
           "fl_rt_gt_max_2": "FL/RT > max.",
           "hot_gas_gt_max": "Hot gas > max.",
@@ -3153,7 +3153,7 @@
         "name": "Electric valve",
         "state": {
           "closed": "Closed",
-          "open_2": "Open"
+          "open": "Open"
         }
       },
       "external_activation_code": {
@@ -3328,7 +3328,7 @@
           "dhw_circulation_pump_20_percent": "DHW circulation pump 20 %",
           "dhw_circulation_pump_50_percent": "DHW circulation pump 50 %",
           "flame_detector": "Flame detector",
-          "no_function_2": "No function"
+          "no_function": "No function"
         }
       },
       "function_of_output_a1_code": {
@@ -3469,8 +3469,8 @@
         "state": {
           "automatic_cooling_off": "Automatic cooling off",
           "automatic_cooling_on": "Automatic cooling on",
-          "automatic_off_2": "Automatic off",
-          "automatic_on_2": "Automatic on",
+          "automatic_off": "Automatic off",
+          "automatic_on": "Automatic on",
           "deactivated": "Deactivated",
           "economy_mode": "Economy mode",
           "emissions_test": "Emissions test",
@@ -3492,11 +3492,11 @@
           "cooling_mode": "Cooling mode",
           "dhw_priority": "DHW priority",
           "dpm_triggered": "DPM triggered",
-          "eco_2": "Eco",
+          "eco": "Eco",
           "heating_mode": "Heating mode",
           "off": "OFF",
           "ot_frost_protection": "OT frost protection",
-          "ot_shutdown_2": "OT shutdown",
+          "ot_shutdown": "OT shutdown",
           "prioritize_heating_over_cooling": "Prioritize heating over cooling",
           "rt_frost_protection": "RT frost protection",
           "rt_shutdown": "RT shutdown",
@@ -3516,8 +3516,8 @@
       "high_limit_safety_cut_out": {
         "name": "High limit safety cut-out",
         "state": {
+          "ok": "OK",
           "ok_2": "OK",
-          "ok_3": "OK",
           "triggered": "Triggered"
         }
       },
@@ -3537,10 +3537,10 @@
           "deactivated_1": "Deactivated (1)",
           "deactivated_2": "Deactivated (2)",
           "defrost_mode": "Defrost mode",
-          "dpm_maxth_2_15": "DPM/MaxTh (15)",
-          "dpm_maxth_2_17": "DPM/MaxTh (17)",
-          "fault_2": "Fault",
-          "fl_rt_gt_max_2": "FL/RT > max.",
+          "dpm_maxth_15": "DPM/MaxTh (15)",
+          "dpm_maxth_17": "DPM/MaxTh (17)",
+          "fault": "Fault",
+          "fl_rt_gt_max": "FL/RT > max.",
           "on": "ON",
           "ot_shutdown": "OT shutdown",
           "post_flush": "Post-flush",
@@ -3563,23 +3563,23 @@
         "name": "Input E1",
         "state": {
           "closed": "Closed",
-          "closed_3": "Closed",
-          "open_2": "Open",
-          "open_3": "Open"
+          "closed_2": "Closed",
+          "open": "Open",
+          "open_2": "Open"
         }
       },
       "input_e3": {
         "name": "Input E3",
         "state": {
           "closed": "Closed",
-          "open_2": "Open"
+          "open": "Open"
         }
       },
       "input_e4": {
         "name": "Input E4",
         "state": {
           "closed": "Closed",
-          "open_2": "Open"
+          "open": "Open"
         }
       },
       "input_selection_1_code": {
@@ -3661,8 +3661,8 @@
         "state": {
           "automatic_cooling_off": "Automatic cooling off",
           "automatic_cooling_on": "Automatic cooling on",
-          "automatic_off_2": "Automatic off",
-          "automatic_on_2": "Automatic on",
+          "automatic_off": "Automatic off",
+          "automatic_on": "Automatic on",
           "deactivated": "Deactivated",
           "economy_mode": "Economy mode",
           "emissions_test": "Emissions test",
@@ -3684,11 +3684,11 @@
           "cooling_mode": "Cooling mode",
           "dhw_priority": "DHW priority",
           "dpm_triggered": "DPM triggered",
-          "eco_2": "Eco",
+          "eco": "Eco",
           "heating_mode": "Heating mode",
           "off": "OFF",
           "ot_frost_protection": "OT frost protection",
-          "ot_shutdown_2": "OT shutdown",
+          "ot_shutdown": "OT shutdown",
           "prioritize_heating_over_cooling": "Prioritize heating over cooling",
           "rt_frost_protection": "RT frost protection",
           "rt_shutdown": "RT shutdown",
@@ -3787,7 +3787,7 @@
           "defrost_mode": "Defrost mode",
           "dhw_frost_protection": "DHW frost protection",
           "dhw_mode": "DHW mode",
-          "dhw_run_on_2": "DHW run-on",
+          "dhw_run_on": "DHW run-on",
           "flow_rate_low": "Flow rate, low",
           "frost_protection_hc": "Frost protection, HC",
           "heating_mode": "Heating mode",
@@ -3899,7 +3899,7 @@
           "none": "None",
           "pool": "Pool",
           "rt": "RT",
-          "rt_dhw_2": "RT/DHW",
+          "rt_dhw": "RT/DHW",
           "tpw": "TPW"
         }
       },
@@ -3917,7 +3917,7 @@
           "flue_gas_damper_supply_air_damper": "Flue gas damper / supply air damper",
           "flue_gas_damper_supply_air_damper_2": "Flue gas damper / supply air damper",
           "header_sensor": "Header sensor",
-          "maximum_thermostat_2": "Maximum thermostat",
+          "maximum_thermostat": "Maximum thermostat",
           "maximum_thermostat_system_pressure_switch": "Maximum thermostat / system pressure switch",
           "no_function": "No function",
           "no_function_2": "No function",
@@ -4097,7 +4097,7 @@
           "deactivated_1": "Deactivated (1)",
           "deactivated_2": "Deactivated (2)",
           "defrost_mode": "Defrost mode",
-          "fault_2": "Fault",
+          "fault": "Fault",
           "fl_rt_gt_max": "FL/RT > max.",
           "hot_gas_gt_max": "Hot gas > max.",
           "on": "ON",
@@ -4126,11 +4126,11 @@
           "deactivated_2": "Deactivated (2)",
           "deactivated_via_parameter": "Deactivated via parameter",
           "defrost_mode": "Defrost mode",
-          "dpm_maxth_2_15": "DPM/MaxTh (15)",
-          "dpm_maxth_2_17": "DPM/MaxTh (17)",
-          "dpm_maxth_3": "DPM/MaxTh",
-          "fault_2": "Fault",
-          "fl_rt_gt_max_2": "FL/RT > max.",
+          "dpm_maxth": "DPM/MaxTh",
+          "dpm_maxth_15": "DPM/MaxTh (15)",
+          "dpm_maxth_17": "DPM/MaxTh (17)",
+          "fault": "Fault",
+          "fl_rt_gt_max": "FL/RT > max.",
           "maximum_thermostat": "Maximum thermostat",
           "on": "ON",
           "operation": "Operation",
@@ -4407,7 +4407,7 @@
           "eeq": "EEQ",
           "el_htg_dhw": "el htg. DHW",
           "el_htg_header": "el htg. header",
-          "none_2": "None"
+          "none": "None"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4433,7 +4433,7 @@
         "state": {
           "automatic_off": "Automatic OFF",
           "automatic_on": "Automatic ON",
-          "fault_2": "Fault",
+          "fault": "Fault",
           "initialisation": "Initialisation",
           "moisture_protection": "Moisture protection",
           "nominal_ventilation": "Nominal ventilation",
@@ -4669,8 +4669,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogue input E1 digital ({code})",
         "state": {
-          "closed_3": "Closed",
-          "open_3": "Open"
+          "closed": "Closed",
+          "open": "Open"
         }
       },
       "analogue_input_e2_code": {
@@ -4679,8 +4679,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analogue input E2 digital ({code})",
         "state": {
-          "closed_3": "Closed",
-          "open_3": "Open"
+          "closed": "Closed",
+          "open": "Open"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4901,7 +4901,7 @@
         "state": {
           "anti_cycle": "Anti-cycle",
           "dt_too_wide": "dT too wide",
-          "fault_2": "Fault",
+          "fault": "Fault",
           "flue_gas_damper": "Flue gas damper",
           "gas_pressure": "Gas pressure",
           "gradient_monitoring": "Gradient monitoring",
@@ -4953,7 +4953,7 @@
           "closing": "Closing",
           "fault": "Fault",
           "initialisation": "Initialisation",
-          "open_2": "Open",
+          "open": "Open",
           "opening": "Opening"
         }
       },
@@ -5034,10 +5034,10 @@
           "deactivated_1": "Deactivated (1)",
           "deactivated_2": "Deactivated (2)",
           "defrost_mode": "Defrost mode",
-          "dpm_maxth_2_15": "DPM/MaxTh (15)",
-          "dpm_maxth_2_17": "DPM/MaxTh (17)",
-          "fault_2": "Fault",
-          "fl_rt_gt_max_2": "FL/RT > max.",
+          "dpm_maxth_15": "DPM/MaxTh (15)",
+          "dpm_maxth_17": "DPM/MaxTh (17)",
+          "fault": "Fault",
+          "fl_rt_gt_max": "FL/RT > max.",
           "maximum_thermostat": "Maximum thermostat",
           "operation": "Operation",
           "ot_shutdown": "OT shutdown",
@@ -5061,7 +5061,7 @@
         "state": {
           "dew_point_monitor": "Dew point monitor",
           "fault_message_input": "Fault message input",
-          "no_function_2": "No function",
+          "no_function": "No function",
           "on_off_switch": "On/off switch"
         }
       },
@@ -5328,7 +5328,7 @@
         "name": "DHW operating mode",
         "state": {
           "comfort": "Comfort",
-          "eco_2": "Eco",
+          "eco": "Eco",
           "efficient": "Efficient",
           "fast": "Fast"
         }
@@ -5353,14 +5353,14 @@
         "name": "DHW quick start",
         "state": {
           "comfort": "Comfort",
-          "eco_2": "Eco"
+          "eco": "Eco"
         }
       },
       "dhw_quick_start_code": {
         "name": "DHW quick start ({code})",
         "state": {
           "comfort": "Comfort",
-          "eco_2": "Eco"
+          "eco": "Eco"
         }
       },
       "dhw_quick_start_code_2": {
@@ -5451,7 +5451,7 @@
         "name": "DPM status",
         "state": {
           "closed": "Closed",
-          "open_2": "Open"
+          "open": "Open"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5532,10 +5532,10 @@
           "deactivated_2": "Deactivated (2)",
           "deactivated_via_parameter": "Deactivated via parameter",
           "defrost_mode": "Defrost mode",
-          "dpm_maxth_2_15": "DPM/MaxTh (15)",
-          "dpm_maxth_2_17": "DPM/MaxTh (17)",
-          "dpm_maxth_3": "DPM/MaxTh",
-          "fault_2": "Fault",
+          "dpm_maxth": "DPM/MaxTh",
+          "dpm_maxth_15": "DPM/MaxTh (15)",
+          "dpm_maxth_17": "DPM/MaxTh (17)",
+          "fault": "Fault",
           "fl_rt_gt_max": "FL/RT > max.",
           "fl_rt_gt_max_2": "FL/RT > max.",
           "hot_gas_gt_max": "Hot gas > max.",
@@ -5560,7 +5560,7 @@
         "name": "Electric valve",
         "state": {
           "closed": "Closed",
-          "open_2": "Open"
+          "open": "Open"
         }
       },
       "end_date": {
@@ -5888,7 +5888,7 @@
           "dhw_circulation_pump_20_percent": "DHW circulation pump 20 %",
           "dhw_circulation_pump_50_percent": "DHW circulation pump 50 %",
           "flame_detector": "Flame detector",
-          "no_function_2": "No function"
+          "no_function": "No function"
         }
       },
       "function_of_output_a1_code": {
@@ -6083,8 +6083,8 @@
         "state": {
           "automatic_cooling_off": "Automatic cooling off",
           "automatic_cooling_on": "Automatic cooling on",
-          "automatic_off_2": "Automatic off",
-          "automatic_on_2": "Automatic on",
+          "automatic_off": "Automatic off",
+          "automatic_on": "Automatic on",
           "deactivated": "Deactivated",
           "economy_mode": "Economy mode",
           "emissions_test": "Emissions test",
@@ -6115,11 +6115,11 @@
           "cooling_mode": "Cooling mode",
           "dhw_priority": "DHW priority",
           "dpm_triggered": "DPM triggered",
-          "eco_2": "Eco",
+          "eco": "Eco",
           "heating_mode": "Heating mode",
           "off": "OFF",
           "ot_frost_protection": "OT frost protection",
-          "ot_shutdown_2": "OT shutdown",
+          "ot_shutdown": "OT shutdown",
           "prioritize_heating_over_cooling": "Prioritize heating over cooling",
           "rt_frost_protection": "RT frost protection",
           "rt_shutdown": "RT shutdown",
@@ -6172,8 +6172,8 @@
       "high_limit_safety_cut_out": {
         "name": "High limit safety cut-out",
         "state": {
+          "ok": "OK",
           "ok_2": "OK",
-          "ok_3": "OK",
           "triggered": "Triggered"
         }
       },
@@ -6220,10 +6220,10 @@
           "deactivated_1": "Deactivated (1)",
           "deactivated_2": "Deactivated (2)",
           "defrost_mode": "Defrost mode",
-          "dpm_maxth_2_15": "DPM/MaxTh (15)",
-          "dpm_maxth_2_17": "DPM/MaxTh (17)",
-          "fault_2": "Fault",
-          "fl_rt_gt_max_2": "FL/RT > max.",
+          "dpm_maxth_15": "DPM/MaxTh (15)",
+          "dpm_maxth_17": "DPM/MaxTh (17)",
+          "fault": "Fault",
+          "fl_rt_gt_max": "FL/RT > max.",
           "on": "ON",
           "ot_shutdown": "OT shutdown",
           "post_flush": "Post-flush",
@@ -6309,9 +6309,9 @@
         "name": "Input E1",
         "state": {
           "closed": "Closed",
-          "closed_3": "Closed",
-          "open_2": "Open",
-          "open_3": "Open"
+          "closed_2": "Closed",
+          "open": "Open",
+          "open_2": "Open"
         }
       },
       "input_e1_code": {
@@ -6324,7 +6324,7 @@
         "name": "Input E3",
         "state": {
           "closed": "Closed",
-          "open_2": "Open"
+          "open": "Open"
         }
       },
       "input_e3_code": {
@@ -6334,7 +6334,7 @@
         "name": "Input E4",
         "state": {
           "closed": "Closed",
-          "open_2": "Open"
+          "open": "Open"
         }
       },
       "input_selection_1_code": {
@@ -6605,8 +6605,8 @@
         "state": {
           "automatic_cooling_off": "Automatic cooling off",
           "automatic_cooling_on": "Automatic cooling on",
-          "automatic_off_2": "Automatic off",
-          "automatic_on_2": "Automatic on",
+          "automatic_off": "Automatic off",
+          "automatic_on": "Automatic on",
           "deactivated": "Deactivated",
           "economy_mode": "Economy mode",
           "emissions_test": "Emissions test",
@@ -6631,11 +6631,11 @@
           "cooling_mode": "Cooling mode",
           "dhw_priority": "DHW priority",
           "dpm_triggered": "DPM triggered",
-          "eco_2": "Eco",
+          "eco": "Eco",
           "heating_mode": "Heating mode",
           "off": "OFF",
           "ot_frost_protection": "OT frost protection",
-          "ot_shutdown_2": "OT shutdown",
+          "ot_shutdown": "OT shutdown",
           "prioritize_heating_over_cooling": "Prioritize heating over cooling",
           "rt_frost_protection": "RT frost protection",
           "rt_shutdown": "RT shutdown",
@@ -6655,7 +6655,7 @@
       "mixer_motor": {
         "name": "Mixer motor",
         "state": {
-          "closed_2": "Closed",
+          "closed": "Closed",
           "off": "OFF",
           "open": "Open"
         }
@@ -6838,7 +6838,7 @@
           "defrost_mode": "Defrost mode",
           "dhw_frost_protection": "DHW frost protection",
           "dhw_mode": "DHW mode",
-          "dhw_run_on_2": "DHW run-on",
+          "dhw_run_on": "DHW run-on",
           "flow_rate_low": "Flow rate, low",
           "frost_protection_hc": "Frost protection, HC",
           "heating_mode": "Heating mode",
@@ -7034,7 +7034,7 @@
           "none": "None",
           "pool": "Pool",
           "rt": "RT",
-          "rt_dhw_2": "RT/DHW",
+          "rt_dhw": "RT/DHW",
           "tpw": "TPW"
         }
       },
@@ -7052,7 +7052,7 @@
           "flue_gas_damper_supply_air_damper": "Flue gas damper / supply air damper",
           "flue_gas_damper_supply_air_damper_2": "Flue gas damper / supply air damper",
           "header_sensor": "Header sensor",
-          "maximum_thermostat_2": "Maximum thermostat",
+          "maximum_thermostat": "Maximum thermostat",
           "maximum_thermostat_system_pressure_switch": "Maximum thermostat / system pressure switch",
           "no_function": "No function",
           "no_function_2": "No function",
@@ -7577,7 +7577,7 @@
           "deactivated_1": "Deactivated (1)",
           "deactivated_2": "Deactivated (2)",
           "defrost_mode": "Defrost mode",
-          "fault_2": "Fault",
+          "fault": "Fault",
           "fl_rt_gt_max": "FL/RT > max.",
           "hot_gas_gt_max": "Hot gas > max.",
           "on": "ON",
@@ -7606,11 +7606,11 @@
           "deactivated_2": "Deactivated (2)",
           "deactivated_via_parameter": "Deactivated via parameter",
           "defrost_mode": "Defrost mode",
-          "dpm_maxth_2_15": "DPM/MaxTh (15)",
-          "dpm_maxth_2_17": "DPM/MaxTh (17)",
-          "dpm_maxth_3": "DPM/MaxTh",
-          "fault_2": "Fault",
-          "fl_rt_gt_max_2": "FL/RT > max.",
+          "dpm_maxth": "DPM/MaxTh",
+          "dpm_maxth_15": "DPM/MaxTh (15)",
+          "dpm_maxth_17": "DPM/MaxTh (17)",
+          "fault": "Fault",
+          "fl_rt_gt_max": "FL/RT > max.",
           "maximum_thermostat": "Maximum thermostat",
           "on": "ON",
           "operation": "Operation",
@@ -8052,7 +8052,7 @@
           "eeq": "EEQ",
           "el_htg_dhw": "el htg. DHW",
           "el_htg_header": "el htg. header",
-          "none_2": "None"
+          "none": "None"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -8099,7 +8099,7 @@
         "state": {
           "automatic_off": "Automatic OFF",
           "automatic_on": "Automatic ON",
-          "fault_2": "Fault",
+          "fault": "Fault",
           "initialisation": "Initialisation",
           "moisture_protection": "Moisture protection",
           "nominal_ventilation": "Nominal ventilation",

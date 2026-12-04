@@ -2609,15 +2609,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Entrada analógica E1 digital ({code})",
         "state": {
-          "closed_3": "cerrado",
-          "open_3": "abierto"
+          "closed": "cerrado",
+          "open": "abierto"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Entrada analógica E2 digital ({code})",
         "state": {
-          "closed_3": "cerrado",
-          "open_3": "abierto"
+          "closed": "cerrado",
+          "open": "abierto"
         }
       },
       "analogue_remote_control": {
@@ -2692,7 +2692,7 @@
         "state": {
           "anti_cycle": "Bloqueo de ciclo",
           "dt_too_wide": "Diferencial sensores caldera (STB) alto",
-          "fault_2": "Avería",
+          "fault": "Avería",
           "flue_gas_damper": "Compuerta de gases de combustión",
           "gas_pressure": "Presión de gas",
           "gradient_monitoring": "Supervisión gradientes",
@@ -2725,7 +2725,7 @@
           "closing": "Cerrando",
           "fault": "Error",
           "initialisation": "Inicialización",
-          "open_2": "Abierto",
+          "open": "Abierto",
           "opening": "Abriendo"
         }
       },
@@ -2746,10 +2746,10 @@
           "deactivated_1": "Desactivado (1)",
           "deactivated_2": "Desactivado (2)",
           "defrost_mode": "Modo desescarche",
-          "dpm_maxth_2_15": "Control Pto. Rocío / Termostato_Máx (15)",
-          "dpm_maxth_2_17": "Control Pto. Rocío / Termostato_Máx (17)",
-          "fault_2": "Avería",
-          "fl_rt_gt_max_2": "T_imp/ret (dT)>máx",
+          "dpm_maxth_15": "Control Pto. Rocío / Termostato_Máx (15)",
+          "dpm_maxth_17": "Control Pto. Rocío / Termostato_Máx (17)",
+          "fault": "Avería",
+          "fl_rt_gt_max": "T_imp/ret (dT)>máx",
           "maximum_thermostat": "Tto_Máx",
           "operation": "Funcionamiento",
           "ot_shutdown": "T_ext descon",
@@ -2766,7 +2766,7 @@
         "state": {
           "dew_point_monitor": "Control del punto de rocío",
           "fault_message_input": "Entrada mensajes de avería",
-          "no_function_2": "Sin función",
+          "no_function": "Sin función",
           "on_off_switch": "Interruptor principal"
         }
       },
@@ -2921,7 +2921,7 @@
         "name": "Estado Pto_Rocío",
         "state": {
           "closed": "Cerrado",
-          "open_2": "Abierto"
+          "open": "Abierto"
         }
       },
       "ebus_feed_code": {
@@ -2944,10 +2944,10 @@
           "deactivated_2": "Desactivado (2)",
           "deactivated_via_parameter": "Desactivado por parámetros",
           "defrost_mode": "Modo desescarche",
-          "dpm_maxth_2_15": "Control Pto. Rocío / Termostato_Máx (15)",
-          "dpm_maxth_2_17": "Control Pto. Rocío / Termostato_Máx (17)",
-          "dpm_maxth_3": "Control Pto. Rocío / Termostato_máx",
-          "fault_2": "Avería",
+          "dpm_maxth": "Control Pto. Rocío / Termostato_máx",
+          "dpm_maxth_15": "Control Pto. Rocío / Termostato_Máx (15)",
+          "dpm_maxth_17": "Control Pto. Rocío / Termostato_Máx (17)",
+          "fault": "Avería",
           "fl_rt_gt_max": "T_imp/ret > máx.",
           "fl_rt_gt_max_2": "T_imp/ret (dT)>máx",
           "hot_gas_gt_max": "Gas cal. > máx.",
@@ -2967,7 +2967,7 @@
         "name": "Válvula motorizada",
         "state": {
           "closed": "Cerrado",
-          "open_2": "Abierto"
+          "open": "Abierto"
         }
       },
       "external_activation_code": {
@@ -3130,7 +3130,7 @@
           "dhw_circulation_pump_20_percent": "Bomba de recirculación 20%",
           "dhw_circulation_pump_50_percent": "Bomba de recirculación 50%",
           "flame_detector": "Detector de llama",
-          "no_function_2": "Sin función"
+          "no_function": "Sin función"
         }
       },
       "function_of_output_a1_code": {
@@ -3268,8 +3268,8 @@
         "state": {
           "automatic_cooling_off": "Refrigeración automática OFF",
           "automatic_cooling_on": "Refrigeración automática ON",
-          "automatic_off_2": "Régimen automático apagado",
-          "automatic_on_2": "Régimen automático encendido",
+          "automatic_off": "Régimen automático apagado",
+          "automatic_on": "Régimen automático encendido",
           "deactivated": "Desactivado",
           "economy_mode": "Modo reducido",
           "emissions_test": "Servicio de inspección",
@@ -3291,7 +3291,7 @@
           "dpm_triggered": "Pto_Rocío activado",
           "heating_mode": "Modo calefacción",
           "ot_frost_protection": "T_ext protección antihielo",
-          "ot_shutdown_2": "T_ext desconenxión",
+          "ot_shutdown": "T_ext desconenxión",
           "prioritize_heating_over_cooling": "Prioridad calef. a refrig.",
           "rt_frost_protection": "T_ext protección antihielo",
           "rt_shutdown": "T_ext desconexión",
@@ -3309,8 +3309,8 @@
       "high_limit_safety_cut_out": {
         "name": "Limitador de temperatura de seguridad",
         "state": {
+          "ok": "Correcto",
           "ok_2": "Correcto",
-          "ok_3": "Correcto",
           "triggered": "Activado"
         }
       },
@@ -3330,10 +3330,10 @@
           "deactivated_1": "Desactivado (1)",
           "deactivated_2": "Desactivado (2)",
           "defrost_mode": "Modo desescarche",
-          "dpm_maxth_2_15": "Control Pto. Rocío / Termostato_Máx (15)",
-          "dpm_maxth_2_17": "Control Pto. Rocío / Termostato_Máx (17)",
-          "fault_2": "Avería",
-          "fl_rt_gt_max_2": "T_imp/ret (dT)>máx",
+          "dpm_maxth_15": "Control Pto. Rocío / Termostato_Máx (15)",
+          "dpm_maxth_17": "Control Pto. Rocío / Termostato_Máx (17)",
+          "fault": "Avería",
+          "fl_rt_gt_max": "T_imp/ret (dT)>máx",
           "ot_shutdown": "T_ext descon",
           "post_flush": "Post-barrido",
           "power_off": "Bloq Compañía eléctrica",
@@ -3354,23 +3354,23 @@
         "name": "Entrada E1",
         "state": {
           "closed": "Cerrado",
-          "closed_3": "cerrado",
-          "open_2": "Abierto",
-          "open_3": "abierto"
+          "closed_2": "cerrado",
+          "open": "Abierto",
+          "open_2": "abierto"
         }
       },
       "input_e3": {
         "name": "Entrada E3",
         "state": {
           "closed": "Cerrado",
-          "open_2": "Abierto"
+          "open": "Abierto"
         }
       },
       "input_e4": {
         "name": "Entrada E4",
         "state": {
           "closed": "Cerrado",
-          "open_2": "Abierto"
+          "open": "Abierto"
         }
       },
       "input_selection_1_code": {
@@ -3449,8 +3449,8 @@
         "state": {
           "automatic_cooling_off": "Refrigeración automática OFF",
           "automatic_cooling_on": "Refrigeración automática ON",
-          "automatic_off_2": "Régimen automático apagado",
-          "automatic_on_2": "Régimen automático encendido",
+          "automatic_off": "Régimen automático apagado",
+          "automatic_on": "Régimen automático encendido",
           "deactivated": "Desactivado",
           "economy_mode": "Modo reducido",
           "emissions_test": "Servicio de inspección",
@@ -3472,7 +3472,7 @@
           "dpm_triggered": "Pto_Rocío activado",
           "heating_mode": "Modo calefacción",
           "ot_frost_protection": "T_ext protección antihielo",
-          "ot_shutdown_2": "T_ext desconenxión",
+          "ot_shutdown": "T_ext desconenxión",
           "prioritize_heating_over_cooling": "Prioridad calef. a refrig.",
           "rt_frost_protection": "T_ext protección antihielo",
           "rt_shutdown": "T_ext desconexión",
@@ -3513,8 +3513,8 @@
           "dhw_mode": "Funcionamiento ACS",
           "dhw_quick_start": "Arranque rápido ACS",
           "dhw_run_on": "Retardo ACS",
-          "dhw_run_on_2": "Tiempo retardo ACS",
-          "dhw_run_on_3": "Retardo ACS",
+          "dhw_run_on_2": "Retardo ACS",
+          "dhw_run_on_3": "Tiempo retardo ACS",
           "emissions_test": "Servicio de inspección",
           "external_deactivation": "Bloqueo quemador (E1)",
           "flow_rate_low": "Poco caudal",
@@ -3563,7 +3563,7 @@
           "defrost_mode": "Modo desescarche",
           "dhw_frost_protection": "Protección antihielo ACS",
           "dhw_mode": "Funcionamiento ACS",
-          "dhw_run_on_2": "Tiempo retardo ACS",
+          "dhw_run_on": "Tiempo retardo ACS",
           "flow_rate_low": "Poco caudal",
           "frost_protection_hc": "Protección antihielo calefacción",
           "heating_mode": "Modo calefacción",
@@ -3666,7 +3666,7 @@
           "none": "Ninguna",
           "pool": "Piscina",
           "rt": "TA",
-          "rt_dhw_2": "TAI/ACS",
+          "rt_dhw": "TAI/ACS",
           "tpw": "Pto_Rocío"
         }
       },
@@ -3681,7 +3681,7 @@
           "flue_gas_damper_supply_air_damper": "Compuerta de gases de combustión /compuerta de admisión de aire",
           "flue_gas_damper_supply_air_damper_2": "Compuerta de gases de combustión /compuerta de admisión de aire",
           "header_sensor": "Sonda de aguja/colector común",
-          "maximum_thermostat_2": "Termostato de máxima",
+          "maximum_thermostat": "Termostato de máxima",
           "maximum_thermostat_system_pressure_switch": "Termostato de máxima/control presión de la instalación",
           "no_function": "Sin función",
           "no_function_2": "Sin función",
@@ -3711,8 +3711,8 @@
         "name": "Salida parametrizable A1 ({code})",
         "state": {
           "alarm_output": "Salida de alarma",
-          "bypass_pump_for_return_temperature_raising": "Bomba de bypass aumento de la temperatura de retorno",
-          "bypass_pump_for_return_temperature_raising_2": "Bomba de bypass para aumento de la temperatura de retorno",
+          "bypass_pump_for_return_temperature_raising": "Bomba de bypass para aumento de la temperatura de retorno",
+          "bypass_pump_for_return_temperature_raising_2": "Bomba de bypass aumento de la temperatura de retorno",
           "cylinder_charging_pump": "Bomba de carga del acumulador",
           "dhw_circulation_pump": "Bomba de recirculación",
           "dhw_circulation_pump_100_percent": "Bomba de recirculación 100%",
@@ -3830,7 +3830,7 @@
           "deactivated_1": "Desactivado (1)",
           "deactivated_2": "Desactivado (2)",
           "defrost_mode": "Modo desescarche",
-          "fault_2": "Avería",
+          "fault": "Avería",
           "fl_rt_gt_max": "T_imp/ret > máx.",
           "hot_gas_gt_max": "Gas cal. > máx.",
           "pass_cooling": "Refrigeración pasiva",
@@ -3857,11 +3857,11 @@
           "deactivated_2": "Desactivado (2)",
           "deactivated_via_parameter": "Desactivado por parámetros",
           "defrost_mode": "Modo desescarche",
-          "dpm_maxth_2_15": "Control Pto. Rocío / Termostato_Máx (15)",
-          "dpm_maxth_2_17": "Control Pto. Rocío / Termostato_Máx (17)",
-          "dpm_maxth_3": "Control Pto. Rocío / Termostato_máx",
-          "fault_2": "Avería",
-          "fl_rt_gt_max_2": "T_imp/ret (dT)>máx",
+          "dpm_maxth": "Control Pto. Rocío / Termostato_máx",
+          "dpm_maxth_15": "Control Pto. Rocío / Termostato_Máx (15)",
+          "dpm_maxth_17": "Control Pto. Rocío / Termostato_Máx (17)",
+          "fault": "Avería",
+          "fl_rt_gt_max": "T_imp/ret (dT)>máx",
           "maximum_thermostat": "Tto_Máx",
           "operation": "Funcionamiento",
           "ot_shutdown": "T_ext descon",
@@ -4061,7 +4061,7 @@
           "eeq": "FEE",
           "el_htg_dhw": "Res_ACS",
           "el_htg_header": "Res_Col",
-          "none_2": "Ninguna"
+          "none": "Ninguna"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4087,7 +4087,7 @@
         "state": {
           "automatic_off": "Régimen automático APAGADO",
           "automatic_on": "Régimen automático ENCENDIDO",
-          "fault_2": "Avería",
+          "fault": "Avería",
           "initialisation": "Inicialización",
           "moisture_protection": "Ventilación mínima",
           "nominal_ventilation": "Ventil. nominal",
@@ -4304,8 +4304,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Entrada analógica E1 digital ({code})",
         "state": {
-          "closed_3": "cerrado",
-          "open_3": "abierto"
+          "closed": "cerrado",
+          "open": "abierto"
         }
       },
       "analogue_input_e2_code": {
@@ -4314,8 +4314,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Entrada analógica E2 digital ({code})",
         "state": {
-          "closed_3": "cerrado",
-          "open_3": "abierto"
+          "closed": "cerrado",
+          "open": "abierto"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4531,7 +4531,7 @@
         "state": {
           "anti_cycle": "Bloqueo de ciclo",
           "dt_too_wide": "Diferencial sensores caldera (STB) alto",
-          "fault_2": "Avería",
+          "fault": "Avería",
           "flue_gas_damper": "Compuerta de gases de combustión",
           "gas_pressure": "Presión de gas",
           "gradient_monitoring": "Supervisión gradientes",
@@ -4576,7 +4576,7 @@
           "closing": "Cerrando",
           "fault": "Error",
           "initialisation": "Inicialización",
-          "open_2": "Abierto",
+          "open": "Abierto",
           "opening": "Abriendo"
         }
       },
@@ -4657,10 +4657,10 @@
           "deactivated_1": "Desactivado (1)",
           "deactivated_2": "Desactivado (2)",
           "defrost_mode": "Modo desescarche",
-          "dpm_maxth_2_15": "Control Pto. Rocío / Termostato_Máx (15)",
-          "dpm_maxth_2_17": "Control Pto. Rocío / Termostato_Máx (17)",
-          "fault_2": "Avería",
-          "fl_rt_gt_max_2": "T_imp/ret (dT)>máx",
+          "dpm_maxth_15": "Control Pto. Rocío / Termostato_Máx (15)",
+          "dpm_maxth_17": "Control Pto. Rocío / Termostato_Máx (17)",
+          "fault": "Avería",
+          "fl_rt_gt_max": "T_imp/ret (dT)>máx",
           "maximum_thermostat": "Tto_Máx",
           "operation": "Funcionamiento",
           "ot_shutdown": "T_ext descon",
@@ -4683,7 +4683,7 @@
         "state": {
           "dew_point_monitor": "Control del punto de rocío",
           "fault_message_input": "Entrada mensajes de avería",
-          "no_function_2": "Sin función",
+          "no_function": "Sin función",
           "on_off_switch": "Interruptor principal"
         }
       },
@@ -5030,7 +5030,7 @@
         "name": "Estado Pto_Rocío",
         "state": {
           "closed": "Cerrado",
-          "open_2": "Abierto"
+          "open": "Abierto"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5098,10 +5098,10 @@
           "deactivated_2": "Desactivado (2)",
           "deactivated_via_parameter": "Desactivado por parámetros",
           "defrost_mode": "Modo desescarche",
-          "dpm_maxth_2_15": "Control Pto. Rocío / Termostato_Máx (15)",
-          "dpm_maxth_2_17": "Control Pto. Rocío / Termostato_Máx (17)",
-          "dpm_maxth_3": "Control Pto. Rocío / Termostato_máx",
-          "fault_2": "Avería",
+          "dpm_maxth": "Control Pto. Rocío / Termostato_máx",
+          "dpm_maxth_15": "Control Pto. Rocío / Termostato_Máx (15)",
+          "dpm_maxth_17": "Control Pto. Rocío / Termostato_Máx (17)",
+          "fault": "Avería",
           "fl_rt_gt_max": "T_imp/ret > máx.",
           "fl_rt_gt_max_2": "T_imp/ret (dT)>máx",
           "hot_gas_gt_max": "Gas cal. > máx.",
@@ -5124,7 +5124,7 @@
         "name": "Válvula motorizada",
         "state": {
           "closed": "Cerrado",
-          "open_2": "Abierto"
+          "open": "Abierto"
         }
       },
       "end_date": {
@@ -5437,7 +5437,7 @@
           "dhw_circulation_pump_20_percent": "Bomba de recirculación 20%",
           "dhw_circulation_pump_50_percent": "Bomba de recirculación 50%",
           "flame_detector": "Detector de llama",
-          "no_function_2": "Sin función"
+          "no_function": "Sin función"
         }
       },
       "function_of_output_a1_code": {
@@ -5629,8 +5629,8 @@
         "state": {
           "automatic_cooling_off": "Refrigeración automática OFF",
           "automatic_cooling_on": "Refrigeración automática ON",
-          "automatic_off_2": "Régimen automático apagado",
-          "automatic_on_2": "Régimen automático encendido",
+          "automatic_off": "Régimen automático apagado",
+          "automatic_on": "Régimen automático encendido",
           "deactivated": "Desactivado",
           "economy_mode": "Modo reducido",
           "emissions_test": "Servicio de inspección",
@@ -5661,7 +5661,7 @@
           "dpm_triggered": "Pto_Rocío activado",
           "heating_mode": "Modo calefacción",
           "ot_frost_protection": "T_ext protección antihielo",
-          "ot_shutdown_2": "T_ext desconenxión",
+          "ot_shutdown": "T_ext desconenxión",
           "prioritize_heating_over_cooling": "Prioridad calef. a refrig.",
           "rt_frost_protection": "T_ext protección antihielo",
           "rt_shutdown": "T_ext desconexión",
@@ -5712,8 +5712,8 @@
       "high_limit_safety_cut_out": {
         "name": "Limitador de temperatura de seguridad",
         "state": {
+          "ok": "Correcto",
           "ok_2": "Correcto",
-          "ok_3": "Correcto",
           "triggered": "Activado"
         }
       },
@@ -5760,10 +5760,10 @@
           "deactivated_1": "Desactivado (1)",
           "deactivated_2": "Desactivado (2)",
           "defrost_mode": "Modo desescarche",
-          "dpm_maxth_2_15": "Control Pto. Rocío / Termostato_Máx (15)",
-          "dpm_maxth_2_17": "Control Pto. Rocío / Termostato_Máx (17)",
-          "fault_2": "Avería",
-          "fl_rt_gt_max_2": "T_imp/ret (dT)>máx",
+          "dpm_maxth_15": "Control Pto. Rocío / Termostato_Máx (15)",
+          "dpm_maxth_17": "Control Pto. Rocío / Termostato_Máx (17)",
+          "fault": "Avería",
+          "fl_rt_gt_max": "T_imp/ret (dT)>máx",
           "ot_shutdown": "T_ext descon",
           "post_flush": "Post-barrido",
           "power_off": "Bloq Compañía eléctrica",
@@ -5847,9 +5847,9 @@
         "name": "Entrada E1",
         "state": {
           "closed": "Cerrado",
-          "closed_3": "cerrado",
-          "open_2": "Abierto",
-          "open_3": "abierto"
+          "closed_2": "cerrado",
+          "open": "Abierto",
+          "open_2": "abierto"
         }
       },
       "input_e1_code": {
@@ -5862,7 +5862,7 @@
         "name": "Entrada E3",
         "state": {
           "closed": "Cerrado",
-          "open_2": "Abierto"
+          "open": "Abierto"
         }
       },
       "input_e3_code": {
@@ -5872,7 +5872,7 @@
         "name": "Entrada E4",
         "state": {
           "closed": "Cerrado",
-          "open_2": "Abierto"
+          "open": "Abierto"
         }
       },
       "input_selection_1_code": {
@@ -6137,8 +6137,8 @@
         "state": {
           "automatic_cooling_off": "Refrigeración automática OFF",
           "automatic_cooling_on": "Refrigeración automática ON",
-          "automatic_off_2": "Régimen automático apagado",
-          "automatic_on_2": "Régimen automático encendido",
+          "automatic_off": "Régimen automático apagado",
+          "automatic_on": "Régimen automático encendido",
           "deactivated": "Desactivado",
           "economy_mode": "Modo reducido",
           "emissions_test": "Servicio de inspección",
@@ -6163,7 +6163,7 @@
           "dpm_triggered": "Pto_Rocío activado",
           "heating_mode": "Modo calefacción",
           "ot_frost_protection": "T_ext protección antihielo",
-          "ot_shutdown_2": "T_ext desconenxión",
+          "ot_shutdown": "T_ext desconenxión",
           "prioritize_heating_over_cooling": "Prioridad calef. a refrig.",
           "rt_frost_protection": "T_ext protección antihielo",
           "rt_shutdown": "T_ext desconexión",
@@ -6177,7 +6177,7 @@
       "mixer_motor": {
         "name": "Motor de válvula mezcladora",
         "state": {
-          "closed_2": "Cerrado",
+          "closed": "Cerrado",
           "open": "Abierto"
         }
       },
@@ -6301,8 +6301,8 @@
           "dhw_mode": "Funcionamiento ACS",
           "dhw_quick_start": "Arranque rápido ACS",
           "dhw_run_on": "Retardo ACS",
-          "dhw_run_on_2": "Tiempo retardo ACS",
-          "dhw_run_on_3": "Retardo ACS",
+          "dhw_run_on_2": "Retardo ACS",
+          "dhw_run_on_3": "Tiempo retardo ACS",
           "emissions_test": "Servicio de inspección",
           "external_deactivation": "Bloqueo quemador (E1)",
           "flow_rate_low": "Poco caudal",
@@ -6357,7 +6357,7 @@
           "defrost_mode": "Modo desescarche",
           "dhw_frost_protection": "Protección antihielo ACS",
           "dhw_mode": "Funcionamiento ACS",
-          "dhw_run_on_2": "Tiempo retardo ACS",
+          "dhw_run_on": "Tiempo retardo ACS",
           "flow_rate_low": "Poco caudal",
           "frost_protection_hc": "Protección antihielo calefacción",
           "heating_mode": "Modo calefacción",
@@ -6544,7 +6544,7 @@
           "none": "Ninguna",
           "pool": "Piscina",
           "rt": "TA",
-          "rt_dhw_2": "TAI/ACS",
+          "rt_dhw": "TAI/ACS",
           "tpw": "Pto_Rocío"
         }
       },
@@ -6559,7 +6559,7 @@
           "flue_gas_damper_supply_air_damper": "Compuerta de gases de combustión /compuerta de admisión de aire",
           "flue_gas_damper_supply_air_damper_2": "Compuerta de gases de combustión /compuerta de admisión de aire",
           "header_sensor": "Sonda de aguja/colector común",
-          "maximum_thermostat_2": "Termostato de máxima",
+          "maximum_thermostat": "Termostato de máxima",
           "maximum_thermostat_system_pressure_switch": "Termostato de máxima/control presión de la instalación",
           "no_function": "Sin función",
           "no_function_2": "Sin función",
@@ -6589,8 +6589,8 @@
         "name": "Salida parametrizable A1 ({code})",
         "state": {
           "alarm_output": "Salida de alarma",
-          "bypass_pump_for_return_temperature_raising": "Bomba de bypass aumento de la temperatura de retorno",
-          "bypass_pump_for_return_temperature_raising_2": "Bomba de bypass para aumento de la temperatura de retorno",
+          "bypass_pump_for_return_temperature_raising": "Bomba de bypass para aumento de la temperatura de retorno",
+          "bypass_pump_for_return_temperature_raising_2": "Bomba de bypass aumento de la temperatura de retorno",
           "cylinder_charging_pump": "Bomba de carga del acumulador",
           "dhw_circulation_pump": "Bomba de recirculación",
           "dhw_circulation_pump_100_percent": "Bomba de recirculación 100%",
@@ -7053,7 +7053,7 @@
           "deactivated_1": "Desactivado (1)",
           "deactivated_2": "Desactivado (2)",
           "defrost_mode": "Modo desescarche",
-          "fault_2": "Avería",
+          "fault": "Avería",
           "fl_rt_gt_max": "T_imp/ret > máx.",
           "hot_gas_gt_max": "Gas cal. > máx.",
           "pass_cooling": "Refrigeración pasiva",
@@ -7080,11 +7080,11 @@
           "deactivated_2": "Desactivado (2)",
           "deactivated_via_parameter": "Desactivado por parámetros",
           "defrost_mode": "Modo desescarche",
-          "dpm_maxth_2_15": "Control Pto. Rocío / Termostato_Máx (15)",
-          "dpm_maxth_2_17": "Control Pto. Rocío / Termostato_Máx (17)",
-          "dpm_maxth_3": "Control Pto. Rocío / Termostato_máx",
-          "fault_2": "Avería",
-          "fl_rt_gt_max_2": "T_imp/ret (dT)>máx",
+          "dpm_maxth": "Control Pto. Rocío / Termostato_máx",
+          "dpm_maxth_15": "Control Pto. Rocío / Termostato_Máx (15)",
+          "dpm_maxth_17": "Control Pto. Rocío / Termostato_Máx (17)",
+          "fault": "Avería",
+          "fl_rt_gt_max": "T_imp/ret (dT)>máx",
           "maximum_thermostat": "Tto_Máx",
           "operation": "Funcionamiento",
           "ot_shutdown": "T_ext descon",
@@ -7449,7 +7449,7 @@
           "eeq": "FEE",
           "el_htg_dhw": "Res_ACS",
           "el_htg_header": "Res_Col",
-          "none_2": "Ninguna"
+          "none": "Ninguna"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7496,7 +7496,7 @@
         "state": {
           "automatic_off": "Régimen automático APAGADO",
           "automatic_on": "Régimen automático ENCENDIDO",
-          "fault_2": "Avería",
+          "fault": "Avería",
           "initialisation": "Inicialización",
           "moisture_protection": "Ventilación mínima",
           "nominal_ventilation": "Ventil. nominal",

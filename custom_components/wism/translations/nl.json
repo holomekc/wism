@@ -2610,15 +2610,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analoge ingang E1 digitaal ({code})",
         "state": {
-          "closed_3": "gesloten",
-          "open_3": "geopend"
+          "closed": "gesloten",
+          "open": "geopend"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analoge ingang E2 digitaal ({code})",
         "state": {
-          "closed_3": "gesloten",
-          "open_3": "geopend"
+          "closed": "gesloten",
+          "open": "geopend"
         }
       },
       "analogue_remote_control": {
@@ -2697,7 +2697,7 @@
         "state": {
           "anti_cycle": "Cyclusblokkering",
           "dt_too_wide": "Spreiding hoog",
-          "fault_2": "Storing",
+          "fault": "Storing",
           "flue_gas_damper": "Rookgasklep",
           "gas_pressure": "Gasdruk",
           "gradient_monitoring": "Gradiëntencontrole",
@@ -2736,7 +2736,7 @@
           "closing": "Sluit",
           "fault": "Fout",
           "initialisation": "Initialisering",
-          "open_2": "Geopend",
+          "open": "Geopend",
           "opening": "Opent"
         }
       },
@@ -2757,10 +2757,10 @@
           "deactivated_1": "Gedeactiveerd (1)",
           "deactivated_2": "Gedeactiveerd (2)",
           "defrost_mode": "Ontdooibedrijf",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Storing",
-          "fl_rt_gt_max_2": "AV/RT >max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Storing",
+          "fl_rt_gt_max": "AV/RT >max.",
           "maximum_thermostat": "MaxTH",
           "operation": "Werking",
           "ot_shutdown": "BT-uitschakel.",
@@ -2776,7 +2776,7 @@
         "state": {
           "dew_point_monitor": "Dauwpuntbewaking",
           "fault_message_input": "Ingang storingsmeldingen",
-          "no_function_2": "Zonder functie",
+          "no_function": "Zonder functie",
           "on_off_switch": "Installatieschakelaar"
         }
       },
@@ -2925,7 +2925,7 @@
         "name": "Status DPW",
         "state": {
           "closed": "gesloten",
-          "open_2": "Geopend"
+          "open": "Geopend"
         }
       },
       "ebus_feed_code": {
@@ -2956,10 +2956,10 @@
           "deactivated_2": "Gedeactiveerd (2)",
           "deactivated_via_parameter": "Via parameter gedeactiveerd",
           "defrost_mode": "Ontdooibedrijf",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Storing",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Storing",
           "fl_rt_gt_max": "AV/RT > max.",
           "fl_rt_gt_max_2": "AV/RT >max.",
           "hot_gas_gt_max": "Heet g. > max.",
@@ -2979,7 +2979,7 @@
         "name": "Elektrisch ventiel",
         "state": {
           "closed": "gesloten",
-          "open_2": "Geopend"
+          "open": "Geopend"
         }
       },
       "external_activation_code": {
@@ -3134,7 +3134,7 @@
           "dhw_circulation_pump_20_percent": "Circulatiepomp 20%",
           "dhw_circulation_pump_50_percent": "Circulatiepomp 50%",
           "flame_detector": "Vlammenmelder",
-          "no_function_2": "Zonder functie"
+          "no_function": "Zonder functie"
         }
       },
       "function_of_output_a1_code": {
@@ -3268,8 +3268,8 @@
         "state": {
           "automatic_cooling_off": "Automat. koelen uit",
           "automatic_cooling_on": "Automat. koelen aan",
-          "automatic_off_2": "Automaat uit",
-          "automatic_on_2": "Automaat aan",
+          "automatic_off": "Automaat uit",
+          "automatic_on": "Automaat aan",
           "deactivated": "Gedeactiveerd",
           "economy_mode": "Spaarwerking",
           "emissions_test": "Schoorsteenveger/installateur",
@@ -3293,7 +3293,7 @@
           "heating_mode": "Verwarmingswerking",
           "off": "Uit",
           "ot_frost_protection": "BT vorstbeveiliging",
-          "ot_shutdown_2": "BT-uitschakeling",
+          "ot_shutdown": "BT-uitschakeling",
           "prioritize_heating_over_cooling": "Voorrang verwarmen voor koelen",
           "rt_frost_protection": "KT vorstbeveiliging",
           "rt_shutdown": "KT-uitschakeling",
@@ -3331,10 +3331,10 @@
           "deactivated_1": "Gedeactiveerd (1)",
           "deactivated_2": "Gedeactiveerd (2)",
           "defrost_mode": "Ontdooibedrijf",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Storing",
-          "fl_rt_gt_max_2": "AV/RT >max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Storing",
+          "fl_rt_gt_max": "AV/RT >max.",
           "on": "Aan",
           "ot_shutdown": "BT-uitschakel.",
           "post_flush": "Naspoelen",
@@ -3356,23 +3356,23 @@
         "name": "Ingang E1",
         "state": {
           "closed": "gesloten",
-          "closed_3": "gesloten",
-          "open_2": "Geopend",
-          "open_3": "geopend"
+          "closed_2": "gesloten",
+          "open": "Geopend",
+          "open_2": "geopend"
         }
       },
       "input_e3": {
         "name": "Ingang E3",
         "state": {
           "closed": "gesloten",
-          "open_2": "Geopend"
+          "open": "Geopend"
         }
       },
       "input_e4": {
         "name": "Ingang E4",
         "state": {
           "closed": "gesloten",
-          "open_2": "Geopend"
+          "open": "Geopend"
         }
       },
       "input_selection_1_code": {
@@ -3451,8 +3451,8 @@
         "state": {
           "automatic_cooling_off": "Automat. koelen uit",
           "automatic_cooling_on": "Automat. koelen aan",
-          "automatic_off_2": "Automaat uit",
-          "automatic_on_2": "Automaat aan",
+          "automatic_off": "Automaat uit",
+          "automatic_on": "Automaat aan",
           "deactivated": "Gedeactiveerd",
           "economy_mode": "Spaarwerking",
           "emissions_test": "Schoorsteenveger/installateur",
@@ -3476,7 +3476,7 @@
           "heating_mode": "Verwarmingswerking",
           "off": "Uit",
           "ot_frost_protection": "BT vorstbeveiliging",
-          "ot_shutdown_2": "BT-uitschakeling",
+          "ot_shutdown": "BT-uitschakeling",
           "prioritize_heating_over_cooling": "Voorrang verwarmen voor koelen",
           "rt_frost_protection": "KT vorstbeveiliging",
           "rt_shutdown": "KT-uitschakeling",
@@ -3497,8 +3497,8 @@
       "operating_mode": {
         "name": "Programma:",
         "state": {
-          "active_cooling": "Actieve koeling",
-          "active_cooling_2": "Koeling act.",
+          "active_cooling": "Koeling act.",
+          "active_cooling_2": "Actieve koeling",
           "automatic_mode": "Autom. bedrijf",
           "bms": "GST",
           "bms_mode": "GST-bedrijf",
@@ -3515,9 +3515,9 @@
           "dhw_heating": "WW-lading",
           "dhw_mode": "Warmwaterwerking",
           "dhw_quick_start": "Snelstart warm water",
-          "dhw_run_on": "Naloop WW",
-          "dhw_run_on_2": "WW-naloop",
-          "dhw_run_on_3": "Warmwaternaloop",
+          "dhw_run_on": "Warmwaternaloop",
+          "dhw_run_on_2": "Naloop WW",
+          "dhw_run_on_3": "WW-naloop",
           "emissions_test": "Schoorsteenveger/installateur",
           "external_deactivation": "Externe deactivering",
           "flow_rate_low": "Debiet gering",
@@ -3563,7 +3563,7 @@
           "defrost_mode": "Ontdooibedrijf",
           "dhw_frost_protection": "Vorstbeveiliging warm water",
           "dhw_mode": "Warmwaterwerking",
-          "dhw_run_on_2": "WW-naloop",
+          "dhw_run_on": "WW-naloop",
           "flow_rate_low": "Debiet gering",
           "frost_protection_hc": "Vorstbescherming VC",
           "heating_mode": "Verwarmingswerking",
@@ -3666,7 +3666,7 @@
           "flow": "Debiet",
           "none": "Geen",
           "rt": "KT",
-          "rt_dhw_2": "KT/WW"
+          "rt_dhw": "KT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -3680,7 +3680,7 @@
           "flue_gas_damper_supply_air_damper": "Rookgasklep / luchttoevoerklep",
           "flue_gas_damper_supply_air_damper_2": "Rookgasklep / luchttoevoerklep",
           "header_sensor": "Verzamelaarvoeler",
-          "maximum_thermostat_2": "Maximaalthermostaat",
+          "maximum_thermostat": "Maximaalthermostaat",
           "maximum_thermostat_system_pressure_switch": "Maximaalthermostaat / installatiedrukschakelaar",
           "no_function": "Geen functie",
           "no_function_2": "Zonder functie",
@@ -3706,8 +3706,8 @@
         "name": "Parametreerbare uitgang A1 ({code})",
         "state": {
           "alarm_output": "Alarmuitgang",
-          "bypass_pump_for_return_temperature_raising": "Bypasspomp retourverhoging",
-          "bypass_pump_for_return_temperature_raising_2": "Bypasspomp voor retourverhoging",
+          "bypass_pump_for_return_temperature_raising": "Bypasspomp voor retourverhoging",
+          "bypass_pump_for_return_temperature_raising_2": "Bypasspomp retourverhoging",
           "cylinder_charging_pump": "Voorraadvatlaadpomp",
           "dhw_circulation_pump": "Circulatiepomp",
           "dhw_circulation_pump_100_percent": "Circulatiepomp 100%",
@@ -3722,8 +3722,8 @@
           "flame_detector": "Vlammenmelder",
           "flue_gas_damper_supply_air_damper": "Rookgasklep / luchttoevoerklep",
           "flue_gas_damper_supply_air_damper_2": "Rookgasklep / luchttoevoerklep",
-          "no_function": "Geen functie",
-          "no_function_2": "Zonder functie",
+          "no_function": "Zonder functie",
+          "no_function_2": "Geen functie",
           "oil_shut_off_valve": "Olieafsluitventiel",
           "output_a1_on": "Uitgang A1 Aan",
           "pump_for_external_burner_demand": "Pomp bij externe warmtevraag",
@@ -3827,7 +3827,7 @@
           "deactivated_1": "Gedeactiveerd (1)",
           "deactivated_2": "Gedeactiveerd (2)",
           "defrost_mode": "Ontdooibedrijf",
-          "fault_2": "Storing",
+          "fault": "Storing",
           "fl_rt_gt_max": "AV/RT > max.",
           "hot_gas_gt_max": "Heet g. > max.",
           "on": "Aan",
@@ -3856,11 +3856,11 @@
           "deactivated_2": "Gedeactiveerd (2)",
           "deactivated_via_parameter": "Via parameter gedeactiveerd",
           "defrost_mode": "Ontdooibedrijf",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Storing",
-          "fl_rt_gt_max_2": "AV/RT >max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Storing",
+          "fl_rt_gt_max": "AV/RT >max.",
           "maximum_thermostat": "MaxTH",
           "on": "Aan",
           "operation": "Werking",
@@ -4061,7 +4061,7 @@
           "eeq": "EEB",
           "el_htg_dhw": "eVW WW",
           "el_htg_header": "eVW verz",
-          "none_2": "Geen"
+          "none": "Geen"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4087,7 +4087,7 @@
         "state": {
           "automatic_off": "Automaat UIT",
           "automatic_on": "Automaat AAN",
-          "fault_2": "Storing",
+          "fault": "Storing",
           "initialisation": "Initialisering",
           "moisture_protection": "Vochtbescherming",
           "nominal_ventilation": "Nom. ventilatie",
@@ -4313,8 +4313,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analoge ingang E1 digitaal ({code})",
         "state": {
-          "closed_3": "gesloten",
-          "open_3": "geopend"
+          "closed": "gesloten",
+          "open": "geopend"
         }
       },
       "analogue_input_e2_code": {
@@ -4323,8 +4323,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analoge ingang E2 digitaal ({code})",
         "state": {
-          "closed_3": "gesloten",
-          "open_3": "geopend"
+          "closed": "gesloten",
+          "open": "geopend"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4544,7 +4544,7 @@
         "state": {
           "anti_cycle": "Cyclusblokkering",
           "dt_too_wide": "Spreiding hoog",
-          "fault_2": "Storing",
+          "fault": "Storing",
           "flue_gas_damper": "Rookgasklep",
           "gas_pressure": "Gasdruk",
           "gradient_monitoring": "Gradiëntencontrole",
@@ -4595,7 +4595,7 @@
           "closing": "Sluit",
           "fault": "Fout",
           "initialisation": "Initialisering",
-          "open_2": "Geopend",
+          "open": "Geopend",
           "opening": "Opent"
         }
       },
@@ -4676,10 +4676,10 @@
           "deactivated_1": "Gedeactiveerd (1)",
           "deactivated_2": "Gedeactiveerd (2)",
           "defrost_mode": "Ontdooibedrijf",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Storing",
-          "fl_rt_gt_max_2": "AV/RT >max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Storing",
+          "fl_rt_gt_max": "AV/RT >max.",
           "maximum_thermostat": "MaxTH",
           "operation": "Werking",
           "ot_shutdown": "BT-uitschakel.",
@@ -4701,7 +4701,7 @@
         "state": {
           "dew_point_monitor": "Dauwpuntbewaking",
           "fault_message_input": "Ingang storingsmeldingen",
-          "no_function_2": "Zonder functie",
+          "no_function": "Zonder functie",
           "on_off_switch": "Installatieschakelaar"
         }
       },
@@ -5042,7 +5042,7 @@
         "name": "Status DPW",
         "state": {
           "closed": "gesloten",
-          "open_2": "Geopend"
+          "open": "Geopend"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5121,10 +5121,10 @@
           "deactivated_2": "Gedeactiveerd (2)",
           "deactivated_via_parameter": "Via parameter gedeactiveerd",
           "defrost_mode": "Ontdooibedrijf",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Storing",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Storing",
           "fl_rt_gt_max": "AV/RT > max.",
           "fl_rt_gt_max_2": "AV/RT >max.",
           "hot_gas_gt_max": "Heet g. > max.",
@@ -5147,7 +5147,7 @@
         "name": "Elektrisch ventiel",
         "state": {
           "closed": "gesloten",
-          "open_2": "Geopend"
+          "open": "Geopend"
         }
       },
       "end_date": {
@@ -5449,7 +5449,7 @@
           "dhw_circulation_pump_20_percent": "Circulatiepomp 20%",
           "dhw_circulation_pump_50_percent": "Circulatiepomp 50%",
           "flame_detector": "Vlammenmelder",
-          "no_function_2": "Zonder functie"
+          "no_function": "Zonder functie"
         }
       },
       "function_of_output_a1_code": {
@@ -5637,8 +5637,8 @@
         "state": {
           "automatic_cooling_off": "Automat. koelen uit",
           "automatic_cooling_on": "Automat. koelen aan",
-          "automatic_off_2": "Automaat uit",
-          "automatic_on_2": "Automaat aan",
+          "automatic_off": "Automaat uit",
+          "automatic_on": "Automaat aan",
           "deactivated": "Gedeactiveerd",
           "economy_mode": "Spaarwerking",
           "emissions_test": "Schoorsteenveger/installateur",
@@ -5671,7 +5671,7 @@
           "heating_mode": "Verwarmingswerking",
           "off": "Uit",
           "ot_frost_protection": "BT vorstbeveiliging",
-          "ot_shutdown_2": "BT-uitschakeling",
+          "ot_shutdown": "BT-uitschakeling",
           "prioritize_heating_over_cooling": "Voorrang verwarmen voor koelen",
           "rt_frost_protection": "KT vorstbeveiliging",
           "rt_shutdown": "KT-uitschakeling",
@@ -5769,10 +5769,10 @@
           "deactivated_1": "Gedeactiveerd (1)",
           "deactivated_2": "Gedeactiveerd (2)",
           "defrost_mode": "Ontdooibedrijf",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Storing",
-          "fl_rt_gt_max_2": "AV/RT >max.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Storing",
+          "fl_rt_gt_max": "AV/RT >max.",
           "on": "Aan",
           "ot_shutdown": "BT-uitschakel.",
           "post_flush": "Naspoelen",
@@ -5857,9 +5857,9 @@
         "name": "Ingang E1",
         "state": {
           "closed": "gesloten",
-          "closed_3": "gesloten",
-          "open_2": "Geopend",
-          "open_3": "geopend"
+          "closed_2": "gesloten",
+          "open": "Geopend",
+          "open_2": "geopend"
         }
       },
       "input_e1_code": {
@@ -5872,7 +5872,7 @@
         "name": "Ingang E3",
         "state": {
           "closed": "gesloten",
-          "open_2": "Geopend"
+          "open": "Geopend"
         }
       },
       "input_e3_code": {
@@ -5882,7 +5882,7 @@
         "name": "Ingang E4",
         "state": {
           "closed": "gesloten",
-          "open_2": "Geopend"
+          "open": "Geopend"
         }
       },
       "input_selection_1_code": {
@@ -6147,8 +6147,8 @@
         "state": {
           "automatic_cooling_off": "Automat. koelen uit",
           "automatic_cooling_on": "Automat. koelen aan",
-          "automatic_off_2": "Automaat uit",
-          "automatic_on_2": "Automaat aan",
+          "automatic_off": "Automaat uit",
+          "automatic_on": "Automaat aan",
           "deactivated": "Gedeactiveerd",
           "economy_mode": "Spaarwerking",
           "emissions_test": "Schoorsteenveger/installateur",
@@ -6175,7 +6175,7 @@
           "heating_mode": "Verwarmingswerking",
           "off": "Uit",
           "ot_frost_protection": "BT vorstbeveiliging",
-          "ot_shutdown_2": "BT-uitschakeling",
+          "ot_shutdown": "BT-uitschakeling",
           "prioritize_heating_over_cooling": "Voorrang verwarmen voor koelen",
           "rt_frost_protection": "KT vorstbeveiliging",
           "rt_shutdown": "KT-uitschakeling",
@@ -6189,7 +6189,7 @@
       "mixer_motor": {
         "name": "Mengcircuit servomotor",
         "state": {
-          "closed_2": "Dicht",
+          "closed": "Dicht",
           "off": "Uit"
         }
       },
@@ -6290,8 +6290,8 @@
       "operating_mode": {
         "name": "Programma:",
         "state": {
-          "active_cooling": "Actieve koeling",
-          "active_cooling_2": "Koeling act.",
+          "active_cooling": "Koeling act.",
+          "active_cooling_2": "Actieve koeling",
           "automatic_mode": "Autom. bedrijf",
           "bms": "GST",
           "bms_mode": "GST-bedrijf",
@@ -6308,9 +6308,9 @@
           "dhw_heating": "WW-lading",
           "dhw_mode": "Warmwaterwerking",
           "dhw_quick_start": "Snelstart warm water",
-          "dhw_run_on": "Naloop WW",
-          "dhw_run_on_2": "WW-naloop",
-          "dhw_run_on_3": "Warmwaternaloop",
+          "dhw_run_on": "Warmwaternaloop",
+          "dhw_run_on_2": "Naloop WW",
+          "dhw_run_on_3": "WW-naloop",
           "emissions_test": "Schoorsteenveger/installateur",
           "external_deactivation": "Externe deactivering",
           "flow_rate_low": "Debiet gering",
@@ -6362,7 +6362,7 @@
           "defrost_mode": "Ontdooibedrijf",
           "dhw_frost_protection": "Vorstbeveiliging warm water",
           "dhw_mode": "Warmwaterwerking",
-          "dhw_run_on_2": "WW-naloop",
+          "dhw_run_on": "WW-naloop",
           "flow_rate_low": "Debiet gering",
           "frost_protection_hc": "Vorstbescherming VC",
           "heating_mode": "Verwarmingswerking",
@@ -6549,7 +6549,7 @@
           "flow": "Debiet",
           "none": "Geen",
           "rt": "KT",
-          "rt_dhw_2": "KT/WW"
+          "rt_dhw": "KT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -6563,7 +6563,7 @@
           "flue_gas_damper_supply_air_damper": "Rookgasklep / luchttoevoerklep",
           "flue_gas_damper_supply_air_damper_2": "Rookgasklep / luchttoevoerklep",
           "header_sensor": "Verzamelaarvoeler",
-          "maximum_thermostat_2": "Maximaalthermostaat",
+          "maximum_thermostat": "Maximaalthermostaat",
           "maximum_thermostat_system_pressure_switch": "Maximaalthermostaat / installatiedrukschakelaar",
           "no_function": "Geen functie",
           "no_function_2": "Zonder functie",
@@ -6589,8 +6589,8 @@
         "name": "Parametreerbare uitgang A1 ({code})",
         "state": {
           "alarm_output": "Alarmuitgang",
-          "bypass_pump_for_return_temperature_raising": "Bypasspomp retourverhoging",
-          "bypass_pump_for_return_temperature_raising_2": "Bypasspomp voor retourverhoging",
+          "bypass_pump_for_return_temperature_raising": "Bypasspomp voor retourverhoging",
+          "bypass_pump_for_return_temperature_raising_2": "Bypasspomp retourverhoging",
           "cylinder_charging_pump": "Voorraadvatlaadpomp",
           "dhw_circulation_pump": "Circulatiepomp",
           "dhw_circulation_pump_100_percent": "Circulatiepomp 100%",
@@ -6605,8 +6605,8 @@
           "flame_detector": "Vlammenmelder",
           "flue_gas_damper_supply_air_damper": "Rookgasklep / luchttoevoerklep",
           "flue_gas_damper_supply_air_damper_2": "Rookgasklep / luchttoevoerklep",
-          "no_function": "Geen functie",
-          "no_function_2": "Zonder functie",
+          "no_function": "Zonder functie",
+          "no_function_2": "Geen functie",
           "oil_shut_off_valve": "Olieafsluitventiel",
           "output_a1_on": "Uitgang A1 Aan",
           "pump_for_external_burner_demand": "Pomp bij externe warmtevraag",
@@ -7055,7 +7055,7 @@
           "deactivated_1": "Gedeactiveerd (1)",
           "deactivated_2": "Gedeactiveerd (2)",
           "defrost_mode": "Ontdooibedrijf",
-          "fault_2": "Storing",
+          "fault": "Storing",
           "fl_rt_gt_max": "AV/RT > max.",
           "hot_gas_gt_max": "Heet g. > max.",
           "on": "Aan",
@@ -7084,11 +7084,11 @@
           "deactivated_2": "Gedeactiveerd (2)",
           "deactivated_via_parameter": "Via parameter gedeactiveerd",
           "defrost_mode": "Ontdooibedrijf",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Storing",
-          "fl_rt_gt_max_2": "AV/RT >max.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Storing",
+          "fl_rt_gt_max": "AV/RT >max.",
           "maximum_thermostat": "MaxTH",
           "on": "Aan",
           "operation": "Werking",
@@ -7448,7 +7448,7 @@
           "eeq": "EEB",
           "el_htg_dhw": "eVW WW",
           "el_htg_header": "eVW verz",
-          "none_2": "Geen"
+          "none": "Geen"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7495,7 +7495,7 @@
         "state": {
           "automatic_off": "Automaat UIT",
           "automatic_on": "Automaat AAN",
-          "fault_2": "Storing",
+          "fault": "Storing",
           "initialisation": "Initialisering",
           "moisture_protection": "Vochtbescherming",
           "nominal_ventilation": "Nom. ventilatie",

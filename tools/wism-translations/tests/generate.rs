@@ -10,6 +10,10 @@ use wism_model::catalog::CatalogData;
 use wism_translations::{Input, Output, generate};
 
 fn catalog(texts: &Value) -> CatalogData {
+    serde_json::from_value(catalog_json(texts)).unwrap()
+}
+
+fn catalog_json(texts: &Value) -> Value {
     let mut catalog = json!({
       "format": 1, "source": "test", "conditions": {},
       "devices": [ { "dtid": 1, "name": "MM", "parameters": [
@@ -60,7 +64,37 @@ fn catalog(texts: &Value) -> CatalogData {
       ]
     });
     catalog["texts"] = texts.clone();
-    serde_json::from_value(catalog).unwrap()
+    catalog
+}
+
+/// Adds writable option lists to the catalog's device and user view.
+/// `(ptid, name, options)`.
+type List<'a> = (u32, &'a str, &'a [(i64, &'a str)]);
+
+fn add_lists(catalog: &mut Value, lists: &[List]) {
+    for (ptid, name, options) in lists {
+        let options: Vec<_> = options
+            .iter()
+            .map(|(value, text)| json!({ "value": value, "text": text }))
+            .collect();
+        catalog["parameters"].as_array_mut().unwrap().push(json!({
+            "ptid": ptid, "kind": "list", "name": name, "control": "ComboBoxText",
+            "remove_condition": "False", "read_only_condition": "False",
+            "inactive_condition": "False", "options": options
+        }));
+        catalog["converters"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({ "ctid": ptid, "kind": "numeric16", "telegram": ptid, "format": "US" }));
+        catalog["devices"][0]["parameters"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({ "ptid": ptid, "expert_only": false }));
+        catalog["views"][0]["refs"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({ "ptid": ptid, "dtid": 1, "choose": "True", "read_only": "True" }));
+    }
 }
 
 fn texts() -> Value {
@@ -215,6 +249,44 @@ fn regional_languages_read_as_their_language() {
     assert_eq!(output.files["pt-BR"], output.files["pt"]);
     assert_eq!(output.files["es-419"], output.files["es"]);
     assert_eq!(output.files["zh-Hant"], output.files["zh-Hans"]);
+}
+
+#[test]
+fn a_state_text_has_one_key_and_is_numbered_only_within_its_entity() {
+    let mut texts = texts();
+    texts["Eco"] = json!({ "en": "Eco" });
+    texts["ECO"] = json!({ "en": "ECO" });
+    texts["Modus"] = json!({ "en": "Mode" });
+    let mut catalog = catalog_json(&texts);
+    add_lists(
+        &mut catalog,
+        &[
+            // Two more operating modes: they share the entity translation operating_mode.
+            (6, "Betriebsart", &[(0, "Eco"), (1, "Standby")]),
+            (8, "Betriebsart", &[(0, "ECO")]),
+            (7, "Modus", &[(0, "Eco"), (1, "Automatik")]),
+        ],
+    );
+    let mut input = input(&texts, Registry::default());
+    input.catalog = serde_json::from_value(catalog).unwrap();
+    let output = generate(input).unwrap();
+
+    let en = file(&output, "en");
+    assert_eq!(
+        en["entity"]["select"]["operating_mode"]["state"],
+        json!({
+          "standby": "Standby", "automatic_1": "Automatic (1)", "automatic_2": "Automatic (2)",
+          "eco": "ECO", "eco_2": "Eco"
+        })
+    );
+    assert_eq!(
+        en["entity"]["select"]["mode"]["state"],
+        json!({ "eco": "Eco", "automatic": "Automatic" })
+    );
+    assert_eq!(output.registry.key(Section::States, "Eco"), Some("eco"));
+    assert_eq!(output.registry.key(Section::States, "ECO"), Some("eco"));
+    assert_eq!(output.registry.state_keys["operating_mode"]["Eco"], "eco_2");
+    assert_eq!(output.registry.state_keys["mode"]["Eco"], "eco");
 }
 
 #[test]

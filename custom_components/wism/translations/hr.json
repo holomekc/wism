@@ -2622,15 +2622,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogni ulaz E1 digitalno ({code})",
         "state": {
-          "closed_3": "Zatvoreno",
-          "open_3": "Otvoreno"
+          "closed": "Zatvoreno",
+          "open": "Otvoreno"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analogni ulaz E2 digitalno ({code})",
         "state": {
-          "closed_3": "Zatvoreno",
-          "open_3": "Otvoreno"
+          "closed": "Zatvoreno",
+          "open": "Otvoreno"
         }
       },
       "analogue_remote_control": {
@@ -2709,7 +2709,7 @@
         "state": {
           "anti_cycle": "Blokada takta",
           "dt_too_wide": "Raspon visok",
-          "fault_2": "Smetnja",
+          "fault": "Smetnja",
           "flue_gas_damper": "Zaklopka ispušnog plina",
           "gas_pressure": "Tlak plina",
           "gradient_monitoring": "Nadzor gradijenata",
@@ -2748,7 +2748,7 @@
           "closing": "Zatvara",
           "fault": "Pogreška",
           "initialisation": "Inicijalizacija",
-          "open_2": "Otvoreno",
+          "open": "Otvoreno",
           "opening": "Otvara"
         }
       },
@@ -2769,10 +2769,10 @@
           "deactivated_1": "Isključeno (1)",
           "deactivated_2": "Isključeno (2)",
           "defrost_mode": "Odmrzavanje",
-          "dpm_maxth_2_15": "TPW/Max Th (15)",
-          "dpm_maxth_2_17": "TPW/Max Th (17)",
-          "fault_2": "Smetnja",
-          "fl_rt_gt_max_2": "VL/RL > maks.",
+          "dpm_maxth_15": "TPW/Max Th (15)",
+          "dpm_maxth_17": "TPW/Max Th (17)",
+          "fault": "Smetnja",
+          "fl_rt_gt_max": "VL/RL > maks.",
           "maximum_thermostat": "Maks. termostata",
           "operation": "Pogon",
           "ot_shutdown": "VT isklj. ovisno o vanjskoj temp.",
@@ -2788,7 +2788,7 @@
         "state": {
           "dew_point_monitor": "Kontrolnik rosišta",
           "fault_message_input": "Ulaz por. o smetnji",
-          "no_function_2": "Bez funkcije",
+          "no_function": "Bez funkcije",
           "on_off_switch": "Glavna sklopka"
         }
       },
@@ -2938,7 +2938,7 @@
         "name": "Status TPW-a",
         "state": {
           "closed": "Zatvoreno",
-          "open_2": "Otvoreno"
+          "open": "Otvoreno"
         }
       },
       "ebus_feed_code": {
@@ -2969,10 +2969,10 @@
           "deactivated_2": "Isključeno (2)",
           "deactivated_via_parameter": "Isključeno putem postavke",
           "defrost_mode": "Odmrzavanje",
-          "dpm_maxth_2_15": "TPW/Max Th (15)",
-          "dpm_maxth_2_17": "TPW/Max Th (17)",
-          "dpm_maxth_3": "TPW/Max Th",
-          "fault_2": "Smetnja",
+          "dpm_maxth": "TPW/Max Th",
+          "dpm_maxth_15": "TPW/Max Th (15)",
+          "dpm_maxth_17": "TPW/Max Th (17)",
+          "fault": "Smetnja",
           "fl_rt_gt_max": "VL/RL > maks.",
           "fl_rt_gt_max_2": "VL/RL > maks.",
           "hot_gas_gt_max": "Vrući plin > maks.",
@@ -2992,7 +2992,7 @@
         "name": "Električni ventil",
         "state": {
           "closed": "Zatvoreno",
-          "open_2": "Otvoreno"
+          "open": "Otvoreno"
         }
       },
       "external_activation_code": {
@@ -3147,7 +3147,7 @@
           "dhw_circulation_pump_20_percent": "Cirkulacijska pumpa 20 %",
           "dhw_circulation_pump_50_percent": "Cirkulacijska pumpa 50 %",
           "flame_detector": "Dojavljivač plamena",
-          "no_function_2": "Bez funkcije"
+          "no_function": "Bez funkcije"
         }
       },
       "function_of_output_a1_code": {
@@ -3282,8 +3282,8 @@
         "state": {
           "automatic_cooling_off": "Auto. hlađ. isklj.",
           "automatic_cooling_on": "Auto. hlađenje uklj.",
-          "automatic_off_2": "Automatika isklj.",
-          "automatic_on_2": "Automatika uklj.",
+          "automatic_off": "Automatika isklj.",
+          "automatic_on": "Automatika uklj.",
           "deactivated": "Isključeno",
           "economy_mode": "Štedni način rada",
           "emissions_test": "Dimnjačar",
@@ -3307,7 +3307,7 @@
           "heating_mode": "Grijanje",
           "off": "Isklj.",
           "ot_frost_protection": "VT zaštita od zamrzavanja",
-          "ot_shutdown_2": "VT isključenje",
+          "ot_shutdown": "VT isključenje",
           "prioritize_heating_over_cooling": "Prioritet grijanja nad hlađ.",
           "rt_frost_protection": "RT zaštita od zamrzavanja",
           "rt_shutdown": "RT isključivanje",
@@ -3326,8 +3326,8 @@
       "high_limit_safety_cut_out": {
         "name": "Sigurnosni graničnik temperature",
         "state": {
+          "ok": "U redu",
           "ok_2": "U redu",
-          "ok_3": "U redu",
           "triggered": "Aktiviran"
         }
       },
@@ -3347,10 +3347,10 @@
           "deactivated_1": "Isključeno (1)",
           "deactivated_2": "Isključeno (2)",
           "defrost_mode": "Odmrzavanje",
-          "dpm_maxth_2_15": "TPW/Max Th (15)",
-          "dpm_maxth_2_17": "TPW/Max Th (17)",
-          "fault_2": "Smetnja",
-          "fl_rt_gt_max_2": "VL/RL > maks.",
+          "dpm_maxth_15": "TPW/Max Th (15)",
+          "dpm_maxth_17": "TPW/Max Th (17)",
+          "fault": "Smetnja",
+          "fl_rt_gt_max": "VL/RL > maks.",
           "on": "UKLJ.",
           "ot_shutdown": "VT isklj. ovisno o vanjskoj temp.",
           "post_flush": "Naknadno ispiranje",
@@ -3372,23 +3372,23 @@
         "name": "Ulaz E1",
         "state": {
           "closed": "Zatvoreno",
-          "closed_3": "Zatvoreno",
-          "open_2": "Otvoreno",
-          "open_3": "Otvoreno"
+          "closed_2": "Zatvoreno",
+          "open": "Otvoreno",
+          "open_2": "Otvoreno"
         }
       },
       "input_e3": {
         "name": "Ulaz E3",
         "state": {
           "closed": "Zatvoreno",
-          "open_2": "Otvoreno"
+          "open": "Otvoreno"
         }
       },
       "input_e4": {
         "name": "Ulaz E4",
         "state": {
           "closed": "Zatvoreno",
-          "open_2": "Otvoreno"
+          "open": "Otvoreno"
         }
       },
       "input_selection_1_code": {
@@ -3468,8 +3468,8 @@
         "state": {
           "automatic_cooling_off": "Auto. hlađ. isklj.",
           "automatic_cooling_on": "Auto. hlađenje uklj.",
-          "automatic_off_2": "Automatika isklj.",
-          "automatic_on_2": "Automatika uklj.",
+          "automatic_off": "Automatika isklj.",
+          "automatic_on": "Automatika uklj.",
           "deactivated": "Isključeno",
           "economy_mode": "Štedni način rada",
           "emissions_test": "Dimnjačar",
@@ -3493,7 +3493,7 @@
           "heating_mode": "Grijanje",
           "off": "Isklj.",
           "ot_frost_protection": "VT zaštita od zamrzavanja",
-          "ot_shutdown_2": "VT isključenje",
+          "ot_shutdown": "VT isključenje",
           "prioritize_heating_over_cooling": "Prioritet grijanja nad hlađ.",
           "rt_frost_protection": "RT zaštita od zamrzavanja",
           "rt_shutdown": "RT isključivanje",
@@ -3533,9 +3533,9 @@
           "dhw_heating": "Punjenje TV",
           "dhw_mode": "Pogon tople vode",
           "dhw_quick_start": "Brzo pokretanje tople vode",
-          "dhw_run_on": "Naknadni rad TV",
+          "dhw_run_on": "Naknadni rad tople vode",
           "dhw_run_on_2": "Naknadni rad TV",
-          "dhw_run_on_3": "Naknadni rad tople vode",
+          "dhw_run_on_3": "Naknadni rad TV",
           "emissions_test": "Dimnjačar",
           "external_deactivation": "Vanjska deaktivacija",
           "flow_rate_low": "Mali protok",
@@ -3583,7 +3583,7 @@
           "defrost_mode": "Odmrzavanje",
           "dhw_frost_protection": "Zaštita od zamrzavanja tople vode",
           "dhw_mode": "Pogon tople vode",
-          "dhw_run_on_2": "Naknadni rad TV",
+          "dhw_run_on": "Naknadni rad TV",
           "flow_rate_low": "Mali protok",
           "frost_protection_hc": "Zaštita od zamrzavanja HK",
           "heating_mode": "Grijanje",
@@ -3684,7 +3684,7 @@
           "dhw": "TV",
           "dhw_circ": "Cirk",
           "none": "Nema",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -3698,7 +3698,7 @@
           "flue_gas_damper_supply_air_damper": "Zaklopka ispušnog plina / zaklopka dovodnog zraka",
           "flue_gas_damper_supply_air_damper_2": "Zaklopka ispušnog plina / zaklopka dovodnog zraka",
           "header_sensor": "Sabirni osjetnik",
-          "maximum_thermostat_2": "Maksimalni termostat",
+          "maximum_thermostat": "Maksimalni termostat",
           "maximum_thermostat_system_pressure_switch": "Maksimalni termostat / kontrolnik tlaka uređaja",
           "no_function": "Bez funkcije",
           "no_function_2": "Bez funkcije",
@@ -3724,8 +3724,8 @@
         "name": "Izlaz A1 s mogućnošću parametriranja ({code})",
         "state": {
           "alarm_output": "Izlaz alarma",
-          "bypass_pump_for_return_temperature_raising": "Podizanje povratnog voda bypass pumpe",
-          "bypass_pump_for_return_temperature_raising_2": "Bypass pumpa za podizanje povratnog voda",
+          "bypass_pump_for_return_temperature_raising": "Bypass pumpa za podizanje povratnog voda",
+          "bypass_pump_for_return_temperature_raising_2": "Podizanje povratnog voda bypass pumpe",
           "cylinder_charging_pump": "Dobavna pumpa spremnika",
           "dhw_circulation_pump": "Cirkulacijska pumpa",
           "dhw_circulation_pump_100_percent": "Cirkulacijska pumpa 100 %",
@@ -3844,7 +3844,7 @@
           "deactivated_1": "Isključeno (1)",
           "deactivated_2": "Isključeno (2)",
           "defrost_mode": "Odmrzavanje",
-          "fault_2": "Smetnja",
+          "fault": "Smetnja",
           "fl_rt_gt_max": "VL/RL > maks.",
           "hot_gas_gt_max": "Vrući plin > maks.",
           "on": "UKLJ.",
@@ -3873,11 +3873,11 @@
           "deactivated_2": "Isključeno (2)",
           "deactivated_via_parameter": "Isključeno putem postavke",
           "defrost_mode": "Odmrzavanje",
-          "dpm_maxth_2_15": "TPW/Max Th (15)",
-          "dpm_maxth_2_17": "TPW/Max Th (17)",
-          "dpm_maxth_3": "TPW/Max Th",
-          "fault_2": "Smetnja",
-          "fl_rt_gt_max_2": "VL/RL > maks.",
+          "dpm_maxth": "TPW/Max Th",
+          "dpm_maxth_15": "TPW/Max Th (15)",
+          "dpm_maxth_17": "TPW/Max Th (17)",
+          "fault": "Smetnja",
+          "fl_rt_gt_max": "VL/RL > maks.",
           "maximum_thermostat": "Maks. termostata",
           "on": "UKLJ.",
           "operation": "Pogon",
@@ -4080,7 +4080,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ Sabir",
-          "none_2": "Nema"
+          "none": "Nema"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4106,7 +4106,7 @@
         "state": {
           "automatic_off": "Automatika ISKLJ.",
           "automatic_on": "Automatika UKLJ.",
-          "fault_2": "Smetnja",
+          "fault": "Smetnja",
           "initialisation": "Inicijalizacija",
           "moisture_protection": "Zašt. od vlage",
           "nominal_ventilation": "Nazivna ventilacija",
@@ -4332,8 +4332,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogni ulaz E1 digitalno ({code})",
         "state": {
-          "closed_3": "Zatvoreno",
-          "open_3": "Otvoreno"
+          "closed": "Zatvoreno",
+          "open": "Otvoreno"
         }
       },
       "analogue_input_e2_code": {
@@ -4342,8 +4342,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analogni ulaz E2 digitalno ({code})",
         "state": {
-          "closed_3": "Zatvoreno",
-          "open_3": "Otvoreno"
+          "closed": "Zatvoreno",
+          "open": "Otvoreno"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4563,7 +4563,7 @@
         "state": {
           "anti_cycle": "Blokada takta",
           "dt_too_wide": "Raspon visok",
-          "fault_2": "Smetnja",
+          "fault": "Smetnja",
           "flue_gas_damper": "Zaklopka ispušnog plina",
           "gas_pressure": "Tlak plina",
           "gradient_monitoring": "Nadzor gradijenata",
@@ -4614,7 +4614,7 @@
           "closing": "Zatvara",
           "fault": "Pogreška",
           "initialisation": "Inicijalizacija",
-          "open_2": "Otvoreno",
+          "open": "Otvoreno",
           "opening": "Otvara"
         }
       },
@@ -4695,10 +4695,10 @@
           "deactivated_1": "Isključeno (1)",
           "deactivated_2": "Isključeno (2)",
           "defrost_mode": "Odmrzavanje",
-          "dpm_maxth_2_15": "TPW/Max Th (15)",
-          "dpm_maxth_2_17": "TPW/Max Th (17)",
-          "fault_2": "Smetnja",
-          "fl_rt_gt_max_2": "VL/RL > maks.",
+          "dpm_maxth_15": "TPW/Max Th (15)",
+          "dpm_maxth_17": "TPW/Max Th (17)",
+          "fault": "Smetnja",
+          "fl_rt_gt_max": "VL/RL > maks.",
           "maximum_thermostat": "Maks. termostata",
           "operation": "Pogon",
           "ot_shutdown": "VT isklj. ovisno o vanjskoj temp.",
@@ -4720,7 +4720,7 @@
         "state": {
           "dew_point_monitor": "Kontrolnik rosišta",
           "fault_message_input": "Ulaz por. o smetnji",
-          "no_function_2": "Bez funkcije",
+          "no_function": "Bez funkcije",
           "on_off_switch": "Glavna sklopka"
         }
       },
@@ -5062,7 +5062,7 @@
         "name": "Status TPW-a",
         "state": {
           "closed": "Zatvoreno",
-          "open_2": "Otvoreno"
+          "open": "Otvoreno"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5138,10 +5138,10 @@
           "deactivated_2": "Isključeno (2)",
           "deactivated_via_parameter": "Isključeno putem postavke",
           "defrost_mode": "Odmrzavanje",
-          "dpm_maxth_2_15": "TPW/Max Th (15)",
-          "dpm_maxth_2_17": "TPW/Max Th (17)",
-          "dpm_maxth_3": "TPW/Max Th",
-          "fault_2": "Smetnja",
+          "dpm_maxth": "TPW/Max Th",
+          "dpm_maxth_15": "TPW/Max Th (15)",
+          "dpm_maxth_17": "TPW/Max Th (17)",
+          "fault": "Smetnja",
           "fl_rt_gt_max": "VL/RL > maks.",
           "fl_rt_gt_max_2": "VL/RL > maks.",
           "hot_gas_gt_max": "Vrući plin > maks.",
@@ -5164,7 +5164,7 @@
         "name": "Električni ventil",
         "state": {
           "closed": "Zatvoreno",
-          "open_2": "Otvoreno"
+          "open": "Otvoreno"
         }
       },
       "end_date": {
@@ -5469,7 +5469,7 @@
           "dhw_circulation_pump_20_percent": "Cirkulacijska pumpa 20 %",
           "dhw_circulation_pump_50_percent": "Cirkulacijska pumpa 50 %",
           "flame_detector": "Dojavljivač plamena",
-          "no_function_2": "Bez funkcije"
+          "no_function": "Bez funkcije"
         }
       },
       "function_of_output_a1_code": {
@@ -5658,8 +5658,8 @@
         "state": {
           "automatic_cooling_off": "Auto. hlađ. isklj.",
           "automatic_cooling_on": "Auto. hlađenje uklj.",
-          "automatic_off_2": "Automatika isklj.",
-          "automatic_on_2": "Automatika uklj.",
+          "automatic_off": "Automatika isklj.",
+          "automatic_on": "Automatika uklj.",
           "deactivated": "Isključeno",
           "economy_mode": "Štedni način rada",
           "emissions_test": "Dimnjačar",
@@ -5692,7 +5692,7 @@
           "heating_mode": "Grijanje",
           "off": "Isklj.",
           "ot_frost_protection": "VT zaštita od zamrzavanja",
-          "ot_shutdown_2": "VT isključenje",
+          "ot_shutdown": "VT isključenje",
           "prioritize_heating_over_cooling": "Prioritet grijanja nad hlađ.",
           "rt_frost_protection": "RT zaštita od zamrzavanja",
           "rt_shutdown": "RT isključivanje",
@@ -5744,8 +5744,8 @@
       "high_limit_safety_cut_out": {
         "name": "Sigurnosni graničnik temperature",
         "state": {
+          "ok": "U redu",
           "ok_2": "U redu",
-          "ok_3": "U redu",
           "triggered": "Aktiviran"
         }
       },
@@ -5792,10 +5792,10 @@
           "deactivated_1": "Isključeno (1)",
           "deactivated_2": "Isključeno (2)",
           "defrost_mode": "Odmrzavanje",
-          "dpm_maxth_2_15": "TPW/Max Th (15)",
-          "dpm_maxth_2_17": "TPW/Max Th (17)",
-          "fault_2": "Smetnja",
-          "fl_rt_gt_max_2": "VL/RL > maks.",
+          "dpm_maxth_15": "TPW/Max Th (15)",
+          "dpm_maxth_17": "TPW/Max Th (17)",
+          "fault": "Smetnja",
+          "fl_rt_gt_max": "VL/RL > maks.",
           "on": "UKLJ.",
           "ot_shutdown": "VT isklj. ovisno o vanjskoj temp.",
           "post_flush": "Naknadno ispiranje",
@@ -5880,9 +5880,9 @@
         "name": "Ulaz E1",
         "state": {
           "closed": "Zatvoreno",
-          "closed_3": "Zatvoreno",
-          "open_2": "Otvoreno",
-          "open_3": "Otvoreno"
+          "closed_2": "Zatvoreno",
+          "open": "Otvoreno",
+          "open_2": "Otvoreno"
         }
       },
       "input_e1_code": {
@@ -5895,7 +5895,7 @@
         "name": "Ulaz E3",
         "state": {
           "closed": "Zatvoreno",
-          "open_2": "Otvoreno"
+          "open": "Otvoreno"
         }
       },
       "input_e3_code": {
@@ -5905,7 +5905,7 @@
         "name": "Ulaz E4",
         "state": {
           "closed": "Zatvoreno",
-          "open_2": "Otvoreno"
+          "open": "Otvoreno"
         }
       },
       "input_selection_1_code": {
@@ -6171,8 +6171,8 @@
         "state": {
           "automatic_cooling_off": "Auto. hlađ. isklj.",
           "automatic_cooling_on": "Auto. hlađenje uklj.",
-          "automatic_off_2": "Automatika isklj.",
-          "automatic_on_2": "Automatika uklj.",
+          "automatic_off": "Automatika isklj.",
+          "automatic_on": "Automatika uklj.",
           "deactivated": "Isključeno",
           "economy_mode": "Štedni način rada",
           "emissions_test": "Dimnjačar",
@@ -6199,7 +6199,7 @@
           "heating_mode": "Grijanje",
           "off": "Isklj.",
           "ot_frost_protection": "VT zaštita od zamrzavanja",
-          "ot_shutdown_2": "VT isključenje",
+          "ot_shutdown": "VT isključenje",
           "prioritize_heating_over_cooling": "Prioritet grijanja nad hlađ.",
           "rt_frost_protection": "RT zaštita od zamrzavanja",
           "rt_shutdown": "RT isključivanje",
@@ -6213,7 +6213,7 @@
       "mixer_motor": {
         "name": "Motor mješača",
         "state": {
-          "closed_2": "Zatvoreno",
+          "closed": "Zatvoreno",
           "off": "Isklj.",
           "open": "Otvoreno"
         }
@@ -6337,9 +6337,9 @@
           "dhw_heating": "Punjenje TV",
           "dhw_mode": "Pogon tople vode",
           "dhw_quick_start": "Brzo pokretanje tople vode",
-          "dhw_run_on": "Naknadni rad TV",
+          "dhw_run_on": "Naknadni rad tople vode",
           "dhw_run_on_2": "Naknadni rad TV",
-          "dhw_run_on_3": "Naknadni rad tople vode",
+          "dhw_run_on_3": "Naknadni rad TV",
           "emissions_test": "Dimnjačar",
           "external_deactivation": "Vanjska deaktivacija",
           "flow_rate_low": "Mali protok",
@@ -6393,7 +6393,7 @@
           "defrost_mode": "Odmrzavanje",
           "dhw_frost_protection": "Zaštita od zamrzavanja tople vode",
           "dhw_mode": "Pogon tople vode",
-          "dhw_run_on_2": "Naknadni rad TV",
+          "dhw_run_on": "Naknadni rad TV",
           "flow_rate_low": "Mali protok",
           "frost_protection_hc": "Zaštita od zamrzavanja HK",
           "heating_mode": "Grijanje",
@@ -6578,7 +6578,7 @@
           "dhw": "TV",
           "dhw_circ": "Cirk",
           "none": "Nema",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -6592,7 +6592,7 @@
           "flue_gas_damper_supply_air_damper": "Zaklopka ispušnog plina / zaklopka dovodnog zraka",
           "flue_gas_damper_supply_air_damper_2": "Zaklopka ispušnog plina / zaklopka dovodnog zraka",
           "header_sensor": "Sabirni osjetnik",
-          "maximum_thermostat_2": "Maksimalni termostat",
+          "maximum_thermostat": "Maksimalni termostat",
           "maximum_thermostat_system_pressure_switch": "Maksimalni termostat / kontrolnik tlaka uređaja",
           "no_function": "Bez funkcije",
           "no_function_2": "Bez funkcije",
@@ -6618,8 +6618,8 @@
         "name": "Izlaz A1 s mogućnošću parametriranja ({code})",
         "state": {
           "alarm_output": "Izlaz alarma",
-          "bypass_pump_for_return_temperature_raising": "Podizanje povratnog voda bypass pumpe",
-          "bypass_pump_for_return_temperature_raising_2": "Bypass pumpa za podizanje povratnog voda",
+          "bypass_pump_for_return_temperature_raising": "Bypass pumpa za podizanje povratnog voda",
+          "bypass_pump_for_return_temperature_raising_2": "Podizanje povratnog voda bypass pumpe",
           "cylinder_charging_pump": "Dobavna pumpa spremnika",
           "dhw_circulation_pump": "Cirkulacijska pumpa",
           "dhw_circulation_pump_100_percent": "Cirkulacijska pumpa 100 %",
@@ -7083,7 +7083,7 @@
           "deactivated_1": "Isključeno (1)",
           "deactivated_2": "Isključeno (2)",
           "defrost_mode": "Odmrzavanje",
-          "fault_2": "Smetnja",
+          "fault": "Smetnja",
           "fl_rt_gt_max": "VL/RL > maks.",
           "hot_gas_gt_max": "Vrući plin > maks.",
           "on": "UKLJ.",
@@ -7112,11 +7112,11 @@
           "deactivated_2": "Isključeno (2)",
           "deactivated_via_parameter": "Isključeno putem postavke",
           "defrost_mode": "Odmrzavanje",
-          "dpm_maxth_2_15": "TPW/Max Th (15)",
-          "dpm_maxth_2_17": "TPW/Max Th (17)",
-          "dpm_maxth_3": "TPW/Max Th",
-          "fault_2": "Smetnja",
-          "fl_rt_gt_max_2": "VL/RL > maks.",
+          "dpm_maxth": "TPW/Max Th",
+          "dpm_maxth_15": "TPW/Max Th (15)",
+          "dpm_maxth_17": "TPW/Max Th (17)",
+          "fault": "Smetnja",
+          "fl_rt_gt_max": "VL/RL > maks.",
           "maximum_thermostat": "Maks. termostata",
           "on": "UKLJ.",
           "operation": "Pogon",
@@ -7484,7 +7484,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ Sabir",
-          "none_2": "Nema"
+          "none": "Nema"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7531,7 +7531,7 @@
         "state": {
           "automatic_off": "Automatika ISKLJ.",
           "automatic_on": "Automatika UKLJ.",
-          "fault_2": "Smetnja",
+          "fault": "Smetnja",
           "initialisation": "Inicijalizacija",
           "moisture_protection": "Zašt. od vlage",
           "nominal_ventilation": "Nazivna ventilacija",

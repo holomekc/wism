@@ -2610,15 +2610,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analoogsisend E1 digitaalne ({code})",
         "state": {
-          "closed_3": "suletud",
-          "open_3": "avatud"
+          "closed": "suletud",
+          "open": "avatud"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analoogsisend E2 digitaalne ({code})",
         "state": {
-          "closed_3": "suletud",
-          "open_3": "avatud"
+          "closed": "suletud",
+          "open": "avatud"
         }
       },
       "analogue_remote_control": {
@@ -2698,7 +2698,7 @@
         "state": {
           "anti_cycle": "Antitsükkel",
           "dt_too_wide": "dT liiga lai",
-          "fault_2": "Viga",
+          "fault": "Viga",
           "flue_gas_damper": "Suitsugaasi siiber",
           "gas_pressure": "Gaasi rõhk",
           "gradient_monitoring": "Kalde jälgimine",
@@ -2738,7 +2738,7 @@
           "closing": "Sulgemine",
           "fault": "Viga",
           "initialisation": "Initsialiseerimine",
-          "open_2": "Ava",
+          "open": "Ava",
           "opening": "Avaus"
         }
       },
@@ -2759,10 +2759,10 @@
           "deactivated_1": "Deaktiveeritud (1)",
           "deactivated_2": "Deaktiveeritud (2)",
           "defrost_mode": "Sulatusrežiim",
-          "dpm_maxth_2_15": "kastepunkti mõõtja/MaxTh (15)",
-          "dpm_maxth_2_17": "kastepunkti mõõtja/MaxTh (17)",
-          "fault_2": "Viga",
-          "fl_rt_gt_max_2": "voolutemperatuur/tagasivoolutemperatuur > max.",
+          "dpm_maxth_15": "kastepunkti mõõtja/MaxTh (15)",
+          "dpm_maxth_17": "kastepunkti mõõtja/MaxTh (17)",
+          "fault": "Viga",
+          "fl_rt_gt_max": "voolutemperatuur/tagasivoolutemperatuur > max.",
           "maximum_thermostat": "Max termostaat",
           "operation": "Töötamine",
           "ot_shutdown": "välisõhutemperatuur, väljalülitamine",
@@ -2778,7 +2778,7 @@
         "state": {
           "dew_point_monitor": "Kastepunkti kontrollandur",
           "fault_message_input": "Veateate sisend",
-          "no_function_2": "Funktsioon puudub",
+          "no_function": "Funktsioon puudub",
           "on_off_switch": "Süsteemi lüliti"
         }
       },
@@ -2866,7 +2866,7 @@
         "name": "STV töörežiim",
         "state": {
           "comfort": "Mugavus",
-          "eco_2": "Öko",
+          "eco": "Öko",
           "efficient": "Tõhus",
           "fast": "Kiire"
         }
@@ -2882,14 +2882,14 @@
         "name": "STV kiirkäivitus",
         "state": {
           "comfort": "Mugavus",
-          "eco_2": "Öko"
+          "eco": "Öko"
         }
       },
       "dhw_quick_start_code": {
         "name": "STV kiirkäivitus ({code})",
         "state": {
           "comfort": "Mugavus",
-          "eco_2": "Öko"
+          "eco": "Öko"
         }
       },
       "dhw_status": {
@@ -2941,7 +2941,7 @@
         "name": "TPW olek",
         "state": {
           "closed": "Suletud",
-          "open_2": "Ava"
+          "open": "Ava"
         }
       },
       "ebus_feed_code": {
@@ -2974,10 +2974,10 @@
           "deactivated_2": "Deaktiveeritud (2)",
           "deactivated_via_parameter": "Deaktiveeritud parameetri kaudu",
           "defrost_mode": "Sulatusrežiim",
-          "dpm_maxth_2_15": "kastepunkti mõõtja/MaxTh (15)",
-          "dpm_maxth_2_17": "kastepunkti mõõtja/MaxTh (17)",
-          "dpm_maxth_3": "kastepunkti mõõtja/MaxTh",
-          "fault_2": "Viga",
+          "dpm_maxth": "kastepunkti mõõtja/MaxTh",
+          "dpm_maxth_15": "kastepunkti mõõtja/MaxTh (15)",
+          "dpm_maxth_17": "kastepunkti mõõtja/MaxTh (17)",
+          "fault": "Viga",
           "fl_rt_gt_max": "PV/TV > max",
           "fl_rt_gt_max_2": "voolutemperatuur/tagasivoolutemperatuur > max.",
           "hot_gas_gt_max": "Kuumgaas > max",
@@ -2997,7 +2997,7 @@
         "name": "Elektriklapp",
         "state": {
           "closed": "Suletud",
-          "open_2": "Ava"
+          "open": "Ava"
         }
       },
       "external_activation_code": {
@@ -3149,7 +3149,7 @@
           "dhw_circulation_pump_20_percent": "STV-tsirkulatsioonipump 20 %",
           "dhw_circulation_pump_50_percent": "STV-tsirkulatsioonipump 50 %",
           "flame_detector": "Leegiandur",
-          "no_function_2": "Funktsioon puudub"
+          "no_function": "Funktsioon puudub"
         }
       },
       "function_of_output_a1_code": {
@@ -3281,8 +3281,8 @@
         "state": {
           "automatic_cooling_off": "Automaatne jahutus välja lülitatud",
           "automatic_cooling_on": "Automaatne jahutus sisse lülitatud",
-          "automatic_off_2": "Automaatne väljas",
-          "automatic_on_2": "Automaatne sees",
+          "automatic_off": "Automaatne väljas",
+          "automatic_on": "Automaatne sees",
           "deactivated": "Deaktiveeritud",
           "economy_mode": "Säästurežiim",
           "emissions_test": "Heitgaaside test",
@@ -3303,11 +3303,11 @@
           "cooling_mode": "Jahutusrežiim",
           "dhw_priority": "Sooja vee eelisjärjeskord",
           "dpm_triggered": "Kastep.an. käivitus",
-          "eco_2": "Öko",
+          "eco": "Öko",
           "heating_mode": "Kütterežiim",
           "off": "Välja",
           "ot_frost_protection": "välisõhu temperatuur, külmakaitse",
-          "ot_shutdown_2": "välisõhu temperatuur, väljalülitamine",
+          "ot_shutdown": "välisõhu temperatuur, väljalülitamine",
           "prioritize_heating_over_cooling": "Kütte eelistamine jahutusele",
           "rt_frost_protection": "RT külmakaitse",
           "rt_shutdown": "RT väljalülitamine",
@@ -3345,10 +3345,10 @@
           "deactivated_1": "Deaktiveeritud (1)",
           "deactivated_2": "Deaktiveeritud (2)",
           "defrost_mode": "Sulatusrežiim",
-          "dpm_maxth_2_15": "kastepunkti mõõtja/MaxTh (15)",
-          "dpm_maxth_2_17": "kastepunkti mõõtja/MaxTh (17)",
-          "fault_2": "Viga",
-          "fl_rt_gt_max_2": "voolutemperatuur/tagasivoolutemperatuur > max.",
+          "dpm_maxth_15": "kastepunkti mõõtja/MaxTh (15)",
+          "dpm_maxth_17": "kastepunkti mõõtja/MaxTh (17)",
+          "fault": "Viga",
+          "fl_rt_gt_max": "voolutemperatuur/tagasivoolutemperatuur > max.",
           "on": "SEES",
           "ot_shutdown": "välisõhutemperatuur, väljalülitamine",
           "post_flush": "Loputusjärgne",
@@ -3370,23 +3370,23 @@
         "name": "Sisend E1",
         "state": {
           "closed": "Suletud",
-          "closed_3": "suletud",
-          "open_2": "Ava",
-          "open_3": "avatud"
+          "closed_2": "suletud",
+          "open": "Ava",
+          "open_2": "avatud"
         }
       },
       "input_e3": {
         "name": "Sisend E3",
         "state": {
           "closed": "Suletud",
-          "open_2": "Ava"
+          "open": "Ava"
         }
       },
       "input_e4": {
         "name": "Sisend E4",
         "state": {
           "closed": "Suletud",
-          "open_2": "Ava"
+          "open": "Ava"
         }
       },
       "input_selection_1_code": {
@@ -3466,8 +3466,8 @@
         "state": {
           "automatic_cooling_off": "Automaatne jahutus välja lülitatud",
           "automatic_cooling_on": "Automaatne jahutus sisse lülitatud",
-          "automatic_off_2": "Automaatne väljas",
-          "automatic_on_2": "Automaatne sees",
+          "automatic_off": "Automaatne väljas",
+          "automatic_on": "Automaatne sees",
           "deactivated": "Deaktiveeritud",
           "economy_mode": "Säästurežiim",
           "emissions_test": "Heitgaaside test",
@@ -3488,11 +3488,11 @@
           "cooling_mode": "Jahutusrežiim",
           "dhw_priority": "Sooja vee eelisjärjeskord",
           "dpm_triggered": "Kastep.an. käivitus",
-          "eco_2": "Öko",
+          "eco": "Öko",
           "heating_mode": "Kütterežiim",
           "off": "Välja",
           "ot_frost_protection": "välisõhu temperatuur, külmakaitse",
-          "ot_shutdown_2": "välisõhu temperatuur, väljalülitamine",
+          "ot_shutdown": "välisõhu temperatuur, väljalülitamine",
           "prioritize_heating_over_cooling": "Kütte eelistamine jahutusele",
           "rt_frost_protection": "RT külmakaitse",
           "rt_shutdown": "RT väljalülitamine",
@@ -3513,8 +3513,8 @@
       "operating_mode": {
         "name": "Töörežiim",
         "state": {
-          "active_cooling": "Aktiivne jahutus",
-          "active_cooling_2": "Jahutus akt.",
+          "active_cooling": "Jahutus akt.",
+          "active_cooling_2": "Aktiivne jahutus",
           "automatic_mode": "Automaatrežiim",
           "bms_mode": "BMS-režiim",
           "calibration": "Kalibreerimine",
@@ -3531,8 +3531,8 @@
           "dhw_heating": "SV valmistamine",
           "dhw_mode": "STV režiim",
           "dhw_quick_start": "STV kiirkäivitus",
-          "dhw_run_on": "WW järeltöö",
-          "dhw_run_on_2": "STV järeljooks",
+          "dhw_run_on": "STV järeljooks",
+          "dhw_run_on_2": "WW järeltöö",
           "dhw_run_on_3": "STV järeljooks",
           "emissions_test": "Heitgaaside test",
           "external_deactivation": "Väline deaktiveerimine",
@@ -3579,7 +3579,7 @@
           "defrost_mode": "Sulatusrežiim",
           "dhw_frost_protection": "STV külmumiskaitse",
           "dhw_mode": "STV režiim",
-          "dhw_run_on_2": "STV järeljooks",
+          "dhw_run_on": "STV järeljooks",
           "flow_rate_low": "Vooluhulk, väike",
           "frost_protection_hc": "Kütteahela (HK) külmumiskaitse",
           "heating_mode": "Kütterežiim",
@@ -3682,7 +3682,7 @@
           "dhw": "SV",
           "dhw_circ": "Zirk",
           "none": "Puudub",
-          "rt_dhw_2": "RT/SV"
+          "rt_dhw": "RT/SV"
         }
       },
       "programmable_input_e1_code": {
@@ -3696,7 +3696,7 @@
           "flue_gas_damper_supply_air_damper": "Suitsugaasi siiber/toiteõhu siiber",
           "flue_gas_damper_supply_air_damper_2": "Suitsugaasi siiber/toiteõhu siiber",
           "header_sensor": "Kollektori andur",
-          "maximum_thermostat_2": "Maksimaalne termostaat",
+          "maximum_thermostat": "Maksimaalne termostaat",
           "maximum_thermostat_system_pressure_switch": "Maksimaalne termostaat / süsteemi survelüliti",
           "no_function": "Funktsioon puudub",
           "no_function_2": "Funktsioon puudub",
@@ -3841,7 +3841,7 @@
           "deactivated_1": "Deaktiveeritud (1)",
           "deactivated_2": "Deaktiveeritud (2)",
           "defrost_mode": "Sulatusrežiim",
-          "fault_2": "Viga",
+          "fault": "Viga",
           "fl_rt_gt_max": "PV/TV > max",
           "hot_gas_gt_max": "Kuumgaas > max",
           "on": "SEES",
@@ -3870,11 +3870,11 @@
           "deactivated_2": "Deaktiveeritud (2)",
           "deactivated_via_parameter": "Deaktiveeritud parameetri kaudu",
           "defrost_mode": "Sulatusrežiim",
-          "dpm_maxth_2_15": "kastepunkti mõõtja/MaxTh (15)",
-          "dpm_maxth_2_17": "kastepunkti mõõtja/MaxTh (17)",
-          "dpm_maxth_3": "kastepunkti mõõtja/MaxTh",
-          "fault_2": "Viga",
-          "fl_rt_gt_max_2": "voolutemperatuur/tagasivoolutemperatuur > max.",
+          "dpm_maxth": "kastepunkti mõõtja/MaxTh",
+          "dpm_maxth_15": "kastepunkti mõõtja/MaxTh (15)",
+          "dpm_maxth_17": "kastepunkti mõõtja/MaxTh (17)",
+          "fault": "Viga",
+          "fl_rt_gt_max": "voolutemperatuur/tagasivoolutemperatuur > max.",
           "maximum_thermostat": "Max termostaat",
           "on": "SEES",
           "operation": "Töötamine",
@@ -4077,7 +4077,7 @@
           "add_hg_lt_10_l": "ZWE < 10 l",
           "el_htg_dhw": "eHZ SV",
           "el_htg_header": "eHZ kollektor",
-          "none_2": "Puudub"
+          "none": "Puudub"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4098,7 +4098,7 @@
         "state": {
           "automatic_off": "Automaatne VÄLJAS",
           "automatic_on": "Automaatne SEES",
-          "fault_2": "Viga",
+          "fault": "Viga",
           "initialisation": "Initsialiseerimine",
           "moisture_protection": "Niiskusevastane kaitse",
           "nominal_ventilation": "Nominaalne ventilatsioon",
@@ -4327,8 +4327,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analoogsisend E1 digitaalne ({code})",
         "state": {
-          "closed_3": "suletud",
-          "open_3": "avatud"
+          "closed": "suletud",
+          "open": "avatud"
         }
       },
       "analogue_input_e2_code": {
@@ -4337,8 +4337,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analoogsisend E2 digitaalne ({code})",
         "state": {
-          "closed_3": "suletud",
-          "open_3": "avatud"
+          "closed": "suletud",
+          "open": "avatud"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4559,7 +4559,7 @@
         "state": {
           "anti_cycle": "Antitsükkel",
           "dt_too_wide": "dT liiga lai",
-          "fault_2": "Viga",
+          "fault": "Viga",
           "flue_gas_damper": "Suitsugaasi siiber",
           "gas_pressure": "Gaasi rõhk",
           "gradient_monitoring": "Kalde jälgimine",
@@ -4611,7 +4611,7 @@
           "closing": "Sulgemine",
           "fault": "Viga",
           "initialisation": "Initsialiseerimine",
-          "open_2": "Ava",
+          "open": "Ava",
           "opening": "Avaus"
         }
       },
@@ -4692,10 +4692,10 @@
           "deactivated_1": "Deaktiveeritud (1)",
           "deactivated_2": "Deaktiveeritud (2)",
           "defrost_mode": "Sulatusrežiim",
-          "dpm_maxth_2_15": "kastepunkti mõõtja/MaxTh (15)",
-          "dpm_maxth_2_17": "kastepunkti mõõtja/MaxTh (17)",
-          "fault_2": "Viga",
-          "fl_rt_gt_max_2": "voolutemperatuur/tagasivoolutemperatuur > max.",
+          "dpm_maxth_15": "kastepunkti mõõtja/MaxTh (15)",
+          "dpm_maxth_17": "kastepunkti mõõtja/MaxTh (17)",
+          "fault": "Viga",
+          "fl_rt_gt_max": "voolutemperatuur/tagasivoolutemperatuur > max.",
           "maximum_thermostat": "Max termostaat",
           "operation": "Töötamine",
           "ot_shutdown": "välisõhutemperatuur, väljalülitamine",
@@ -4717,7 +4717,7 @@
         "state": {
           "dew_point_monitor": "Kastepunkti kontrollandur",
           "fault_message_input": "Veateate sisend",
-          "no_function_2": "Funktsioon puudub",
+          "no_function": "Funktsioon puudub",
           "on_off_switch": "Süsteemi lüliti"
         }
       },
@@ -4961,7 +4961,7 @@
         "name": "STV töörežiim",
         "state": {
           "comfort": "Mugavus",
-          "eco_2": "Öko",
+          "eco": "Öko",
           "efficient": "Tõhus",
           "fast": "Kiire"
         }
@@ -4986,14 +4986,14 @@
         "name": "STV kiirkäivitus",
         "state": {
           "comfort": "Mugavus",
-          "eco_2": "Öko"
+          "eco": "Öko"
         }
       },
       "dhw_quick_start_code": {
         "name": "STV kiirkäivitus ({code})",
         "state": {
           "comfort": "Mugavus",
-          "eco_2": "Öko"
+          "eco": "Öko"
         }
       },
       "dhw_quick_start_code_2": {
@@ -5072,7 +5072,7 @@
         "name": "TPW olek",
         "state": {
           "closed": "Suletud",
-          "open_2": "Ava"
+          "open": "Ava"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5150,10 +5150,10 @@
           "deactivated_2": "Deaktiveeritud (2)",
           "deactivated_via_parameter": "Deaktiveeritud parameetri kaudu",
           "defrost_mode": "Sulatusrežiim",
-          "dpm_maxth_2_15": "kastepunkti mõõtja/MaxTh (15)",
-          "dpm_maxth_2_17": "kastepunkti mõõtja/MaxTh (17)",
-          "dpm_maxth_3": "kastepunkti mõõtja/MaxTh",
-          "fault_2": "Viga",
+          "dpm_maxth": "kastepunkti mõõtja/MaxTh",
+          "dpm_maxth_15": "kastepunkti mõõtja/MaxTh (15)",
+          "dpm_maxth_17": "kastepunkti mõõtja/MaxTh (17)",
+          "fault": "Viga",
           "fl_rt_gt_max": "PV/TV > max",
           "fl_rt_gt_max_2": "voolutemperatuur/tagasivoolutemperatuur > max.",
           "hot_gas_gt_max": "Kuumgaas > max",
@@ -5176,7 +5176,7 @@
         "name": "Elektriklapp",
         "state": {
           "closed": "Suletud",
-          "open_2": "Ava"
+          "open": "Ava"
         }
       },
       "end_date": {
@@ -5478,7 +5478,7 @@
           "dhw_circulation_pump_20_percent": "STV-tsirkulatsioonipump 20 %",
           "dhw_circulation_pump_50_percent": "STV-tsirkulatsioonipump 50 %",
           "flame_detector": "Leegiandur",
-          "no_function_2": "Funktsioon puudub"
+          "no_function": "Funktsioon puudub"
         }
       },
       "function_of_output_a1_code": {
@@ -5664,8 +5664,8 @@
         "state": {
           "automatic_cooling_off": "Automaatne jahutus välja lülitatud",
           "automatic_cooling_on": "Automaatne jahutus sisse lülitatud",
-          "automatic_off_2": "Automaatne väljas",
-          "automatic_on_2": "Automaatne sees",
+          "automatic_off": "Automaatne väljas",
+          "automatic_on": "Automaatne sees",
           "deactivated": "Deaktiveeritud",
           "economy_mode": "Säästurežiim",
           "emissions_test": "Heitgaaside test",
@@ -5695,11 +5695,11 @@
           "cooling_mode": "Jahutusrežiim",
           "dhw_priority": "Sooja vee eelisjärjeskord",
           "dpm_triggered": "Kastep.an. käivitus",
-          "eco_2": "Öko",
+          "eco": "Öko",
           "heating_mode": "Kütterežiim",
           "off": "Välja",
           "ot_frost_protection": "välisõhu temperatuur, külmakaitse",
-          "ot_shutdown_2": "välisõhu temperatuur, väljalülitamine",
+          "ot_shutdown": "välisõhu temperatuur, väljalülitamine",
           "prioritize_heating_over_cooling": "Kütte eelistamine jahutusele",
           "rt_frost_protection": "RT külmakaitse",
           "rt_shutdown": "RT väljalülitamine",
@@ -5797,10 +5797,10 @@
           "deactivated_1": "Deaktiveeritud (1)",
           "deactivated_2": "Deaktiveeritud (2)",
           "defrost_mode": "Sulatusrežiim",
-          "dpm_maxth_2_15": "kastepunkti mõõtja/MaxTh (15)",
-          "dpm_maxth_2_17": "kastepunkti mõõtja/MaxTh (17)",
-          "fault_2": "Viga",
-          "fl_rt_gt_max_2": "voolutemperatuur/tagasivoolutemperatuur > max.",
+          "dpm_maxth_15": "kastepunkti mõõtja/MaxTh (15)",
+          "dpm_maxth_17": "kastepunkti mõõtja/MaxTh (17)",
+          "fault": "Viga",
+          "fl_rt_gt_max": "voolutemperatuur/tagasivoolutemperatuur > max.",
           "on": "SEES",
           "ot_shutdown": "välisõhutemperatuur, väljalülitamine",
           "post_flush": "Loputusjärgne",
@@ -5885,9 +5885,9 @@
         "name": "Sisend E1",
         "state": {
           "closed": "Suletud",
-          "closed_3": "suletud",
-          "open_2": "Ava",
-          "open_3": "avatud"
+          "closed_2": "suletud",
+          "open": "Ava",
+          "open_2": "avatud"
         }
       },
       "input_e1_code": {
@@ -5900,7 +5900,7 @@
         "name": "Sisend E3",
         "state": {
           "closed": "Suletud",
-          "open_2": "Ava"
+          "open": "Ava"
         }
       },
       "input_e3_code": {
@@ -5910,7 +5910,7 @@
         "name": "Sisend E4",
         "state": {
           "closed": "Suletud",
-          "open_2": "Ava"
+          "open": "Ava"
         }
       },
       "input_selection_1_code": {
@@ -6176,8 +6176,8 @@
         "state": {
           "automatic_cooling_off": "Automaatne jahutus välja lülitatud",
           "automatic_cooling_on": "Automaatne jahutus sisse lülitatud",
-          "automatic_off_2": "Automaatne väljas",
-          "automatic_on_2": "Automaatne sees",
+          "automatic_off": "Automaatne väljas",
+          "automatic_on": "Automaatne sees",
           "deactivated": "Deaktiveeritud",
           "economy_mode": "Säästurežiim",
           "emissions_test": "Heitgaaside test",
@@ -6201,11 +6201,11 @@
           "cooling_mode": "Jahutusrežiim",
           "dhw_priority": "Sooja vee eelisjärjeskord",
           "dpm_triggered": "Kastep.an. käivitus",
-          "eco_2": "Öko",
+          "eco": "Öko",
           "heating_mode": "Kütterežiim",
           "off": "Välja",
           "ot_frost_protection": "välisõhu temperatuur, külmakaitse",
-          "ot_shutdown_2": "välisõhu temperatuur, väljalülitamine",
+          "ot_shutdown": "välisõhu temperatuur, väljalülitamine",
           "prioritize_heating_over_cooling": "Kütte eelistamine jahutusele",
           "rt_frost_protection": "RT külmakaitse",
           "rt_shutdown": "RT väljalülitamine",
@@ -6219,7 +6219,7 @@
       "mixer_motor": {
         "name": "Segisti mootor",
         "state": {
-          "closed_2": "Kellele",
+          "closed": "Kellele",
           "off": "Välja",
           "open": "Ava"
         }
@@ -6324,8 +6324,8 @@
       "operating_mode": {
         "name": "Töörežiim",
         "state": {
-          "active_cooling": "Aktiivne jahutus",
-          "active_cooling_2": "Jahutus akt.",
+          "active_cooling": "Jahutus akt.",
+          "active_cooling_2": "Aktiivne jahutus",
           "automatic_mode": "Automaatrežiim",
           "bms_mode": "BMS-režiim",
           "calibration": "Kalibreerimine",
@@ -6342,8 +6342,8 @@
           "dhw_heating": "SV valmistamine",
           "dhw_mode": "STV režiim",
           "dhw_quick_start": "STV kiirkäivitus",
-          "dhw_run_on": "WW järeltöö",
-          "dhw_run_on_2": "STV järeljooks",
+          "dhw_run_on": "STV järeljooks",
+          "dhw_run_on_2": "WW järeltöö",
           "dhw_run_on_3": "STV järeljooks",
           "emissions_test": "Heitgaaside test",
           "external_deactivation": "Väline deaktiveerimine",
@@ -6396,7 +6396,7 @@
           "defrost_mode": "Sulatusrežiim",
           "dhw_frost_protection": "STV külmumiskaitse",
           "dhw_mode": "STV režiim",
-          "dhw_run_on_2": "STV järeljooks",
+          "dhw_run_on": "STV järeljooks",
           "flow_rate_low": "Vooluhulk, väike",
           "frost_protection_hc": "Kütteahela (HK) külmumiskaitse",
           "heating_mode": "Kütterežiim",
@@ -6583,7 +6583,7 @@
           "dhw": "SV",
           "dhw_circ": "Zirk",
           "none": "Puudub",
-          "rt_dhw_2": "RT/SV"
+          "rt_dhw": "RT/SV"
         }
       },
       "programmable_input_e1_code": {
@@ -6597,7 +6597,7 @@
           "flue_gas_damper_supply_air_damper": "Suitsugaasi siiber/toiteõhu siiber",
           "flue_gas_damper_supply_air_damper_2": "Suitsugaasi siiber/toiteõhu siiber",
           "header_sensor": "Kollektori andur",
-          "maximum_thermostat_2": "Maksimaalne termostaat",
+          "maximum_thermostat": "Maksimaalne termostaat",
           "maximum_thermostat_system_pressure_switch": "Maksimaalne termostaat / süsteemi survelüliti",
           "no_function": "Funktsioon puudub",
           "no_function_2": "Funktsioon puudub",
@@ -7084,7 +7084,7 @@
           "deactivated_1": "Deaktiveeritud (1)",
           "deactivated_2": "Deaktiveeritud (2)",
           "defrost_mode": "Sulatusrežiim",
-          "fault_2": "Viga",
+          "fault": "Viga",
           "fl_rt_gt_max": "PV/TV > max",
           "hot_gas_gt_max": "Kuumgaas > max",
           "on": "SEES",
@@ -7113,11 +7113,11 @@
           "deactivated_2": "Deaktiveeritud (2)",
           "deactivated_via_parameter": "Deaktiveeritud parameetri kaudu",
           "defrost_mode": "Sulatusrežiim",
-          "dpm_maxth_2_15": "kastepunkti mõõtja/MaxTh (15)",
-          "dpm_maxth_2_17": "kastepunkti mõõtja/MaxTh (17)",
-          "dpm_maxth_3": "kastepunkti mõõtja/MaxTh",
-          "fault_2": "Viga",
-          "fl_rt_gt_max_2": "voolutemperatuur/tagasivoolutemperatuur > max.",
+          "dpm_maxth": "kastepunkti mõõtja/MaxTh",
+          "dpm_maxth_15": "kastepunkti mõõtja/MaxTh (15)",
+          "dpm_maxth_17": "kastepunkti mõõtja/MaxTh (17)",
+          "fault": "Viga",
+          "fl_rt_gt_max": "voolutemperatuur/tagasivoolutemperatuur > max.",
           "maximum_thermostat": "Max termostaat",
           "on": "SEES",
           "operation": "Töötamine",
@@ -7485,7 +7485,7 @@
           "add_hg_lt_10_l": "ZWE < 10 l",
           "el_htg_dhw": "eHZ SV",
           "el_htg_header": "eHZ kollektor",
-          "none_2": "Puudub"
+          "none": "Puudub"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7527,7 +7527,7 @@
         "state": {
           "automatic_off": "Automaatne VÄLJAS",
           "automatic_on": "Automaatne SEES",
-          "fault_2": "Viga",
+          "fault": "Viga",
           "initialisation": "Initsialiseerimine",
           "moisture_protection": "Niiskusevastane kaitse",
           "nominal_ventilation": "Nominaalne ventilatsioon",

@@ -2634,15 +2634,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Аналоговый вход E1, цифровой ({code})",
         "state": {
-          "closed_3": "закрыто",
-          "open_3": "открыто"
+          "closed": "закрыто",
+          "open": "открыто"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Аналоговый вход E2, цифровой ({code})",
         "state": {
-          "closed_3": "закрыто",
-          "open_3": "открыто"
+          "closed": "закрыто",
+          "open": "открыто"
         }
       },
       "analogue_remote_control": {
@@ -2722,7 +2722,7 @@
         "state": {
           "anti_cycle": "Блокировка цикла",
           "dt_too_wide": "Разность высокая",
-          "fault_2": "Неисправность",
+          "fault": "Неисправность",
           "flue_gas_damper": "Заслонка ОГ",
           "gas_pressure": "Давление газа",
           "gradient_monitoring": "Контроль градиентов",
@@ -2762,7 +2762,7 @@
           "closing": "Закрывает",
           "fault": "Ошибка",
           "initialisation": "Ожидание",
-          "open_2": "Открыто",
+          "open": "Открыто",
           "opening": "Открывает"
         }
       },
@@ -2783,10 +2783,10 @@
           "deactivated_1": "Выключено (1)",
           "deactivated_2": "Выключено (2)",
           "defrost_mode": "Режим оттаивания",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Неисправность",
-          "fl_rt_gt_max_2": "ПЛ/ОЛ > макс.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Неисправность",
+          "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "maximum_thermostat": "MaxTH",
           "operation": "Эксплуатация",
           "ot_shutdown": "AT Отключение по наружной температуре",
@@ -2803,7 +2803,7 @@
         "state": {
           "dew_point_monitor": "Датчик точки росы",
           "fault_message_input": "Вход сигнала неисправности",
-          "no_function_2": "Не используется",
+          "no_function": "Не используется",
           "on_off_switch": "Системный переключатель"
         }
       },
@@ -2965,7 +2965,7 @@
         "name": "Статус датчика точки росы",
         "state": {
           "closed": "Закрыто",
-          "open_2": "Открыто"
+          "open": "Открыто"
         }
       },
       "ebus_feed_code": {
@@ -2998,10 +2998,10 @@
           "deactivated_2": "Выключено (2)",
           "deactivated_via_parameter": "Деактивировано через параметры",
           "defrost_mode": "Режим оттаивания",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Неисправность",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Неисправность",
           "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "fl_rt_gt_max_2": "ПЛ/ОЛ > макс.",
           "hot_gas_gt_max": "Гор. газ > макс.",
@@ -3022,7 +3022,7 @@
         "name": "Электрический клапан",
         "state": {
           "closed": "Закрыто",
-          "open_2": "Открыто"
+          "open": "Открыто"
         }
       },
       "external_activation_code": {
@@ -3174,7 +3174,7 @@
           "dhw_circulation_pump_20_percent": "Циркуляционный насос 20 %",
           "dhw_circulation_pump_50_percent": "Циркуляционный насос 50%",
           "flame_detector": "Датчик пламени",
-          "no_function_2": "Не используется"
+          "no_function": "Не используется"
         }
       },
       "function_of_output_a1_code": {
@@ -3306,8 +3306,8 @@
         "state": {
           "automatic_cooling_off": "Автоматическое охлаждение",
           "automatic_cooling_on": "Автоматическое охлаждение Вкл.",
-          "automatic_off_2": "Автоматика выкл.",
-          "automatic_on_2": "Автоматика вкл.",
+          "automatic_off": "Автоматика выкл.",
+          "automatic_on": "Автоматика вкл.",
           "deactivated": "Выключено",
           "economy_mode": "Энергосберегающий режим",
           "emissions_test": "Трубочист",
@@ -3331,7 +3331,7 @@
           "heating_mode": "Режим отопления",
           "off": "Выкл.",
           "ot_frost_protection": "AT Защита от замерзания по наружной температуре",
-          "ot_shutdown_2": "AT Отключение по наружной температуре",
+          "ot_shutdown": "AT Отключение по наружной температуре",
           "prioritize_heating_over_cooling": "Приоритет отопления над охлаждением",
           "rt_frost_protection": "RT Защита от замерзания",
           "rt_shutdown": "RT Отключение",
@@ -3350,8 +3350,8 @@
       "high_limit_safety_cut_out": {
         "name": "Предохранительный ограничитель температуры",
         "state": {
+          "ok": "в норме",
           "ok_2": "в норме",
-          "ok_3": "в норме",
           "triggered": "Сработал"
         }
       },
@@ -3371,10 +3371,10 @@
           "deactivated_1": "Выключено (1)",
           "deactivated_2": "Выключено (2)",
           "defrost_mode": "Режим оттаивания",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Неисправность",
-          "fl_rt_gt_max_2": "ПЛ/ОЛ > макс.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Неисправность",
+          "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "on": "Вкл.",
           "ot_shutdown": "AT Отключение по наружной температуре",
           "post_flush": "Доп. промывка",
@@ -3397,23 +3397,23 @@
         "name": "Вход E1",
         "state": {
           "closed": "Закрыто",
-          "closed_3": "закрыто",
-          "open_2": "Открыто",
-          "open_3": "открыто"
+          "closed_2": "закрыто",
+          "open": "Открыто",
+          "open_2": "открыто"
         }
       },
       "input_e3": {
         "name": "Вход E3",
         "state": {
           "closed": "Закрыто",
-          "open_2": "Открыто"
+          "open": "Открыто"
         }
       },
       "input_e4": {
         "name": "Вход E4",
         "state": {
           "closed": "Закрыто",
-          "open_2": "Открыто"
+          "open": "Открыто"
         }
       },
       "input_selection_1_code": {
@@ -3493,8 +3493,8 @@
         "state": {
           "automatic_cooling_off": "Автоматическое охлаждение",
           "automatic_cooling_on": "Автоматическое охлаждение Вкл.",
-          "automatic_off_2": "Автоматика выкл.",
-          "automatic_on_2": "Автоматика вкл.",
+          "automatic_off": "Автоматика выкл.",
+          "automatic_on": "Автоматика вкл.",
           "deactivated": "Выключено",
           "economy_mode": "Энергосберегающий режим",
           "emissions_test": "Трубочист",
@@ -3518,7 +3518,7 @@
           "heating_mode": "Режим отопления",
           "off": "Выкл.",
           "ot_frost_protection": "AT Защита от замерзания по наружной температуре",
-          "ot_shutdown_2": "AT Отключение по наружной температуре",
+          "ot_shutdown": "AT Отключение по наружной температуре",
           "prioritize_heating_over_cooling": "Приоритет отопления над охлаждением",
           "rt_frost_protection": "RT Защита от замерзания",
           "rt_shutdown": "RT Отключение",
@@ -3539,8 +3539,8 @@
       "operating_mode": {
         "name": "Режим работы",
         "state": {
-          "active_cooling": "Активное охлаждение",
-          "active_cooling_2": "Акт. охлажд.",
+          "active_cooling": "Акт. охлажд.",
+          "active_cooling_2": "Активное охлаждение",
           "automatic_mode": "Автоматический режим",
           "bms": "АСУЗ",
           "bms_mode": "Режим АСУЗ",
@@ -3609,7 +3609,7 @@
           "defrost_mode": "Режим оттаивания",
           "dhw_frost_protection": "Защита от замерзания, ГВС",
           "dhw_mode": "Режим ГВС",
-          "dhw_run_on_2": "Выбег ГВС",
+          "dhw_run_on": "Выбег ГВС",
           "flow_rate_low": "Малый расход",
           "frost_protection_hc": "Защита от замерзания отопления",
           "heating_mode": "Режим отопления",
@@ -3716,7 +3716,7 @@
           "dhw_circ": "Zirk",
           "flow": "Расход",
           "none": "Нет",
-          "rt_dhw_2": "RT/ГВС"
+          "rt_dhw": "RT/ГВС"
         }
       },
       "programmable_input_e1_code": {
@@ -3730,7 +3730,7 @@
           "flue_gas_damper_supply_air_damper": "Заслонка ОГ/заслонка приточного воздуха",
           "flue_gas_damper_supply_air_damper_2": "Заслонка ОГ/заслонка приточного воздуха",
           "header_sensor": "Датчик коллектора",
-          "maximum_thermostat_2": "Предельный термостат",
+          "maximum_thermostat": "Предельный термостат",
           "maximum_thermostat_system_pressure_switch": "Предельный термостат/датчик давления в системе",
           "no_function": "Не используется",
           "no_function_2": "Не используется",
@@ -3878,7 +3878,7 @@
           "deactivated_1": "Выключено (1)",
           "deactivated_2": "Выключено (2)",
           "defrost_mode": "Режим оттаивания",
-          "fault_2": "Неисправность",
+          "fault": "Неисправность",
           "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "hot_gas_gt_max": "Гор. газ > макс.",
           "on": "Вкл.",
@@ -3907,11 +3907,11 @@
           "deactivated_2": "Выключено (2)",
           "deactivated_via_parameter": "Деактивировано через параметры",
           "defrost_mode": "Режим оттаивания",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Неисправность",
-          "fl_rt_gt_max_2": "ПЛ/ОЛ > макс.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Неисправность",
+          "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "maximum_thermostat": "MaxTH",
           "on": "Вкл.",
           "operation": "Эксплуатация",
@@ -4115,7 +4115,7 @@
           "add_hg_lt_10_l": "ZWE < 10 л",
           "el_htg_dhw": "ЭН ГВС",
           "el_htg_header": "ЭН колл.",
-          "none_2": "Нет"
+          "none": "Нет"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4141,7 +4141,7 @@
         "state": {
           "automatic_off": "Автоматика ВЫКЛ",
           "automatic_on": "Автоматика ВКЛ",
-          "fault_2": "Неисправность",
+          "fault": "Неисправность",
           "initialisation": "Ожидание",
           "moisture_protection": "Защита от влаги",
           "nominal_ventilation": "Стандартная вентиляция",
@@ -4370,8 +4370,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Аналоговый вход E1, цифровой ({code})",
         "state": {
-          "closed_3": "закрыто",
-          "open_3": "открыто"
+          "closed": "закрыто",
+          "open": "открыто"
         }
       },
       "analogue_input_e2_code": {
@@ -4380,8 +4380,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Аналоговый вход E2, цифровой ({code})",
         "state": {
-          "closed_3": "закрыто",
-          "open_3": "открыто"
+          "closed": "закрыто",
+          "open": "открыто"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4602,7 +4602,7 @@
         "state": {
           "anti_cycle": "Блокировка цикла",
           "dt_too_wide": "Разность высокая",
-          "fault_2": "Неисправность",
+          "fault": "Неисправность",
           "flue_gas_damper": "Заслонка ОГ",
           "gas_pressure": "Давление газа",
           "gradient_monitoring": "Контроль градиентов",
@@ -4654,7 +4654,7 @@
           "closing": "Закрывает",
           "fault": "Ошибка",
           "initialisation": "Ожидание",
-          "open_2": "Открыто",
+          "open": "Открыто",
           "opening": "Открывает"
         }
       },
@@ -4735,10 +4735,10 @@
           "deactivated_1": "Выключено (1)",
           "deactivated_2": "Выключено (2)",
           "defrost_mode": "Режим оттаивания",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Неисправность",
-          "fl_rt_gt_max_2": "ПЛ/ОЛ > макс.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Неисправность",
+          "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "maximum_thermostat": "MaxTH",
           "operation": "Эксплуатация",
           "ot_shutdown": "AT Отключение по наружной температуре",
@@ -4761,7 +4761,7 @@
         "state": {
           "dew_point_monitor": "Датчик точки росы",
           "fault_message_input": "Вход сигнала неисправности",
-          "no_function_2": "Не используется",
+          "no_function": "Не используется",
           "on_off_switch": "Системный переключатель"
         }
       },
@@ -5115,7 +5115,7 @@
         "name": "Статус датчика точки росы",
         "state": {
           "closed": "Закрыто",
-          "open_2": "Открыто"
+          "open": "Открыто"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5196,10 +5196,10 @@
           "deactivated_2": "Выключено (2)",
           "deactivated_via_parameter": "Деактивировано через параметры",
           "defrost_mode": "Режим оттаивания",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Неисправность",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Неисправность",
           "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "fl_rt_gt_max_2": "ПЛ/ОЛ > макс.",
           "hot_gas_gt_max": "Гор. газ > макс.",
@@ -5223,7 +5223,7 @@
         "name": "Электрический клапан",
         "state": {
           "closed": "Закрыто",
-          "open_2": "Открыто"
+          "open": "Открыто"
         }
       },
       "end_date": {
@@ -5528,7 +5528,7 @@
           "dhw_circulation_pump_20_percent": "Циркуляционный насос 20 %",
           "dhw_circulation_pump_50_percent": "Циркуляционный насос 50%",
           "flame_detector": "Датчик пламени",
-          "no_function_2": "Не используется"
+          "no_function": "Не используется"
         }
       },
       "function_of_output_a1_code": {
@@ -5714,8 +5714,8 @@
         "state": {
           "automatic_cooling_off": "Автоматическое охлаждение",
           "automatic_cooling_on": "Автоматическое охлаждение Вкл.",
-          "automatic_off_2": "Автоматика выкл.",
-          "automatic_on_2": "Автоматика вкл.",
+          "automatic_off": "Автоматика выкл.",
+          "automatic_on": "Автоматика вкл.",
           "deactivated": "Выключено",
           "economy_mode": "Энергосберегающий режим",
           "emissions_test": "Трубочист",
@@ -5748,7 +5748,7 @@
           "heating_mode": "Режим отопления",
           "off": "Выкл.",
           "ot_frost_protection": "AT Защита от замерзания по наружной температуре",
-          "ot_shutdown_2": "AT Отключение по наружной температуре",
+          "ot_shutdown": "AT Отключение по наружной температуре",
           "prioritize_heating_over_cooling": "Приоритет отопления над охлаждением",
           "rt_frost_protection": "RT Защита от замерзания",
           "rt_shutdown": "RT Отключение",
@@ -5800,8 +5800,8 @@
       "high_limit_safety_cut_out": {
         "name": "Предохранительный ограничитель температуры",
         "state": {
+          "ok": "в норме",
           "ok_2": "в норме",
-          "ok_3": "в норме",
           "triggered": "Сработал"
         }
       },
@@ -5848,10 +5848,10 @@
           "deactivated_1": "Выключено (1)",
           "deactivated_2": "Выключено (2)",
           "defrost_mode": "Режим оттаивания",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "fault_2": "Неисправность",
-          "fl_rt_gt_max_2": "ПЛ/ОЛ > макс.",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Неисправность",
+          "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "on": "Вкл.",
           "ot_shutdown": "AT Отключение по наружной температуре",
           "post_flush": "Доп. промывка",
@@ -5937,9 +5937,9 @@
         "name": "Вход E1",
         "state": {
           "closed": "Закрыто",
-          "closed_3": "закрыто",
-          "open_2": "Открыто",
-          "open_3": "открыто"
+          "closed_2": "закрыто",
+          "open": "Открыто",
+          "open_2": "открыто"
         }
       },
       "input_e1_code": {
@@ -5952,7 +5952,7 @@
         "name": "Вход E3",
         "state": {
           "closed": "Закрыто",
-          "open_2": "Открыто"
+          "open": "Открыто"
         }
       },
       "input_e3_code": {
@@ -5962,7 +5962,7 @@
         "name": "Вход E4",
         "state": {
           "closed": "Закрыто",
-          "open_2": "Открыто"
+          "open": "Открыто"
         }
       },
       "input_selection_1_code": {
@@ -6228,8 +6228,8 @@
         "state": {
           "automatic_cooling_off": "Автоматическое охлаждение",
           "automatic_cooling_on": "Автоматическое охлаждение Вкл.",
-          "automatic_off_2": "Автоматика выкл.",
-          "automatic_on_2": "Автоматика вкл.",
+          "automatic_off": "Автоматика выкл.",
+          "automatic_on": "Автоматика вкл.",
           "deactivated": "Выключено",
           "economy_mode": "Энергосберегающий режим",
           "emissions_test": "Трубочист",
@@ -6256,7 +6256,7 @@
           "heating_mode": "Режим отопления",
           "off": "Выкл.",
           "ot_frost_protection": "AT Защита от замерзания по наружной температуре",
-          "ot_shutdown_2": "AT Отключение по наружной температуре",
+          "ot_shutdown": "AT Отключение по наружной температуре",
           "prioritize_heating_over_cooling": "Приоритет отопления над охлаждением",
           "rt_frost_protection": "RT Защита от замерзания",
           "rt_shutdown": "RT Отключение",
@@ -6270,7 +6270,7 @@
       "mixer_motor": {
         "name": "Привод смесителя",
         "state": {
-          "closed_2": "Закр.",
+          "closed": "Закр.",
           "off": "Выкл.",
           "open": "Открыто"
         }
@@ -6375,8 +6375,8 @@
       "operating_mode": {
         "name": "Режим работы",
         "state": {
-          "active_cooling": "Активное охлаждение",
-          "active_cooling_2": "Акт. охлажд.",
+          "active_cooling": "Акт. охлажд.",
+          "active_cooling_2": "Активное охлаждение",
           "automatic_mode": "Автоматический режим",
           "bms": "АСУЗ",
           "bms_mode": "Режим АСУЗ",
@@ -6451,7 +6451,7 @@
           "defrost_mode": "Режим оттаивания",
           "dhw_frost_protection": "Защита от замерзания, ГВС",
           "dhw_mode": "Режим ГВС",
-          "dhw_run_on_2": "Выбег ГВС",
+          "dhw_run_on": "Выбег ГВС",
           "flow_rate_low": "Малый расход",
           "frost_protection_hc": "Защита от замерзания отопления",
           "heating_mode": "Режим отопления",
@@ -6642,7 +6642,7 @@
           "dhw_circ": "Zirk",
           "flow": "Расход",
           "none": "Нет",
-          "rt_dhw_2": "RT/ГВС"
+          "rt_dhw": "RT/ГВС"
         }
       },
       "programmable_input_e1_code": {
@@ -6656,7 +6656,7 @@
           "flue_gas_damper_supply_air_damper": "Заслонка ОГ/заслонка приточного воздуха",
           "flue_gas_damper_supply_air_damper_2": "Заслонка ОГ/заслонка приточного воздуха",
           "header_sensor": "Датчик коллектора",
-          "maximum_thermostat_2": "Предельный термостат",
+          "maximum_thermostat": "Предельный термостат",
           "maximum_thermostat_system_pressure_switch": "Предельный термостат/датчик давления в системе",
           "no_function": "Не используется",
           "no_function_2": "Не используется",
@@ -7149,7 +7149,7 @@
           "deactivated_1": "Выключено (1)",
           "deactivated_2": "Выключено (2)",
           "defrost_mode": "Режим оттаивания",
-          "fault_2": "Неисправность",
+          "fault": "Неисправность",
           "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "hot_gas_gt_max": "Гор. газ > макс.",
           "on": "Вкл.",
@@ -7178,11 +7178,11 @@
           "deactivated_2": "Выключено (2)",
           "deactivated_via_parameter": "Деактивировано через параметры",
           "defrost_mode": "Режим оттаивания",
-          "dpm_maxth_2_15": "TPW/MaxTh (15)",
-          "dpm_maxth_2_17": "TPW/MaxTh (17)",
-          "dpm_maxth_3": "TPW/maxTh",
-          "fault_2": "Неисправность",
-          "fl_rt_gt_max_2": "ПЛ/ОЛ > макс.",
+          "dpm_maxth": "TPW/maxTh",
+          "dpm_maxth_15": "TPW/MaxTh (15)",
+          "dpm_maxth_17": "TPW/MaxTh (17)",
+          "fault": "Неисправность",
+          "fl_rt_gt_max": "ПЛ/ОЛ > макс.",
           "maximum_thermostat": "MaxTH",
           "on": "Вкл.",
           "operation": "Эксплуатация",
@@ -7551,7 +7551,7 @@
           "add_hg_lt_10_l": "ZWE < 10 л",
           "el_htg_dhw": "ЭН ГВС",
           "el_htg_header": "ЭН колл.",
-          "none_2": "Нет"
+          "none": "Нет"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7598,7 +7598,7 @@
         "state": {
           "automatic_off": "Автоматика ВЫКЛ",
           "automatic_on": "Автоматика ВКЛ",
-          "fault_2": "Неисправность",
+          "fault": "Неисправность",
           "initialisation": "Ожидание",
           "moisture_protection": "Защита от влаги",
           "nominal_ventilation": "Стандартная вентиляция",

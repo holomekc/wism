@@ -2609,15 +2609,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Intrare analogică E1 digitală ({code})",
         "state": {
-          "closed_3": "închis",
-          "open_3": "deschis"
+          "closed": "închis",
+          "open": "deschis"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Intrare analogică E2 digitală ({code})",
         "state": {
-          "closed_3": "închis",
-          "open_3": "deschis"
+          "closed": "închis",
+          "open": "deschis"
         }
       },
       "analogue_remote_control": {
@@ -2696,7 +2696,7 @@
         "state": {
           "anti_cycle": "Anticiclu",
           "dt_too_wide": "dT larg deschis",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "flue_gas_damper": "Clapetă gaz de evacuare",
           "gas_pressure": "Presiune gaz",
           "gradient_monitoring": "Monitorizare gradient",
@@ -2735,7 +2735,7 @@
           "closing": "Închidere",
           "fault": "Eroare",
           "initialisation": "Inițializare",
-          "open_2": "Deschis",
+          "open": "Deschis",
           "opening": "Deschidere"
         }
       },
@@ -2756,7 +2756,7 @@
           "deactivated_1": "Dezactivat (1)",
           "deactivated_2": "Dezactivat (2)",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "maximum_thermostat": "Termostat de maxim",
           "operation": "Regim",
           "ot_shutdown": "Închidere TE (OT)",
@@ -2771,7 +2771,7 @@
         "state": {
           "dew_point_monitor": "Senzor punct de rouă",
           "fault_message_input": "Intrare notificare defecțiune",
-          "no_function_2": "Nicio funcție",
+          "no_function": "Nicio funcție",
           "on_off_switch": "Comutator instalație"
         }
       },
@@ -2930,7 +2930,7 @@
         "name": "Stare senzor TPW",
         "state": {
           "closed": "Închis",
-          "open_2": "Deschis"
+          "open": "Deschis"
         }
       },
       "ebus_feed_code": {
@@ -2961,7 +2961,7 @@
           "deactivated_2": "Dezactivat (2)",
           "deactivated_via_parameter": "Dezactivat prin intermediul parametrului",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Gaz fierbinte > max.",
           "maximum_thermostat": "Termostat de maxim",
@@ -2979,7 +2979,7 @@
         "name": "Valvă electrică",
         "state": {
           "closed": "Închis",
-          "open_2": "Deschis"
+          "open": "Deschis"
         }
       },
       "external_activation_code": {
@@ -3130,7 +3130,7 @@
           "dhw_circulation_pump_20_percent": "Pompă circulație apă caldă menajeră 20%",
           "dhw_circulation_pump_50_percent": "Pompă circulație apă caldă menajeră 50%",
           "flame_detector": "Detector flacără",
-          "no_function_2": "Nicio funcție"
+          "no_function": "Nicio funcție"
         }
       },
       "function_of_output_a1_code": {
@@ -3263,8 +3263,8 @@
         "state": {
           "automatic_cooling_off": "Răcire automată oprită",
           "automatic_cooling_on": "Răcire automată pornită",
-          "automatic_off_2": "Mod automat oprit",
-          "automatic_on_2": "Mod automat pornit",
+          "automatic_off": "Mod automat oprit",
+          "automatic_on": "Mod automat pornit",
           "deactivated": "Dezactivat",
           "economy_mode": "Mod economic",
           "emissions_test": "Test de emisii",
@@ -3287,7 +3287,7 @@
           "heating_mode": "Mod de încălzire",
           "off": "Oprit",
           "ot_frost_protection": "Protecție la îngheț TE (OT)",
-          "ot_shutdown_2": "Închidere TE (OT)",
+          "ot_shutdown": "Închidere TE (OT)",
           "prioritize_heating_over_cooling": "Prioritate încălzire față de răcire",
           "rt_frost_protection": "Protecție la îngheț RT",
           "rt_shutdown": "Închidere RT",
@@ -3325,7 +3325,7 @@
           "deactivated_1": "Dezactivat (1)",
           "deactivated_2": "Dezactivat (2)",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "on": "PORNIT",
           "ot_shutdown": "Închidere TE (OT)",
           "post_flush": "Post spălare",
@@ -3346,23 +3346,23 @@
         "name": "Intrarea E1",
         "state": {
           "closed": "Închis",
-          "closed_3": "închis",
-          "open_2": "Deschis",
-          "open_3": "deschis"
+          "closed_2": "închis",
+          "open": "Deschis",
+          "open_2": "deschis"
         }
       },
       "input_e3": {
         "name": "Intrarea E3",
         "state": {
           "closed": "Închis",
-          "open_2": "Deschis"
+          "open": "Deschis"
         }
       },
       "input_e4": {
         "name": "Intrare E4",
         "state": {
           "closed": "Închis",
-          "open_2": "Deschis"
+          "open": "Deschis"
         }
       },
       "input_selection_1_code": {
@@ -3442,8 +3442,8 @@
         "state": {
           "automatic_cooling_off": "Răcire automată oprită",
           "automatic_cooling_on": "Răcire automată pornită",
-          "automatic_off_2": "Mod automat oprit",
-          "automatic_on_2": "Mod automat pornit",
+          "automatic_off": "Mod automat oprit",
+          "automatic_on": "Mod automat pornit",
           "deactivated": "Dezactivat",
           "economy_mode": "Mod economic",
           "emissions_test": "Test de emisii",
@@ -3466,7 +3466,7 @@
           "heating_mode": "Mod de încălzire",
           "off": "Oprit",
           "ot_frost_protection": "Protecție la îngheț TE (OT)",
-          "ot_shutdown_2": "Închidere TE (OT)",
+          "ot_shutdown": "Închidere TE (OT)",
           "prioritize_heating_over_cooling": "Prioritate încălzire față de răcire",
           "rt_frost_protection": "Protecție la îngheț RT",
           "rt_shutdown": "Închidere RT",
@@ -3487,8 +3487,8 @@
       "operating_mode": {
         "name": "Mod functionare",
         "state": {
-          "active_cooling": "Răcire activă",
-          "active_cooling_2": "Răcire act.",
+          "active_cooling": "Răcire act.",
+          "active_cooling_2": "Răcire activă",
           "automatic_mode": "Mod automat",
           "bms_mode": "Mod GLT",
           "calibration": "Calibrare",
@@ -3505,8 +3505,8 @@
           "dhw_heating": "Încărcare WW",
           "dhw_mode": "Mod apă caldă menajeră",
           "dhw_quick_start": "Pornire rapidă apă caldă menajeră",
-          "dhw_run_on": "Retur WW",
-          "dhw_run_on_2": "Funcționare apă caldă menajeră",
+          "dhw_run_on": "Funcționare apă caldă menajeră",
+          "dhw_run_on_2": "Retur WW",
           "dhw_run_on_3": "Funcționare apă caldă menajeră",
           "emissions_test": "Test de emisii",
           "external_deactivation": "Dezactivare externă",
@@ -3552,7 +3552,7 @@
           "defrost_mode": "Mod dezghețare",
           "dhw_frost_protection": "Protecție la îngheț apă caldă menajeră",
           "dhw_mode": "Mod apă caldă menajeră",
-          "dhw_run_on_2": "Funcționare apă caldă menajeră",
+          "dhw_run_on": "Funcționare apă caldă menajeră",
           "flow_rate_low": "Debit scăzut",
           "frost_protection_hc": "Protecție anti-îngheț HK",
           "heating_mode": "Mod de încălzire",
@@ -3649,7 +3649,7 @@
           "dhw": "WW",
           "dhw_circ": "RT/WW",
           "none": "Niciunul",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -3663,7 +3663,7 @@
           "flue_gas_damper_supply_air_damper": "Clapetă gaz de evacuare / clapetă alimentare cu aer",
           "flue_gas_damper_supply_air_damper_2": "Clapetă gaz de evacuare / clapetă alimentare cu aer",
           "header_sensor": "Senzor colector",
-          "maximum_thermostat_2": "Termostat maxim",
+          "maximum_thermostat": "Termostat maxim",
           "maximum_thermostat_system_pressure_switch": "Termostat / întrerupător pneumatic sistem maxim",
           "no_function": "Fără funcție",
           "no_function_2": "Nicio funcție",
@@ -3706,8 +3706,8 @@
           "flame_detector": "Detector flacără",
           "flue_gas_damper_supply_air_damper": "Clapetă gaz de evacuare / clapetă alimentare cu aer",
           "flue_gas_damper_supply_air_damper_2": "Clapetă gaz de evacuare / clapetă alimentare cu aer",
-          "no_function": "Fără funcție",
-          "no_function_2": "Nicio funcție",
+          "no_function": "Nicio funcție",
+          "no_function_2": "Fără funcție",
           "oil_shut_off_valve": "Ventil de închidere ulei",
           "output_a1_on": "Ieșire A1 pornită",
           "pump_for_external_burner_demand": "Pompă pentru necesarul arzătorului extern",
@@ -3805,7 +3805,7 @@
           "deactivated_1": "Dezactivat (1)",
           "deactivated_2": "Dezactivat (2)",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Gaz fierbinte > max.",
           "on": "PORNIT",
@@ -3833,7 +3833,7 @@
           "deactivated_2": "Dezactivat (2)",
           "deactivated_via_parameter": "Dezactivat prin intermediul parametrului",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "maximum_thermostat": "Termostat de maxim",
           "on": "PORNIT",
           "operation": "Regim",
@@ -4035,7 +4035,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ Samm",
-          "none_2": "Nici un fel"
+          "none": "Nici un fel"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4056,7 +4056,7 @@
         "state": {
           "automatic_off": "Mod automat OPRIT",
           "automatic_on": "Mod automat PORNIT",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "initialisation": "Inițializare",
           "moisture_protection": "Protecție împotriva umidității",
           "nominal_ventilation": "Ventilare nominală",
@@ -4280,8 +4280,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Intrare analogică E1 digitală ({code})",
         "state": {
-          "closed_3": "închis",
-          "open_3": "deschis"
+          "closed": "închis",
+          "open": "deschis"
         }
       },
       "analogue_input_e2_code": {
@@ -4290,8 +4290,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Intrare analogică E2 digitală ({code})",
         "state": {
-          "closed_3": "închis",
-          "open_3": "deschis"
+          "closed": "închis",
+          "open": "deschis"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4511,7 +4511,7 @@
         "state": {
           "anti_cycle": "Anticiclu",
           "dt_too_wide": "dT larg deschis",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "flue_gas_damper": "Clapetă gaz de evacuare",
           "gas_pressure": "Presiune gaz",
           "gradient_monitoring": "Monitorizare gradient",
@@ -4562,7 +4562,7 @@
           "closing": "Închidere",
           "fault": "Eroare",
           "initialisation": "Inițializare",
-          "open_2": "Deschis",
+          "open": "Deschis",
           "opening": "Deschidere"
         }
       },
@@ -4643,7 +4643,7 @@
           "deactivated_1": "Dezactivat (1)",
           "deactivated_2": "Dezactivat (2)",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "maximum_thermostat": "Termostat de maxim",
           "operation": "Regim",
           "ot_shutdown": "Închidere TE (OT)",
@@ -4664,7 +4664,7 @@
         "state": {
           "dew_point_monitor": "Senzor punct de rouă",
           "fault_message_input": "Intrare notificare defecțiune",
-          "no_function_2": "Nicio funcție",
+          "no_function": "Nicio funcție",
           "on_off_switch": "Comutator instalație"
         }
       },
@@ -5015,7 +5015,7 @@
         "name": "Stare senzor TPW",
         "state": {
           "closed": "Închis",
-          "open_2": "Deschis"
+          "open": "Deschis"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5091,7 +5091,7 @@
           "deactivated_2": "Dezactivat (2)",
           "deactivated_via_parameter": "Dezactivat prin intermediul parametrului",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Gaz fierbinte > max.",
           "maximum_thermostat": "Termostat de maxim",
@@ -5112,7 +5112,7 @@
         "name": "Valvă electrică",
         "state": {
           "closed": "Închis",
-          "open_2": "Deschis"
+          "open": "Deschis"
         }
       },
       "end_date": {
@@ -5407,7 +5407,7 @@
           "dhw_circulation_pump_20_percent": "Pompă circulație apă caldă menajeră 20%",
           "dhw_circulation_pump_50_percent": "Pompă circulație apă caldă menajeră 50%",
           "flame_detector": "Detector flacără",
-          "no_function_2": "Nicio funcție"
+          "no_function": "Nicio funcție"
         }
       },
       "function_of_output_a1_code": {
@@ -5594,8 +5594,8 @@
         "state": {
           "automatic_cooling_off": "Răcire automată oprită",
           "automatic_cooling_on": "Răcire automată pornită",
-          "automatic_off_2": "Mod automat oprit",
-          "automatic_on_2": "Mod automat pornit",
+          "automatic_off": "Mod automat oprit",
+          "automatic_on": "Mod automat pornit",
           "deactivated": "Dezactivat",
           "economy_mode": "Mod economic",
           "emissions_test": "Test de emisii",
@@ -5627,7 +5627,7 @@
           "heating_mode": "Mod de încălzire",
           "off": "Oprit",
           "ot_frost_protection": "Protecție la îngheț TE (OT)",
-          "ot_shutdown_2": "Închidere TE (OT)",
+          "ot_shutdown": "Închidere TE (OT)",
           "prioritize_heating_over_cooling": "Prioritate încălzire față de răcire",
           "rt_frost_protection": "Protecție la îngheț RT",
           "rt_shutdown": "Închidere RT",
@@ -5725,7 +5725,7 @@
           "deactivated_1": "Dezactivat (1)",
           "deactivated_2": "Dezactivat (2)",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "on": "PORNIT",
           "ot_shutdown": "Închidere TE (OT)",
           "post_flush": "Post spălare",
@@ -5809,9 +5809,9 @@
         "name": "Intrarea E1",
         "state": {
           "closed": "Închis",
-          "closed_3": "închis",
-          "open_2": "Deschis",
-          "open_3": "deschis"
+          "closed_2": "închis",
+          "open": "Deschis",
+          "open_2": "deschis"
         }
       },
       "input_e1_code": {
@@ -5824,7 +5824,7 @@
         "name": "Intrarea E3",
         "state": {
           "closed": "Închis",
-          "open_2": "Deschis"
+          "open": "Deschis"
         }
       },
       "input_e3_code": {
@@ -5834,7 +5834,7 @@
         "name": "Intrare E4",
         "state": {
           "closed": "Închis",
-          "open_2": "Deschis"
+          "open": "Deschis"
         }
       },
       "input_selection_1_code": {
@@ -6100,8 +6100,8 @@
         "state": {
           "automatic_cooling_off": "Răcire automată oprită",
           "automatic_cooling_on": "Răcire automată pornită",
-          "automatic_off_2": "Mod automat oprit",
-          "automatic_on_2": "Mod automat pornit",
+          "automatic_off": "Mod automat oprit",
+          "automatic_on": "Mod automat pornit",
           "deactivated": "Dezactivat",
           "economy_mode": "Mod economic",
           "emissions_test": "Test de emisii",
@@ -6127,7 +6127,7 @@
           "heating_mode": "Mod de încălzire",
           "off": "Oprit",
           "ot_frost_protection": "Protecție la îngheț TE (OT)",
-          "ot_shutdown_2": "Închidere TE (OT)",
+          "ot_shutdown": "Închidere TE (OT)",
           "prioritize_heating_over_cooling": "Prioritate încălzire față de răcire",
           "rt_frost_protection": "Protecție la îngheț RT",
           "rt_shutdown": "Închidere RT",
@@ -6141,7 +6141,7 @@
       "mixer_motor": {
         "name": "Motor mixer",
         "state": {
-          "closed_2": "La",
+          "closed": "La",
           "off": "Oprit",
           "open": "Deschis"
         }
@@ -6246,8 +6246,8 @@
       "operating_mode": {
         "name": "Mod functionare",
         "state": {
-          "active_cooling": "Răcire activă",
-          "active_cooling_2": "Răcire act.",
+          "active_cooling": "Răcire act.",
+          "active_cooling_2": "Răcire activă",
           "automatic_mode": "Mod automat",
           "bms_mode": "Mod GLT",
           "calibration": "Calibrare",
@@ -6264,8 +6264,8 @@
           "dhw_heating": "Încărcare WW",
           "dhw_mode": "Mod apă caldă menajeră",
           "dhw_quick_start": "Pornire rapidă apă caldă menajeră",
-          "dhw_run_on": "Retur WW",
-          "dhw_run_on_2": "Funcționare apă caldă menajeră",
+          "dhw_run_on": "Funcționare apă caldă menajeră",
+          "dhw_run_on_2": "Retur WW",
           "dhw_run_on_3": "Funcționare apă caldă menajeră",
           "emissions_test": "Test de emisii",
           "external_deactivation": "Dezactivare externă",
@@ -6317,7 +6317,7 @@
           "defrost_mode": "Mod dezghețare",
           "dhw_frost_protection": "Protecție la îngheț apă caldă menajeră",
           "dhw_mode": "Mod apă caldă menajeră",
-          "dhw_run_on_2": "Funcționare apă caldă menajeră",
+          "dhw_run_on": "Funcționare apă caldă menajeră",
           "flow_rate_low": "Debit scăzut",
           "frost_protection_hc": "Protecție anti-îngheț HK",
           "heating_mode": "Mod de încălzire",
@@ -6498,7 +6498,7 @@
           "dhw": "WW",
           "dhw_circ": "RT/WW",
           "none": "Niciunul",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -6512,7 +6512,7 @@
           "flue_gas_damper_supply_air_damper": "Clapetă gaz de evacuare / clapetă alimentare cu aer",
           "flue_gas_damper_supply_air_damper_2": "Clapetă gaz de evacuare / clapetă alimentare cu aer",
           "header_sensor": "Senzor colector",
-          "maximum_thermostat_2": "Termostat maxim",
+          "maximum_thermostat": "Termostat maxim",
           "maximum_thermostat_system_pressure_switch": "Termostat / întrerupător pneumatic sistem maxim",
           "no_function": "Fără funcție",
           "no_function_2": "Nicio funcție",
@@ -6555,8 +6555,8 @@
           "flame_detector": "Detector flacără",
           "flue_gas_damper_supply_air_damper": "Clapetă gaz de evacuare / clapetă alimentare cu aer",
           "flue_gas_damper_supply_air_damper_2": "Clapetă gaz de evacuare / clapetă alimentare cu aer",
-          "no_function": "Fără funcție",
-          "no_function_2": "Nicio funcție",
+          "no_function": "Nicio funcție",
+          "no_function_2": "Fără funcție",
           "oil_shut_off_valve": "Ventil de închidere ulei",
           "output_a1_on": "Ieșire A1 pornită",
           "pump_for_external_burner_demand": "Pompă pentru necesarul arzătorului extern",
@@ -6996,7 +6996,7 @@
           "deactivated_1": "Dezactivat (1)",
           "deactivated_2": "Dezactivat (2)",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "fl_rt_gt_max": "VL/RL > Max",
           "hot_gas_gt_max": "Gaz fierbinte > max.",
           "on": "PORNIT",
@@ -7024,7 +7024,7 @@
           "deactivated_2": "Dezactivat (2)",
           "deactivated_via_parameter": "Dezactivat prin intermediul parametrului",
           "defrost_mode": "Mod dezghețare",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "maximum_thermostat": "Termostat de maxim",
           "on": "PORNIT",
           "operation": "Regim",
@@ -7391,7 +7391,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ Samm",
-          "none_2": "Nici un fel"
+          "none": "Nici un fel"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7433,7 +7433,7 @@
         "state": {
           "automatic_off": "Mod automat OPRIT",
           "automatic_on": "Mod automat PORNIT",
-          "fault_2": "Eroare",
+          "fault": "Eroare",
           "initialisation": "Inițializare",
           "moisture_protection": "Protecție împotriva umidității",
           "nominal_ventilation": "Ventilare nominală",

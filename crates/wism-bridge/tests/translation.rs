@@ -91,9 +91,19 @@ fn texts_with_the_same_english_key_are_numbered_in_order_of_assignment() {
 #[test]
 fn a_text_without_an_english_key_falls_back_to_the_german_text() {
     let mut registry = Registry::default();
-    assert_eq!(registry.assign(Section::States, "Kälte", "温度"), "kaelte");
+    assert_eq!(registry.assign(Section::Names, "Kälte", "温度"), "kaelte");
+    assert_eq!(registry.assign(Section::Names, "---", "---"), "text");
+    assert_eq!(registry.assign(Section::Names, "???", "???"), "text_2");
+}
+
+#[test]
+fn states_with_the_same_english_key_share_it() {
+    // State keys only need to be unique per entity (see `assign_scope`).
+    let mut registry = Registry::default();
+    assert_eq!(registry.assign(Section::States, "Eco", "Eco"), "eco");
+    assert_eq!(registry.assign(Section::States, "ECO", "ECO"), "eco");
     assert_eq!(registry.assign(Section::States, "---", "---"), "text");
-    assert_eq!(registry.assign(Section::States, "???", "???"), "text_2");
+    assert_eq!(registry.assign(Section::States, "???", "???"), "text");
 }
 
 #[test]
@@ -115,6 +125,16 @@ fn a_registry_with_repeated_or_invalid_keys_is_refused() {
         Registry::from_json(repeated),
         Err(RegistryError::Repeated { .. })
     ));
+    let in_scope = r#"{"format": 1, "devices": {}, "names": {}, "states": {},
+        "state_keys": {"mode": {"A": "a", "B": "a"}}}"#;
+    assert!(matches!(
+        Registry::from_json(in_scope),
+        Err(RegistryError::Repeated { .. })
+    ));
+    // States share keys across texts.
+    let shared = r#"{"format": 1, "devices": {}, "names": {}, "states": {"A": "a", "B": "a"},
+        "state_keys": {"x": {"A": "a"}, "y": {"B": "a"}}}"#;
+    assert!(Registry::from_json(shared).is_ok());
     for key in ["", "_a", "a_", "a__b", "A", "a-b", "ä"] {
         let json = format!(
             r#"{{"format": 1, "devices": {{}}, "names": {{"A": "{key}"}}, "states": {{}}}}"#
@@ -232,13 +252,17 @@ fn states_are_keys_unique_within_their_list() {
     let mut registry = Registry::default();
     registry.assign(Section::States, "Standby", "Standby");
     registry.assign(Section::States, "Ein", "On");
-    let states = registry.states(&[
-        option(0, "Standby"),
-        option(1, "Ein"),
-        option(10, "Ein"),
-        option(-1, "Ein"),
-        option(3, "Unbekannt"),
-    ]);
+    // Without a scope (a catalog other than the built-in one) keys come from the list alone.
+    let states = registry.states(
+        None,
+        &[
+            option(0, "Standby"),
+            option(1, "Ein"),
+            option(10, "Ein"),
+            option(-1, "Ein"),
+            option(3, "Unbekannt"),
+        ],
+    );
     let state = |value, key: &str, repeated| StateKey {
         value,
         key: key.to_owned(),
@@ -263,11 +287,127 @@ fn a_repeated_state_never_takes_the_key_of_another_state_in_its_list() {
     registry.assign(Section::States, "Ein", "On");
     registry.assign(Section::States, "Ein 1", "On 1");
     let keys: Vec<_> = registry
-        .states(&[option(1, "Ein 1"), option(1, "Ein"), option(2, "Ein")])
+        .states(
+            None,
+            &[option(1, "Ein 1"), option(1, "Ein"), option(2, "Ein")],
+        )
         .into_iter()
         .map(|s| s.key)
         .collect();
     assert_eq!(keys, ["on_1", "on_1_1", "on_2"]);
+}
+
+fn keys(registry: &Registry, scope: &str, options: &[ListOption]) -> Vec<String> {
+    registry
+        .states(Some(scope), options)
+        .into_iter()
+        .map(|s| s.key)
+        .collect()
+}
+
+fn states_registry() -> Registry {
+    let mut registry = Registry::default();
+    for (text, english) in [
+        ("Standby", "Standby"),
+        ("Eco", "Eco"),
+        ("ECO", "ECO"),
+        ("Aus", "Off"),
+        ("Ein", "On"),
+        ("Ein 5", "On 5"),
+    ] {
+        registry.assign(Section::States, text, english);
+    }
+    registry
+}
+
+#[test]
+fn the_same_text_has_the_same_key_in_every_entity() {
+    let mut registry = states_registry();
+    let mode = [option(0, "Standby"), option(1, "Eco")];
+    let program = [option(0, "Eco"), option(1, "Aus")];
+    registry.assign_scope("mode", &[&mode]);
+    registry.assign_scope("program", &[&program]);
+    assert_eq!(keys(&registry, "mode", &mode), ["standby", "eco"]);
+    assert_eq!(keys(&registry, "program", &program), ["eco", "off"]);
+}
+
+#[test]
+fn texts_with_one_key_in_one_entity_are_numbered() {
+    // Parameters that share a name share the states of their entity translation.
+    let mut registry = states_registry();
+    let first = [option(0, "Standby"), option(1, "Eco")];
+    let second = [option(0, "ECO"), option(1, "Standby")];
+    registry.assign_scope("mode", &[&first, &second]);
+    assert_eq!(keys(&registry, "mode", &first), ["standby", "eco_2"]);
+    assert_eq!(keys(&registry, "mode", &second), ["eco", "standby"]);
+    // Only there: elsewhere "Eco" keeps its key.
+    registry.assign_scope("program", &[&first]);
+    assert_eq!(keys(&registry, "program", &first), ["standby", "eco"]);
+}
+
+#[test]
+fn the_text_most_lists_of_a_scope_have_keeps_the_key() {
+    let mut registry = states_registry();
+    let first = [option(0, "ECO")];
+    let second = [option(0, "Eco")];
+    let third = [option(1, "Eco")];
+    registry.assign_scope("mode", &[&first, &second, &third]);
+    assert_eq!(keys(&registry, "mode", &first), ["eco_2"]);
+    assert_eq!(keys(&registry, "mode", &second), ["eco"]);
+}
+
+#[test]
+fn keys_of_a_scope_are_kept_when_texts_join_it() {
+    let mut registry = states_registry();
+    let first = [option(0, "Eco")];
+    registry.assign_scope("mode", &[&first]);
+    // "ECO" sorts first, but "Eco" had the key.
+    let second = [option(0, "ECO")];
+    registry.assign_scope("mode", &[&first, &second]);
+    assert_eq!(keys(&registry, "mode", &first), ["eco"]);
+    assert_eq!(keys(&registry, "mode", &second), ["eco_2"]);
+}
+
+#[test]
+fn a_text_repeated_in_its_list_gets_the_option_value() {
+    let mut registry = states_registry();
+    let status = [
+        option(0, "Standby"),
+        option(5, "Ein"),
+        option(10, "Ein"),
+        option(-1, "Ein"),
+        option(7, "Ein 5"),
+    ];
+    let pump = [option(0, "Aus"), option(1, "Ein")];
+    registry.assign_scope("status", &[&status, &pump]);
+    let found: Vec<_> = registry
+        .states(Some("status"), &status)
+        .into_iter()
+        .map(|s| (s.key, s.repeated))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("standby".to_owned(), false),
+            ("on_5_2".to_owned(), true),
+            ("on_10".to_owned(), true),
+            ("on_minus_1".to_owned(), true),
+            // Texts that are not repeated keep their key.
+            ("on_5".to_owned(), false),
+        ]
+    );
+    assert_eq!(keys(&registry, "status", &pump), ["off", "on"]);
+}
+
+#[test]
+fn a_list_the_scope_does_not_know_gets_keys_from_the_list() {
+    let mut registry = states_registry();
+    registry.assign_scope("mode", &[&[option(0, "Eco")]]);
+    assert_eq!(
+        keys(&registry, "mode", &[option(0, "Eco"), option(1, "Neu")]),
+        ["eco", "neu"]
+    );
+    assert_eq!(keys(&registry, "other", &[option(0, "ECO")]), ["eco"]);
 }
 
 fn served(key: &str, kind: EntityKind, category: Option<Category>) -> Entity {

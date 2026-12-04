@@ -4,10 +4,14 @@
 //! translation files, by key, so Home Assistant shows them in its language. A key is derived
 //! once from the English text of a German catalog text ([`derive()`]) and kept in a registry
 //! (`data/translation-keys.json`, built in with `wism-data`): it does not change when WOLF
-//! changes the English text, and it is never given to another text. Texts whose English key
-//! is taken get the next free number (`operating_mode_2`), in the order they are first
-//! assigned. `tools/wism-translations` extends the registry and writes the translation files.
+//! changes the English text, and it is never given to another text. Names and devices whose
+//! English key is taken get the next free number (`operating_mode_2`), in the order they are
+//! first assigned. States only need keys that are unique per entity translation: a state
+//! text has the same key everywhere, and is numbered only among the states of one entity
+//! translation ([`Registry::assign_scope`]). `tools/wism-translations` extends the registry
+//! and writes the translation files.
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
@@ -72,7 +76,12 @@ pub struct Registry {
     pub format: u32,
     pub devices: BTreeMap<String, String>,
     pub names: BTreeMap<String, String>,
+    /// The base key of each state text; texts may share one.
     pub states: BTreeMap<String, String>,
+    /// Entity translation key → state source ([`state_source`]) → state key: the states of
+    /// all parameters that share the entity translation, unique within it.
+    #[serde(default)]
+    pub state_keys: BTreeMap<String, BTreeMap<String, String>>,
 }
 
 impl Default for Registry {
@@ -82,6 +91,7 @@ impl Default for Registry {
             devices: BTreeMap::new(),
             names: BTreeMap::new(),
             states: BTreeMap::new(),
+            state_keys: BTreeMap::new(),
         }
     }
 }
@@ -111,19 +121,27 @@ impl Registry {
         if registry.format != FORMAT {
             return Err(RegistryError::Format(registry.format));
         }
-        for section in [Section::Devices, Section::Names, Section::States] {
+        let unique = [Section::Devices, Section::Names]
+            .into_iter()
+            .map(|s| (s.as_str(), registry.section(s), true));
+        let states = std::iter::once((Section::States.as_str(), &registry.states, false));
+        let scopes = registry
+            .state_keys
+            .values()
+            .map(|keys| ("state_keys", keys, true));
+        for (section, keys, unique) in unique.chain(states).chain(scopes) {
             let mut seen = HashSet::new();
-            for (text, key) in registry.section(section) {
+            for (text, key) in keys {
                 if !is_valid(key) {
                     return Err(RegistryError::Invalid {
-                        section: section.as_str(),
+                        section,
                         text: text.clone(),
                         key: key.clone(),
                     });
                 }
-                if !seen.insert(key) {
+                if !seen.insert(key) && unique {
                     return Err(RegistryError::Repeated {
-                        section: section.as_str(),
+                        section,
                         key: key.clone(),
                     });
                 }
@@ -145,7 +163,8 @@ impl Registry {
     }
 
     /// The key of `text`: the registered one, else a new one from `english` (from the German
-    /// text if that has no letters or digits), numbered if another text has it.
+    /// text if that has no letters or digits). Names and devices are numbered if another text
+    /// has the key; states share it.
     pub fn assign(&mut self, section: Section, text: &str, english: &str) -> String {
         if let Some(key) = self.key(section, text) {
             return key.to_owned();
@@ -154,16 +173,60 @@ impl Registry {
             .into_iter()
             .find(|k| !k.is_empty())
             .unwrap_or_else(|| FALLBACK.to_owned());
-        let taken: HashSet<&str> = self.section(section).values().map(String::as_str).collect();
-        let mut key = base.clone();
-        let mut n = 1;
-        while taken.contains(key.as_str()) {
-            n += 1;
-            key = format!("{base}_{n}");
-        }
+        let key = if section == Section::States {
+            base
+        } else {
+            let taken: HashSet<&str> = self.section(section).values().map(String::as_str).collect();
+            numbered(&base, &taken)
+        };
         self.section_mut(section)
             .insert(text.to_owned(), key.clone());
         key
+    }
+
+    /// Gives the states of the option `lists` of the parameters that share the entity
+    /// translation `scope` their keys there. A state keeps a key it has; a new one gets its
+    /// base key (the option value appended if its list repeats the text, `on_10`), numbered
+    /// if another state of the scope has it. New states are taken in order: those whose text
+    /// is not repeated first, then the texts more lists have, then sorted.
+    pub fn assign_scope(&mut self, scope: &str, lists: &[&[ListOption]]) {
+        let mut found = BTreeMap::new();
+        let mut lists_with: HashMap<&str, usize> = HashMap::new();
+        for list in lists {
+            let repeated = repeated_texts(list);
+            let texts: HashSet<&str> = list.iter().map(|o| o.text.as_str()).collect();
+            for text in texts {
+                *lists_with.entry(text).or_default() += 1;
+            }
+            for option in *list {
+                let repeated = repeated.contains(option.text.as_str());
+                found.entry(state_source(option, repeated)).or_insert((
+                    repeated,
+                    option.value,
+                    option.text.as_str(),
+                ));
+            }
+        }
+        let mut new: Vec<_> = found.into_iter().collect();
+        new.sort_by_key(|(source, (repeated, _, text))| {
+            (*repeated, Reverse(lists_with[text]), source.clone())
+        });
+        let mut keys = self.state_keys.remove(scope).unwrap_or_default();
+        for (source, (repeated, value, text)) in new {
+            if keys.contains_key(&source) {
+                continue;
+            }
+            let base = self.base(text);
+            let base = if repeated {
+                format!("{base}_{}", value_suffix(value))
+            } else {
+                base
+            };
+            let taken: HashSet<&str> = keys.values().map(String::as_str).collect();
+            let key = numbered(&base, &taken);
+            keys.insert(source, key);
+        }
+        self.state_keys.insert(scope.to_owned(), keys);
     }
 
     /// The name of a parameter's entity; installer parameters show their service code.
@@ -178,23 +241,33 @@ impl Registry {
         self.translation(Section::Devices, &text, placeholders)
     }
 
-    /// The state keys of an option list, in its order. Texts the registry does not know get
-    /// a key from the German text. A text that the list has more than once gets the value
-    /// appended (`on_10`), never the key of another option of the list.
-    pub fn states(&self, options: &[ListOption]) -> Vec<StateKey> {
-        let bases: Vec<String> = options
-            .iter()
-            .map(|o| {
-                self.key(Section::States, &o.text).map_or_else(
-                    || {
-                        Some(derive(&o.text))
-                            .filter(|k| !k.is_empty())
-                            .unwrap_or_else(|| FALLBACK.to_owned())
-                    },
-                    str::to_owned,
-                )
-            })
-            .collect();
+    /// The state keys of an option list of a parameter with the entity translation `scope`,
+    /// in its order: those [`assign_scope`](Self::assign_scope) gave. A list the scope does
+    /// not know entirely (a catalog other than the built-in one) gets keys from the list
+    /// alone: the base keys, texts the registry does not know from the German text, and a
+    /// text that the list has more than once with the value appended (`on_10`), never the
+    /// key of another option of the list.
+    pub fn states(&self, scope: Option<&str>, options: &[ListOption]) -> Vec<StateKey> {
+        let repeated = repeated_texts(options);
+        let scoped = scope.and_then(|scope| self.state_keys.get(scope));
+        if let Some(keys) = scoped {
+            let found: Option<Vec<StateKey>> = options
+                .iter()
+                .map(|option| {
+                    let repeated = repeated.contains(option.text.as_str());
+                    keys.get(&state_source(option, repeated))
+                        .map(|key| StateKey {
+                            value: option.value,
+                            key: key.clone(),
+                            repeated,
+                        })
+                })
+                .collect();
+            if let Some(found) = found {
+                return found;
+            }
+        }
+        let bases: Vec<String> = options.iter().map(|o| self.base(&o.text)).collect();
         let mut count: HashMap<&str, usize> = HashMap::new();
         for base in &bases {
             *count.entry(base).or_default() += 1;
@@ -226,6 +299,18 @@ impl Registry {
                 }
             })
             .collect()
+    }
+
+    /// The base key of a state text: registered, else from the German text.
+    fn base(&self, text: &str) -> String {
+        self.key(Section::States, text).map_or_else(
+            || {
+                Some(derive(text))
+                    .filter(|k| !k.is_empty())
+                    .unwrap_or_else(|| FALLBACK.to_owned())
+            },
+            str::to_owned,
+        )
     }
 
     fn translation(&self, section: Section, text: &str, placeholders: Placeholders) -> Translation {
@@ -275,7 +360,7 @@ pub fn entity(
         entity.kind,
         EntityKind::Enum { .. } | EntityKind::Select { .. }
     )
-    .then(|| registry.states(&parameter.options));
+    .then(|| registry.states(name.key.as_deref(), &parameter.options));
     (name, states)
 }
 
@@ -289,6 +374,37 @@ pub fn name_source(parameter: &ParameterDescriptor, expert: bool) -> (String, Pl
         ),
         _ => (parameter.name.clone(), vec![]),
     }
+}
+
+/// The text a state is registered by in its scope: the option text, with ` (value)` if its
+/// list has the text more than once (`Ein (10)`).
+pub fn state_source(option: &ListOption, repeated: bool) -> String {
+    if repeated {
+        format!("{} ({})", option.text, option.value)
+    } else {
+        option.text.clone()
+    }
+}
+
+/// The texts a list has more than once.
+fn repeated_texts(options: &[ListOption]) -> HashSet<&str> {
+    let mut seen = HashSet::new();
+    options
+        .iter()
+        .filter(|o| !seen.insert(o.text.as_str()))
+        .map(|o| o.text.as_str())
+        .collect()
+}
+
+/// `base`, or `base_2`, `base_3`, … if it is taken.
+fn numbered(base: &str, taken: &HashSet<&str>) -> String {
+    let mut key = base.to_owned();
+    let mut n = 1;
+    while taken.contains(key.as_str()) {
+        n += 1;
+        key = format!("{base}_{n}");
+    }
+    key
 }
 
 /// The text a device name is registered and translated by: the name, with ` {index}` when

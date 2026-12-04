@@ -3,7 +3,8 @@
 //!
 //! The generator owns the `entity` and `device` sections: the names of every entity the
 //! integration can create (on every platform it can be on, see [`describe`]), the states of
-//! option lists and the device names. The other sections are written by hand: English in
+//! option lists and the device names. State keys are unique per entity translation: the
+//! states of all parameters that share it. The other sections are written by hand: English in
 //! `strings.json`, other languages in their translation file, where they are kept. Keys come
 //! from the registry (`wism_bridge::translation`), which is extended with new texts.
 //! Languages other than English leave out texts that read as in English: Home Assistant
@@ -16,7 +17,7 @@ use serde_json::{Map, Value};
 use wism_bridge::detection::device_names;
 use wism_bridge::entities::{Access, EntityKind, describe};
 use wism_bridge::translation::{CODE, INDEX, Registry, Section, device_source, name_source};
-use wism_model::catalog::{Catalog, CatalogData, ParameterDescriptor};
+use wism_model::catalog::{Catalog, CatalogData, ListOption, ParameterDescriptor};
 
 /// The sections the generator writes.
 const GENERATED: [&str; 2] = ["entity", "device"];
@@ -132,6 +133,20 @@ pub fn generate(input: Input) -> Result<Output> {
             registry.assign(section, &text.source(), &english(text));
         }
     }
+    // The states of the parameters that share an entity translation get keys unique there.
+    let mut scopes: BTreeMap<String, Vec<&[ListOption]>> = BTreeMap::new();
+    for (ptid, expert, has_options) in &shown {
+        let Some(p) = catalog.parameter(*ptid).filter(|_| *has_options) else {
+            continue;
+        };
+        let key = registry
+            .key(Section::Names, &name_text(p, *expert).source())
+            .context("a name without key")?;
+        scopes.entry(key.to_owned()).or_default().push(&p.options);
+    }
+    for (scope, lists) in &scopes {
+        registry.assign_scope(scope, lists);
+    }
 
     // (platform, key) → texts.
     let mut entities: BTreeMap<(&'static str, String), EntityTexts> = BTreeMap::new();
@@ -150,7 +165,11 @@ pub fn generate(input: Input) -> Result<Output> {
             if !platform.options {
                 continue;
             }
-            for (state, option) in registry.states(&p.options).into_iter().zip(&p.options) {
+            for (state, option) in registry
+                .states(Some(&key), &p.options)
+                .into_iter()
+                .zip(&p.options)
+            {
                 let suffix = if state.repeated {
                     format!(" ({})", state.value)
                 } else {

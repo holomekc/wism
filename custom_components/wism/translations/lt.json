@@ -2622,15 +2622,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analoginė įvestis E1 skaitmeninė ({code})",
         "state": {
-          "closed_3": "uždarytas",
-          "open_3": "atidarytas"
+          "closed": "uždarytas",
+          "open": "atidarytas"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analoginė įvestis E2 skaitmeninė ({code})",
         "state": {
-          "closed_3": "uždarytas",
-          "open_3": "atidarytas"
+          "closed": "uždarytas",
+          "open": "atidarytas"
         }
       },
       "analogue_remote_control": {
@@ -2709,7 +2709,7 @@
         "state": {
           "anti_cycle": "Ciklų blokavimas",
           "dt_too_wide": "dT per platus",
-          "fault_2": "Gedimas",
+          "fault": "Gedimas",
           "flue_gas_damper": "Išmetamųjų dujų sklendė",
           "gas_pressure": "Dujų slėgis",
           "gradient_monitoring": "Gradiento stebėsena",
@@ -2748,7 +2748,7 @@
           "closing": "Uždaroma",
           "fault": "Gedimas",
           "initialisation": "Inicijavimas",
-          "open_2": "Atidaryti",
+          "open": "Atidaryti",
           "opening": "Atidaroma"
         }
       },
@@ -2769,8 +2769,8 @@
           "deactivated_1": "Išjungta (1)",
           "deactivated_2": "Išjungta (2)",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Gedimas",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "maximum_thermostat": "MaxTH",
           "operation": "Veikimas",
           "ot_shutdown": "OT išjungimas",
@@ -2787,7 +2787,7 @@
         "state": {
           "dew_point_monitor": "Rasos taško daviklis",
           "fault_message_input": "Praneš. apie tr. įv.",
-          "no_function_2": "Nėra funkcijos",
+          "no_function": "Nėra funkcijos",
           "on_off_switch": "Įrenginio jungiklis"
         }
       },
@@ -2948,7 +2948,7 @@
         "name": "TPW būsena",
         "state": {
           "closed": "Uždara",
-          "open_2": "Atidaryti"
+          "open": "Atidaryti"
         }
       },
       "ebus_feed_code": {
@@ -2979,7 +2979,7 @@
           "deactivated_2": "Išjungta (2)",
           "deactivated_via_parameter": "Deaktyvuota per parametrą",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
+          "fault": "Gedimas",
           "fl_rt_gt_max": "VL/RL > Maks.",
           "fl_rt_gt_max_2": "FL/RT > maks.",
           "hot_gas_gt_max": "Karšt. > Maks.",
@@ -3000,7 +3000,7 @@
         "name": "Elektrinis vožtuvas",
         "state": {
           "closed": "Uždara",
-          "open_2": "Atidaryti"
+          "open": "Atidaryti"
         }
       },
       "external_activation_code": {
@@ -3154,7 +3154,7 @@
           "dhw_circulation_pump_20_percent": "BKV cirkuliacinis siurblys 20%",
           "dhw_circulation_pump_50_percent": "BKV cirkuliacinis siurblys 50%",
           "flame_detector": "Liepsnos detektorius",
-          "no_function_2": "Nėra funkcijos"
+          "no_function": "Nėra funkcijos"
         }
       },
       "function_of_output_a1_code": {
@@ -3289,8 +3289,8 @@
         "state": {
           "automatic_cooling_off": "Automatinis vėsinimas išj.",
           "automatic_cooling_on": "Automatinis vėsinimas įj.",
-          "automatic_off_2": "Automatinis režimas išjungtas",
-          "automatic_on_2": "Automatinis režimas įjungtas",
+          "automatic_off": "Automatinis režimas išjungtas",
+          "automatic_on": "Automatinis režimas įjungtas",
           "deactivated": "Išjungta",
           "economy_mode": "Ekonomijos režimas",
           "emissions_test": "Emisijų bandymas",
@@ -3315,7 +3315,7 @@
           "heating_mode": "Šildymo režimas",
           "off": "Išj.",
           "ot_frost_protection": "OT apsauga nuo užšalimo",
-          "ot_shutdown_2": "OT išjungimas",
+          "ot_shutdown": "OT išjungimas",
           "prioritize_heating_over_cooling": "Šaldymo prior. prieš aušinimą",
           "rt_frost_protection": "RT apsauga nuo užšalimo",
           "rt_shutdown": "RT išjungimas",
@@ -3335,8 +3335,8 @@
       "high_limit_safety_cut_out": {
         "name": "Temperatūros atjungimo riba",
         "state": {
+          "ok": "GERAI",
           "ok_2": "GERAI",
-          "ok_3": "GERAI",
           "triggered": "Suaktyvinta"
         }
       },
@@ -3356,8 +3356,8 @@
           "deactivated_1": "Išjungta (1)",
           "deactivated_2": "Išjungta (2)",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Gedimas",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "on": "ĮJ.",
           "ot_shutdown": "OT išjungimas",
           "post_flush": "Po nuplovimo",
@@ -3380,23 +3380,23 @@
         "name": "Įvestis E1",
         "state": {
           "closed": "Uždara",
-          "closed_3": "uždarytas",
-          "open_2": "Atidaryti",
-          "open_3": "atidarytas"
+          "closed_2": "uždarytas",
+          "open": "Atidaryti",
+          "open_2": "atidarytas"
         }
       },
       "input_e3": {
         "name": "Įvestis E3",
         "state": {
           "closed": "Uždara",
-          "open_2": "Atidaryti"
+          "open": "Atidaryti"
         }
       },
       "input_e4": {
         "name": "E4 įvestis",
         "state": {
           "closed": "Uždara",
-          "open_2": "Atidaryti"
+          "open": "Atidaryti"
         }
       },
       "input_selection_1_code": {
@@ -3476,8 +3476,8 @@
         "state": {
           "automatic_cooling_off": "Automatinis vėsinimas išj.",
           "automatic_cooling_on": "Automatinis vėsinimas įj.",
-          "automatic_off_2": "Automatinis režimas išjungtas",
-          "automatic_on_2": "Automatinis režimas įjungtas",
+          "automatic_off": "Automatinis režimas išjungtas",
+          "automatic_on": "Automatinis režimas įjungtas",
           "deactivated": "Išjungta",
           "economy_mode": "Ekonomijos režimas",
           "emissions_test": "Emisijų bandymas",
@@ -3502,7 +3502,7 @@
           "heating_mode": "Šildymo režimas",
           "off": "Išj.",
           "ot_frost_protection": "OT apsauga nuo užšalimo",
-          "ot_shutdown_2": "OT išjungimas",
+          "ot_shutdown": "OT išjungimas",
           "prioritize_heating_over_cooling": "Šaldymo prior. prieš aušinimą",
           "rt_frost_protection": "RT apsauga nuo užšalimo",
           "rt_shutdown": "RT išjungimas",
@@ -3524,8 +3524,8 @@
       "operating_mode": {
         "name": "Režimo tipas:",
         "state": {
-          "active_cooling": "Aktyvus aušinimas",
-          "active_cooling_2": "Aušinimas akt.",
+          "active_cooling": "Aušinimas akt.",
+          "active_cooling_2": "Aktyvus aušinimas",
           "automatic_mode": "Automatinis režimas",
           "bms": "Pastato valdymo sistema (PVS)",
           "bms_mode": "GLT režimas",
@@ -3543,8 +3543,8 @@
           "dhw_heating": "WW įkrovimas",
           "dhw_mode": "BKV režimas",
           "dhw_quick_start": "BKV greitas paleidimas",
-          "dhw_run_on": "Inercinis veikimas WW",
-          "dhw_run_on_2": "BKV paleidimas",
+          "dhw_run_on": "BKV paleidimas",
+          "dhw_run_on_2": "Inercinis veikimas WW",
           "dhw_run_on_3": "BKV paleidimas",
           "emissions_test": "Emisijų bandymas",
           "external_deactivation": "Išorinė deaktyvacija",
@@ -3593,7 +3593,7 @@
           "defrost_mode": "Atitirpinimo režimas",
           "dhw_frost_protection": "BKV apsauga nuo užšalimo",
           "dhw_mode": "BKV režimas",
-          "dhw_run_on_2": "BKV paleidimas",
+          "dhw_run_on": "BKV paleidimas",
           "flow_rate_low": "Srauto greitis, žemas",
           "frost_protection_hc": "Apsauga nuo šalčio HK",
           "heating_mode": "Šildymo režimas",
@@ -3695,7 +3695,7 @@
           "dhw": "WW",
           "dhw_circ": "Zirk",
           "none": "Nėra",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -3709,7 +3709,7 @@
           "flue_gas_damper_supply_air_damper": "Išmetamųjų dujų sklendė (tiekiamo oro sklendė)",
           "flue_gas_damper_supply_air_damper_2": "Išmetamųjų dujų sklendė (tiekiamo oro sklendė)",
           "header_sensor": "Kolektoriaus jutiklis",
-          "maximum_thermostat_2": "Aukščiausias termostato slėgis",
+          "maximum_thermostat": "Aukščiausias termostato slėgis",
           "maximum_thermostat_system_pressure_switch": "Aukščiausio termostato (sistemos) slėgio jungiklis",
           "no_function": "Nėra funkcijos",
           "no_function_2": "Nėra funkcijos",
@@ -3857,7 +3857,7 @@
           "deactivated_1": "Išjungta (1)",
           "deactivated_2": "Išjungta (2)",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
+          "fault": "Gedimas",
           "fl_rt_gt_max": "VL/RL > Maks.",
           "hot_gas_gt_max": "Karšt. > Maks.",
           "on": "ĮJ.",
@@ -3886,8 +3886,8 @@
           "deactivated_2": "Išjungta (2)",
           "deactivated_via_parameter": "Deaktyvuota per parametrą",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Gedimas",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "maximum_thermostat": "MaxTH",
           "on": "ĮJ.",
           "operation": "Veikimas",
@@ -4091,7 +4091,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ Samm",
-          "none_2": "Jokio"
+          "none": "Jokio"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4112,7 +4112,7 @@
         "state": {
           "automatic_off": "Automatinis režimas IŠJUNGTAS",
           "automatic_on": "Automatinis režimas ĮJUNGTAS",
-          "fault_2": "Gedimas",
+          "fault": "Gedimas",
           "initialisation": "Inicijavimas",
           "moisture_protection": "Apsauga nuo drėgmės",
           "nominal_ventilation": "Nominalus vėdinimas",
@@ -4339,8 +4339,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analoginė įvestis E1 skaitmeninė ({code})",
         "state": {
-          "closed_3": "uždarytas",
-          "open_3": "atidarytas"
+          "closed": "uždarytas",
+          "open": "atidarytas"
         }
       },
       "analogue_input_e2_code": {
@@ -4349,8 +4349,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analoginė įvestis E2 skaitmeninė ({code})",
         "state": {
-          "closed_3": "uždarytas",
-          "open_3": "atidarytas"
+          "closed": "uždarytas",
+          "open": "atidarytas"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4570,7 +4570,7 @@
         "state": {
           "anti_cycle": "Ciklų blokavimas",
           "dt_too_wide": "dT per platus",
-          "fault_2": "Gedimas",
+          "fault": "Gedimas",
           "flue_gas_damper": "Išmetamųjų dujų sklendė",
           "gas_pressure": "Dujų slėgis",
           "gradient_monitoring": "Gradiento stebėsena",
@@ -4621,7 +4621,7 @@
           "closing": "Uždaroma",
           "fault": "Gedimas",
           "initialisation": "Inicijavimas",
-          "open_2": "Atidaryti",
+          "open": "Atidaryti",
           "opening": "Atidaroma"
         }
       },
@@ -4702,8 +4702,8 @@
           "deactivated_1": "Išjungta (1)",
           "deactivated_2": "Išjungta (2)",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Gedimas",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "maximum_thermostat": "MaxTH",
           "operation": "Veikimas",
           "ot_shutdown": "OT išjungimas",
@@ -4726,7 +4726,7 @@
         "state": {
           "dew_point_monitor": "Rasos taško daviklis",
           "fault_message_input": "Praneš. apie tr. įv.",
-          "no_function_2": "Nėra funkcijos",
+          "no_function": "Nėra funkcijos",
           "on_off_switch": "Įrenginio jungiklis"
         }
       },
@@ -5079,7 +5079,7 @@
         "name": "TPW būsena",
         "state": {
           "closed": "Uždara",
-          "open_2": "Atidaryti"
+          "open": "Atidaryti"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5155,7 +5155,7 @@
           "deactivated_2": "Išjungta (2)",
           "deactivated_via_parameter": "Deaktyvuota per parametrą",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
+          "fault": "Gedimas",
           "fl_rt_gt_max": "VL/RL > Maks.",
           "fl_rt_gt_max_2": "FL/RT > maks.",
           "hot_gas_gt_max": "Karšt. > Maks.",
@@ -5179,7 +5179,7 @@
         "name": "Elektrinis vožtuvas",
         "state": {
           "closed": "Uždara",
-          "open_2": "Atidaryti"
+          "open": "Atidaryti"
         }
       },
       "end_date": {
@@ -5483,7 +5483,7 @@
           "dhw_circulation_pump_20_percent": "BKV cirkuliacinis siurblys 20%",
           "dhw_circulation_pump_50_percent": "BKV cirkuliacinis siurblys 50%",
           "flame_detector": "Liepsnos detektorius",
-          "no_function_2": "Nėra funkcijos"
+          "no_function": "Nėra funkcijos"
         }
       },
       "function_of_output_a1_code": {
@@ -5672,8 +5672,8 @@
         "state": {
           "automatic_cooling_off": "Automatinis vėsinimas išj.",
           "automatic_cooling_on": "Automatinis vėsinimas įj.",
-          "automatic_off_2": "Automatinis režimas išjungtas",
-          "automatic_on_2": "Automatinis režimas įjungtas",
+          "automatic_off": "Automatinis režimas išjungtas",
+          "automatic_on": "Automatinis režimas įjungtas",
           "deactivated": "Išjungta",
           "economy_mode": "Ekonomijos režimas",
           "emissions_test": "Emisijų bandymas",
@@ -5707,7 +5707,7 @@
           "heating_mode": "Šildymo režimas",
           "off": "Išj.",
           "ot_frost_protection": "OT apsauga nuo užšalimo",
-          "ot_shutdown_2": "OT išjungimas",
+          "ot_shutdown": "OT išjungimas",
           "prioritize_heating_over_cooling": "Šaldymo prior. prieš aušinimą",
           "rt_frost_protection": "RT apsauga nuo užšalimo",
           "rt_shutdown": "RT išjungimas",
@@ -5760,8 +5760,8 @@
       "high_limit_safety_cut_out": {
         "name": "Temperatūros atjungimo riba",
         "state": {
+          "ok": "GERAI",
           "ok_2": "GERAI",
-          "ok_3": "GERAI",
           "triggered": "Suaktyvinta"
         }
       },
@@ -5808,8 +5808,8 @@
           "deactivated_1": "Išjungta (1)",
           "deactivated_2": "Išjungta (2)",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Gedimas",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "on": "ĮJ.",
           "ot_shutdown": "OT išjungimas",
           "post_flush": "Po nuplovimo",
@@ -5895,9 +5895,9 @@
         "name": "Įvestis E1",
         "state": {
           "closed": "Uždara",
-          "closed_3": "uždarytas",
-          "open_2": "Atidaryti",
-          "open_3": "atidarytas"
+          "closed_2": "uždarytas",
+          "open": "Atidaryti",
+          "open_2": "atidarytas"
         }
       },
       "input_e1_code": {
@@ -5910,7 +5910,7 @@
         "name": "Įvestis E3",
         "state": {
           "closed": "Uždara",
-          "open_2": "Atidaryti"
+          "open": "Atidaryti"
         }
       },
       "input_e3_code": {
@@ -5920,7 +5920,7 @@
         "name": "E4 įvestis",
         "state": {
           "closed": "Uždara",
-          "open_2": "Atidaryti"
+          "open": "Atidaryti"
         }
       },
       "input_selection_1_code": {
@@ -6186,8 +6186,8 @@
         "state": {
           "automatic_cooling_off": "Automatinis vėsinimas išj.",
           "automatic_cooling_on": "Automatinis vėsinimas įj.",
-          "automatic_off_2": "Automatinis režimas išjungtas",
-          "automatic_on_2": "Automatinis režimas įjungtas",
+          "automatic_off": "Automatinis režimas išjungtas",
+          "automatic_on": "Automatinis režimas įjungtas",
           "deactivated": "Išjungta",
           "economy_mode": "Ekonomijos režimas",
           "emissions_test": "Emisijų bandymas",
@@ -6215,7 +6215,7 @@
           "heating_mode": "Šildymo režimas",
           "off": "Išj.",
           "ot_frost_protection": "OT apsauga nuo užšalimo",
-          "ot_shutdown_2": "OT išjungimas",
+          "ot_shutdown": "OT išjungimas",
           "prioritize_heating_over_cooling": "Šaldymo prior. prieš aušinimą",
           "rt_frost_protection": "RT apsauga nuo užšalimo",
           "rt_shutdown": "RT išjungimas",
@@ -6230,7 +6230,7 @@
       "mixer_motor": {
         "name": "Maišymo motoras",
         "state": {
-          "closed_2": "Į",
+          "closed": "Į",
           "off": "Išj.",
           "open": "Atidaryti"
         }
@@ -6335,8 +6335,8 @@
       "operating_mode": {
         "name": "Režimo tipas:",
         "state": {
-          "active_cooling": "Aktyvus aušinimas",
-          "active_cooling_2": "Aušinimas akt.",
+          "active_cooling": "Aušinimas akt.",
+          "active_cooling_2": "Aktyvus aušinimas",
           "automatic_mode": "Automatinis režimas",
           "bms": "Pastato valdymo sistema (PVS)",
           "bms_mode": "GLT režimas",
@@ -6354,8 +6354,8 @@
           "dhw_heating": "WW įkrovimas",
           "dhw_mode": "BKV režimas",
           "dhw_quick_start": "BKV greitas paleidimas",
-          "dhw_run_on": "Inercinis veikimas WW",
-          "dhw_run_on_2": "BKV paleidimas",
+          "dhw_run_on": "BKV paleidimas",
+          "dhw_run_on_2": "Inercinis veikimas WW",
           "dhw_run_on_3": "BKV paleidimas",
           "emissions_test": "Emisijų bandymas",
           "external_deactivation": "Išorinė deaktyvacija",
@@ -6410,7 +6410,7 @@
           "defrost_mode": "Atitirpinimo režimas",
           "dhw_frost_protection": "BKV apsauga nuo užšalimo",
           "dhw_mode": "BKV režimas",
-          "dhw_run_on_2": "BKV paleidimas",
+          "dhw_run_on": "BKV paleidimas",
           "flow_rate_low": "Srauto greitis, žemas",
           "frost_protection_hc": "Apsauga nuo šalčio HK",
           "heating_mode": "Šildymo režimas",
@@ -6596,7 +6596,7 @@
           "dhw": "WW",
           "dhw_circ": "Zirk",
           "none": "Nėra",
-          "rt_dhw_2": "RT/WW"
+          "rt_dhw": "RT/WW"
         }
       },
       "programmable_input_e1_code": {
@@ -6610,7 +6610,7 @@
           "flue_gas_damper_supply_air_damper": "Išmetamųjų dujų sklendė (tiekiamo oro sklendė)",
           "flue_gas_damper_supply_air_damper_2": "Išmetamųjų dujų sklendė (tiekiamo oro sklendė)",
           "header_sensor": "Kolektoriaus jutiklis",
-          "maximum_thermostat_2": "Aukščiausias termostato slėgis",
+          "maximum_thermostat": "Aukščiausias termostato slėgis",
           "maximum_thermostat_system_pressure_switch": "Aukščiausio termostato (sistemos) slėgio jungiklis",
           "no_function": "Nėra funkcijos",
           "no_function_2": "Nėra funkcijos",
@@ -7103,7 +7103,7 @@
           "deactivated_1": "Išjungta (1)",
           "deactivated_2": "Išjungta (2)",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
+          "fault": "Gedimas",
           "fl_rt_gt_max": "VL/RL > Maks.",
           "hot_gas_gt_max": "Karšt. > Maks.",
           "on": "ĮJ.",
@@ -7132,8 +7132,8 @@
           "deactivated_2": "Išjungta (2)",
           "deactivated_via_parameter": "Deaktyvuota per parametrą",
           "defrost_mode": "Atitirpinimo režimas",
-          "fault_2": "Gedimas",
-          "fl_rt_gt_max_2": "FL/RT > maks.",
+          "fault": "Gedimas",
+          "fl_rt_gt_max": "FL/RT > maks.",
           "maximum_thermostat": "MaxTH",
           "on": "ĮJ.",
           "operation": "Veikimas",
@@ -7502,7 +7502,7 @@
           "add_hg_lt_10_l": "ZWE < 10 L",
           "el_htg_dhw": "eHZ WW",
           "el_htg_header": "eHZ Samm",
-          "none_2": "Jokio"
+          "none": "Jokio"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7544,7 +7544,7 @@
         "state": {
           "automatic_off": "Automatinis režimas IŠJUNGTAS",
           "automatic_on": "Automatinis režimas ĮJUNGTAS",
-          "fault_2": "Gedimas",
+          "fault": "Gedimas",
           "initialisation": "Inicijavimas",
           "moisture_protection": "Apsauga nuo drėgmės",
           "nominal_ventilation": "Nominalus vėdinimas",

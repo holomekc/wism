@@ -2576,15 +2576,15 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogindgang E1 digital ({code})",
         "state": {
-          "closed_3": "lukket",
-          "open_3": "åben"
+          "closed": "lukket",
+          "open": "åben"
         }
       },
       "analogue_input_e2_digital_code": {
         "name": "Analogindgang E2 digital ({code})",
         "state": {
-          "closed_3": "lukket",
-          "open_3": "åben"
+          "closed": "lukket",
+          "open": "åben"
         }
       },
       "analogue_remote_control": {
@@ -2663,7 +2663,7 @@
         "state": {
           "anti_cycle": "Taktspærre",
           "dt_too_wide": "Stor spredning",
-          "fault_2": "Fejl",
+          "fault": "Fejl",
           "flue_gas_damper": "Røggasspjæld",
           "gas_pressure": "Gastryk",
           "gradient_monitoring": "Gradientovervågning",
@@ -2702,7 +2702,7 @@
           "closing": "Lukker",
           "fault": "Fejl",
           "initialisation": "Initialisering",
-          "open_2": "Åben",
+          "open": "Åben",
           "opening": "Åbner"
         }
       },
@@ -2723,10 +2723,10 @@
           "deactivated_1": "Deaktiveret (1)",
           "deactivated_2": "Deaktiveret (2)",
           "defrost_mode": "Afrimningsdrift",
-          "dpm_maxth_2_15": "TPW/MaksTh (15)",
-          "dpm_maxth_2_17": "TPW/MaksTh (17)",
-          "fault_2": "Fejl",
-          "fl_rt_gt_max_2": "VL/RL > Maks.",
+          "dpm_maxth_15": "TPW/MaksTh (15)",
+          "dpm_maxth_17": "TPW/MaksTh (17)",
+          "fault": "Fejl",
+          "fl_rt_gt_max": "VL/RL > Maks.",
           "maximum_thermostat": "MaxTs",
           "operation": "Drift",
           "ot_shutdown": "AT frakoblingsapparat",
@@ -2741,7 +2741,7 @@
         "state": {
           "dew_point_monitor": "Dugpunktsovervågning",
           "fault_message_input": "Fejlmeddelelsesindg.",
-          "no_function_2": "Uden funktion",
+          "no_function": "Uden funktion",
           "on_off_switch": "Anlægsafbryder"
         }
       },
@@ -2890,7 +2890,7 @@
         "name": "Status TPW",
         "state": {
           "closed": "lukket",
-          "open_2": "Åben"
+          "open": "Åben"
         }
       },
       "ebus_feed_code": {
@@ -2920,10 +2920,10 @@
           "deactivated_2": "Deaktiveret (2)",
           "deactivated_via_parameter": "Deaktiveret via parameter",
           "defrost_mode": "Afrimningsdrift",
-          "dpm_maxth_2_15": "TPW/MaksTh (15)",
-          "dpm_maxth_2_17": "TPW/MaksTh (17)",
-          "dpm_maxth_3": "TPW/maksTh",
-          "fault_2": "Fejl",
+          "dpm_maxth": "TPW/maksTh",
+          "dpm_maxth_15": "TPW/MaksTh (15)",
+          "dpm_maxth_17": "TPW/MaksTh (17)",
+          "fault": "Fejl",
           "fl_rt_gt_max": "VL/RL > maks.",
           "fl_rt_gt_max_2": "VL/RL > Maks.",
           "hot_gas_gt_max": "Varmg. > maks.",
@@ -2942,7 +2942,7 @@
         "name": "Elektrisk ventil",
         "state": {
           "closed": "lukket",
-          "open_2": "Åben"
+          "open": "Åben"
         }
       },
       "external_activation_code": {
@@ -3096,7 +3096,7 @@
           "dhw_circulation_pump_20_percent": "Cirkulationspumpe 20 %",
           "dhw_circulation_pump_50_percent": "Cirkulationspumpe 50 %",
           "flame_detector": "Flammemelder",
-          "no_function_2": "Uden funktion"
+          "no_function": "Uden funktion"
         }
       },
       "function_of_output_a1_code": {
@@ -3230,8 +3230,8 @@
         "state": {
           "automatic_cooling_off": "Auto køling Fra",
           "automatic_cooling_on": "Auto køling Til",
-          "automatic_off_2": "Automatik fra",
-          "automatic_on_2": "Automatik til",
+          "automatic_off": "Automatik fra",
+          "automatic_on": "Automatik til",
           "deactivated": "Deaktiveret",
           "economy_mode": "Sparedrift",
           "emissions_test": "Skorstensfejer",
@@ -3254,7 +3254,7 @@
           "heating_mode": "Varmedrift",
           "off": "Fra",
           "ot_frost_protection": "AT frostbeskyttelse",
-          "ot_shutdown_2": "AT frakobling",
+          "ot_shutdown": "AT frakobling",
           "prioritize_heating_over_cooling": "Prio. opvarmning frem for køling",
           "rt_frost_protection": "RT frostbeskyttelse",
           "rt_shutdown": "RT frakobling",
@@ -3273,8 +3273,8 @@
       "high_limit_safety_cut_out": {
         "name": "Sikkerhedstemperaturbegrænser",
         "state": {
-          "ok_2": "o. k.",
-          "ok_3": "o.k.",
+          "ok": "o. k.",
+          "ok_2": "o.k.",
           "triggered": "Udløst"
         }
       },
@@ -3294,10 +3294,10 @@
           "deactivated_1": "Deaktiveret (1)",
           "deactivated_2": "Deaktiveret (2)",
           "defrost_mode": "Afrimningsdrift",
-          "dpm_maxth_2_15": "TPW/MaksTh (15)",
-          "dpm_maxth_2_17": "TPW/MaksTh (17)",
-          "fault_2": "Fejl",
-          "fl_rt_gt_max_2": "VL/RL > Maks.",
+          "dpm_maxth_15": "TPW/MaksTh (15)",
+          "dpm_maxth_17": "TPW/MaksTh (17)",
+          "fault": "Fejl",
+          "fl_rt_gt_max": "VL/RL > Maks.",
           "on": "Til",
           "ot_shutdown": "AT frakoblingsapparat",
           "post_flush": "Efterskyl",
@@ -3318,23 +3318,23 @@
         "name": "Indgang E1",
         "state": {
           "closed": "lukket",
-          "closed_3": "lukket",
-          "open_2": "Åben",
-          "open_3": "åben"
+          "closed_2": "lukket",
+          "open": "Åben",
+          "open_2": "åben"
         }
       },
       "input_e3": {
         "name": "Indgang E3",
         "state": {
           "closed": "lukket",
-          "open_2": "Åben"
+          "open": "Åben"
         }
       },
       "input_e4": {
         "name": "Indgang E4",
         "state": {
           "closed": "lukket",
-          "open_2": "Åben"
+          "open": "Åben"
         }
       },
       "input_selection_1_code": {
@@ -3414,8 +3414,8 @@
         "state": {
           "automatic_cooling_off": "Auto køling Fra",
           "automatic_cooling_on": "Auto køling Til",
-          "automatic_off_2": "Automatik fra",
-          "automatic_on_2": "Automatik til",
+          "automatic_off": "Automatik fra",
+          "automatic_on": "Automatik til",
           "deactivated": "Deaktiveret",
           "economy_mode": "Sparedrift",
           "emissions_test": "Skorstensfejer",
@@ -3438,7 +3438,7 @@
           "heating_mode": "Varmedrift",
           "off": "Fra",
           "ot_frost_protection": "AT frostbeskyttelse",
-          "ot_shutdown_2": "AT frakobling",
+          "ot_shutdown": "AT frakobling",
           "prioritize_heating_over_cooling": "Prio. opvarmning frem for køling",
           "rt_frost_protection": "RT frostbeskyttelse",
           "rt_shutdown": "RT frakobling",
@@ -3458,8 +3458,8 @@
       "operating_mode": {
         "name": "Driftsart:",
         "state": {
-          "active_cooling": "Aktiv køling",
-          "active_cooling_2": "Køling akt.",
+          "active_cooling": "Køling akt.",
+          "active_cooling_2": "Aktiv køling",
           "automatic_mode": "Automatisk drift",
           "bms_mode": "Centr. styr.drift",
           "calibration": "Kalibrering",
@@ -3476,9 +3476,9 @@
           "dhw_heating": "VV-ladning",
           "dhw_mode": "Varmtvandsdrift",
           "dhw_quick_start": "Varmt vand hurtigstart",
-          "dhw_run_on": "Efterløb VV",
-          "dhw_run_on_2": "VV-efterløb",
-          "dhw_run_on_3": "Varmtvandsefterløb",
+          "dhw_run_on": "Varmtvandsefterløb",
+          "dhw_run_on_2": "Efterløb VV",
+          "dhw_run_on_3": "VV-efterløb",
           "emissions_test": "Skorstensfejer",
           "external_deactivation": "Ekstern deaktivering",
           "flow_rate_low": "Flow lavt",
@@ -3521,7 +3521,7 @@
           "defrost_mode": "Afrimningsdrift",
           "dhw_frost_protection": "Frostbeskyttelse varmt vand",
           "dhw_mode": "Varmtvandsdrift",
-          "dhw_run_on_2": "VV-efterløb",
+          "dhw_run_on": "VV-efterløb",
           "flow_rate_low": "Flow lavt",
           "frost_protection_hc": "Frostbeskyttelse HK",
           "heating_mode": "Varmedrift",
@@ -3615,7 +3615,7 @@
           "dhw": "VV",
           "dhw_circ": "Cirk",
           "none": "Ingen",
-          "rt_dhw_2": "RT/VV"
+          "rt_dhw": "RT/VV"
         }
       },
       "programmable_input_e1_code": {
@@ -3629,7 +3629,7 @@
           "flue_gas_damper_supply_air_damper": "Røggasspjæld / indblæsningsspjæld",
           "flue_gas_damper_supply_air_damper_2": "Røggasspjæld/indblæsningsspjæld",
           "header_sensor": "Samlerføler",
-          "maximum_thermostat_2": "Maksimaltermostat",
+          "maximum_thermostat": "Maksimaltermostat",
           "maximum_thermostat_system_pressure_switch": "Maksimaltermostat/anlægstrykovervågning",
           "no_function": "Ingen funktion",
           "no_function_2": "Uden funktion",
@@ -3655,8 +3655,8 @@
         "name": "Parametrerbar udgang A1 ({code})",
         "state": {
           "alarm_output": "Alarmudgang",
-          "bypass_pump_for_return_temperature_raising": "Bypass-pumpe returløbshævning",
-          "bypass_pump_for_return_temperature_raising_2": "Bypass-pumpe for returløbshævning",
+          "bypass_pump_for_return_temperature_raising": "Bypass-pumpe for returløbshævning",
+          "bypass_pump_for_return_temperature_raising_2": "Bypass-pumpe returløbshævning",
           "cylinder_charging_pump": "Beholderopvarmningspumpe",
           "dhw_circulation_pump": "Cirkulationspumpe",
           "dhw_circulation_pump_100_percent": "Cirkulationspumpe 100 %",
@@ -3671,8 +3671,8 @@
           "flame_detector": "Flammemelder",
           "flue_gas_damper_supply_air_damper": "Røggasspjæld / indblæsningsspjæld",
           "flue_gas_damper_supply_air_damper_2": "Røggasspjæld/indblæsningsspjæld",
-          "no_function": "Ingen funktion",
-          "no_function_2": "Uden funktion",
+          "no_function": "Uden funktion",
+          "no_function_2": "Ingen funktion",
           "oil_shut_off_valve": "Olieafspærringsventil",
           "output_a1_on": "Udgang A1 Til",
           "pump_for_external_burner_demand": "Pumpe ved ekstern brænderanmodning",
@@ -3769,7 +3769,7 @@
           "deactivated_1": "Deaktiveret (1)",
           "deactivated_2": "Deaktiveret (2)",
           "defrost_mode": "Afrimningsdrift",
-          "fault_2": "Fejl",
+          "fault": "Fejl",
           "fl_rt_gt_max": "VL/RL > maks.",
           "hot_gas_gt_max": "Varmg. > maks.",
           "on": "Til",
@@ -3797,11 +3797,11 @@
           "deactivated_2": "Deaktiveret (2)",
           "deactivated_via_parameter": "Deaktiveret via parameter",
           "defrost_mode": "Afrimningsdrift",
-          "dpm_maxth_2_15": "TPW/MaksTh (15)",
-          "dpm_maxth_2_17": "TPW/MaksTh (17)",
-          "dpm_maxth_3": "TPW/maksTh",
-          "fault_2": "Fejl",
-          "fl_rt_gt_max_2": "VL/RL > Maks.",
+          "dpm_maxth": "TPW/maksTh",
+          "dpm_maxth_15": "TPW/MaksTh (15)",
+          "dpm_maxth_17": "TPW/MaksTh (17)",
+          "fault": "Fejl",
+          "fl_rt_gt_max": "VL/RL > Maks.",
           "maximum_thermostat": "MaxTs",
           "on": "Til",
           "operation": "Drift",
@@ -4000,7 +4000,7 @@
           "add_hg_lt_10_l": "ZWE < 10 l",
           "el_htg_dhw": "eHZ VV",
           "el_htg_header": "eHZ buffer",
-          "none_2": "Ingen"
+          "none": "Ingen"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -4026,7 +4026,7 @@
         "state": {
           "automatic_off": "Automatik FRA",
           "automatic_on": "Automatik TIL",
-          "fault_2": "Fejl",
+          "fault": "Fejl",
           "initialisation": "Initialisering",
           "nominal_ventilation": "Nominel ventilation",
           "off": "Fra",
@@ -4246,8 +4246,8 @@
       "analogue_input_e1_digital_code": {
         "name": "Analogindgang E1 digital ({code})",
         "state": {
-          "closed_3": "lukket",
-          "open_3": "åben"
+          "closed": "lukket",
+          "open": "åben"
         }
       },
       "analogue_input_e2_code": {
@@ -4256,8 +4256,8 @@
       "analogue_input_e2_digital_code": {
         "name": "Analogindgang E2 digital ({code})",
         "state": {
-          "closed_3": "lukket",
-          "open_3": "åben"
+          "closed": "lukket",
+          "open": "åben"
         }
       },
       "analogue_input_flow_sensor_code": {
@@ -4477,7 +4477,7 @@
         "state": {
           "anti_cycle": "Taktspærre",
           "dt_too_wide": "Stor spredning",
-          "fault_2": "Fejl",
+          "fault": "Fejl",
           "flue_gas_damper": "Røggasspjæld",
           "gas_pressure": "Gastryk",
           "gradient_monitoring": "Gradientovervågning",
@@ -4528,7 +4528,7 @@
           "closing": "Lukker",
           "fault": "Fejl",
           "initialisation": "Initialisering",
-          "open_2": "Åben",
+          "open": "Åben",
           "opening": "Åbner"
         }
       },
@@ -4609,10 +4609,10 @@
           "deactivated_1": "Deaktiveret (1)",
           "deactivated_2": "Deaktiveret (2)",
           "defrost_mode": "Afrimningsdrift",
-          "dpm_maxth_2_15": "TPW/MaksTh (15)",
-          "dpm_maxth_2_17": "TPW/MaksTh (17)",
-          "fault_2": "Fejl",
-          "fl_rt_gt_max_2": "VL/RL > Maks.",
+          "dpm_maxth_15": "TPW/MaksTh (15)",
+          "dpm_maxth_17": "TPW/MaksTh (17)",
+          "fault": "Fejl",
+          "fl_rt_gt_max": "VL/RL > Maks.",
           "maximum_thermostat": "MaxTs",
           "operation": "Drift",
           "ot_shutdown": "AT frakoblingsapparat",
@@ -4633,7 +4633,7 @@
         "state": {
           "dew_point_monitor": "Dugpunktsovervågning",
           "fault_message_input": "Fejlmeddelelsesindg.",
-          "no_function_2": "Uden funktion",
+          "no_function": "Uden funktion",
           "on_off_switch": "Anlægsafbryder"
         }
       },
@@ -4974,7 +4974,7 @@
         "name": "Status TPW",
         "state": {
           "closed": "lukket",
-          "open_2": "Åben"
+          "open": "Åben"
         }
       },
       "dt_off_shutdown_differential_code": {
@@ -5049,10 +5049,10 @@
           "deactivated_2": "Deaktiveret (2)",
           "deactivated_via_parameter": "Deaktiveret via parameter",
           "defrost_mode": "Afrimningsdrift",
-          "dpm_maxth_2_15": "TPW/MaksTh (15)",
-          "dpm_maxth_2_17": "TPW/MaksTh (17)",
-          "dpm_maxth_3": "TPW/maksTh",
-          "fault_2": "Fejl",
+          "dpm_maxth": "TPW/maksTh",
+          "dpm_maxth_15": "TPW/MaksTh (15)",
+          "dpm_maxth_17": "TPW/MaksTh (17)",
+          "fault": "Fejl",
           "fl_rt_gt_max": "VL/RL > maks.",
           "fl_rt_gt_max_2": "VL/RL > Maks.",
           "hot_gas_gt_max": "Varmg. > maks.",
@@ -5074,7 +5074,7 @@
         "name": "Elektrisk ventil",
         "state": {
           "closed": "lukket",
-          "open_2": "Åben"
+          "open": "Åben"
         }
       },
       "end_date": {
@@ -5372,7 +5372,7 @@
           "dhw_circulation_pump_20_percent": "Cirkulationspumpe 20 %",
           "dhw_circulation_pump_50_percent": "Cirkulationspumpe 50 %",
           "flame_detector": "Flammemelder",
-          "no_function_2": "Uden funktion"
+          "no_function": "Uden funktion"
         }
       },
       "function_of_output_a1_code": {
@@ -5551,8 +5551,8 @@
         "state": {
           "automatic_cooling_off": "Auto køling Fra",
           "automatic_cooling_on": "Auto køling Til",
-          "automatic_off_2": "Automatik fra",
-          "automatic_on_2": "Automatik til",
+          "automatic_off": "Automatik fra",
+          "automatic_on": "Automatik til",
           "deactivated": "Deaktiveret",
           "economy_mode": "Sparedrift",
           "emissions_test": "Skorstensfejer",
@@ -5584,7 +5584,7 @@
           "heating_mode": "Varmedrift",
           "off": "Fra",
           "ot_frost_protection": "AT frostbeskyttelse",
-          "ot_shutdown_2": "AT frakobling",
+          "ot_shutdown": "AT frakobling",
           "prioritize_heating_over_cooling": "Prio. opvarmning frem for køling",
           "rt_frost_protection": "RT frostbeskyttelse",
           "rt_shutdown": "RT frakobling",
@@ -5636,8 +5636,8 @@
       "high_limit_safety_cut_out": {
         "name": "Sikkerhedstemperaturbegrænser",
         "state": {
-          "ok_2": "o. k.",
-          "ok_3": "o.k.",
+          "ok": "o. k.",
+          "ok_2": "o.k.",
           "triggered": "Udløst"
         }
       },
@@ -5684,10 +5684,10 @@
           "deactivated_1": "Deaktiveret (1)",
           "deactivated_2": "Deaktiveret (2)",
           "defrost_mode": "Afrimningsdrift",
-          "dpm_maxth_2_15": "TPW/MaksTh (15)",
-          "dpm_maxth_2_17": "TPW/MaksTh (17)",
-          "fault_2": "Fejl",
-          "fl_rt_gt_max_2": "VL/RL > Maks.",
+          "dpm_maxth_15": "TPW/MaksTh (15)",
+          "dpm_maxth_17": "TPW/MaksTh (17)",
+          "fault": "Fejl",
+          "fl_rt_gt_max": "VL/RL > Maks.",
           "on": "Til",
           "ot_shutdown": "AT frakoblingsapparat",
           "post_flush": "Efterskyl",
@@ -5768,9 +5768,9 @@
         "name": "Indgang E1",
         "state": {
           "closed": "lukket",
-          "closed_3": "lukket",
-          "open_2": "Åben",
-          "open_3": "åben"
+          "closed_2": "lukket",
+          "open": "Åben",
+          "open_2": "åben"
         }
       },
       "input_e1_code": {
@@ -5783,7 +5783,7 @@
         "name": "Indgang E3",
         "state": {
           "closed": "lukket",
-          "open_2": "Åben"
+          "open": "Åben"
         }
       },
       "input_e3_code": {
@@ -5793,7 +5793,7 @@
         "name": "Indgang E4",
         "state": {
           "closed": "lukket",
-          "open_2": "Åben"
+          "open": "Åben"
         }
       },
       "input_selection_1_code": {
@@ -6059,8 +6059,8 @@
         "state": {
           "automatic_cooling_off": "Auto køling Fra",
           "automatic_cooling_on": "Auto køling Til",
-          "automatic_off_2": "Automatik fra",
-          "automatic_on_2": "Automatik til",
+          "automatic_off": "Automatik fra",
+          "automatic_on": "Automatik til",
           "deactivated": "Deaktiveret",
           "economy_mode": "Sparedrift",
           "emissions_test": "Skorstensfejer",
@@ -6086,7 +6086,7 @@
           "heating_mode": "Varmedrift",
           "off": "Fra",
           "ot_frost_protection": "AT frostbeskyttelse",
-          "ot_shutdown_2": "AT frakobling",
+          "ot_shutdown": "AT frakobling",
           "prioritize_heating_over_cooling": "Prio. opvarmning frem for køling",
           "rt_frost_protection": "RT frostbeskyttelse",
           "rt_shutdown": "RT frakobling",
@@ -6100,7 +6100,7 @@
       "mixer_motor": {
         "name": "Blandermotor",
         "state": {
-          "closed_2": "Lukket",
+          "closed": "Lukket",
           "off": "Fra",
           "open": "Åben"
         }
@@ -6201,8 +6201,8 @@
       "operating_mode": {
         "name": "Driftsart:",
         "state": {
-          "active_cooling": "Aktiv køling",
-          "active_cooling_2": "Køling akt.",
+          "active_cooling": "Køling akt.",
+          "active_cooling_2": "Aktiv køling",
           "automatic_mode": "Automatisk drift",
           "bms_mode": "Centr. styr.drift",
           "calibration": "Kalibrering",
@@ -6219,9 +6219,9 @@
           "dhw_heating": "VV-ladning",
           "dhw_mode": "Varmtvandsdrift",
           "dhw_quick_start": "Varmt vand hurtigstart",
-          "dhw_run_on": "Efterløb VV",
-          "dhw_run_on_2": "VV-efterløb",
-          "dhw_run_on_3": "Varmtvandsefterløb",
+          "dhw_run_on": "Varmtvandsefterløb",
+          "dhw_run_on_2": "Efterløb VV",
+          "dhw_run_on_3": "VV-efterløb",
           "emissions_test": "Skorstensfejer",
           "external_deactivation": "Ekstern deaktivering",
           "flow_rate_low": "Flow lavt",
@@ -6270,7 +6270,7 @@
           "defrost_mode": "Afrimningsdrift",
           "dhw_frost_protection": "Frostbeskyttelse varmt vand",
           "dhw_mode": "Varmtvandsdrift",
-          "dhw_run_on_2": "VV-efterløb",
+          "dhw_run_on": "VV-efterløb",
           "flow_rate_low": "Flow lavt",
           "frost_protection_hc": "Frostbeskyttelse HK",
           "heating_mode": "Varmedrift",
@@ -6448,7 +6448,7 @@
           "dhw": "VV",
           "dhw_circ": "Cirk",
           "none": "Ingen",
-          "rt_dhw_2": "RT/VV"
+          "rt_dhw": "RT/VV"
         }
       },
       "programmable_input_e1_code": {
@@ -6462,7 +6462,7 @@
           "flue_gas_damper_supply_air_damper": "Røggasspjæld / indblæsningsspjæld",
           "flue_gas_damper_supply_air_damper_2": "Røggasspjæld/indblæsningsspjæld",
           "header_sensor": "Samlerføler",
-          "maximum_thermostat_2": "Maksimaltermostat",
+          "maximum_thermostat": "Maksimaltermostat",
           "maximum_thermostat_system_pressure_switch": "Maksimaltermostat/anlægstrykovervågning",
           "no_function": "Ingen funktion",
           "no_function_2": "Uden funktion",
@@ -6488,8 +6488,8 @@
         "name": "Parametrerbar udgang A1 ({code})",
         "state": {
           "alarm_output": "Alarmudgang",
-          "bypass_pump_for_return_temperature_raising": "Bypass-pumpe returløbshævning",
-          "bypass_pump_for_return_temperature_raising_2": "Bypass-pumpe for returløbshævning",
+          "bypass_pump_for_return_temperature_raising": "Bypass-pumpe for returløbshævning",
+          "bypass_pump_for_return_temperature_raising_2": "Bypass-pumpe returløbshævning",
           "cylinder_charging_pump": "Beholderopvarmningspumpe",
           "dhw_circulation_pump": "Cirkulationspumpe",
           "dhw_circulation_pump_100_percent": "Cirkulationspumpe 100 %",
@@ -6504,8 +6504,8 @@
           "flame_detector": "Flammemelder",
           "flue_gas_damper_supply_air_damper": "Røggasspjæld / indblæsningsspjæld",
           "flue_gas_damper_supply_air_damper_2": "Røggasspjæld/indblæsningsspjæld",
-          "no_function": "Ingen funktion",
-          "no_function_2": "Uden funktion",
+          "no_function": "Uden funktion",
+          "no_function_2": "Ingen funktion",
           "oil_shut_off_valve": "Olieafspærringsventil",
           "output_a1_on": "Udgang A1 Til",
           "pump_for_external_burner_demand": "Pumpe ved ekstern brænderanmodning",
@@ -6944,7 +6944,7 @@
           "deactivated_1": "Deaktiveret (1)",
           "deactivated_2": "Deaktiveret (2)",
           "defrost_mode": "Afrimningsdrift",
-          "fault_2": "Fejl",
+          "fault": "Fejl",
           "fl_rt_gt_max": "VL/RL > maks.",
           "hot_gas_gt_max": "Varmg. > maks.",
           "on": "Til",
@@ -6972,11 +6972,11 @@
           "deactivated_2": "Deaktiveret (2)",
           "deactivated_via_parameter": "Deaktiveret via parameter",
           "defrost_mode": "Afrimningsdrift",
-          "dpm_maxth_2_15": "TPW/MaksTh (15)",
-          "dpm_maxth_2_17": "TPW/MaksTh (17)",
-          "dpm_maxth_3": "TPW/maksTh",
-          "fault_2": "Fejl",
-          "fl_rt_gt_max_2": "VL/RL > Maks.",
+          "dpm_maxth": "TPW/maksTh",
+          "dpm_maxth_15": "TPW/MaksTh (15)",
+          "dpm_maxth_17": "TPW/MaksTh (17)",
+          "fault": "Fejl",
+          "fl_rt_gt_max": "VL/RL > Maks.",
           "maximum_thermostat": "MaxTs",
           "on": "Til",
           "operation": "Drift",
@@ -7334,7 +7334,7 @@
           "add_hg_lt_10_l": "ZWE < 10 l",
           "el_htg_dhw": "eHZ VV",
           "el_htg_header": "eHZ buffer",
-          "none_2": "Ingen"
+          "none": "Ingen"
         }
       },
       "type_of_electric_booster_heater_code": {
@@ -7381,7 +7381,7 @@
         "state": {
           "automatic_off": "Automatik FRA",
           "automatic_on": "Automatik TIL",
-          "fault_2": "Fejl",
+          "fault": "Fejl",
           "initialisation": "Initialisering",
           "nominal_ventilation": "Nominel ventilation",
           "off": "Fra",

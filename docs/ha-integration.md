@@ -368,18 +368,25 @@ to English per text, so `en.json` is complete.
   (umlauts spelled out, accents dropped, `+` `%` `<` `>` `≤` `≥` as `plus` `percent` `lt`
   `gt` `le` `ge`, everything else separates words). A text without letters or digits in
   English falls back to the German text, then to `text`.
-- **Collisions**: new texts are assigned in sorted order of their German source; a key that
-  is taken gets `_2`, `_3`, … Names, states and devices are separate namespaces. State keys
-  are unique across all lists, so one key never has two texts on one entity.
-- **Stability**: `data/translation-keys.json` maps each German source text to its key and is
-  only ever extended. A known text keeps its key when the English text changes; a text that
+- **Collisions**: names and devices are assigned in sorted order of their German source; a
+  key that is taken gets `_2`, `_3`, … Names, states and devices are separate namespaces.
+- **State keys** only need to be unique per entity translation
+  (`entity.<platform>.<key>.state`). A German state text has one base key everywhere (texts
+  may share one: "Eco" and "ECO" are both `eco`). The scope of an entity translation is the
+  union of the option lists of all parameters that share its key, on every platform (so a
+  state keeps its key in read-only mode). Only there are colliding texts numbered (`_2`,
+  `_3`, …): new texts in the order: not repeated in their list first, then the texts more
+  lists of the scope have, then sorted.
+- **Stability**: `data/translation-keys.json` maps each German source text to its key, and
+  each scope's state texts to their keys (`state_keys`); it is only ever extended. A known text keeps its key when the English text changes; a text that
   is gone keeps its entry, so its key is never reused. Keys are part of the state of option
   lists, so changing one breaks automations: edit the registry by hand only to fix a key that
   was never released.
 - **States**: option lists show state keys (`on`, `auto`, `ready_no_charge_6`); the labels
   are `entity.<platform>.<key>.state.<state key>`. A text that repeats within one list (WOLF
   has "ON" for 5 and 10) gets the option value: key `on_5`, text "ON (5)" (negative values
-  as `minus_N`). Selects map the state key back to the WOLF option key when writing.
+  as `minus_N`), registered in its scope as `Ein (5)`. Selects map the state key back to the
+  WOLF option key when writing.
 - **Placeholders**: installer parameters with a service code are named with `{code}`
   ("Burner switching differential ({code})" → "… (HG01)"). Devices that share a name
   (two BM-2) carry `{index}`.
