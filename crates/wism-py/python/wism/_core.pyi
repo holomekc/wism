@@ -137,6 +137,19 @@ class Entity:
     def options(self) -> Mapping[int, str] | None:
         """Option key to translated text, in display order."""
     @property
+    def state_keys(self) -> Mapping[int, str] | None:
+        """Option key to state key, in display order: language-neutral (`[a-z0-9_]`), unique
+        within the entity, translated as `entity.<platform>.<translation_key>.state.<key>` in
+        the Home Assistant integration's translation files."""
+    @property
+    def translation_key(self) -> str | None:
+        """Key of the name in the Home Assistant integration's translation files; `None` for
+        parameters of a catalog other than the built-in one."""
+    @property
+    def translation_placeholders(self) -> dict[str, str]:
+        """Placeholders of the translated name: `code`, the service code of installer
+        parameters."""
+    @property
     def entity_category(self) -> str | None: ...
     @property
     def enabled_by_default(self) -> bool: ...
@@ -160,6 +173,13 @@ class Device:
     @property
     def via(self) -> str | None:
         """Slug of the hosting device; `None`: the gateway."""
+    @property
+    def translation_key(self) -> str | None:
+        """Key of the name in the Home Assistant integration's translation files; `None` if
+        the name has none (it reads the same in every language)."""
+    @property
+    def translation_placeholders(self) -> dict[str, str]:
+        """Placeholders of the translated name: `index` for devices that share a name."""
     @property
     def entities(self) -> Sequence[Entity]: ...
 
@@ -203,7 +223,9 @@ class Gateway:
     @property
     def online(self) -> bool:
         """True while serving (after the first read)."""
-    async def detect(self, catalog: Catalog, *, language: str, expert: bool) -> Installation: ...
+    async def detect(self, catalog: Catalog, *, language: str, expert: bool) -> Installation:
+        """Names and option texts in `language`; translation keys do not need it (load the
+        catalog with `languages=["de"]` when only they are used)."""
     async def start(
         self,
         installation: Installation,

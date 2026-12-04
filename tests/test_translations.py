@@ -9,9 +9,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.wism.const import CONF_LANGUAGE, LANGUAGE_HOME_ASSISTANT
-
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "wism"
+GENERATED_SECTIONS = ("entity", "device")
 STRINGS = json.loads((COMPONENT / "strings.json").read_text(encoding="utf-8"))
 
 _REASON = re.compile(r'reason="([a-z_]+)"')
@@ -50,8 +49,7 @@ def test_config_flow_reasons_and_errors() -> None:
 def test_options_flow_reasons() -> None:
     _, options = _flows()
     reasons = set(_REASON.findall(options))
-    assert reasons
-    assert reasons <= set(STRINGS["options"]["abort"])
+    assert reasons <= set(STRINGS["options"].get("abort", {}))
 
 
 def test_exception_and_issue_keys() -> None:
@@ -67,11 +65,30 @@ def test_translations_match_strings(language: str) -> None:
     translation = json.loads(
         (COMPONENT / "translations" / f"{language}.json").read_text(encoding="utf-8")
     )
-    assert _keys(translation) == _keys(STRINGS)
+    # Entity and device names are generated (tools/wism-translations).
+    hand_written = {k: v for k, v in translation.items() if k not in GENERATED_SECTIONS}
+    assert _keys(hand_written) == _keys(STRINGS)
     if language == "en":
-        assert translation == STRINGS
+        assert hand_written == STRINGS
 
 
-def test_language_selector_names_the_home_assistant_choice() -> None:
-    options = STRINGS["selector"][CONF_LANGUAGE]["options"]
-    assert options[LANGUAGE_HOME_ASSISTANT]
+def _translation(language: str) -> dict[str, Any]:
+    path = COMPONENT / "translations" / f"{language}.json"
+    return dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_english_names_everything_other_languages_name() -> None:
+    """Other languages leave out what reads as in English, never the other way round."""
+    english = {
+        key
+        for section in GENERATED_SECTIONS
+        for key in _keys(_translation("en")[section], f"{section}.")
+    }
+    for path in (COMPONENT / "translations").glob("*.json"):
+        translation = _translation(path.stem)
+        named = {
+            key
+            for section in GENERATED_SECTIONS
+            for key in _keys(translation.get(section, {}), f"{section}.")
+        }
+        assert named <= english, path.stem

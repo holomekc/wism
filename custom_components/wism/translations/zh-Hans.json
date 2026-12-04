@@ -1,0 +1,6713 @@
+{
+  "device": {
+    "active_special_oper_modes": {
+      "name": "有效的其他运行类型"
+    },
+    "active_special_oper_modes_index": {
+      "name": "有效的其他运行类型 {index}"
+    },
+    "air_pressure": {
+      "name": "空气压力"
+    },
+    "air_pressure_index": {
+      "name": "空气压力 {index}"
+    },
+    "air_quality": {
+      "name": "空气质量"
+    },
+    "air_quality_index": {
+      "name": "空气质量 {index}"
+    },
+    "bar_charts": {
+      "name": "柱形图"
+    },
+    "bar_charts_index": {
+      "name": "柱形图 {index}"
+    },
+    "bm_2_programming_unit_0": {
+      "name": "BM-2编程单元0"
+    },
+    "bm_2_programming_unit_0_index": {
+      "name": "BM-2编程单元0 {index}"
+    },
+    "cascade_module": {
+      "name": "并联模块"
+    },
+    "cascade_module_index": {
+      "name": "并联模块 {index}"
+    },
+    "cascade_module_km": {
+      "name": "并联模块KM"
+    },
+    "cascade_module_km_index": {
+      "name": "并联模块KM {index}"
+    },
+    "circuit_with_mixer_1": {
+      "name": "回路，配混水阀1"
+    },
+    "circuit_with_mixer_1_index": {
+      "name": "回路，配混水阀1 {index}"
+    },
+    "circuit_with_mixer_2": {
+      "name": "回路，配混水阀2"
+    },
+    "circuit_with_mixer_2_index": {
+      "name": "回路，配混水阀2 {index}"
+    },
+    "circuit_with_mixer_3": {
+      "name": "回路，配混水阀3"
+    },
+    "circuit_with_mixer_3_index": {
+      "name": "回路，配混水阀3 {index}"
+    },
+    "circuit_with_mixer_4": {
+      "name": "回路，配混水阀4"
+    },
+    "circuit_with_mixer_4_index": {
+      "name": "回路，配混水阀4 {index}"
+    },
+    "circuit_with_mixer_5": {
+      "name": "回路，配混水阀5"
+    },
+    "circuit_with_mixer_5_index": {
+      "name": "回路，配混水阀5 {index}"
+    },
+    "circuit_with_mixer_6": {
+      "name": "回路，配混水阀6"
+    },
+    "circuit_with_mixer_6_index": {
+      "name": "回路，配混水阀6 {index}"
+    },
+    "circuit_with_mixer_7": {
+      "name": "回路，配混水阀7"
+    },
+    "circuit_with_mixer_7_index": {
+      "name": "回路，配混水阀7 {index}"
+    },
+    "components": {
+      "name": "组件"
+    },
+    "components_index": {
+      "name": "组件 {index}"
+    },
+    "dhw_circulation_time_program": {
+      "name": "DHW循环时间程序"
+    },
+    "dhw_circulation_time_program_index": {
+      "name": "DHW循环时间程序 {index}"
+    },
+    "direct_heating_circuit": {
+      "name": "直接加热回路"
+    },
+    "direct_heating_circuit_index": {
+      "name": "直接加热回路 {index}"
+    },
+    "displ_values": {
+      "name": "显示值"
+    },
+    "displ_values_index": {
+      "name": "显示值 {index}"
+    },
+    "energy_amount": {
+      "name": "能量"
+    },
+    "energy_amount_index": {
+      "name": "能量 {index}"
+    },
+    "flow_rate": {
+      "name": "流量"
+    },
+    "flow_rate_2": {
+      "name": "流量"
+    },
+    "flow_rate_index": {
+      "name": "流量 {index}"
+    },
+    "flow_rate_index_2": {
+      "name": "流量 {index}"
+    },
+    "fresh_air_prop": {
+      "name": "新鲜空气比例"
+    },
+    "fresh_air_prop_index": {
+      "name": "新鲜空气比例 {index}"
+    },
+    "heat_generator_1": {
+      "name": "热发生器 1"
+    },
+    "heat_generator_1_index": {
+      "name": "热发生器 1 {index}"
+    },
+    "heat_generator_2": {
+      "name": "热发生器 2"
+    },
+    "heat_generator_2_index": {
+      "name": "热发生器 2 {index}"
+    },
+    "heat_generator_3": {
+      "name": "热发生器 3"
+    },
+    "heat_generator_3_index": {
+      "name": "热发生器 3 {index}"
+    },
+    "heat_generator_4": {
+      "name": "热发生器 4"
+    },
+    "heat_generator_4_index": {
+      "name": "热发生器 4 {index}"
+    },
+    "heat_generator_5": {
+      "name": "热发生器 5"
+    },
+    "heat_generator_5_index": {
+      "name": "热发生器 5 {index}"
+    },
+    "heating_appliance": {
+      "name": "锅炉"
+    },
+    "heating_appliance_index": {
+      "name": "锅炉 {index}"
+    },
+    "heating_energy": {
+      "name": "热量"
+    },
+    "heating_energy_index": {
+      "name": "热量 {index}"
+    },
+    "humidity": {
+      "name": "湿度"
+    },
+    "humidity_2": {
+      "name": "湿度"
+    },
+    "humidity_index": {
+      "name": "湿度 {index}"
+    },
+    "humidity_index_2": {
+      "name": "湿度 {index}"
+    },
+    "maintenance": {
+      "name": "维护"
+    },
+    "maintenance_index": {
+      "name": "维护 {index}"
+    },
+    "manual_mode": {
+      "name": "手动模式"
+    },
+    "manual_mode_index": {
+      "name": "手动模式 {index}"
+    },
+    "mixer_module_1": {
+      "name": "混水模块1"
+    },
+    "mixer_module_1_index": {
+      "name": "混水模块1 {index}"
+    },
+    "mixer_module_2": {
+      "name": "混水模块2"
+    },
+    "mixer_module_2_index": {
+      "name": "混水模块2 {index}"
+    },
+    "mixer_module_3": {
+      "name": "混水模块3"
+    },
+    "mixer_module_3_index": {
+      "name": "混水模块3 {index}"
+    },
+    "mixer_module_4": {
+      "name": "混水模块4"
+    },
+    "mixer_module_4_index": {
+      "name": "混水模块4 {index}"
+    },
+    "mixer_module_5": {
+      "name": "混水模块5"
+    },
+    "mixer_module_5_index": {
+      "name": "混水模块5 {index}"
+    },
+    "mixer_module_6": {
+      "name": "混水模块6"
+    },
+    "mixer_module_6_index": {
+      "name": "混水模块6 {index}"
+    },
+    "mixer_module_7": {
+      "name": "混水模块7"
+    },
+    "mixer_module_7_index": {
+      "name": "混水模块7 {index}"
+    },
+    "mixer_module_mm1": {
+      "name": "混水模块MM1"
+    },
+    "mixer_module_mm1_index": {
+      "name": "混水模块MM1 {index}"
+    },
+    "mixer_module_mm2": {
+      "name": "混水模块MM2"
+    },
+    "mixer_module_mm2_index": {
+      "name": "混水模块MM2 {index}"
+    },
+    "mixer_module_mm3": {
+      "name": "混水模块MM3"
+    },
+    "mixer_module_mm3_index": {
+      "name": "混水模块MM3 {index}"
+    },
+    "mixer_module_mm4": {
+      "name": "混水模块MM4"
+    },
+    "mixer_module_mm4_index": {
+      "name": "混水模块MM4 {index}"
+    },
+    "mixer_module_mm5": {
+      "name": "混水模块MM5"
+    },
+    "mixer_module_mm5_index": {
+      "name": "混水模块MM5 {index}"
+    },
+    "mixer_module_mm6": {
+      "name": "混水模块MM6"
+    },
+    "mixer_module_mm6_index": {
+      "name": "混水模块MM6 {index}"
+    },
+    "mixer_module_mm7": {
+      "name": "混水模块MM7"
+    },
+    "mixer_module_mm7_index": {
+      "name": "混水模块MM7 {index}"
+    },
+    "op_data": {
+      "name": "运行数据"
+    },
+    "op_data_index": {
+      "name": "运行数据 {index}"
+    },
+    "party_setback_mode": {
+      "name": "聚会/回拨模式"
+    },
+    "party_setback_mode_index": {
+      "name": "聚会/回拨模式 {index}"
+    },
+    "power": {
+      "name": "输出"
+    },
+    "power_index": {
+      "name": "输出 {index}"
+    },
+    "pressure": {
+      "name": "空气压力"
+    },
+    "pressure_index": {
+      "name": "空气压力 {index}"
+    },
+    "programming_unit_bm0": {
+      "name": "编程单元BM0"
+    },
+    "programming_unit_bm0_index": {
+      "name": "编程单元BM0 {index}"
+    },
+    "refr_circuit1": {
+      "name": "冷回路 1"
+    },
+    "refr_circuit1_index": {
+      "name": "冷回路 1 {index}"
+    },
+    "refr_circuit2": {
+      "name": "冷回路 2"
+    },
+    "refr_circuit2_index": {
+      "name": "冷回路 2 {index}"
+    },
+    "refrigeration_energy": {
+      "name": "冷量"
+    },
+    "refrigeration_energy_index": {
+      "name": "冷量 {index}"
+    },
+    "simulation": {
+      "name": "模拟量"
+    },
+    "simulation_index": {
+      "name": "模拟量 {index}"
+    },
+    "solar": {
+      "name": "太阳能"
+    },
+    "solar_collector_sm1": {
+      "name": "太阳能集热器SM1"
+    },
+    "solar_collector_sm1_index": {
+      "name": "太阳能集热器SM1 {index}"
+    },
+    "solar_collector_sm2": {
+      "name": "太阳能集热器SM2"
+    },
+    "solar_collector_sm2_index": {
+      "name": "太阳能集热器SM2 {index}"
+    },
+    "solar_index": {
+      "name": "太阳能 {index}"
+    },
+    "special_operating_modes": {
+      "name": "其他运行方式"
+    },
+    "special_operating_modes_index": {
+      "name": "其他运行方式 {index}"
+    },
+    "standard_settings": {
+      "name": "标准设置"
+    },
+    "standard_settings_index": {
+      "name": "标准设置 {index}"
+    },
+    "system_settings": {
+      "name": "系统设置"
+    },
+    "system_settings_index": {
+      "name": "系统设置 {index}"
+    },
+    "temperature": {
+      "name": "温度"
+    },
+    "temperature_index": {
+      "name": "温度 {index}"
+    },
+    "ventilation": {
+      "name": "通风"
+    },
+    "ventilation_index": {
+      "name": "通风 {index}"
+    },
+    "ventilation_unit": {
+      "name": "通风设备"
+    },
+    "ventilation_unit_index": {
+      "name": "通风设备 {index}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "3_way_diverter_valve": {
+        "name": "三通阀"
+      },
+      "3_way_diverter_valve_htg_clg": {
+        "name": "三通阀HTG/CLG"
+      },
+      "3_way_diverter_valve_htg_dhw": {
+        "name": "三通阀HTG/DHW"
+      },
+      "3_way_valve": {
+        "name": "三通阀"
+      },
+      "3way_div_vlv_htg_dhw": {
+        "name": "3通阀 采暖/生活热水"
+      },
+      "3way_div_vlv_htg_pool": {
+        "name": "3通阀 采暖/泳池"
+      },
+      "absolute_set_flow_temp_defaulted_by_smarthome": {
+        "name": "智能家功能下默认的绝对供水温度设定值"
+      },
+      "activation_smarthome_code": {
+        "name": "启用智能家功能 ({code})"
+      },
+      "active_cooling": {
+        "name": "运行冷却"
+      },
+      "boiler_circuit_pump": {
+        "name": "锅炉回路循环泵"
+      },
+      "boiler_pump": {
+        "name": "锅炉泵"
+      },
+      "brine_outlet_temperature_monitoring_min_t_brine_off_code": {
+        "name": "监控盐水介质出口温度 (min. T_Sole Aus) ({code})"
+      },
+      "burner": {
+        "name": "燃烧器"
+      },
+      "centr_htg_plus_heat_rec_code": {
+        "name": "集中供热+采暖循环 Centr. htg + heat rec. ({code})"
+      },
+      "charging_pump": {
+        "name": "加热泵"
+      },
+      "collector_cooling_function_code": {
+        "name": "集热器冷却功能 ({code})"
+      },
+      "compressor": {
+        "name": "压缩机"
+      },
+      "condensate_pump_fault": {
+        "name": "冷凝泵故障"
+      },
+      "cylinder_charging_pump": {
+        "name": "水箱加热泵"
+      },
+      "demand": {
+        "name": "要求"
+      },
+      "dhw_quick_heat_up": {
+        "name": "DHW生活热水快速加热"
+      },
+      "dhw_quick_heat_up_2": {
+        "name": "DHW快速加热"
+      },
+      "direct_domestic_hot_water_controlled_by": {
+        "name": "直接控制热水"
+      },
+      "direct_heating_circuit_controlled_by": {
+        "name": "直接供暖回路由…控制"
+      },
+      "domestic_hot_water_1_controlled_by": {
+        "name": "热水 1 的控制"
+      },
+      "domestic_hot_water_2_controlled_by": {
+        "name": "热水 2 的控制"
+      },
+      "ebus_feed_code": {
+        "name": "eBUS电源 ({code})"
+      },
+      "electric_booster_heater": {
+        "name": "电加热器"
+      },
+      "enable_active_cooling_code": {
+        "name": "启动有效冷却 ({code})"
+      },
+      "enable_electric_booster_heater_for_heating_mode_code": {
+        "name": "启动电加热器，用于采暖模式 ({code})"
+      },
+      "enable_hg_pool_mode_code": {
+        "name": "允许双箱蓄水模式 ({code})"
+      },
+      "enable_immersion_heater_for_heating_mode_code": {
+        "name": "启用用于采暖模式的电加热器 ({code})"
+      },
+      "enable_max_cylinder_charging_time_code": {
+        "name": "支持最长水箱加热时间 ({code})"
+      },
+      "enable_maximum_dhw_cylinder_heating_time_code": {
+        "name": "最大生活热水水箱加热时间启用 ({code})"
+      },
+      "enable_parallel_mode_code": {
+        "name": "支持并行模式 ({code})"
+      },
+      "enable_passive_cooling_code": {
+        "name": "被动冷却功能启用 ({code})"
+      },
+      "enable_spread_control_code": {
+        "name": "支持传播控制 ({code})"
+      },
+      "fan_2": {
+        "name": "风扇"
+      },
+      "feed_heating_circuit_pump": {
+        "name": "补水/采暖回路循环泵"
+      },
+      "flame": {
+        "name": "火焰"
+      },
+      "flue_gas_damper": {
+        "name": "烟气风阀"
+      },
+      "flue_gas_fan": {
+        "name": "烟气风扇"
+      },
+      "flue_gas_flow_switch": {
+        "name": "烟气流量开关"
+      },
+      "function_check_flow_rate_code": {
+        "name": "功能检查，流速 ({code})"
+      },
+      "heating_circuit_pump": {
+        "name": "采暖回路循环泵"
+      },
+      "high_limit_safety_cut_out": {
+        "name": "最大限度安全断流器"
+      },
+      "ignition": {
+        "name": "点火"
+      },
+      "input_1_digital": {
+        "name": "输入1数字"
+      },
+      "input_e1": {
+        "name": "输入E1"
+      },
+      "input_e1_digital": {
+        "name": "输入E1数字"
+      },
+      "key_lock": {
+        "name": "钥匙锁"
+      },
+      "mixer_circuit_1_controlled_by": {
+        "name": "混水回路1由…控制"
+      },
+      "mixer_circuit_2_controlled_by": {
+        "name": "混水回路2由…控制"
+      },
+      "mixer_circuit_pump": {
+        "name": "混水回路泵"
+      },
+      "modulation_stop_code": {
+        "name": "调节停止 ({code})"
+      },
+      "night_mode": {
+        "name": "夜间运行模式"
+      },
+      "output_1_digital": {
+        "name": "输出1数字"
+      },
+      "output_a1": {
+        "name": "输出A1"
+      },
+      "output_a1_digital": {
+        "name": "输出A1数字"
+      },
+      "output_a2": {
+        "name": "输出 A2"
+      },
+      "pasteurisation_function_code": {
+        "name": "巴氏杀菌功能 ({code})"
+      },
+      "power_off_for_electric_booster_heater_code": {
+        "name": "关闭电加热器电源 ({code})"
+      },
+      "preheater_coil_code": {
+        "name": "预热器 ({code})"
+      },
+      "program_selector_common_code": {
+        "name": "通用程序开关 ({code})"
+      },
+      "pump": {
+        "name": "泵"
+      },
+      "reverse_cooling_function_code": {
+        "name": "反向冷却功能 ({code})"
+      },
+      "rh_sensor_code": {
+        "name": "RH传感器 ({code})"
+      },
+      "room_influence": {
+        "name": "房间影响"
+      },
+      "room_influence_bm_2": {
+        "name": "BM-2中的室温影响"
+      },
+      "room_influence_cooling": {
+        "name": "房间影响：冷却"
+      },
+      "room_temperature_dependent_shutdown_code": {
+        "name": "根据房间温度关闭 ({code})"
+      },
+      "room_temperature_dependent_summer_winter_changeover_code": {
+        "name": "根据房间温度切换夏/冬模式 ({code})"
+      },
+      "room_thermostat": {
+        "name": "房间恒温器"
+      },
+      "set_room_temp_for_bm_2": {
+        "name": "BM-2里的房间设定温度"
+      },
+      "set_value_correction_defaulted_by_smarthome": {
+        "name": "智能家功能下的设定值校对的设定"
+      },
+      "smart_grid_code": {
+        "name": "智能电网 ({code})"
+      },
+      "solar_circuit_pump": {
+        "name": "太阳能回路循环泵"
+      },
+      "solar_circuit_pump_skp1": {
+        "name": "太阳能回路循环泵SKP1"
+      },
+      "solar_circuit_pump_skp2": {
+        "name": "太阳能回路循环泵SKP2"
+      },
+      "solar_circuit_pump_skp3": {
+        "name": "太阳能回路循环泵SKP3"
+      },
+      "speed_control_solar_circuit_pump_code": {
+        "name": "速度控制，太阳能回路循环泵 ({code})"
+      },
+      "stratification_pump": {
+        "name": "分层水箱加热循环泵"
+      },
+      "stratification_pump_2": {
+        "name": "分层水箱加热循环泵"
+      },
+      "temp_limiter_flow": {
+        "name": "限位器，流动"
+      },
+      "temp_limiter_flue_gas": {
+        "name": "限温器，烟气"
+      },
+      "time_program": {
+        "name": "时间程序"
+      },
+      "valve_1": {
+        "name": "阀门1"
+      },
+      "valve_2": {
+        "name": "阀门2"
+      },
+      "ventilation_remote_control": {
+        "name": "遥控通风"
+      },
+      "water_pressure_switch": {
+        "name": "水压开关"
+      },
+      "winter_summer_changeover_eco_abs": {
+        "name": "冬/夏切换 , ECO/ABS"
+      }
+    },
+    "number": {
+      "0_5_v_input_for_telecontrol_system_code": {
+        "name": "遥控设备0 - 5 V输入 ({code})"
+      },
+      "1_kp_header_temperature_switch_off_code": {
+        "name": "1/Kp耦合罐温度控制的关闭 ({code})"
+      },
+      "1_kp_header_temperature_switch_on_code": {
+        "name": "1/Kp耦合罐温度控制的打开 ({code})"
+      },
+      "1x_domestic_hot_water_at_bm0": {
+        "name": "BM0 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm1": {
+        "name": "BM1 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm2": {
+        "name": "BM2 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm3": {
+        "name": "BM3 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm4": {
+        "name": "BM4 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm5": {
+        "name": "BM5 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm6": {
+        "name": "BM6 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm7": {
+        "name": "BM7 1x 热水"
+      },
+      "actual_io_value": {
+        "name": "实际IO数值"
+      },
+      "actual_io_value_code": {
+        "name": "实际IO数值 ({code})"
+      },
+      "add_hg_priority_in_dhw_mode_code": {
+        "name": "辅助加热设备时生活热水优先 ({code})"
+      },
+      "add_hg_priority_in_heating_mode_code": {
+        "name": "辅助加热设备时采暖运行优先 ({code})"
+      },
+      "adjusted_dhw_set_temperature": {
+        "name": "已调整DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm0": {
+        "name": "已调整M0上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm1": {
+        "name": "已调整BM1上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm2": {
+        "name": "已调整BM2上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm3": {
+        "name": "已调整BM3上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm4": {
+        "name": "已调整BM4上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm5": {
+        "name": "已调整BM5上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm6": {
+        "name": "已调整BM6上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm7": {
+        "name": "已调整BM7上的DHW设置温度"
+      },
+      "afb_set_value_correction": {
+        "name": "AFB设定数值纠正"
+      },
+      "air_flow_rate_stage_0_moisture_protection_code": {
+        "name": "空气风量，零档0（防潮） ({code})"
+      },
+      "air_flow_rate_stage_1_reduced_vent_code": {
+        "name": "空气风量，档位1（减少通风） ({code})"
+      },
+      "air_flow_rate_stage_2_nominal_ventilation_code": {
+        "name": "空气风量，档位2（额定通风） ({code})"
+      },
+      "air_flow_rate_stage_3_intens_ventilation_code": {
+        "name": "空气风量，档位3（集中通风） ({code})"
+      },
+      "analogue_input_boiler_sensor_code": {
+        "name": "模拟输入，锅炉传感器 ({code})"
+      },
+      "analogue_input_e1": {
+        "name": "模拟输入E1"
+      },
+      "analogue_input_e1_code": {
+        "name": "模拟输入E1 ({code})"
+      },
+      "analogue_input_e2_code": {
+        "name": "模拟输入E2 ({code})"
+      },
+      "analogue_input_flow_sensor_code": {
+        "name": "模拟输入，流量传感器 ({code})"
+      },
+      "analogue_input_flow_sensor_fl_code": {
+        "name": "供水传感器 VF 模拟量输入 ({code})"
+      },
+      "analogue_input_header_sensor_saf_code": {
+        "name": "模拟输入，耦合罐传感器SAF ({code})"
+      },
+      "analogue_remote_control_room_set_value_adjustment": {
+        "name": "模拟遥控，房间设定值调整"
+      },
+      "assignment_solar_cylinder_1_code": {
+        "name": "分配，太阳能水箱1 ({code})"
+      },
+      "assignment_solar_cylinder_2_code": {
+        "name": "分配，太阳能水箱2 ({code})"
+      },
+      "assignment_solar_cylinder_3_code": {
+        "name": "分配，太阳能水箱3 ({code})"
+      },
+      "assignment_solar_cylinder_code": {
+        "name": "太阳能水箱加热顺序 ({code})"
+      },
+      "average_outside_temperature": {
+        "name": "平均外部温度"
+      },
+      "average_outside_temperature_2": {
+        "name": "平均外部温度"
+      },
+      "awo_boiler_water_temperature_lwt": {
+        "name": "AWO锅炉水温（LWT）"
+      },
+      "blocking_time_burner_stage_2_code": {
+        "name": "堵塞时间，燃烧器2级 ({code})"
+      },
+      "blocking_time_code": {
+        "name": "堵塞时间 ({code})"
+      },
+      "blocking_time_solar_circuit_pump_or_electrical_valve_code": {
+        "name": "堵塞时间，太阳能回路循环泵或电阀门 ({code})"
+      },
+      "boiler_circuit_pump_speed": {
+        "name": "锅炉回路循环泵速度"
+      },
+      "boiler_excess_temperature_during_buffer_cylinder_charging_code": {
+        "name": "缓冲水箱加热过程中的锅炉温度过高 ({code})"
+      },
+      "boiler_sequence_a_1_code": {
+        "name": "锅炉序列A 1 ({code})"
+      },
+      "boiler_sequence_a_2_code": {
+        "name": "锅炉序列A 2 ({code})"
+      },
+      "boiler_sequence_a_3_code": {
+        "name": "锅炉序列A 3 ({code})"
+      },
+      "boiler_sequence_a_4_code": {
+        "name": "锅炉序列A 4 ({code})"
+      },
+      "boiler_sequence_a_5_code": {
+        "name": "锅炉序列A 5 ({code})"
+      },
+      "boiler_sequence_b_1_code": {
+        "name": "锅炉序列B 1 ({code})"
+      },
+      "boiler_sequence_b_2_code": {
+        "name": "锅炉序列B 2 ({code})"
+      },
+      "boiler_sequence_b_3_code": {
+        "name": "锅炉序列B 3 ({code})"
+      },
+      "boiler_sequence_b_4_code": {
+        "name": "锅炉序列B 4 ({code})"
+      },
+      "boiler_sequence_b_5_code": {
+        "name": "锅炉序列B 5 ({code})"
+      },
+      "boiler_soft_start_code": {
+        "name": "锅炉软启动 ({code})"
+      },
+      "boiler_water_temperature": {
+        "name": "锅炉温度"
+      },
+      "brine_pressure": {
+        "name": "盐水压力"
+      },
+      "burner_blocked_in_return_temperature_raising_code": {
+        "name": "在回水温度升高时，燃烧器堵塞 ({code})"
+      },
+      "burner_cycle_block_applicable_to_heating_mode_code": {
+        "name": "燃烧器回路模块，适用于加热模式 ({code})"
+      },
+      "burner_cycle_block_code": {
+        "name": "燃烧器回路模块 ({code})"
+      },
+      "burner_cycle_block_heating_mode_code": {
+        "name": "燃烧器回路模块，加热模式 ({code})"
+      },
+      "burner_hours_run": {
+        "name": "燃烧器运行时间"
+      },
+      "burner_hours_run_burner_stage_2": {
+        "name": "燃烧器运行时间，燃烧器2级"
+      },
+      "burner_hysteresis_runtime_code": {
+        "name": "燃烧器迟滞运行时间 ({code})"
+      },
+      "burner_operating_mode_code": {
+        "name": "燃烧器运行模式 ({code})"
+      },
+      "burner_stage_for_buffer_cylinder_charging_code": {
+        "name": "燃烧器缓冲水箱加热状态 ({code})"
+      },
+      "burner_starts": {
+        "name": "燃烧器启动"
+      },
+      "burner_starts_burner_stage_2": {
+        "name": "燃烧器启动，燃烧器2级"
+      },
+      "burner_switching_differential_code": {
+        "name": "燃烧器切换差 ({code})"
+      },
+      "bus_address_code": {
+        "name": "BUS地址 ({code})"
+      },
+      "bus_feed_code": {
+        "name": "BUS进料 ({code})"
+      },
+      "bypass_activation_code": {
+        "name": "旁路激活 ({code})"
+      },
+      "bypass_hysteresis_code": {
+        "name": "旁路迟滞 ({code})"
+      },
+      "bypass_temperature_code": {
+        "name": "旁路温度 ({code})"
+      },
+      "charging_pump_blocking_code": {
+        "name": "加热泵堵塞 ({code})"
+      },
+      "clg_energy_amount": {
+        "name": "Clg能量数量"
+      },
+      "collector_temperature": {
+        "name": "集热器温度"
+      },
+      "collector_temperature_1": {
+        "name": "控制器温度1"
+      },
+      "collector_temperature_1_24_h_max": {
+        "name": "控制器温度1 24小时最高"
+      },
+      "collector_temperature_1_24_h_min": {
+        "name": "控制器温度1 24小时最低"
+      },
+      "collector_temperature_2": {
+        "name": "控制器温度2"
+      },
+      "collector_temperature_2_24_h_max": {
+        "name": "控制器温度2 24小时最高"
+      },
+      "collector_temperature_2_24_h_min": {
+        "name": "控制器温度2 24小时最低"
+      },
+      "compressor_frequency": {
+        "name": "压缩机频率"
+      },
+      "compressor_operating_hours": {
+        "name": "压缩机运行时间"
+      },
+      "compressor_runtime": {
+        "name": "运行时间 Verd."
+      },
+      "compressor_starts": {
+        "name": "启动 Verd."
+      },
+      "condenser_temperature_irt": {
+        "name": "冷凝器温度（IRT）"
+      },
+      "configuration_code": {
+        "name": "配置 ({code})"
+      },
+      "constant_temperature_code": {
+        "name": "恒温 ({code})"
+      },
+      "consumption_current_day": {
+        "name": "当日消耗量"
+      },
+      "consumption_current_month": {
+        "name": "当月消耗量"
+      },
+      "consumption_current_year": {
+        "name": "当年消耗量"
+      },
+      "consumption_previous_day": {
+        "name": "前一天的消耗量"
+      },
+      "consumption_previous_year": {
+        "name": "去年的消耗量"
+      },
+      "consumption_year_before_last": {
+        "name": "前年的消耗量"
+      },
+      "control_deviation_code": {
+        "name": "控制偏差 ({code})"
+      },
+      "cooling_capacity": {
+        "name": "制冷容量"
+      },
+      "cooling_curve_end_point": {
+        "name": "冷却曲线终点"
+      },
+      "cooling_curve_flow_end_temperature": {
+        "name": "冷却曲线最终温度 VL"
+      },
+      "cooling_curve_flow_start_temperature": {
+        "name": "冷却曲线起始温度 VL"
+      },
+      "cooling_curve_starting_point": {
+        "name": "冷却曲线起点"
+      },
+      "correction_factor_flow_rate_code": {
+        "name": "校正系数，流速 ({code})"
+      },
+      "critical_collector_temperature_code": {
+        "name": "关键集热器温度 ({code})"
+      },
+      "current_burner_output": {
+        "name": "当前燃烧器输出"
+      },
+      "current_output": {
+        "name": "当前输出"
+      },
+      "cyclical_heating_time_code": {
+        "name": "循环加热时间 ({code})"
+      },
+      "cylinder_control_with_external_cylinder_charging_code": {
+        "name": "通过外部水箱加热，进行水箱控制 ({code})"
+      },
+      "cylinder_hysteresis_code": {
+        "name": "水箱加热启停温差 ({code})"
+      },
+      "cylinder_temperature": {
+        "name": "水箱温度"
+      },
+      "day_counter_pump_starts_solar_circuit_pump_1_code": {
+        "name": "日均数量，泵启动，太阳能回路循环泵1 ({code})"
+      },
+      "day_counter_pump_starts_solar_circuit_pump_2_code": {
+        "name": "日均数量，泵启动，太阳能回路循环泵2 ({code})"
+      },
+      "day_counter_pump_starts_solar_circuit_pump_3_code": {
+        "name": "日均数量，泵启动，太阳能回路循环泵3 ({code})"
+      },
+      "day_counter_pump_starts_solar_circuit_pump_code": {
+        "name": "太阳能循环泵运行当天的计时 ({code})"
+      },
+      "day_temperature": {
+        "name": "白天温度"
+      },
+      "day_temperature_cooling": {
+        "name": "日间温度：冷却"
+      },
+      "day_temperature_cooling_remote_control": {
+        "name": "日间温度冷却遥控器"
+      },
+      "day_temperature_heating_remote_control": {
+        "name": "日间温度加热遥控器"
+      },
+      "day_yield": {
+        "name": "日产热量"
+      },
+      "default_external_operating_mode_heating_or_cooling_mode_config_12": {
+        "name": "外部默认运行模式：加热或冷却模式（配置 12）"
+      },
+      "defrost_lockout_time_code": {
+        "name": "除霜锁定时间 ({code})"
+      },
+      "delay_for_heating_by_add_ht_generator_dhw_code": {
+        "name": "由额外热源导致的加热延迟，生活热水 ({code})"
+      },
+      "delay_for_heating_by_add_ht_generator_heating_code": {
+        "name": "由额外热源导致的加热延迟，采暖 ({code})"
+      },
+      "delay_heat_generator_add_hg_priority_2_dhw_code": {
+        "name": "ZWE优先级2的热量提供设备的延迟  (生活热水） ({code})"
+      },
+      "delay_heat_generator_add_hg_priority_2_heating_code": {
+        "name": "ZWE优先级2 热量提供设备的延迟  (采暖） ({code})"
+      },
+      "delay_hg_pool_mode_code": {
+        "name": "双箱蓄水模式延迟 ({code})"
+      },
+      "detected_cascade_boilers": {
+        "name": "检测到的串联锅炉"
+      },
+      "dew_point_monitor": {
+        "name": "露点监视器"
+      },
+      "dfl_hc": {
+        "name": "DFL 采暖回路"
+      },
+      "dhw_flow_rate": {
+        "name": "DHW流量"
+      },
+      "dhw_hysteresis_code": {
+        "name": "生活热水启停温差 ({code})"
+      },
+      "dhw_outlet_temperature": {
+        "name": "DHW出口温度"
+      },
+      "dhw_potentiometer_temperature_selection": {
+        "name": "DHW电位器温度选择"
+      },
+      "dhw_quick_start_code_2": {
+        "name": "DHW快速启动 ({code})"
+      },
+      "dhw_sensor_operating_mode_code": {
+        "name": "DHW传感器操作模式 ({code})"
+      },
+      "dhw_temperature": {
+        "name": "DHW温度"
+      },
+      "dhw_temperature_raising_code": {
+        "name": "提高生活热水DHW的温度 ({code})"
+      },
+      "dhw_temperature_solar": {
+        "name": "DHW温度，太阳能"
+      },
+      "dhw_throughput_code": {
+        "name": "DHW生产量 ({code})"
+      },
+      "differential_temperature_bypass_code": {
+        "name": "温差，旁路 ({code})"
+      },
+      "dpf_current_day": {
+        "name": "当日性能系数 TAZ"
+      },
+      "dpf_previous_day": {
+        "name": "前一日性能系数 TAZ"
+      },
+      "dt_off_shutdown_differential_code": {
+        "name": "dT关闭（关闭温差） ({code})"
+      },
+      "dt_on_start_differential_code": {
+        "name": "dT打开（启动温差） ({code})"
+      },
+      "dual_mode_point_add_ht_gen_code": {
+        "name": "双模式点，add. ht. gen. ({code})"
+      },
+      "dual_mode_point_compressor_code": {
+        "name": "双模式点，压缩器 ({code})"
+      },
+      "dual_mode_point_electric_booster_heater_code": {
+        "name": "双模式点，电加热器 ({code})"
+      },
+      "dynamic_modulation_code": {
+        "name": "动态调节 ({code})"
+      },
+      "ebus_address_code": {
+        "name": "eBUS地址 ({code})"
+      },
+      "ebus_feed_code_2": {
+        "name": "eBUS电源 ({code})"
+      },
+      "economy_factor": {
+        "name": "经济因子"
+      },
+      "economy_temperature": {
+        "name": "经济温度"
+      },
+      "economy_temperature_code": {
+        "name": "经济温度 ({code})"
+      },
+      "electric_heater_runtime": {
+        "name": "电加热运行时间"
+      },
+      "energy_amount_dhw": {
+        "name": "用于生活热水的能量"
+      },
+      "energy_amount_htg": {
+        "name": "用于采暖的能量"
+      },
+      "energy_hp_el": {
+        "name": "能量 HP (el.)"
+      },
+      "energy_hp_spf": {
+        "name": "能量 HP (JAZ)"
+      },
+      "energy_hp_th": {
+        "name": "能量 HP (th.)"
+      },
+      "energy_prev_day_dpf": {
+        "name": "能量 VT (TAZ)"
+      },
+      "energy_prev_day_el": {
+        "name": "能量 VT (el.)"
+      },
+      "energy_prev_day_th": {
+        "name": "能量 VT (th.)"
+      },
+      "energy_prev_year_el": {
+        "name": "能量 VJ (el.)"
+      },
+      "energy_prev_year_spf": {
+        "name": "能量 VJ (JAZ)"
+      },
+      "energy_prev_year_th": {
+        "name": "能量 VJ (th.)"
+      },
+      "evaporator_temperature_omt": {
+        "name": "蒸发器温度（OMT）"
+      },
+      "excess_boiler_temperature_header_code": {
+        "name": "锅炉温度过高，耦合罐 ({code})"
+      },
+      "exhaust_air_temp": {
+        "name": "抽风温度"
+      },
+      "external_raising_dhw_code": {
+        "name": "外部升高 生活热水 ({code})"
+      },
+      "external_raising_htg_code": {
+        "name": "外部升高 采暖 ({code})"
+      },
+      "extra_high_voltage_input_1_code": {
+        "name": "额外高电压，输入1 ({code})"
+      },
+      "extra_high_voltage_input_2_code": {
+        "name": "额外高电压，输入2 ({code})"
+      },
+      "extract_air_flow_rate": {
+        "name": "排风风量"
+      },
+      "extract_air_pressure": {
+        "name": "排风压力"
+      },
+      "extract_air_temp": {
+        "name": "排风温度"
+      },
+      "fan_speed": {
+        "name": "风扇速度"
+      },
+      "fan_speed_code": {
+        "name": "风扇速度 ({code})"
+      },
+      "fan_speed_increase_general_code": {
+        "name": "增加通风机的转数  (通用状态时) ({code})"
+      },
+      "fan_speed_reduction_night_mode_code": {
+        "name": "降低通风机的转数 （夜间运行时） ({code})"
+      },
+      "feed_heating_circuit_pump_run_on_code": {
+        "name": "补水泵/采暖循环泵运行中 ({code})"
+      },
+      "feed_heating_circuit_pump_zhp_speed_code": {
+        "name": "补充-/采暖回路循环泵ZHP的转数 ({code})"
+      },
+      "firmware": {
+        "name": "固件"
+      },
+      "fixed_pressure_imbalance_code": {
+        "name": "固定压力不平衡 ({code})"
+      },
+      "flow_rate": {
+        "name": "流量"
+      },
+      "flow_rate_code": {
+        "name": "流量 ({code})"
+      },
+      "flow_rate_code_2": {
+        "name": "流量 ({code})"
+      },
+      "flow_sensor": {
+        "name": "流量传感器"
+      },
+      "flow_temperature": {
+        "name": "供水温度"
+      },
+      "flow_temperature_1": {
+        "name": "供水温度1"
+      },
+      "flow_temperature_2": {
+        "name": "供水温度2"
+      },
+      "flow_temperature_fl_correction": {
+        "name": "供水温度校准 (VL)"
+      },
+      "flow_temperature_for_heating_curve": {
+        "name": "采暖曲线的供水温度"
+      },
+      "flow_temperature_for_pool_operation_code": {
+        "name": "蓄水模式的始流温度 ({code})"
+      },
+      "flue_gas_fan_speed": {
+        "name": "烟气风扇速度"
+      },
+      "flue_gas_temperature": {
+        "name": "烟气温度"
+      },
+      "forced_output_during_cylinder_charging_code": {
+        "name": "水箱加热过程中的强制输出 ({code})"
+      },
+      "fresh_air_temperature": {
+        "name": "新鲜空气温度"
+      },
+      "function_check_gravity_brake_code": {
+        "name": "功能检查，重力制动器 ({code})"
+      },
+      "gas_type_code": {
+        "name": "天然气类型 ({code})"
+      },
+      "geothermal_heat_exchanger_maximum_temperature_code": {
+        "name": "地热换热器最高温度 ({code})"
+      },
+      "geothermal_heat_exchanger_minimum_temperature_code": {
+        "name": "地热换热器最低温度 ({code})"
+      },
+      "glycol_content_in_water_code": {
+        "name": "水中的乙二醇含量 ({code})"
+      },
+      "hc_flow_rate": {
+        "name": "HC流速"
+      },
+      "hc_pressure": {
+        "name": "HK采暖回路压力"
+      },
+      "hc_pump_rate_maximum_code": {
+        "name": "采暖循环泵功率，最高 ({code})"
+      },
+      "hc_pump_rate_minimum_code": {
+        "name": "采暖循环泵功率，最低 ({code})"
+      },
+      "hcm_3_firmware": {
+        "name": "HCM-3固件"
+      },
+      "hcm_5_firmware": {
+        "name": "HCM-5 固件"
+      },
+      "hcm_firmware": {
+        "name": "固件HCM"
+      },
+      "header_temperature": {
+        "name": "耦合罐温度"
+      },
+      "heat_generated_current_day": {
+        "name": "当天产生的热量"
+      },
+      "heat_generated_current_month": {
+        "name": "当月产生的热量"
+      },
+      "heat_generated_current_year": {
+        "name": "当年产生的热量"
+      },
+      "heat_generated_previous_day": {
+        "name": "前一天产生的热量"
+      },
+      "heat_generated_previous_year": {
+        "name": "去年产生的热量"
+      },
+      "heat_generated_year_before_last": {
+        "name": "前年产生的热量"
+      },
+      "heating_circuit_pump_run_on_code": {
+        "name": "采暖循环泵运行中 ({code})"
+      },
+      "heating_circuit_pump_speed": {
+        "name": "采暖回路循环泵速度"
+      },
+      "heating_circuit_run_on_time_code": {
+        "name": "采暖循环泵运行时 ({code})"
+      },
+      "heating_curve": {
+        "name": "采暖曲线"
+      },
+      "heating_curve_code": {
+        "name": "采暖曲线 ({code})"
+      },
+      "heating_curve_distance_code": {
+        "name": "采暖曲线距离 ({code})"
+      },
+      "heating_curve_low_end_temperature": {
+        "name": "采暖曲线最低温度"
+      },
+      "heating_curve_starting_point": {
+        "name": "采暖曲线起点"
+      },
+      "heating_flow_temperature_raising_code": {
+        "name": "提高HZ 采暖供水温度 ({code})"
+      },
+      "heating_hysteresis_code": {
+        "name": "启停温差，采暖 ({code})"
+      },
+      "heating_hysteresis_to_wp010_code": {
+        "name": "采暖启停温差  (WP010) ({code})"
+      },
+      "heating_output": {
+        "name": "采暖输出"
+      },
+      "heating_potentiometer_temperature_selection": {
+        "name": "加热电位器温度选择"
+      },
+      "hot_gas_temperature_ctt": {
+        "name": "热气温度（CTT）"
+      },
+      "hours_run_solar_circuit_pump": {
+        "name": "操作时间，太阳能回路循环泵"
+      },
+      "hours_run_solar_circuit_pump_1": {
+        "name": "运行时间，太阳能回路循环泵1"
+      },
+      "hours_run_solar_circuit_pump_2": {
+        "name": "运行时间，太阳能回路循环泵2"
+      },
+      "hours_run_solar_circuit_pump_3": {
+        "name": "运行时间，太阳能回路循环泵3"
+      },
+      "hours_to_boiler_sequence_change_code": {
+        "name": "锅炉序列修改小时数 ({code})"
+      },
+      "hours_with_mains_power_on": {
+        "name": "主电源打开时间"
+      },
+      "hours_with_mains_power_on_2": {
+        "name": "主电源打开时间"
+      },
+      "hpm_firmware": {
+        "name": "固件HPM"
+      },
+      "hysteresis_bypass_sensor_code": {
+        "name": "启停温差，旁路传感器 ({code})"
+      },
+      "hysteresis_header_code": {
+        "name": "启停温差，耦合罐 ({code})"
+      },
+      "hysteresis_modulation_stop_code": {
+        "name": "启停温差，调节停止 ({code})"
+      },
+      "hysteresis_parallel_mode_code": {
+        "name": "启停温差，并行模式 ({code})"
+      },
+      "hysteresis_set_boiler_temperature_code": {
+        "name": "启停温差，设定锅炉温度 ({code})"
+      },
+      "hysteresis_set_buffer_temperature_code": {
+        "name": "启停温差，设置缓冲器温度 ({code})"
+      },
+      "hysteresis_solar_cylinder_1_code": {
+        "name": "启停温差，太阳能水箱1 ({code})"
+      },
+      "hysteresis_solar_cylinder_2_code": {
+        "name": "启停温差，太阳能水箱2 ({code})"
+      },
+      "hysteresis_solar_cylinder_3_code": {
+        "name": "启停温差，太阳能水箱3 ({code})"
+      },
+      "hysteresis_solar_cylinder_code": {
+        "name": "太阳能水箱加热启停温差 ({code})"
+      },
+      "hysteresis_time_code": {
+        "name": "迟滞时间 ({code})"
+      },
+      "hysteresis_tube_collector_function_code": {
+        "name": "启停温差，真空管集热器功能 ({code})"
+      },
+      "idle_time_code": {
+        "name": "空转时间 ({code})"
+      },
+      "input_0_10v_config_12_code": {
+        "name": "输入 0-10V（配置 12） ({code})"
+      },
+      "input_e1": {
+        "name": "输入E1"
+      },
+      "input_e1_code": {
+        "name": "输入E1 ({code})"
+      },
+      "input_e2_code": {
+        "name": "输入E2 ({code})"
+      },
+      "input_e3_code": {
+        "name": "输入E3 ({code})"
+      },
+      "lower_burner_output_code": {
+        "name": "燃烧器最小输出 ({code})"
+      },
+      "lower_burner_output_htg_code": {
+        "name": "采暖运行时燃烧器功率最小值 ({code})"
+      },
+      "lower_pump_rate_code": {
+        "name": "水泵最低转速 ({code})"
+      },
+      "maintenance_message_code": {
+        "name": "维护信息 ({code})"
+      },
+      "max_boiler_temp_hz_tv_max_code": {
+        "name": "最高锅炉温度HZ TV -最高 ({code})"
+      },
+      "max_compressor_starts_per_hour_code": {
+        "name": "每小时最多压缩机启动次数 ({code})"
+      },
+      "max_cylinder_charging_time_code": {
+        "name": "最长水箱加热时间 ({code})"
+      },
+      "maximum_active_defrost_time_code": {
+        "name": "主动除霜最长时间 ({code})"
+      },
+      "maximum_boiler_temperature_tk_max_code": {
+        "name": "最高锅炉温度TK-最高 ({code})"
+      },
+      "maximum_boiler_water_temperature_hz_tv_max_code": {
+        "name": "最高锅炉水温HZ TV -最高 ({code})"
+      },
+      "maximum_collector_temperature_code": {
+        "name": "最高集热器温度 ({code})"
+      },
+      "maximum_control_deviation_solar_code": {
+        "name": "最大控制偏差，太阳能 ({code})"
+      },
+      "maximum_cylinder_charging_time_code": {
+        "name": "最长水箱加热时间 ({code})"
+      },
+      "maximum_cylinder_charging_time_code_2": {
+        "name": "最长水箱加热时间 ({code})"
+      },
+      "maximum_cylinder_temperature_solar_cylinder_1_code": {
+        "name": "最高水箱温度，太阳能水箱1 ({code})"
+      },
+      "maximum_cylinder_temperature_solar_cylinder_2_code": {
+        "name": "最高水箱温度，太阳能水箱2 ({code})"
+      },
+      "maximum_cylinder_temperature_solar_cylinder_3_code": {
+        "name": "最高水箱温度，太阳能水箱3 ({code})"
+      },
+      "maximum_cylinder_temperature_solar_cylinder_code": {
+        "name": "太阳能水箱最高水箱温度 ({code})"
+      },
+      "maximum_dhw_cylinder_heating_time_code": {
+        "name": "最大生活热水水箱加热时间 ({code})"
+      },
+      "maximum_dhw_temperature_code": {
+        "name": "最高DHW温度 ({code})"
+      },
+      "maximum_dhw_temperature_solar_24h": {
+        "name": "最高DHW温度，太阳能24小时"
+      },
+      "maximum_flow_temperature_heating_code": {
+        "name": "最高流动温度，加热 ({code})"
+      },
+      "maximum_header_temperature_code": {
+        "name": "最高耦合罐温度 ({code})"
+      },
+      "maximum_heat_up_time_code": {
+        "name": "最长加热时间。 ({code})"
+      },
+      "maximum_limit_boiler_circuit_tv_max_code": {
+        "name": "最高限值，锅炉回路TV-最高 ({code})"
+      },
+      "maximum_limit_mixer_circuit_tv_max_code": {
+        "name": "最高限值，混水回路TV-最高 ({code})"
+      },
+      "maximum_natural_defrost_time_code": {
+        "name": "自然除霜最长时间 ({code})"
+      },
+      "min_boiler_temp_tk_min_code": {
+        "name": "最低锅炉温度 TK -最低 ({code})"
+      },
+      "min_flow_temp_for_cooling_code": {
+        "name": "最低冷却流动温度 ({code})"
+      },
+      "minimum_boiler_temperature_tk_min_code": {
+        "name": "最低锅炉温度TK-最低 ({code})"
+      },
+      "minimum_buffer_limit_code": {
+        "name": "最低缓冲水箱限值 ({code})"
+      },
+      "minimum_collector_limit_code": {
+        "name": "最低集热器限值 ({code})"
+      },
+      "minimum_collector_temperature_24h": {
+        "name": "最高集热器温度24小时"
+      },
+      "minimum_collector_temperature_24h_2": {
+        "name": "最低集热器温度24小时"
+      },
+      "minimum_dhw_temperature_code": {
+        "name": "最低生活热水温度 ({code})"
+      },
+      "minimum_dhw_temperature_code_2": {
+        "name": "最低DHW温度 ({code})"
+      },
+      "minimum_dhw_temperature_solar_24h": {
+        "name": "最低DHW温度，太阳能24小时"
+      },
+      "minimum_flow_temperature_t_fl_for_passive_cooling_code": {
+        "name": "用于被动冷却功能的最低供水温度 ({code})"
+      },
+      "minimum_header_temperature_code": {
+        "name": "最低耦合罐温度 ({code})"
+      },
+      "minimum_limit_mixer_circuit_tv_min_code": {
+        "name": "最低限值，混水回路TV-最高 ({code})"
+      },
+      "minimum_voltage_input_1_code": {
+        "name": "最低电压，输入1 ({code})"
+      },
+      "minimum_voltage_input_2_code": {
+        "name": "最低电压，输入2 ({code})"
+      },
+      "mixer_set_temperature": {
+        "name": "混水设定温度"
+      },
+      "mode_code": {
+        "name": "模式 ({code})"
+      },
+      "modulation_block_code": {
+        "name": "调节模块 ({code})"
+      },
+      "modulation_current": {
+        "name": "调制电流"
+      },
+      "modulation_level": {
+        "name": "调节水平"
+      },
+      "modulation_level_boilers_code": {
+        "name": "锅炉调制度数 ({code})"
+      },
+      "modulation_level_shutdown_code": {
+        "name": "调节水平，关闭 ({code})"
+      },
+      "modulation_level_start_up_code": {
+        "name": "调节水平，启动 ({code})"
+      },
+      "modulation_runtime_code": {
+        "name": "调节运行时间 ({code})"
+      },
+      "mpf_current_month": {
+        "name": "当月性能系数 MAZ"
+      },
+      "night_mode_code": {
+        "name": "夜间运行模式 ({code})"
+      },
+      "number_of_active_defrost_cycl_without_fan_code": {
+        "name": "无风扇的主动除霜数量 ({code})"
+      },
+      "number_of_burner_starts": {
+        "name": "燃烧器启动次数"
+      },
+      "number_of_mains_power_starts": {
+        "name": "电源启动次数"
+      },
+      "odu_firmware": {
+        "name": "ODU 固件"
+      },
+      "offset_for_set_flow_temperature_cooling_code": {
+        "name": "补偿设定供水温度，制冷 ({code})"
+      },
+      "operating_mode_0_10_v_input_code": {
+        "name": "操作模式0 - 10 V输入 ({code})"
+      },
+      "outlet_temperature": {
+        "name": "出口温度"
+      },
+      "output_category": {
+        "name": "功率等级"
+      },
+      "outside_sensor_averaging_time_code": {
+        "name": "外部传感器平均时间 ({code})"
+      },
+      "outside_temp_enable_cooling_code": {
+        "name": "外部温度启动制冷 ({code})"
+      },
+      "outside_temperature": {
+        "name": "室外温度"
+      },
+      "outside_temperature_correction_code": {
+        "name": "外部温度校正 ({code})"
+      },
+      "outside_temperature_max": {
+        "name": "最高外部温度"
+      },
+      "outside_temperature_min": {
+        "name": "最低外部温度"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_1_code": {
+        "name": "总数，泵启动，太阳能回路循环泵1 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_1_thousands_code": {
+        "name": "总数，泵启动，太阳能回路循环泵1，千 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_2_code": {
+        "name": "总数，泵启动，太阳能回路循环泵2 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_2_thousands_code": {
+        "name": "总数，泵启动，太阳能回路循环泵2，千 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_3_code": {
+        "name": "总数，泵启动，太阳能回路循环泵3 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_3_thousands_code": {
+        "name": "总数，泵启动，太阳能回路循环泵3，千 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_code": {
+        "name": "太阳能循环泵运行的总计时 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_thousands_code": {
+        "name": "总数，泵启动，太阳能回路循环泵，千 ({code})"
+      },
+      "overall_modulation_level_code": {
+        "name": "总调节水平 ({code})"
+      },
+      "p_range_mixer_code": {
+        "name": "P范围，混水阀 ({code})"
+      },
+      "power_consumption": {
+        "name": "功率消耗"
+      },
+      "priority_solar_cylinder_1_code": {
+        "name": "优先，太阳能水箱1 ({code})"
+      },
+      "priority_solar_cylinder_2_code": {
+        "name": "优先，太阳能水箱2 ({code})"
+      },
+      "programmable_input_e1_code": {
+        "name": "可编程输入E1 ({code})"
+      },
+      "programmable_output_a1_code": {
+        "name": "可编程输出A1 ({code})"
+      },
+      "pulse_value_no_of_s0_pulses_code": {
+        "name": "SO脉冲值/数量 ({code})"
+      },
+      "pump_operating_mode_code": {
+        "name": "泵运行模式 ({code})"
+      },
+      "pwm_appliance_pump": {
+        "name": "PWM，电器泵"
+      },
+      "pwm_pump": {
+        "name": "PWM，泵"
+      },
+      "pwm_signal_solar_circuit_pump": {
+        "name": "PWM信号，太阳能回路泵"
+      },
+      "pwm_signal_solar_circuit_pump_code": {
+        "name": "PWM信号，太阳能回路泵 ({code})"
+      },
+      "pwm_stratification_pump": {
+        "name": "PWM，分层水箱加热泵"
+      },
+      "reheater_bank_temperature_code": {
+        "name": "再加热器温度 ({code})"
+      },
+      "return_temperature": {
+        "name": "回水温度"
+      },
+      "return_temperature_code": {
+        "name": "回水温度 ({code})"
+      },
+      "return_temperature_raising_facility_code": {
+        "name": "回水温度上升设施 ({code})"
+      },
+      "rh_sensor_sensitivity_code": {
+        "name": "RH传感器敏感性 ({code})"
+      },
+      "room_influence_factor_code": {
+        "name": "房间影响因子 ({code})"
+      },
+      "room_sensor_matching_code": {
+        "name": "房间传感器匹配 ({code})"
+      },
+      "room_temperature": {
+        "name": "房间温度"
+      },
+      "room_temperature_pi_controller_kp_code": {
+        "name": "室温PI控制器Kp ({code})"
+      },
+      "room_temperature_pi_controller_tn_code": {
+        "name": "室温PI控制器Tn ({code})"
+      },
+      "room_temperature_remote_control": {
+        "name": "室温遥控器"
+      },
+      "room_temperature_remote_control_0": {
+        "name": "室温遥控器 0"
+      },
+      "run_on_time_boiler_circuit_pumps_code": {
+        "name": "运行时，锅炉回路泵 ({code})"
+      },
+      "run_on_time_brine_circuit_pump_sop_code": {
+        "name": "太阳能循环泵的运行时间 ({code})"
+      },
+      "run_on_time_charging_pump_code": {
+        "name": "运行时，加热泵 ({code})"
+      },
+      "run_on_time_cylinder_charging_pump_code": {
+        "name": "运行时，水箱加热泵 ({code})"
+      },
+      "run_on_time_feed_heating_circuit_pump_zhp_code": {
+        "name": "补充-/采暖回路循环泵ZHP的延时运行时间 ({code})"
+      },
+      "run_on_time_heating_circuit_pump_code": {
+        "name": "运行时，采暖循环泵 ({code})"
+      },
+      "run_on_time_heating_circuit_pump_direct_hc_code": {
+        "name": "采暖回路循环泵侧延时运行时间 （直接式采暖系统） ({code})"
+      },
+      "selection_cylinder_thermostat_function_code": {
+        "name": "选择，水箱恒温器功能 ({code})"
+      },
+      "serial_number": {
+        "name": "系列号码"
+      },
+      "set_boiler_temperature": {
+        "name": "锅炉设定温度"
+      },
+      "set_boiler_temperature_code": {
+        "name": "设定锅炉温度 ({code})"
+      },
+      "set_boiler_water_temp_adjusted": {
+        "name": "可调锅炉设定温度"
+      },
+      "set_buffer_temperature_code": {
+        "name": "设定缓冲水箱温度 ({code})"
+      },
+      "set_cylinder_temperature": {
+        "name": "设定水箱温度"
+      },
+      "set_dhw_temperature": {
+        "name": "设定DHW温度"
+      },
+      "set_dhw_temperature_adjusted": {
+        "name": "设定DHW温度，调整后"
+      },
+      "set_dhw_temperature_adjusted_code": {
+        "name": "设定DHW温度，调整后 ({code})"
+      },
+      "set_flow_temperature": {
+        "name": "设定流动温度"
+      },
+      "set_flow_temperature_offset_code": {
+        "name": "供水设定温度的偏移 ({code})"
+      },
+      "set_header_temperature": {
+        "name": "设定耦合罐温度"
+      },
+      "set_header_temperature_external_config_12": {
+        "name": "外部集电极设定温度（配置 12）"
+      },
+      "set_return_temperature_code": {
+        "name": "设定回水温度 ({code})"
+      },
+      "set_room_temperature": {
+        "name": "室温设定温度"
+      },
+      "set_spread_dt_pump_control_code": {
+        "name": "设定温差，dT泵控制 ({code})"
+      },
+      "set_spread_offset_code": {
+        "name": "温差设定值 / 补偿 ({code})"
+      },
+      "set_value_correction": {
+        "name": "设定数值纠正"
+      },
+      "set_value_correction_fgb": {
+        "name": "FGB锅炉设定值更改"
+      },
+      "set_value_correction_remote_control": {
+        "name": "遥控器设定值校正"
+      },
+      "setback_stop_code": {
+        "name": "温度调低停止 ({code})"
+      },
+      "smarthome_dhw_set_temperature": {
+        "name": "SmartHome 热水设定温度"
+      },
+      "smarthome_set_flow_temperature": {
+        "name": "智能家供水设定温度"
+      },
+      "smarthome_set_value_correction": {
+        "name": "智能家设定值的校准"
+      },
+      "soft_start_code": {
+        "name": "软启动 ({code})"
+      },
+      "soft_start_time_code": {
+        "name": "软启动时间 ({code})"
+      },
+      "solar_circuit_flow_rate_code": {
+        "name": "太阳能回路流量 ({code})"
+      },
+      "solar_circuit_pump_cycle_block_code": {
+        "name": "太阳能回路循环泵循环模块 ({code})"
+      },
+      "solar_cylinder_dhw_temperature_1": {
+        "name": "太阳能水箱DHW温度1"
+      },
+      "solar_cylinder_dhw_temperature_1_24_h_max": {
+        "name": "太阳能水箱DHW 温度1 24小时最高"
+      },
+      "solar_cylinder_dhw_temperature_1_24_h_min": {
+        "name": "太阳能水箱DHW 温度1 24小时最低"
+      },
+      "solar_cylinder_dhw_temperature_2": {
+        "name": "太阳能水箱DHW温度2"
+      },
+      "solar_cylinder_dhw_temperature_2_24_h_max": {
+        "name": "太阳能水箱DHW 温度2 24小时最高"
+      },
+      "solar_cylinder_dhw_temperature_2_24_h_min": {
+        "name": "太阳能水箱DHW 温度2 24小时最低"
+      },
+      "solar_cylinder_dhw_temperature_3": {
+        "name": "太阳能水箱DHW温度3"
+      },
+      "solar_cylinder_dhw_temperature_3_24_h_max": {
+        "name": "太阳能水箱DHW 温度3 24小时最高"
+      },
+      "solar_cylinder_dhw_temperature_3_24_h_min": {
+        "name": "太阳能水箱DHW 温度3 24小时最低"
+      },
+      "solar_cylinder_emergency_shutdown_1_code": {
+        "name": "太阳能水箱紧急关闭1 ({code})"
+      },
+      "solar_cylinder_emergency_shutdown_2_code": {
+        "name": "太阳能水箱紧急关闭2 ({code})"
+      },
+      "solar_cylinder_emergency_shutdown_3_code": {
+        "name": "太阳能水箱紧急关闭3 ({code})"
+      },
+      "solar_cylinder_emergency_shutdown_code": {
+        "name": "太阳能水箱紧急关闭 ({code})"
+      },
+      "solar_yield_month_of_april": {
+        "name": "太阳能产热量，四月"
+      },
+      "solar_yield_month_of_august": {
+        "name": "太阳能产热量，八月"
+      },
+      "solar_yield_month_of_december": {
+        "name": "太阳能产热量，十二月"
+      },
+      "solar_yield_month_of_february": {
+        "name": "太阳能产热量，二月"
+      },
+      "solar_yield_month_of_january": {
+        "name": "太阳能产热量，一月"
+      },
+      "solar_yield_month_of_july": {
+        "name": "太阳能产热量，七月"
+      },
+      "solar_yield_month_of_june": {
+        "name": "太阳能产热量，六月"
+      },
+      "solar_yield_month_of_march": {
+        "name": "太阳能产热量，三月"
+      },
+      "solar_yield_month_of_may": {
+        "name": "太阳能产热量，五月"
+      },
+      "solar_yield_month_of_november": {
+        "name": "太阳能产热量，十一月"
+      },
+      "solar_yield_month_of_october": {
+        "name": "太阳能产热量，十月"
+      },
+      "solar_yield_month_of_september": {
+        "name": "太阳能产热量，九月"
+      },
+      "solar_yield_year_1_current_year_4": {
+        "name": "太阳能产热量，第1年（当前年份 - 4）"
+      },
+      "solar_yield_year_2": {
+        "name": "太阳能产热量，第2年"
+      },
+      "solar_yield_year_3": {
+        "name": "太阳能产热量，第3年"
+      },
+      "solar_yield_year_4": {
+        "name": "太阳能产热量，第4年"
+      },
+      "solar_yield_year_5_current_year": {
+        "name": "太阳能产热量，第5年（当前年份）"
+      },
+      "speed_control_solar_circuit_pump_code": {
+        "name": "速度控制，太阳能回路循环泵 ({code})"
+      },
+      "spf_current_year": {
+        "name": "当年性能系数 JAZ"
+      },
+      "spf_previous_year": {
+        "name": "去年性能系数 JAZ"
+      },
+      "spf_year_before_last": {
+        "name": "前年性能系数 JAZ"
+      },
+      "standard_outside_temperature_for_heating_curve": {
+        "name": "标准外部温度采暖曲线"
+      },
+      "start_differential_cylinder_parallel_mode_code": {
+        "name": "启动差速器，水箱并行模式 ({code})"
+      },
+      "start_differential_return_temperature_raising_code": {
+        "name": "启动差速器，回水温度提高 ({code})"
+      },
+      "start_differential_solar_cylinder_1_code": {
+        "name": "启动差速器，太阳能水箱1 ({code})"
+      },
+      "start_differential_solar_cylinder_2_code": {
+        "name": "启动差速器，太阳能水箱2 ({code})"
+      },
+      "start_differential_solar_cylinder_3_code": {
+        "name": "启动差速器，太阳能水箱3 ({code})"
+      },
+      "start_differential_solar_cylinder_code": {
+        "name": "太阳能水箱启动温差 ({code})"
+      },
+      "start_temperature_thermostat_function_1_2_code": {
+        "name": "启动温度，恒温器功能1/2 ({code})"
+      },
+      "stop_differential_return_temperature_raising_code": {
+        "name": "关闭差速器，回水温度提高 ({code})"
+      },
+      "stop_differential_solar_cylinder_1_code": {
+        "name": "关闭差速器，太阳能水箱1 ({code})"
+      },
+      "stop_differential_solar_cylinder_2_code": {
+        "name": "关闭差速器，太阳能水箱2 ({code})"
+      },
+      "stop_differential_solar_cylinder_3_code": {
+        "name": "关闭差速器，太阳能水箱3 ({code})"
+      },
+      "stop_differential_solar_cylinder_code": {
+        "name": "太阳能水箱关闭温差 ({code})"
+      },
+      "stop_differential_thermostat_function_1_2_code": {
+        "name": "关闭差速器，恒温器功能1/2 ({code})"
+      },
+      "stratification_temperature": {
+        "name": "分层温度"
+      },
+      "supply_air_flow_rate": {
+        "name": "供风风量"
+      },
+      "supply_air_pressure": {
+        "name": "供风压力"
+      },
+      "supply_air_temperature": {
+        "name": "进风温度"
+      },
+      "supply_air_temperature_oat": {
+        "name": "供风温度（OAT）"
+      },
+      "supply_air_temperature_sup_correction": {
+        "name": "供风温度校准  (ZL)"
+      },
+      "supply_air_temperature_t_supply_air_no_defrosting_code": {
+        "name": "供风温度, 无除霜时 ({code})"
+      },
+      "system_correction_factor_code": {
+        "name": "设备校正系数 ({code})"
+      },
+      "system_pressure": {
+        "name": "系统压力"
+      },
+      "t_brine_off": {
+        "name": "T_盐水出水温度"
+      },
+      "t_brine_on": {
+        "name": "T_盐水进水温度"
+      },
+      "t_dhw": {
+        "name": "T_DHW热水温度"
+      },
+      "t_flow": {
+        "name": "T_供水温度"
+      },
+      "t_headerrt": {
+        "name": "T_耦合罐回水温度"
+      },
+      "t_hot_gas": {
+        "name": "T_热气体"
+      },
+      "t_intake_gas": {
+        "name": "T_吸入气体"
+      },
+      "t_mischer": {
+        "name": "T_混水阀"
+      },
+      "t_outside": {
+        "name": "T_室外温度"
+      },
+      "t_outside_dual_mode_point_activation_add_hg_code": {
+        "name": "T_室外温度，双温度点启用辅助加热设备 ({code})"
+      },
+      "t_outside_dual_mode_point_disable_compressor_code": {
+        "name": "T_室外温度，双温度点禁用压缩机 ({code})"
+      },
+      "t_outside_dual_mode_point_disable_passive_cooling_code": {
+        "name": "T_室外温度， 双温度点禁用被动冷却功能 ({code})"
+      },
+      "t_outside_dual_mode_point_enable_electric_heater_code": {
+        "name": "T_室外温度，双温度点启用电加热采暖 ({code})"
+      },
+      "t_return": {
+        "name": "T_回水温度"
+      },
+      "t_set_dhw": {
+        "name": "T_DHW热水温度设定值"
+      },
+      "t_set_flow": {
+        "name": "T_供水温度设定值"
+      },
+      "t_set_flow_smart_grid_code": {
+        "name": "T_Vorlauf soll智能电网 ({code})"
+      },
+      "t_supply_air": {
+        "name": "T_供风"
+      },
+      "t_supply_air_enable_natural_defrosting_code": {
+        "name": "供风温度，自然除霜启用时 ({code})"
+      },
+      "t_supply_air_no_active_defrosting_code": {
+        "name": "供风温度，无主动除霜 ({code})"
+      },
+      "temporary_disabling_of_wp091_code": {
+        "name": "暂时停用 WP091 ({code})"
+      },
+      "tn_header_temperature_control_code": {
+        "name": "Tn耦合罐温度控制 ({code})"
+      },
+      "total_modulation_level_add_heat_generator_e_heating_code": {
+        "name": "双箱/单箱加热总调制度数 ({code})"
+      },
+      "total_modulation_level_external_config_12": {
+        "name": "外部总调制度数（配置 12）"
+      },
+      "total_yield": {
+        "name": "总产热量"
+      },
+      "tube_collector_function_code": {
+        "name": "真空管集热器功能 ({code})"
+      },
+      "tube_trimming_code": {
+        "name": "管道修剪 ({code})"
+      },
+      "upm_fan": {
+        "name": "UPM_通风设备"
+      },
+      "upper_burner_output_dhw_code": {
+        "name": "生活热水运行时燃烧器功率最大值 ({code})"
+      },
+      "upper_burner_output_dhw_code_2": {
+        "name": "燃烧器高输出，生活热水 ({code})"
+      },
+      "upper_burner_output_heating_code": {
+        "name": "燃烧器高输出，供暖 ({code})"
+      },
+      "upper_burner_output_htg_code": {
+        "name": "采暖运行时燃烧器功率最大值 ({code})"
+      },
+      "upper_pump_rate_code": {
+        "name": "水泵高功率 ({code})"
+      },
+      "value_of_the_s0_pulses_fha_code": {
+        "name": "S0 脉冲 FHA 的值 ({code})"
+      },
+      "wi_su_changeover": {
+        "name": "冬季/夏季切换"
+      },
+      "winter_summer_changeover": {
+        "name": "冬季/夏季切换"
+      },
+      "wolf_plug_in_version": {
+        "name": "Wolf 插件版本"
+      },
+      "zhp_control": {
+        "name": "ZHP 控制"
+      },
+      "zhp_speed_dhw_code": {
+        "name": "辅助热泵循环泵用于生活热水时的转数 ({code})"
+      }
+    },
+    "select": {
+      "0_5_v_input_for_telecontrol_system_code": {
+        "name": "遥控设备0 - 5 V输入 ({code})",
+        "state": {
+          "0_5_v_input": "0 -5  V输入",
+          "outside_temperature_connection": "外部温度连接"
+        }
+      },
+      "afb_program_selection": {
+        "name": "AFB程序选择",
+        "state": {
+          "automatic_mode": "自动模式",
+          "continuous_operation": "恒定运行",
+          "economy_mode": "经济模式",
+          "heating_mode": "采暖模式",
+          "standby": "待机"
+        }
+      },
+      "analogue_input_e1_digital_code": {
+        "name": "模拟输入E1数字 ({code})",
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "analogue_input_e2_digital_code": {
+        "name": "模拟输入E2数字 ({code})",
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "analogue_remote_control": {
+        "name": "模拟遥控",
+        "state": {
+          "available": "可用",
+          "not_available": "不可用"
+        }
+      },
+      "analogue_remote_control_program_selection": {
+        "name": "模拟遥控，程序选择",
+        "state": {
+          "automatic_mode": "自动模式",
+          "flue_gas_test": "烟气检测",
+          "heating_mode": "采暖模式",
+          "setback_mode": "回拨模式",
+          "standby_mode": "待机模式",
+          "summer_mode": "夏季模式"
+        }
+      },
+      "auto_summer_t": {
+        "name": "自动夏季时间",
+        "state": {
+          "auto": "自动",
+          "off": "关闭"
+        }
+      },
+      "boiler_status": {
+        "name": "锅炉状态",
+        "state": {
+          "0_standby": "0 - 待机",
+          "10_hg_boiler_status_10": "10 - HG锅炉状态10",
+          "11_dhw_drawing": "11 - DHW图纸",
+          "12_dhw_drawing_run_on_reheating": "12 - DHW图纸，运行中/再加热",
+          "13_minimum_combi_time": "13 - 最短采暖、热水共存加热时间",
+          "14_dhw_quick_start_reheating": "14 - DHW快速启动，再加热",
+          "15_cylinder_mode": "15 - 水箱模式",
+          "16_cylinder_frost_protection": "16 - 水箱防冻保护",
+          "17_cylinder_pump_run_on": "17 - 水箱泵运行中",
+          "18_dry_running": "18 - 干运转",
+          "19_dt_output_reduction": "19 - dT输出减少",
+          "1_flue_gas_inspector": "1 - 烟道废气检验装置",
+          "20_cylinder_parallel_mode": "20 - 水箱并行模式",
+          "21_max_cylinder_charging_time_exceeded": "11 - 超出最长水箱加热时间",
+          "22_sensor_operating_mode_2_contact_closed": "22 - 传感器工作模式2，接点闭合",
+          "23_sensor_operating_mode_3_contact_closed": "23 - 传感器工作模式3，接点闭合",
+          "24_blocking_time_flue_gas_temp_limiter": "24 - 阻塞时间，烟气限温器",
+          "2_soft_start": "2 - 软启动",
+          "3_heat_demand_heating_mode": "3 - 采暖需求（采暖模式）",
+          "4_boiler_status_4": "4 - 锅炉状态4",
+          "5_heat_demand_with_anti_cycle": "5 - 反周期供热需求",
+          "6_anti_cycle": "6 - 反周期",
+          "7_frost_protection_central_heating": "7 - 霜冻保护，中央供暖",
+          "8_soft_starter": "8 - 软启动器",
+          "9_boiler_status_9": "9 - 锅炉状态9"
+        }
+      },
+      "burner_stage": {
+        "state": {
+          "off": "关闭",
+          "stage_1": "档位1",
+          "stage_2": "档位2"
+        }
+      },
+      "burner_status": {
+        "name": "燃烧器状态",
+        "state": {
+          "anti_cycle": "反周期",
+          "dt_too_wide": "dT过宽",
+          "fault": "故障",
+          "flue_gas_damper": "烟气风阀",
+          "gas_pressure": "天然气压力",
+          "gradient_monitoring": "梯度监控",
+          "ignite": "点火",
+          "nc_contact": "NC接点",
+          "off": "关闭",
+          "on": "开启",
+          "operation_without_burner": "无燃烧器操作",
+          "post_flush": "冲刷后",
+          "pre_flush": "冲刷前",
+          "soft_start": "软启动",
+          "spread_kf": "温差KF",
+          "stabilisation": "稳定化",
+          "valve_test": "阀门测试"
+        }
+      },
+      "bus_feed_code": {
+        "name": "BUS进料 ({code})",
+        "state": {
+          "auto": "自动",
+          "off": "关闭",
+          "on": "开启"
+        }
+      },
+      "bypass_damper_function_code": {
+        "name": "旁路风阀功能 ({code})",
+        "state": {
+          "automatic_function": "自动功能",
+          "bypass_damper_closed": "旁路风阀关闭",
+          "bypass_damper_open": "旁路风阀打开"
+        }
+      },
+      "bypass_status": {
+        "name": "旁路状态",
+        "state": {
+          "closed": "关闭",
+          "closing": "关闭",
+          "fault": "故障",
+          "initialisation": "初始化",
+          "open": "打开",
+          "opening": "打开"
+        }
+      },
+      "circuit_type": {
+        "name": "回路类型",
+        "state": {
+          "cooling_circuit": "冷却回路",
+          "heating_circuit": "采暖回路",
+          "heating_circuit_plus_cooling_circuit": "加热回路 + 冷却回路"
+        }
+      },
+      "compressor_status": {
+        "state": {
+          "active_cooling": "运行冷却",
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
+          "ot_shutdown": "OT 关闭",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机",
+          "supply_air_lt_min": "供风< 分钟",
+          "test": "测试"
+        }
+      },
+      "configuration_input_e2_code": {
+        "state": {
+          "dew_point_monitor": "露点监视器",
+          "fault_message_input": "故障消息输入",
+          "no_function": "无功能",
+          "on_off_switch": "设备开关"
+        }
+      },
+      "cooling_time_program": {
+        "name": "冷却时间程序"
+      },
+      "current_circuit_type_combined_with_heating_appliance": {
+        "name": "与锅炉组合的当前回路类型",
+        "state": {
+          "cooling_circuit": "冷却回路",
+          "heating_circuit": "采暖回路",
+          "heating_circuit_plus_cooling_circuit": "加热回路 + 冷却回路"
+        }
+      },
+      "cylinder_operating_mode_code": {
+        "name": "水箱运行模式 ({code})",
+        "state": {
+          "cyclical_heating": "循环加热运行",
+          "parallel_mode": "并行模式",
+          "priority_mode": "优先模式"
+        }
+      },
+      "day_of_week_code": {
+        "state": {
+          "friday": "周五",
+          "monday": "周一",
+          "saturday": "周六",
+          "sunday": "周日",
+          "thursday": "周四",
+          "tuesday": "周二",
+          "wednesday": "周三"
+        }
+      },
+      "dhw_circulation_pump_code": {
+        "name": "DHW循环泵 ({code})",
+        "state": {
+          "dhw_circulation_pump_2_min_on_and_8_min_off": "DHW循环泵 2分钟开，8分钟关",
+          "dhw_circulation_pump_5_min_on_and_5_min_off": "DHW循环泵 5分钟开，5分钟关",
+          "dhw_circulation_pump_always_off": "DHW循环泵常关",
+          "dhw_circulation_pump_always_on": "DHW循环泵常开"
+        }
+      },
+      "dhw_circulation_time_program": {
+        "name": "DHW循环时间程序"
+      },
+      "dhw_circulation_time_program_2": {
+        "name": "DHW循环时间程序"
+      },
+      "dhw_circulation_time_program_boiler": {
+        "name": "DHW循环时间程序，锅炉"
+      },
+      "dhw_configuration": {
+        "name": "DHW配置",
+        "state": {
+          "boiler_only": "仅锅炉",
+          "boiler_with_cylinder": "锅炉，配水箱",
+          "combi_boiler": "复合式锅炉",
+          "combi_boiler_with_solar_integration": "复合式锅炉，配一体化太阳能"
+        }
+      },
+      "dhw_configuration_code": {
+        "name": "DHW配置 ({code})",
+        "state": {
+          "boiler_with_cylinder": "锅炉，配水箱",
+          "combi_boiler": "复合式锅炉",
+          "combi_boiler_with_solar_integration": "复合式锅炉，配一体化太阳能"
+        }
+      },
+      "dhw_operating_mode": {
+        "name": "DHW生活热水运行模式",
+        "state": {
+          "comfort": "舒适",
+          "eco": "ECO经济模式"
+        }
+      },
+      "dhw_operating_mode_2": {
+        "name": "DHW操作模式",
+        "state": {
+          "comfort": "舒适"
+        }
+      },
+      "dhw_parallel_mode_code": {
+        "name": "DHW并行模式 ({code})",
+        "state": {
+          "dhw_parallel_mode": "DHW并行模式",
+          "dhw_priority_control": "DHW优先控制"
+        }
+      },
+      "dhw_quick_start": {
+        "name": "DHW快速启动",
+        "state": {
+          "comfort": "舒适"
+        }
+      },
+      "dhw_quick_start_code": {
+        "name": "DHW快速启动 ({code})",
+        "state": {
+          "comfort": "舒适"
+        }
+      },
+      "dhw_status": {
+        "name": "DHW状态",
+        "state": {
+          "deactivated": "停用",
+          "initialisation": "初始化",
+          "off": "关闭",
+          "on_10": "开启 (10)",
+          "on_5": "开启 (5)",
+          "pasteurisation_function": "巴氏杀菌功能",
+          "ready_no_charge_11": "准备，免费 (11)",
+          "ready_no_charge_6": "准备，免费 (6)",
+          "reduced_mode": "减少模式",
+          "remote_switch_on": "遥控开关打开",
+          "smarthome": "智能家",
+          "solar_mode": "太阳能模式",
+          "standby": "待机"
+        }
+      },
+      "dhw_time_program": {
+        "name": "DHW时间程序"
+      },
+      "direct_heating_circuit_time_program": {
+        "name": "直接采暖回路时间程序"
+      },
+      "diverter_valve_3wuv_bypass_solar_cylinder": {
+        "name": "三通阀3WUV，旁路/太阳能水箱",
+        "state": {
+          "bypass": "旁路",
+          "solar_cylinder": "太阳能水箱"
+        }
+      },
+      "diverter_valve_3wuv_solar_cylinder_1_solar_cylinder_2": {
+        "name": "三通阀3WUV，太阳能水箱1/太阳能水箱 2",
+        "state": {
+          "solar_cylinder_1": "太阳能水箱 1",
+          "solar_cylinder_2": "太阳能水箱 2"
+        }
+      },
+      "diverter_valve_3wuv_static_state_return_temperature_raising": {
+        "name": "三通阀3WUV，静态/回水温度升高",
+        "state": {
+          "return_temperature_raising": "回水温度上升",
+          "static_state": "静态"
+        }
+      },
+      "dpm_status": {
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "ebus_feed_code": {
+        "name": "eBUS电源 ({code})",
+        "state": {
+          "auto": "自动",
+          "off": "关闭",
+          "on": "开启"
+        }
+      },
+      "ebus_feed_code_2": {
+        "name": "eBUS电源 ({code})",
+        "state": {
+          "auto": "自动",
+          "off": "关闭",
+          "on": "开启"
+        }
+      },
+      "electric_booster_heater_status": {
+        "name": "电加热器状态",
+        "state": {
+          "active_cooling": "运行冷却",
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "brine_lt_min": "Sole <最小",
+          "condensation": "结露",
+          "deactivated": "停用",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "deactivated_via_parameter": "通过参数停用",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "VL/RL >最大",
+          "fl_rt_gt_max_2": "FL/RT>最大",
+          "hot_gas_gt_max": "Heißg. >最大",
+          "on": "开启",
+          "ot_shutdown": "OT 关闭",
+          "pass_cooling": "被动冷却",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机",
+          "supply_air_lt_min": "供风< 分钟",
+          "test": "测试"
+        }
+      },
+      "electric_valve": {
+        "name": "电动阀",
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "external_activation_code": {
+        "name": "外部激活 ({code})",
+        "state": {
+          "electric_booster_heater": "电加热器",
+          "heat_pump": "热泵",
+          "heat_pump_and_electric_booster_heater": "热泵和电加热器",
+          "off": "关闭"
+        }
+      },
+      "external_sensor_code": {
+        "name": "外部传感器 ({code})",
+        "state": {
+          "ext_outside_sensor": "Ext. 外部传感器",
+          "ext_room_sensor": "Ext.房间传感器"
+        }
+      },
+      "extract_air_fan_mode_switching_input_1_code": {
+        "name": "排风风机模式切换输入 1 ({code})",
+        "state": {
+          "absolute_min_flow_rate_50_m3_h": "绝对最低流速50 m³/h",
+          "air_flow_rate_stage_1": "空气风量，档位1",
+          "air_flow_rate_stage_2": "空气风量，档位2",
+          "air_flow_rate_stage_3": "空气风量，档位3",
+          "extract_air_fan_off": "排风风机关闭",
+          "max_air_throughput": "最高通风量",
+          "no_switching_of_extract_air_fan": "未切换排气扇",
+          "step_switch": "步进开关"
+        }
+      },
+      "extract_air_fan_mode_switching_input_2_code": {
+        "name": "排风风机模式切换输入 2 ({code})",
+        "state": {
+          "absolute_min_flow_rate_50_m3_h": "绝对最低流速50 m³/h",
+          "air_flow_rate_stage_1": "空气风量，档位1",
+          "air_flow_rate_stage_2": "空气风量，档位2",
+          "air_flow_rate_stage_3": "空气风量，档位3",
+          "extract_air_fan_off": "排风风机关闭",
+          "max_air_throughput": "最高通风量",
+          "no_switching_of_extract_air_fan": "未切换排气扇",
+          "step_switch": "步进开关"
+        }
+      },
+      "flow_rate_code_2": {
+        "name": "流量 ({code})"
+      },
+      "frost_protection_function_code": {
+        "name": "霜冻保护功能 ({code})",
+        "state": {
+          "active": "运行",
+          "inactive": "暂停"
+        }
+      },
+      "frost_status": {
+        "name": "结霜情况",
+        "state": {
+          "fault": "故障",
+          "initialisation": "初始化",
+          "no_frost": "无霜冻",
+          "preheater": "预热器",
+          "uncompensated": "无补偿",
+          "waiting": "等待中"
+        }
+      },
+      "function_input_e3_code": {
+        "state": {
+          "dhw": "DHW生活热水",
+          "dhw_lock_enable": "DHW锁定/启动",
+          "flue_gas_supply_air_damper": "烟气-/供风风阀",
+          "heating_and_dhw_lock_enable": "采暖与生活热水DHW锁定/启动",
+          "no_function": "无功能",
+          "operation_without_burner_burner_blocking": "无燃烧器操作（燃烧器堵塞）",
+          "operation_without_heating_burner_pump_disabled": "无采暖运行 （燃烧器和循环泵锁定）",
+          "pool": "水池",
+          "room_thermostat": "房间恒温器",
+          "zirkomat_dhw_circulation_remote_control": "Zirkomat（DHW循环按钮）"
+        }
+      },
+      "function_input_e4_code": {
+        "state": {
+          "dhw": "DHW生活热水",
+          "dhw_lock_enable": "DHW锁定/启动",
+          "flue_gas_supply_air_damper": "烟气-/供风风阀",
+          "heating_and_dhw_lock_enable": "采暖与生活热水DHW锁定/启动",
+          "no_function": "无功能",
+          "operation_without_burner_burner_blocking": "无燃烧器操作（燃烧器堵塞）",
+          "operation_without_heating_burner_pump_disabled": "无采暖运行 （燃烧器和循环泵锁定）",
+          "pool": "水池",
+          "room_thermostat": "房间恒温器",
+          "zirkomat_dhw_circulation_remote_control": "Zirkomat（DHW循环按钮）"
+        }
+      },
+      "function_of_input_e1_code": {
+        "name": "输入E1的功能 ({code})",
+        "state": {
+          "dhw": "DHW生活热水",
+          "dhw_lock": "DHW锁定",
+          "dhw_lock_enable": "DHW锁定/启动",
+          "flue_gas_supply_air_damper": "烟气-/供风风阀",
+          "heating_and_dhw_lock": "采暖和生活热水DHW锁定",
+          "heating_and_dhw_lock_enable": "采暖与生活热水DHW锁定/启动",
+          "heating_lock": "采暖锁定",
+          "no_function": "无功能",
+          "operation_without_burner_burner_blocking": "无燃烧器操作（燃烧器堵塞）",
+          "operation_without_heating_burner_pump_disabled": "无采暖运行 （燃烧器和循环泵锁定）",
+          "pool": "水池",
+          "room_thermostat": "房间恒温器",
+          "zirkomat_dhw_circulation_remote_control": "Zirkomat（DHW循环按钮）"
+        }
+      },
+      "function_of_output_a1_230vac_code": {
+        "name": "输出A1的功能（230 VAC） ({code})",
+        "state": {
+          "alarm_output": "提醒输出",
+          "cylinder_charging_pump": "水箱加热泵",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "flame_detector": "火焰探测器",
+          "no_function": "无功能"
+        }
+      },
+      "function_of_output_a1_code": {
+        "name": "输出A1的功能 ({code})",
+        "state": {
+          "alarm_output": "提醒输出",
+          "compressor_on": "压缩机开",
+          "cooling_on": "冷却装置启动",
+          "defrost": "除霜",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "external_ventilation": "外部通风",
+          "fault_message": "故障通知",
+          "flame": "火焰",
+          "flue_gas_damper": "烟气风阀",
+          "fuel_valve": "燃气阀",
+          "heating_circuit_pump": "采暖回路循环泵",
+          "no_function": "无功能",
+          "pool": "水池"
+        }
+      },
+      "function_of_output_a4_code": {
+        "name": "输出A4的功能 ({code})",
+        "state": {
+          "alarm_output": "提醒输出",
+          "compressor_on": "压缩机开",
+          "cooling_on": "冷却装置启动",
+          "cylinder_de_stratification_in_pasteurisation_mode": "在巴氏杀菌模式下，水箱取消分层",
+          "defrost": "除霜",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "external_ventilation": "外部通风",
+          "fault_message": "故障通知",
+          "flame": "火焰",
+          "flue_gas_damper": "烟气风阀",
+          "fuel_valve": "燃气阀",
+          "heating_circuit_pump": "采暖回路循环泵",
+          "no_function": "无功能",
+          "pool": "水池",
+          "thermostat_function_1": "恒温器功能1",
+          "thermostat_function_2": "恒温器功能2"
+        }
+      },
+      "function_output_a3_code": {
+        "state": {
+          "alarm_output": "提醒输出",
+          "compressor_on": "压缩机开",
+          "cooling_on": "冷却装置启动",
+          "defrost": "除霜",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "external_ventilation": "外部通风",
+          "fault_message": "故障通知",
+          "flame": "火焰",
+          "flue_gas_damper": "烟气风阀",
+          "fuel_valve": "燃气阀",
+          "heating_circuit_pump": "采暖回路循环泵",
+          "no_function": "无功能",
+          "pool": "水池"
+        }
+      },
+      "gas_type_code": {
+        "name": "天然气类型 ({code})",
+        "state": {
+          "28_kw_lpg": "28kW液化天然气",
+          "28_kw_nat_gas": "28kW天然气",
+          "35_kw_lpg": "35 kW液化天然气",
+          "35_kw_nat_gas": "35 kW天然气",
+          "lpg": "液化天然气",
+          "nat_gas": "天然气"
+        }
+      },
+      "geothermal_heat_exchanger_code": {
+        "name": "地热换热器 ({code})",
+        "state": {
+          "geothermal_heat_exchanger_valve_control_off": "地热换热器阀门控制关",
+          "geothermal_heat_exchanger_valve_control_on": "地热换热器阀门控制关"
+        }
+      },
+      "glycol_selection_code": {
+        "name": "乙二醇选择 ({code})",
+        "state": {
+          "ethylene_glycol": "乙烯乙二醇",
+          "propylene_glycol": "丙二醇",
+          "water": "水"
+        }
+      },
+      "heat_metering_code": {
+        "name": "热计量 ({code})",
+        "state": {
+          "deactivated": "停用",
+          "externally_on_the_consumer_side": "外部，在消费者侧",
+          "externally_on_the_solar_side": "外部，在太阳能侧",
+          "with_a_specified_flow_rate": "特定流量",
+          "with_measured_flow_rate_l_pulse": "测量的流量升/脉冲",
+          "with_measured_flow_rate_ml_pulse": "测量的流量毫升/脉冲"
+        }
+      },
+      "heat_up_optimisation_code": {
+        "name": "加热优化 ({code})",
+        "state": {
+          "off": "关闭",
+          "outside_temperature_dependent": "随外部温度变化",
+          "room_temperature_dependent": "根据房间温度"
+        }
+      },
+      "heating_circuit_demand": {
+        "name": "加热回路要求",
+        "state": {
+          "automatic_cooling_off": "自动冷却关闭",
+          "automatic_cooling_on": "自动冷却启动",
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
+          "deactivated": "停用",
+          "economy_mode": "经济模式",
+          "emissions_test": "烟道清扫",
+          "external_deactivation": "外部停用",
+          "holiday_mode": "假日模式",
+          "initialisation": "初始化",
+          "party_mode": "派对功能",
+          "permanent_cooling": "永久冷却",
+          "permanent_mode": "永久运行",
+          "screed_drying": "砂浆层烘干",
+          "smarthome": "智能家",
+          "standby": "待机",
+          "telephone_remote_switch": "手机远程开关"
+        }
+      },
+      "heating_circuit_status": {
+        "name": "采暖回路状态",
+        "state": {
+          "dpm_triggered": "TPW 已触发",
+          "heating_mode": "采暖模式",
+          "off": "关闭",
+          "ot_frost_protection": "OT 防冻保护",
+          "ot_shutdown": "OT 关闭",
+          "prioritize_heating_over_cooling": "加热优先于冷却",
+          "rt_frost_protection": "RT霜冻保护",
+          "rt_shutdown": "RT关闭",
+          "setback_mode": "回拨模式",
+          "setback_stop": "温度调低停止",
+          "smarthome": "智能家"
+        }
+      },
+      "heating_coil_code": {
+        "name": "采暖线圈 ({code})",
+        "state": {
+          "off": "关闭",
+          "preheater_coil": "预热器",
+          "reheating_coil": "再加热器"
+        }
+      },
+      "high_limit_safety_cut_out": {
+        "name": "最大限度安全断流器",
+        "state": {
+          "ok": "好",
+          "ok_2": "好",
+          "triggered": "已触发"
+        }
+      },
+      "holiday_mode": {
+        "name": "假日模式",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用"
+        }
+      },
+      "hp_status": {
+        "name": "HP状态",
+        "state": {
+          "active_cooling": "运行冷却",
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
+          "on": "开启",
+          "ot_shutdown": "OT 关闭",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机",
+          "supply_air_lt_min": "供风< 分钟",
+          "test": "测试"
+        }
+      },
+      "input_e1": {
+        "name": "输入E1",
+        "state": {
+          "closed": "关闭",
+          "closed_2": "关闭",
+          "open": "打开",
+          "open_2": "打开"
+        }
+      },
+      "input_e3": {
+        "name": "输入E3",
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "input_e4": {
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "input_selection_1_code": {
+        "name": "输入选择1 ({code})",
+        "state": {
+          "0_10_v_input": "0 - 10 V输入",
+          "n_c_contact": "N/C连接",
+          "no_contact": "无接点",
+          "switching_output_1_bypass_opened_0_v_bypass_closed_12_v": "切换输出1（旁路打开0 V，旁路关闭12 V）",
+          "switching_output_1_bypass_opened_12_v_bypass_closed_0_v": "切换输出1（旁路打开12 V，旁路关闭0 V）"
+        }
+      },
+      "input_selection_2_code": {
+        "name": "输入选择2 ({code})",
+        "state": {
+          "0_10_v_input": "0 - 10 V输入",
+          "n_c_contact": "N/C连接",
+          "no_contact": "无接点",
+          "switching_output_2_bypass_opened_0_v_bypass_closed_12_v": "切换输出2（旁路打开0 V，旁路关闭12 V）",
+          "switching_output_2_bypass_opened_12_v_bypass_closed_0_v": "切换输出2（旁路打开12 V，旁路关闭0 V）"
+        }
+      },
+      "intensive_ventilation": {
+        "name": "集中通风",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用"
+        }
+      },
+      "language": {
+        "name": "语言",
+        "state": {
+          "bulgarian": "保加利亚",
+          "croatian": "克罗地亚语",
+          "czech": "捷克语",
+          "danish": "丹麦语",
+          "dutch": "荷兰",
+          "english": "英语",
+          "estonian": "爱沙尼亚",
+          "french": "法语",
+          "german": "德语",
+          "greek": "希腊",
+          "hungarian": "匈牙利语",
+          "italian": "意大利语",
+          "latvian": "拉脱维亚语",
+          "lithuanian": "立陶宛语",
+          "polish": "波兰语",
+          "portuguese": "葡萄牙语",
+          "romanian": "罗马尼亚语",
+          "russian": "俄语",
+          "serbian": "塞尔维亚语",
+          "slovakian": "斯洛伐克语",
+          "slovenian": "斯洛文尼亚语",
+          "spanish": "西班牙语",
+          "swedish": "瑞典语",
+          "turkish": "土耳其语"
+        }
+      },
+      "maintenance_message_code": {
+        "name": "维护信息 ({code})",
+        "state": {
+          "date_dependent": "与日期有关的",
+          "off": "关闭",
+          "operation_dep": "与运行有关的"
+        }
+      },
+      "medium_selection_code": {
+        "name": "介质选择 ({code})",
+        "state": {
+          "ethylene_glycol": "乙烯乙二醇",
+          "propylene_glycol": "丙二醇",
+          "water": "水"
+        }
+      },
+      "mixer_circuit_demand": {
+        "name": "混水回路要求",
+        "state": {
+          "automatic_cooling_off": "自动冷却关闭",
+          "automatic_cooling_on": "自动冷却启动",
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
+          "deactivated": "停用",
+          "economy_mode": "经济模式",
+          "emissions_test": "烟道清扫",
+          "external_deactivation": "外部停用",
+          "holiday_mode": "假日模式",
+          "initialisation": "初始化",
+          "party_mode": "派对功能",
+          "permanent_cooling": "永久冷却",
+          "permanent_mode": "永久运行",
+          "screed_drying": "砂浆层烘干",
+          "smarthome": "智能家",
+          "standby": "待机",
+          "telephone_remote_switch": "手机远程开关"
+        }
+      },
+      "mixer_circuit_status": {
+        "name": "混水回路状态",
+        "state": {
+          "dpm_triggered": "TPW 已触发",
+          "heating_mode": "采暖模式",
+          "off": "关闭",
+          "ot_frost_protection": "OT 防冻保护",
+          "ot_shutdown": "OT 关闭",
+          "prioritize_heating_over_cooling": "加热优先于冷却",
+          "rt_frost_protection": "RT霜冻保护",
+          "rt_shutdown": "RT关闭",
+          "setback_mode": "回拨模式",
+          "setback_stop": "温度调低停止",
+          "smarthome": "智能家"
+        }
+      },
+      "mixer_circuit_time_program": {
+        "name": "混水回路时间程序"
+      },
+      "moisture_protection": {
+        "name": "防潮保护",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用"
+        }
+      },
+      "operating_mode": {
+        "name": "运行模式",
+        "state": {
+          "active_cooling": "主动冷却",
+          "active_cooling_2": "运行冷却",
+          "automatic_mode": "自动模式",
+          "bms_mode": "BMS 模式",
+          "calibration": "校准",
+          "cascade": "并联",
+          "cascade_operation": "并联运行",
+          "combi_mode": "复合模式",
+          "combi_mode_calibration": "双功能模式校准",
+          "defrost_mode": "除霜模式",
+          "dhw_calibration": "DHW校准",
+          "dhw_frost": "DHW结霜",
+          "dhw_frost_protection": "DHW霜冻保护",
+          "dhw_heating": "DHW生活热水加热",
+          "dhw_mode": "DHW模式",
+          "dhw_quick_start": "DHW快速启动",
+          "dhw_run_on": "DHW运行中",
+          "dhw_run_on_2": "生活热水DHW运行",
+          "dhw_run_on_3": "DHW运行中",
+          "emissions_test": "烟道清扫",
+          "external_deactivation": "外部停用",
+          "flow_rate_low": "流量，低",
+          "flue_gas_test": "烟气检测",
+          "frost_dhw": "生活热水回路防冻",
+          "frost_hc": "采暖回路防冻",
+          "frost_protection": "防冻保护",
+          "frost_protection_hc": "采暖时的防冻保护",
+          "hc_run_on": "采暖HK运行",
+          "heating_circuit_frost": "采暖回路结霜",
+          "heating_circuit_pump_run_on": "采暖循环泵运行中",
+          "heating_mode": "采暖模式",
+          "heating_mode_calibration": "采暖模式校准",
+          "heating_run_on": "采暖运行中",
+          "minimum_combi_time": "最低复合加热时间",
+          "odu_test": "ODU测试",
+          "parallel_mode": "并行模式",
+          "pass_cooling": "被动冷却",
+          "pasteurisation": "高温杀菌",
+          "pasteurisation_function": "巴氏杀菌功能",
+          "pool": "水池",
+          "preheating": "预加热",
+          "pump_down": "泵关闭",
+          "setback_mode": "回拨模式",
+          "standby": "待机",
+          "standby_lp": "备用LP",
+          "standby_mode": "待机模式",
+          "start": "开始",
+          "summer_mode": "夏季模式",
+          "test": "测试"
+        }
+      },
+      "operating_mode_heater": {
+        "state": {
+          "active_cooling": "运行冷却",
+          "cascade": "并联",
+          "defrost_mode": "除霜模式",
+          "dhw_frost_protection": "DHW霜冻保护",
+          "dhw_mode": "DHW模式",
+          "dhw_run_on": "DHW运行中",
+          "flow_rate_low": "流量，低",
+          "frost_protection_hc": "采暖时的防冻保护",
+          "heating_mode": "采暖模式",
+          "heating_run_on": "采暖运行中",
+          "odu_test": "ODU测试",
+          "pasteurisation_function": "巴氏杀菌功能",
+          "pool": "水池",
+          "preheating": "预加热",
+          "pump_down": "泵关闭",
+          "standby": "待机",
+          "test": "测试"
+        }
+      },
+      "party_mode": {
+        "name": "派对功能",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用"
+        }
+      },
+      "pasteurisation_function_code": {
+        "name": "巴氏杀菌功能 ({code})",
+        "state": {
+          "daily": "日均",
+          "friday": "周五",
+          "monday": "周一",
+          "off": "关闭",
+          "saturday": "周六",
+          "sunday": "周日",
+          "thursday": "周四",
+          "tuesday": "周二",
+          "wednesday": "周三"
+        }
+      },
+      "preheater_coil": {
+        "name": "预热器",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用",
+          "initialisation": "初始化",
+          "test": "测试"
+        }
+      },
+      "pressure_imbalance_permissible_code": {
+        "name": "允许的压力不平衡 ({code})",
+        "state": {
+          "pressure_imbalance_permissible": "允许的压力不平衡",
+          "same_flow_rate_for_supply_and_extract_air": "供风和排风的流速相同"
+        }
+      },
+      "prog_select": {
+        "name": "程序选择",
+        "state": {
+          "auto": "自动",
+          "auto_cooling": "自动冷却",
+          "auto_heating": "自动加热",
+          "economy": "经济的",
+          "permanent": "永久的",
+          "permanent_cooling": "永久冷却",
+          "standby": "待机"
+        }
+      },
+      "program_selection_cgg_3": {
+        "state": {
+          "off": "关闭",
+          "summer_mode": "夏季模式",
+          "winter_mode": "冬季模式"
+        }
+      },
+      "program_selection_fgb": {
+        "name": "FGB程序选择",
+        "state": {
+          "off": "关闭",
+          "summer_mode": "夏季模式",
+          "winter_mode": "冬季模式"
+        }
+      },
+      "program_selection_remote_control": {
+        "name": "遥控器程序选择",
+        "state": {
+          "auto": "自动",
+          "automatic_mode": "自动模式",
+          "continuous_operation": "恒定运行",
+          "cooling": "制冷",
+          "standby": "待机"
+        }
+      },
+      "program_selection_ventilation_smarthome": {
+        "name": "SmartHome 通风方案选择",
+        "state": {
+          "auto": "自动",
+          "moisture_protection": "防潮保护",
+          "nominal_ventilation": "额定通风",
+          "reduced_ventilation": "减少通风"
+        }
+      },
+      "programmable_input_1_e1_code": {
+        "name": "可编程参数输入1 (E1) ({code})",
+        "state": {
+          "dhw": "DHW生活热水",
+          "flow": "流量",
+          "none": "无",
+          "pool": "水池"
+        }
+      },
+      "programmable_input_e1_code": {
+        "name": "可编程输入E1 ({code})",
+        "state": {
+          "burner_block": "燃烧器锁定",
+          "dhw_circulation_remote_control": "DHW循环泵遥控",
+          "dhw_circulation_remote_control_on_site": "DHW循环泵遥控 (现场)",
+          "external_burner_demand": "外部燃烧器要求",
+          "flow_switch": "流量开关",
+          "flue_gas_damper_supply_air_damper": "烟气风阀/ 供风风阀",
+          "flue_gas_damper_supply_air_damper_2": "烟气风阀/ 供风风阀",
+          "header_sensor": "耦合罐传感器",
+          "maximum_thermostat": "最高恒温器",
+          "maximum_thermostat_system_pressure_switch": "最高恒温器/系统压力调节",
+          "no_function": "无功能",
+          "no_function_2": "无功能",
+          "not_assigned_3": "未分配 (3)",
+          "not_assigned_6": "未分配 (6)",
+          "not_assigned_7": "未分配 (7)",
+          "return_sensor": "回水传感器",
+          "room_thermostat": "房间恒温器",
+          "supply_air_damper_monitoring": "供风风阀监控"
+        }
+      },
+      "programmable_output_1_a1_code": {
+        "name": "可编程参数输出1  (A1) ({code})",
+        "state": {
+          "alarm": "提醒",
+          "none": "无",
+          "pool": "水池"
+        }
+      },
+      "programmable_output_a1_code": {
+        "name": "可编程输出A1 ({code})",
+        "state": {
+          "alarm_output": "提醒输出",
+          "bypass_pump_for_return_temperature_raising": "旁路泵，用于回水温度提高",
+          "bypass_pump_for_return_temperature_raising_2": "旁路泵，用于回水温度提高",
+          "cylinder_charging_pump": "水箱加热泵",
+          "dhw_circulation_pump": "DHW循环泵",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "diverter_valve": "三通阀",
+          "external_lpg_valve": "外部液化天然气阀",
+          "external_pump": "外部泵",
+          "external_ventilation": "外部通风",
+          "external_venting": "外部通风",
+          "feed_pump": "补水泵",
+          "flame_detector": "火焰探测器",
+          "flue_gas_damper_supply_air_damper": "烟气风阀/ 供风风阀",
+          "flue_gas_damper_supply_air_damper_2": "烟气风阀/ 供风风阀",
+          "no_function": "无功能",
+          "no_function_2": "无功能",
+          "oil_shut_off_valve": "燃油切断阀",
+          "output_a1_on": "输出A1开",
+          "pump_for_external_burner_demand": "在有外部燃烧器需求时的水泵",
+          "supply_air_damper": "供风风阀",
+          "supply_valve": "供风阀"
+        }
+      },
+      "programming_unit_function": {
+        "name": "编程单元功能",
+        "state": {
+          "mixer_module_1": "混水模块1",
+          "mixer_module_2": "混水模块2",
+          "mixer_module_3": "混水模块3",
+          "mixer_module_4": "混水模块4",
+          "mixer_module_5": "混水模块5",
+          "mixer_module_6": "混水模块6",
+          "mixer_module_7": "混水模块7",
+          "system": "系统"
+        }
+      },
+      "pump_control_lead_boiler_code": {
+        "name": "泵控制，主锅炉 ({code})",
+        "state": {
+          "pump_control_lead_boiler_off": "泵控制，主锅炉关",
+          "pump_control_lead_boiler_on": "泵控制，主锅炉开"
+        }
+      },
+      "pump_control_type_code": {
+        "name": "泵控制类型 ({code})",
+        "state": {
+          "constant": "持续",
+          "linear": "线性",
+          "spread_control": "温差控制"
+        }
+      },
+      "pv_status": {
+        "state": {
+          "off": "关闭",
+          "pv_increase": "PV 升压激活"
+        }
+      },
+      "selection_boiler_sequence_code": {
+        "name": "选择，锅炉序列 ({code})"
+      },
+      "sg_status": {
+        "state": {
+          "off": "关闭"
+        }
+      },
+      "smart_grid_code": {
+        "name": "智能电网 ({code})"
+      },
+      "smarthome_program_selection": {
+        "name": "智能家程序选择",
+        "state": {
+          "auto": "自动",
+          "automatic_mode": "自动模式",
+          "economy_mode": "经济模式",
+          "heating_mode": "采暖模式",
+          "permanent": "永久的",
+          "standby": "待机"
+        }
+      },
+      "smarthome_system": {
+        "name": "智能家系统"
+      },
+      "status": {
+        "name": "状态",
+        "state": {
+          "flue": "烟囱",
+          "moon": "月亮",
+          "standby": "待机",
+          "sun": "太阳",
+          "water_tap": "水龙头"
+        }
+      },
+      "status_filter": {
+        "name": "过滤器状态",
+        "state": {
+          "change_filter": "更换过滤器",
+          "ok": "好"
+        }
+      },
+      "status_heat_pump": {
+        "name": "热泵状态",
+        "state": {
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "brine_lt_min": "Sole <最小",
+          "condensation": "结露",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "VL/RL >最大",
+          "hot_gas_gt_max": "Heißg. >最大",
+          "on": "开启",
+          "pass_cooling": "被动冷却",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机"
+        }
+      },
+      "status_io_module": {
+        "state": {
+          "available": "可用",
+          "not_available": "不可用"
+        }
+      },
+      "status_of_additional_heat_generator": {
+        "name": "附加热发生器的状态",
+        "state": {
+          "active_cooling": "运行冷却",
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "deactivated": "停用",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "deactivated_via_parameter": "通过参数停用",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
+          "on": "开启",
+          "ot_shutdown": "OT 关闭",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机",
+          "supply_air_lt_min": "供风< 分钟",
+          "test": "测试"
+        }
+      },
+      "status_solar_cylinder": {
+        "name": "状态，太阳能水箱",
+        "state": {
+          "collector_cooling_function_active": "集热器冷却功能激活",
+          "fc_65_suppression": "FC 65抑制",
+          "frost_protection_function_active": "霜冻保护功能有效",
+          "no_activity": "无活动",
+          "reverse_cooling_function_active": "反向冷却功能激活",
+          "solar_circuit_pump_cycle_block_active": "太阳能回路循环泵循环模块激活",
+          "solar_heating_active": "太阳能加热激活",
+          "tube_collector_function_active": "真空管集热器功能激活"
+        }
+      },
+      "status_solar_cylinder_1": {
+        "name": "状态，太阳能水箱 1",
+        "state": {
+          "bypass_mode": "旁路模式",
+          "collector_cooling_function_active": "集热器冷却功能激活",
+          "cylinder_charging_lag_mode": "水箱加热，延迟模式",
+          "cylinder_charging_parallel_mode": "水箱加热，并行模式",
+          "cylinder_charging_priority_mode": "水箱加热，优先模式",
+          "fc_65_suppression": "FC 65抑制",
+          "frost_protection_function_active": "霜冻保护功能有效",
+          "idle_time_active": "空转时间激活",
+          "no_activity": "无活动",
+          "reverse_cooling_function_active": "反向冷却功能激活",
+          "solar_circuit_pump_blocking_time_active": "太阳能回路循环泵堵塞时间激活",
+          "solar_circuit_pump_cycle_block_active": "太阳能回路循环泵循环模块激活",
+          "tube_collector_function_active": "真空管集热器功能激活"
+        }
+      },
+      "status_solar_cylinder_2": {
+        "name": "状态，太阳能水箱 2",
+        "state": {
+          "bypass_mode": "旁路模式",
+          "collector_cooling_function_active": "集热器冷却功能激活",
+          "cylinder_charging_lag_mode": "水箱加热，延迟模式",
+          "cylinder_charging_parallel_mode": "水箱加热，并行模式",
+          "cylinder_charging_priority_mode": "水箱加热，优先模式",
+          "fc_65_suppression": "FC 65抑制",
+          "frost_protection_function_active": "霜冻保护功能有效",
+          "idle_time_active": "空转时间激活",
+          "no_activity": "无活动",
+          "reverse_cooling_function_active": "反向冷却功能激活",
+          "solar_circuit_pump_blocking_time_active": "太阳能回路循环泵堵塞时间激活",
+          "solar_circuit_pump_cycle_block_active": "太阳能回路循环泵循环模块激活",
+          "tube_collector_function_active": "真空管集热器功能激活"
+        }
+      },
+      "status_solar_cylinder_3": {
+        "name": "状态，太阳能水箱 3",
+        "state": {
+          "bypass_mode": "旁路模式",
+          "collector_cooling_function_active": "集热器冷却功能激活",
+          "cylinder_charging_lag_mode": "水箱加热，延迟模式",
+          "cylinder_charging_parallel_mode": "水箱加热，并行模式",
+          "cylinder_charging_priority_mode": "水箱加热，优先模式",
+          "fc_65_suppression": "FC 65抑制",
+          "frost_protection_function_active": "霜冻保护功能有效",
+          "idle_time_active": "空转时间激活",
+          "no_activity": "无活动",
+          "reverse_cooling_function_active": "反向冷却功能激活",
+          "solar_circuit_pump_blocking_time_active": "太阳能回路循环泵堵塞时间激活",
+          "solar_circuit_pump_cycle_block_active": "太阳能回路循环泵循环模块激活",
+          "tube_collector_function_active": "真空管集热器功能激活"
+        }
+      },
+      "supply_air_fan_mode_switching_input_1_code": {
+        "name": "供风风扇模式切换输入1 ({code})",
+        "state": {
+          "absolute_min_flow_rate_50_m3_h": "绝对最低流速50 m³/h",
+          "air_flow_rate_stage_1": "空气风量，档位1",
+          "air_flow_rate_stage_2": "空气风量，档位2",
+          "air_flow_rate_stage_3": "空气风量，档位3",
+          "max_air_throughput": "最高通风量",
+          "no_switching_of_supply_air_fan": "未切换送风机",
+          "step_switch": "步进开关",
+          "supply_air_fan_off": "供风风扇关闭"
+        }
+      },
+      "supply_air_fan_mode_switching_input_2_code": {
+        "name": "供风风扇模式切换输入2 ({code})",
+        "state": {
+          "absolute_min_flow_rate_50_m3_h": "绝对最低流速50 m³/h",
+          "air_flow_rate_stage_1": "空气风量，档位1",
+          "air_flow_rate_stage_2": "空气风量，档位2",
+          "air_flow_rate_stage_3": "空气风量，档位3",
+          "max_air_throughput": "最高通风量",
+          "no_switching_of_supply_air_fan": "未切换送风机",
+          "step_switch": "步进开关",
+          "supply_air_fan_off": "供风风扇关闭"
+        }
+      },
+      "switching_input_conditions_1_code": {
+        "name": "切换输入状态1 ({code})",
+        "state": {
+          "bedroom_damper": "卧室气闸",
+          "bypass_control": "旁路控制",
+          "off": "关闭",
+          "on": "开启",
+          "on_if_conditions_met_for_bypass_open": "开，若达到打开旁路的条件"
+        }
+      },
+      "switching_input_conditions_2_code": {
+        "name": "切换输入状态2 ({code})",
+        "state": {
+          "bedroom_damper": "卧室气闸",
+          "bypass_control": "旁路控制",
+          "off": "关闭",
+          "on": "开启",
+          "on_if_conditions_met_for_bypass_open": "开，若达到打开旁路的条件"
+        }
+      },
+      "system_configuration_code": {
+        "name": "系统配置 ({code})",
+        "state": {
+          "configuration_1": "配置1",
+          "configuration_11": "配置11",
+          "configuration_12": "配置12",
+          "configuration_13": "配置13",
+          "configuration_14": "配置14",
+          "configuration_15": "配置15",
+          "configuration_2": "配置2",
+          "configuration_21": "配置21",
+          "configuration_22": "配置22",
+          "configuration_3": "配置3",
+          "configuration_31": "配置31",
+          "configuration_32": "配置32",
+          "configuration_33": "配置33",
+          "configuration_34": "配置34",
+          "configuration_35": "配置35",
+          "configuration_4": "配置4",
+          "configuration_41": "配置41",
+          "configuration_42": "配置42",
+          "configuration_5": "配置5",
+          "configuration_51": "配置51",
+          "configuration_52": "配置52"
+        }
+      },
+      "time_program": {
+        "name": "时间程序",
+        "state": {
+          "day_program": "天数编程"
+        }
+      },
+      "time_program_for_dhw_from_bm0": {
+        "name": "来自BM0的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm1": {
+        "name": "来自BM1的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm2": {
+        "name": "来自BM2的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm3": {
+        "name": "来自BM3的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm4": {
+        "name": "来自BM4的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm5": {
+        "name": "来自BM5的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm6": {
+        "name": "来自BM6的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm7": {
+        "name": "来自BM7的DHW的时间程序"
+      },
+      "tube_collector_function_code": {
+        "name": "真空管集热器功能 ({code})",
+        "state": {
+          "inactive": "暂停",
+          "over_time": "随着时间",
+          "via_temperature_increase": "通过升温"
+        }
+      },
+      "type": {
+        "name": "类型"
+      },
+      "type_of_additional_heat_generator_add_hg_at_programmable_output_2_a2_code": {
+        "name": "输出端口A2处 辅助热源ZWE类型 （A2） ({code})",
+        "state": {
+          "el_htg_dhw": "eHZ 电加热 生活热水",
+          "none": "没有"
+        }
+      },
+      "type_of_electric_booster_heater_code": {
+        "name": "电加热器类型 ({code})",
+        "state": {
+          "none": "无"
+        }
+      },
+      "type_of_time_program_code": {
+        "state": {
+          "day_program": "天数编程"
+        }
+      },
+      "ventilation_demand": {
+        "name": "通风要求",
+        "state": {
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
+          "fault": "故障",
+          "initialisation": "初始化",
+          "moisture_protection": "防潮保护",
+          "nominal_ventilation": "额定通风",
+          "off": "关闭",
+          "reduced_ventilation": "减少通风",
+          "smarthome": "智能家",
+          "temporary_intensive_ventilation": "临时集中通风",
+          "temporary_moisture_protection": "临时防潮保护"
+        }
+      },
+      "ventilation_level_set": {
+        "name": "通风等级已设置",
+        "state": {
+          "stage_0": "档位0",
+          "stage_1": "档位1",
+          "stage_2": "档位2",
+          "stage_3": "档位3"
+        }
+      },
+      "ventilation_program_selection": {
+        "name": "通风程序选择",
+        "state": {
+          "auto": "自动",
+          "moisture_protection": "防潮保护",
+          "nominal_ventilation": "额定通风",
+          "reduced_ventilation": "减少通风"
+        }
+      },
+      "ventilation_stage": {
+        "name": "通风阶段",
+        "state": {
+          "stage_0": "档位0",
+          "stage_1": "档位1",
+          "stage_2": "档位2",
+          "stage_3": "档位3"
+        }
+      },
+      "ventilation_status": {
+        "name": "通风状态",
+        "state": {
+          "intensive_ventilation": "集中通风",
+          "moisture_protection_ventilation": "防潮通风",
+          "nominal_ventilation": "额定通风",
+          "reduced_ventilation": "减少通风"
+        }
+      },
+      "ventilation_time_program": {
+        "name": "通风时间程序",
+        "state": {
+          "day_program": "天数编程"
+        }
+      },
+      "winter_summertime_changeover": {
+        "name": "冬令时/夏令时变更",
+        "state": {
+          "auto": "自动",
+          "off": "关闭"
+        }
+      },
+      "winter_summertime_changeover_code": {
+        "name": "冬令时/夏令时变更 ({code})",
+        "state": {
+          "auto": "自动",
+          "off": "关闭"
+        }
+      },
+      "wireless_connection_quality": {
+        "state": {
+          "very_good": "特别好"
+        }
+      }
+    },
+    "sensor": {
+      "0_5_v_input_for_telecontrol_system_code": {
+        "name": "遥控设备0 - 5 V输入 ({code})",
+        "state": {
+          "0_5_v_input": "0 -5  V输入",
+          "outside_temperature_connection": "外部温度连接"
+        }
+      },
+      "1_kp_header_temperature_switch_off_code": {
+        "name": "1/Kp耦合罐温度控制的关闭 ({code})"
+      },
+      "1_kp_header_temperature_switch_on_code": {
+        "name": "1/Kp耦合罐温度控制的打开 ({code})"
+      },
+      "1x_domestic_hot_water_at_bm0": {
+        "name": "BM0 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm1": {
+        "name": "BM1 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm2": {
+        "name": "BM2 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm3": {
+        "name": "BM3 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm4": {
+        "name": "BM4 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm5": {
+        "name": "BM5 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm6": {
+        "name": "BM6 1x 热水"
+      },
+      "1x_domestic_hot_water_at_bm7": {
+        "name": "BM7 1x 热水"
+      },
+      "actual_io_value": {
+        "name": "实际IO数值"
+      },
+      "actual_io_value_code": {
+        "name": "实际IO数值 ({code})"
+      },
+      "add_hg_priority_in_dhw_mode_code": {
+        "name": "辅助加热设备时生活热水优先 ({code})"
+      },
+      "add_hg_priority_in_heating_mode_code": {
+        "name": "辅助加热设备时采暖运行优先 ({code})"
+      },
+      "adjusted_dhw_set_temperature": {
+        "name": "已调整DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm0": {
+        "name": "已调整M0上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm1": {
+        "name": "已调整BM1上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm2": {
+        "name": "已调整BM2上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm3": {
+        "name": "已调整BM3上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm4": {
+        "name": "已调整BM4上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm5": {
+        "name": "已调整BM5上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm6": {
+        "name": "已调整BM6上的DHW设置温度"
+      },
+      "adjusted_dhw_set_temperature_on_bm7": {
+        "name": "已调整BM7上的DHW设置温度"
+      },
+      "afb_program_selection": {
+        "name": "AFB程序选择",
+        "state": {
+          "automatic_mode": "自动模式",
+          "continuous_operation": "恒定运行",
+          "economy_mode": "经济模式",
+          "heating_mode": "采暖模式",
+          "standby": "待机"
+        }
+      },
+      "afb_set_value_correction": {
+        "name": "AFB设定数值纠正"
+      },
+      "air_flow_rate_stage_0_moisture_protection_code": {
+        "name": "空气风量，零档0（防潮） ({code})"
+      },
+      "air_flow_rate_stage_1_reduced_vent_code": {
+        "name": "空气风量，档位1（减少通风） ({code})"
+      },
+      "air_flow_rate_stage_2_nominal_ventilation_code": {
+        "name": "空气风量，档位2（额定通风） ({code})"
+      },
+      "air_flow_rate_stage_3_intens_ventilation_code": {
+        "name": "空气风量，档位3（集中通风） ({code})"
+      },
+      "analogue_input_boiler_sensor_code": {
+        "name": "模拟输入，锅炉传感器 ({code})"
+      },
+      "analogue_input_e1": {
+        "name": "模拟输入E1"
+      },
+      "analogue_input_e1_code": {
+        "name": "模拟输入E1 ({code})"
+      },
+      "analogue_input_e1_digital_code": {
+        "name": "模拟输入E1数字 ({code})",
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "analogue_input_e2_code": {
+        "name": "模拟输入E2 ({code})"
+      },
+      "analogue_input_e2_digital_code": {
+        "name": "模拟输入E2数字 ({code})",
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "analogue_input_flow_sensor_code": {
+        "name": "模拟输入，流量传感器 ({code})"
+      },
+      "analogue_input_flow_sensor_fl_code": {
+        "name": "供水传感器 VF 模拟量输入 ({code})"
+      },
+      "analogue_input_header_sensor_saf_code": {
+        "name": "模拟输入，耦合罐传感器SAF ({code})"
+      },
+      "analogue_remote_control": {
+        "name": "模拟遥控",
+        "state": {
+          "available": "可用",
+          "not_available": "不可用"
+        }
+      },
+      "analogue_remote_control_program_selection": {
+        "name": "模拟遥控，程序选择",
+        "state": {
+          "automatic_mode": "自动模式",
+          "flue_gas_test": "烟气检测",
+          "heating_mode": "采暖模式",
+          "setback_mode": "回拨模式",
+          "standby_mode": "待机模式",
+          "summer_mode": "夏季模式"
+        }
+      },
+      "analogue_remote_control_room_set_value_adjustment": {
+        "name": "模拟遥控，房间设定值调整"
+      },
+      "assignment_solar_cylinder_1_code": {
+        "name": "分配，太阳能水箱1 ({code})"
+      },
+      "assignment_solar_cylinder_2_code": {
+        "name": "分配，太阳能水箱2 ({code})"
+      },
+      "assignment_solar_cylinder_3_code": {
+        "name": "分配，太阳能水箱3 ({code})"
+      },
+      "assignment_solar_cylinder_code": {
+        "name": "太阳能水箱加热顺序 ({code})"
+      },
+      "auto_summer_t": {
+        "name": "自动夏季时间",
+        "state": {
+          "auto": "自动",
+          "off": "关闭"
+        }
+      },
+      "average_outside_temperature": {
+        "name": "平均外部温度"
+      },
+      "average_outside_temperature_2": {
+        "name": "平均外部温度"
+      },
+      "awo_boiler_water_temperature_lwt": {
+        "name": "AWO锅炉水温（LWT）"
+      },
+      "blocking_time_burner_stage_2_code": {
+        "name": "堵塞时间，燃烧器2级 ({code})"
+      },
+      "blocking_time_code": {
+        "name": "堵塞时间 ({code})"
+      },
+      "blocking_time_solar_circuit_pump_or_electrical_valve_code": {
+        "name": "堵塞时间，太阳能回路循环泵或电阀门 ({code})"
+      },
+      "bm2_date": {
+        "name": "日期 BM2"
+      },
+      "bm2_time": {
+        "name": "时间 BM2"
+      },
+      "boiler_circuit_pump_speed": {
+        "name": "锅炉回路循环泵速度"
+      },
+      "boiler_excess_temperature_during_buffer_cylinder_charging_code": {
+        "name": "缓冲水箱加热过程中的锅炉温度过高 ({code})"
+      },
+      "boiler_sequence_a_1_code": {
+        "name": "锅炉序列A 1 ({code})"
+      },
+      "boiler_sequence_a_2_code": {
+        "name": "锅炉序列A 2 ({code})"
+      },
+      "boiler_sequence_a_3_code": {
+        "name": "锅炉序列A 3 ({code})"
+      },
+      "boiler_sequence_a_4_code": {
+        "name": "锅炉序列A 4 ({code})"
+      },
+      "boiler_sequence_a_5_code": {
+        "name": "锅炉序列A 5 ({code})"
+      },
+      "boiler_sequence_b_1_code": {
+        "name": "锅炉序列B 1 ({code})"
+      },
+      "boiler_sequence_b_2_code": {
+        "name": "锅炉序列B 2 ({code})"
+      },
+      "boiler_sequence_b_3_code": {
+        "name": "锅炉序列B 3 ({code})"
+      },
+      "boiler_sequence_b_4_code": {
+        "name": "锅炉序列B 4 ({code})"
+      },
+      "boiler_sequence_b_5_code": {
+        "name": "锅炉序列B 5 ({code})"
+      },
+      "boiler_soft_start_code": {
+        "name": "锅炉软启动 ({code})"
+      },
+      "boiler_status": {
+        "name": "锅炉状态",
+        "state": {
+          "0_standby": "0 - 待机",
+          "10_hg_boiler_status_10": "10 - HG锅炉状态10",
+          "11_dhw_drawing": "11 - DHW图纸",
+          "12_dhw_drawing_run_on_reheating": "12 - DHW图纸，运行中/再加热",
+          "13_minimum_combi_time": "13 - 最短采暖、热水共存加热时间",
+          "14_dhw_quick_start_reheating": "14 - DHW快速启动，再加热",
+          "15_cylinder_mode": "15 - 水箱模式",
+          "16_cylinder_frost_protection": "16 - 水箱防冻保护",
+          "17_cylinder_pump_run_on": "17 - 水箱泵运行中",
+          "18_dry_running": "18 - 干运转",
+          "19_dt_output_reduction": "19 - dT输出减少",
+          "1_flue_gas_inspector": "1 - 烟道废气检验装置",
+          "20_cylinder_parallel_mode": "20 - 水箱并行模式",
+          "21_max_cylinder_charging_time_exceeded": "11 - 超出最长水箱加热时间",
+          "22_sensor_operating_mode_2_contact_closed": "22 - 传感器工作模式2，接点闭合",
+          "23_sensor_operating_mode_3_contact_closed": "23 - 传感器工作模式3，接点闭合",
+          "24_blocking_time_flue_gas_temp_limiter": "24 - 阻塞时间，烟气限温器",
+          "2_soft_start": "2 - 软启动",
+          "3_heat_demand_heating_mode": "3 - 采暖需求（采暖模式）",
+          "4_boiler_status_4": "4 - 锅炉状态4",
+          "5_heat_demand_with_anti_cycle": "5 - 反周期供热需求",
+          "6_anti_cycle": "6 - 反周期",
+          "7_frost_protection_central_heating": "7 - 霜冻保护，中央供暖",
+          "8_soft_starter": "8 - 软启动器",
+          "9_boiler_status_9": "9 - 锅炉状态9"
+        }
+      },
+      "boiler_water_temperature": {
+        "name": "锅炉温度"
+      },
+      "brine_pressure": {
+        "name": "盐水压力"
+      },
+      "burner_blocked_in_return_temperature_raising_code": {
+        "name": "在回水温度升高时，燃烧器堵塞 ({code})"
+      },
+      "burner_cycle_block_applicable_to_heating_mode_code": {
+        "name": "燃烧器回路模块，适用于加热模式 ({code})"
+      },
+      "burner_cycle_block_code": {
+        "name": "燃烧器回路模块 ({code})"
+      },
+      "burner_cycle_block_heating_mode_code": {
+        "name": "燃烧器回路模块，加热模式 ({code})"
+      },
+      "burner_hours_run": {
+        "name": "燃烧器运行时间"
+      },
+      "burner_hours_run_burner_stage_2": {
+        "name": "燃烧器运行时间，燃烧器2级"
+      },
+      "burner_hysteresis_runtime_code": {
+        "name": "燃烧器迟滞运行时间 ({code})"
+      },
+      "burner_operating_mode_code": {
+        "name": "燃烧器运行模式 ({code})"
+      },
+      "burner_stage": {
+        "state": {
+          "off": "关闭",
+          "stage_1": "档位1",
+          "stage_2": "档位2"
+        }
+      },
+      "burner_stage_for_buffer_cylinder_charging_code": {
+        "name": "燃烧器缓冲水箱加热状态 ({code})"
+      },
+      "burner_starts": {
+        "name": "燃烧器启动"
+      },
+      "burner_starts_burner_stage_2": {
+        "name": "燃烧器启动，燃烧器2级"
+      },
+      "burner_status": {
+        "name": "燃烧器状态",
+        "state": {
+          "anti_cycle": "反周期",
+          "dt_too_wide": "dT过宽",
+          "fault": "故障",
+          "flue_gas_damper": "烟气风阀",
+          "gas_pressure": "天然气压力",
+          "gradient_monitoring": "梯度监控",
+          "ignite": "点火",
+          "nc_contact": "NC接点",
+          "off": "关闭",
+          "on": "开启",
+          "operation_without_burner": "无燃烧器操作",
+          "post_flush": "冲刷后",
+          "pre_flush": "冲刷前",
+          "soft_start": "软启动",
+          "spread_kf": "温差KF",
+          "stabilisation": "稳定化",
+          "valve_test": "阀门测试"
+        }
+      },
+      "burner_switching_differential_code": {
+        "name": "燃烧器切换差 ({code})"
+      },
+      "bus_address_code": {
+        "name": "BUS地址 ({code})"
+      },
+      "bus_feed_code": {
+        "name": "BUS进料 ({code})",
+        "state": {
+          "auto": "自动",
+          "off": "关闭",
+          "on": "开启"
+        }
+      },
+      "bypass_activation_code": {
+        "name": "旁路激活 ({code})"
+      },
+      "bypass_damper_function_code": {
+        "name": "旁路风阀功能 ({code})",
+        "state": {
+          "automatic_function": "自动功能",
+          "bypass_damper_closed": "旁路风阀关闭",
+          "bypass_damper_open": "旁路风阀打开"
+        }
+      },
+      "bypass_hysteresis_code": {
+        "name": "旁路迟滞 ({code})"
+      },
+      "bypass_status": {
+        "name": "旁路状态",
+        "state": {
+          "closed": "关闭",
+          "closing": "关闭",
+          "fault": "故障",
+          "initialisation": "初始化",
+          "open": "打开",
+          "opening": "打开"
+        }
+      },
+      "bypass_temperature_code": {
+        "name": "旁路温度 ({code})"
+      },
+      "charging_pump_blocking_code": {
+        "name": "加热泵堵塞 ({code})"
+      },
+      "circuit_type": {
+        "name": "回路类型",
+        "state": {
+          "cooling_circuit": "冷却回路",
+          "heating_circuit": "采暖回路",
+          "heating_circuit_plus_cooling_circuit": "加热回路 + 冷却回路"
+        }
+      },
+      "clg_energy_amount": {
+        "name": "Clg能量数量"
+      },
+      "collector_temperature": {
+        "name": "集热器温度"
+      },
+      "collector_temperature_1": {
+        "name": "控制器温度1"
+      },
+      "collector_temperature_1_24_h_max": {
+        "name": "控制器温度1 24小时最高"
+      },
+      "collector_temperature_1_24_h_min": {
+        "name": "控制器温度1 24小时最低"
+      },
+      "collector_temperature_2": {
+        "name": "控制器温度2"
+      },
+      "collector_temperature_2_24_h_max": {
+        "name": "控制器温度2 24小时最高"
+      },
+      "collector_temperature_2_24_h_min": {
+        "name": "控制器温度2 24小时最低"
+      },
+      "compressor_frequency": {
+        "name": "压缩机频率"
+      },
+      "compressor_operating_hours": {
+        "name": "压缩机运行时间"
+      },
+      "compressor_runtime": {
+        "name": "运行时间 Verd."
+      },
+      "compressor_starts": {
+        "name": "启动 Verd."
+      },
+      "compressor_status": {
+        "state": {
+          "active_cooling": "运行冷却",
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
+          "ot_shutdown": "OT 关闭",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机",
+          "supply_air_lt_min": "供风< 分钟",
+          "test": "测试"
+        }
+      },
+      "condenser_temperature_irt": {
+        "name": "冷凝器温度（IRT）"
+      },
+      "configuration_code": {
+        "name": "配置 ({code})"
+      },
+      "configuration_input_e2_code": {
+        "state": {
+          "dew_point_monitor": "露点监视器",
+          "fault_message_input": "故障消息输入",
+          "no_function": "无功能",
+          "on_off_switch": "设备开关"
+        }
+      },
+      "constant_temperature_code": {
+        "name": "恒温 ({code})"
+      },
+      "consumption_current_day": {
+        "name": "当日消耗量"
+      },
+      "consumption_current_month": {
+        "name": "当月消耗量"
+      },
+      "consumption_current_year": {
+        "name": "当年消耗量"
+      },
+      "consumption_previous_day": {
+        "name": "前一天的消耗量"
+      },
+      "consumption_previous_year": {
+        "name": "去年的消耗量"
+      },
+      "consumption_year_before_last": {
+        "name": "前年的消耗量"
+      },
+      "control_deviation_code": {
+        "name": "控制偏差 ({code})"
+      },
+      "cooling_capacity": {
+        "name": "制冷容量"
+      },
+      "cooling_curve_end_point": {
+        "name": "冷却曲线终点"
+      },
+      "cooling_curve_flow_end_temperature": {
+        "name": "冷却曲线最终温度 VL"
+      },
+      "cooling_curve_flow_start_temperature": {
+        "name": "冷却曲线起始温度 VL"
+      },
+      "cooling_curve_starting_point": {
+        "name": "冷却曲线起点"
+      },
+      "cooling_time_program": {
+        "name": "冷却时间程序"
+      },
+      "correction_factor_flow_rate_code": {
+        "name": "校正系数，流速 ({code})"
+      },
+      "critical_collector_temperature_code": {
+        "name": "关键集热器温度 ({code})"
+      },
+      "current_burner_output": {
+        "name": "当前燃烧器输出"
+      },
+      "current_circuit_type_combined_with_heating_appliance": {
+        "name": "与锅炉组合的当前回路类型",
+        "state": {
+          "cooling_circuit": "冷却回路",
+          "heating_circuit": "采暖回路",
+          "heating_circuit_plus_cooling_circuit": "加热回路 + 冷却回路"
+        }
+      },
+      "current_output": {
+        "name": "当前输出"
+      },
+      "cyclical_heating_time_code": {
+        "name": "循环加热时间 ({code})"
+      },
+      "cylinder_control_with_external_cylinder_charging_code": {
+        "name": "通过外部水箱加热，进行水箱控制 ({code})"
+      },
+      "cylinder_hysteresis_code": {
+        "name": "水箱加热启停温差 ({code})"
+      },
+      "cylinder_operating_mode_code": {
+        "name": "水箱运行模式 ({code})",
+        "state": {
+          "cyclical_heating": "循环加热运行",
+          "parallel_mode": "并行模式",
+          "priority_mode": "优先模式"
+        }
+      },
+      "cylinder_temperature": {
+        "name": "水箱温度"
+      },
+      "date": {
+        "name": "日期"
+      },
+      "day_counter_pump_starts_solar_circuit_pump_1_code": {
+        "name": "日均数量，泵启动，太阳能回路循环泵1 ({code})"
+      },
+      "day_counter_pump_starts_solar_circuit_pump_2_code": {
+        "name": "日均数量，泵启动，太阳能回路循环泵2 ({code})"
+      },
+      "day_counter_pump_starts_solar_circuit_pump_3_code": {
+        "name": "日均数量，泵启动，太阳能回路循环泵3 ({code})"
+      },
+      "day_counter_pump_starts_solar_circuit_pump_code": {
+        "name": "太阳能循环泵运行当天的计时 ({code})"
+      },
+      "day_of_week_code": {
+        "state": {
+          "friday": "周五",
+          "monday": "周一",
+          "saturday": "周六",
+          "sunday": "周日",
+          "thursday": "周四",
+          "tuesday": "周二",
+          "wednesday": "周三"
+        }
+      },
+      "day_temperature": {
+        "name": "白天温度"
+      },
+      "day_temperature_cooling": {
+        "name": "日间温度：冷却"
+      },
+      "day_temperature_cooling_remote_control": {
+        "name": "日间温度冷却遥控器"
+      },
+      "day_temperature_heating_remote_control": {
+        "name": "日间温度加热遥控器"
+      },
+      "day_time_end_for_night_mode_code": {
+        "name": "结束时间点（夜间运行时） ({code})"
+      },
+      "day_time_start_for_night_mode_code": {
+        "name": "开始时间点 （夜间运行时） ({code})"
+      },
+      "day_yield": {
+        "name": "日产热量"
+      },
+      "default_external_operating_mode_heating_or_cooling_mode_config_12": {
+        "name": "外部默认运行模式：加热或冷却模式（配置 12）"
+      },
+      "defrost_lockout_time_code": {
+        "name": "除霜锁定时间 ({code})"
+      },
+      "delay_for_heating_by_add_ht_generator_dhw_code": {
+        "name": "由额外热源导致的加热延迟，生活热水 ({code})"
+      },
+      "delay_for_heating_by_add_ht_generator_heating_code": {
+        "name": "由额外热源导致的加热延迟，采暖 ({code})"
+      },
+      "delay_heat_generator_add_hg_priority_2_dhw_code": {
+        "name": "ZWE优先级2的热量提供设备的延迟  (生活热水） ({code})"
+      },
+      "delay_heat_generator_add_hg_priority_2_heating_code": {
+        "name": "ZWE优先级2 热量提供设备的延迟  (采暖） ({code})"
+      },
+      "delay_hg_pool_mode_code": {
+        "name": "双箱蓄水模式延迟 ({code})"
+      },
+      "detected_cascade_boilers": {
+        "name": "检测到的串联锅炉"
+      },
+      "dew_point_monitor": {
+        "name": "露点监视器"
+      },
+      "dfl_hc": {
+        "name": "DFL 采暖回路"
+      },
+      "dhw_circulation_pump_code": {
+        "name": "DHW循环泵 ({code})",
+        "state": {
+          "dhw_circulation_pump_2_min_on_and_8_min_off": "DHW循环泵 2分钟开，8分钟关",
+          "dhw_circulation_pump_5_min_on_and_5_min_off": "DHW循环泵 5分钟开，5分钟关",
+          "dhw_circulation_pump_always_off": "DHW循环泵常关",
+          "dhw_circulation_pump_always_on": "DHW循环泵常开"
+        }
+      },
+      "dhw_circulation_time_program": {
+        "name": "DHW循环时间程序"
+      },
+      "dhw_circulation_time_program_2": {
+        "name": "DHW循环时间程序"
+      },
+      "dhw_circulation_time_program_boiler": {
+        "name": "DHW循环时间程序，锅炉"
+      },
+      "dhw_configuration": {
+        "name": "DHW配置",
+        "state": {
+          "boiler_only": "仅锅炉",
+          "boiler_with_cylinder": "锅炉，配水箱",
+          "combi_boiler": "复合式锅炉",
+          "combi_boiler_with_solar_integration": "复合式锅炉，配一体化太阳能"
+        }
+      },
+      "dhw_configuration_code": {
+        "name": "DHW配置 ({code})",
+        "state": {
+          "boiler_with_cylinder": "锅炉，配水箱",
+          "combi_boiler": "复合式锅炉",
+          "combi_boiler_with_solar_integration": "复合式锅炉，配一体化太阳能"
+        }
+      },
+      "dhw_flow_rate": {
+        "name": "DHW流量"
+      },
+      "dhw_hysteresis_code": {
+        "name": "生活热水启停温差 ({code})"
+      },
+      "dhw_operating_mode": {
+        "name": "DHW生活热水运行模式",
+        "state": {
+          "comfort": "舒适",
+          "eco": "ECO经济模式"
+        }
+      },
+      "dhw_operating_mode_2": {
+        "name": "DHW操作模式",
+        "state": {
+          "comfort": "舒适"
+        }
+      },
+      "dhw_outlet_temperature": {
+        "name": "DHW出口温度"
+      },
+      "dhw_parallel_mode_code": {
+        "name": "DHW并行模式 ({code})",
+        "state": {
+          "dhw_parallel_mode": "DHW并行模式",
+          "dhw_priority_control": "DHW优先控制"
+        }
+      },
+      "dhw_potentiometer_temperature_selection": {
+        "name": "DHW电位器温度选择"
+      },
+      "dhw_quick_start": {
+        "name": "DHW快速启动",
+        "state": {
+          "comfort": "舒适"
+        }
+      },
+      "dhw_quick_start_code": {
+        "name": "DHW快速启动 ({code})",
+        "state": {
+          "comfort": "舒适"
+        }
+      },
+      "dhw_quick_start_code_2": {
+        "name": "DHW快速启动 ({code})"
+      },
+      "dhw_sensor_operating_mode_code": {
+        "name": "DHW传感器操作模式 ({code})"
+      },
+      "dhw_status": {
+        "name": "DHW状态",
+        "state": {
+          "deactivated": "停用",
+          "initialisation": "初始化",
+          "off": "关闭",
+          "on_10": "开启 (10)",
+          "on_5": "开启 (5)",
+          "pasteurisation_function": "巴氏杀菌功能",
+          "ready_no_charge_11": "准备，免费 (11)",
+          "ready_no_charge_6": "准备，免费 (6)",
+          "reduced_mode": "减少模式",
+          "remote_switch_on": "遥控开关打开",
+          "smarthome": "智能家",
+          "solar_mode": "太阳能模式",
+          "standby": "待机"
+        }
+      },
+      "dhw_temperature": {
+        "name": "DHW温度"
+      },
+      "dhw_temperature_raising_code": {
+        "name": "提高生活热水DHW的温度 ({code})"
+      },
+      "dhw_temperature_solar": {
+        "name": "DHW温度，太阳能"
+      },
+      "dhw_throughput_code": {
+        "name": "DHW生产量 ({code})"
+      },
+      "dhw_time_program": {
+        "name": "DHW时间程序"
+      },
+      "differential_temperature_bypass_code": {
+        "name": "温差，旁路 ({code})"
+      },
+      "direct_heating_circuit_time_program": {
+        "name": "直接采暖回路时间程序"
+      },
+      "diverter_valve_3wuv_bypass_solar_cylinder": {
+        "name": "三通阀3WUV，旁路/太阳能水箱",
+        "state": {
+          "bypass": "旁路",
+          "solar_cylinder": "太阳能水箱"
+        }
+      },
+      "diverter_valve_3wuv_solar_cylinder_1_solar_cylinder_2": {
+        "name": "三通阀3WUV，太阳能水箱1/太阳能水箱 2",
+        "state": {
+          "solar_cylinder_1": "太阳能水箱 1",
+          "solar_cylinder_2": "太阳能水箱 2"
+        }
+      },
+      "diverter_valve_3wuv_static_state_return_temperature_raising": {
+        "name": "三通阀3WUV，静态/回水温度升高",
+        "state": {
+          "return_temperature_raising": "回水温度上升",
+          "static_state": "静态"
+        }
+      },
+      "dpf_current_day": {
+        "name": "当日性能系数 TAZ"
+      },
+      "dpf_previous_day": {
+        "name": "前一日性能系数 TAZ"
+      },
+      "dpm_status": {
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "dt_off_shutdown_differential_code": {
+        "name": "dT关闭（关闭温差） ({code})"
+      },
+      "dt_on_start_differential_code": {
+        "name": "dT打开（启动温差） ({code})"
+      },
+      "dual_mode_point_add_ht_gen_code": {
+        "name": "双模式点，add. ht. gen. ({code})"
+      },
+      "dual_mode_point_compressor_code": {
+        "name": "双模式点，压缩器 ({code})"
+      },
+      "dual_mode_point_electric_booster_heater_code": {
+        "name": "双模式点，电加热器 ({code})"
+      },
+      "dynamic_modulation_code": {
+        "name": "动态调节 ({code})"
+      },
+      "ebus_address_code": {
+        "name": "eBUS地址 ({code})"
+      },
+      "ebus_feed_code": {
+        "name": "eBUS电源 ({code})",
+        "state": {
+          "auto": "自动",
+          "off": "关闭",
+          "on": "开启"
+        }
+      },
+      "ebus_feed_code_2": {
+        "name": "eBUS电源 ({code})",
+        "state": {
+          "auto": "自动",
+          "off": "关闭",
+          "on": "开启"
+        }
+      },
+      "economy_factor": {
+        "name": "经济因子"
+      },
+      "economy_temperature": {
+        "name": "经济温度"
+      },
+      "economy_temperature_code": {
+        "name": "经济温度 ({code})"
+      },
+      "electric_booster_heater_status": {
+        "name": "电加热器状态",
+        "state": {
+          "active_cooling": "运行冷却",
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "brine_lt_min": "Sole <最小",
+          "condensation": "结露",
+          "deactivated": "停用",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "deactivated_via_parameter": "通过参数停用",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "VL/RL >最大",
+          "fl_rt_gt_max_2": "FL/RT>最大",
+          "hot_gas_gt_max": "Heißg. >最大",
+          "on": "开启",
+          "ot_shutdown": "OT 关闭",
+          "pass_cooling": "被动冷却",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机",
+          "supply_air_lt_min": "供风< 分钟",
+          "test": "测试"
+        }
+      },
+      "electric_heater_runtime": {
+        "name": "电加热运行时间"
+      },
+      "electric_valve": {
+        "name": "电动阀",
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "end_date": {
+        "name": "截止日期"
+      },
+      "end_time": {
+        "name": "结束时间"
+      },
+      "energy_amount_dhw": {
+        "name": "用于生活热水的能量"
+      },
+      "energy_amount_htg": {
+        "name": "用于采暖的能量"
+      },
+      "energy_hp_el": {
+        "name": "能量 HP (el.)"
+      },
+      "energy_hp_spf": {
+        "name": "能量 HP (JAZ)"
+      },
+      "energy_hp_th": {
+        "name": "能量 HP (th.)"
+      },
+      "energy_prev_day_dpf": {
+        "name": "能量 VT (TAZ)"
+      },
+      "energy_prev_day_el": {
+        "name": "能量 VT (el.)"
+      },
+      "energy_prev_day_th": {
+        "name": "能量 VT (th.)"
+      },
+      "energy_prev_year_el": {
+        "name": "能量 VJ (el.)"
+      },
+      "energy_prev_year_spf": {
+        "name": "能量 VJ (JAZ)"
+      },
+      "energy_prev_year_th": {
+        "name": "能量 VJ (th.)"
+      },
+      "evaporator_temperature_omt": {
+        "name": "蒸发器温度（OMT）"
+      },
+      "excess_boiler_temperature_header_code": {
+        "name": "锅炉温度过高，耦合罐 ({code})"
+      },
+      "exhaust_air_temp": {
+        "name": "抽风温度"
+      },
+      "external_activation_code": {
+        "name": "外部激活 ({code})",
+        "state": {
+          "electric_booster_heater": "电加热器",
+          "heat_pump": "热泵",
+          "heat_pump_and_electric_booster_heater": "热泵和电加热器",
+          "off": "关闭"
+        }
+      },
+      "external_raising_dhw_code": {
+        "name": "外部升高 生活热水 ({code})"
+      },
+      "external_raising_htg_code": {
+        "name": "外部升高 采暖 ({code})"
+      },
+      "external_sensor_code": {
+        "name": "外部传感器 ({code})",
+        "state": {
+          "ext_outside_sensor": "Ext. 外部传感器",
+          "ext_room_sensor": "Ext.房间传感器"
+        }
+      },
+      "extra_high_voltage_input_1_code": {
+        "name": "额外高电压，输入1 ({code})"
+      },
+      "extra_high_voltage_input_2_code": {
+        "name": "额外高电压，输入2 ({code})"
+      },
+      "extract_air_fan_mode_switching_input_1_code": {
+        "name": "排风风机模式切换输入 1 ({code})",
+        "state": {
+          "absolute_min_flow_rate_50_m3_h": "绝对最低流速50 m³/h",
+          "air_flow_rate_stage_1": "空气风量，档位1",
+          "air_flow_rate_stage_2": "空气风量，档位2",
+          "air_flow_rate_stage_3": "空气风量，档位3",
+          "extract_air_fan_off": "排风风机关闭",
+          "max_air_throughput": "最高通风量",
+          "no_switching_of_extract_air_fan": "未切换排气扇",
+          "step_switch": "步进开关"
+        }
+      },
+      "extract_air_fan_mode_switching_input_2_code": {
+        "name": "排风风机模式切换输入 2 ({code})",
+        "state": {
+          "absolute_min_flow_rate_50_m3_h": "绝对最低流速50 m³/h",
+          "air_flow_rate_stage_1": "空气风量，档位1",
+          "air_flow_rate_stage_2": "空气风量，档位2",
+          "air_flow_rate_stage_3": "空气风量，档位3",
+          "extract_air_fan_off": "排风风机关闭",
+          "max_air_throughput": "最高通风量",
+          "no_switching_of_extract_air_fan": "未切换排气扇",
+          "step_switch": "步进开关"
+        }
+      },
+      "extract_air_flow_rate": {
+        "name": "排风风量"
+      },
+      "extract_air_pressure": {
+        "name": "排风压力"
+      },
+      "extract_air_temp": {
+        "name": "排风温度"
+      },
+      "fan_speed": {
+        "name": "风扇速度"
+      },
+      "fan_speed_code": {
+        "name": "风扇速度 ({code})"
+      },
+      "fan_speed_increase_general_code": {
+        "name": "增加通风机的转数  (通用状态时) ({code})"
+      },
+      "fan_speed_reduction_night_mode_code": {
+        "name": "降低通风机的转数 （夜间运行时） ({code})"
+      },
+      "feed_heating_circuit_pump_run_on_code": {
+        "name": "补水泵/采暖循环泵运行中 ({code})"
+      },
+      "feed_heating_circuit_pump_zhp_speed_code": {
+        "name": "补充-/采暖回路循环泵ZHP的转数 ({code})"
+      },
+      "firmware": {
+        "name": "固件"
+      },
+      "fixed_pressure_imbalance_code": {
+        "name": "固定压力不平衡 ({code})"
+      },
+      "flow_rate": {
+        "name": "流量"
+      },
+      "flow_rate_code": {
+        "name": "流量 ({code})"
+      },
+      "flow_rate_code_2": {
+        "name": "流量 ({code})"
+      },
+      "flow_sensor": {
+        "name": "流量传感器"
+      },
+      "flow_temperature": {
+        "name": "供水温度"
+      },
+      "flow_temperature_1": {
+        "name": "供水温度1"
+      },
+      "flow_temperature_2": {
+        "name": "供水温度2"
+      },
+      "flow_temperature_fl_correction": {
+        "name": "供水温度校准 (VL)"
+      },
+      "flow_temperature_for_heating_curve": {
+        "name": "采暖曲线的供水温度"
+      },
+      "flow_temperature_for_pool_operation_code": {
+        "name": "蓄水模式的始流温度 ({code})"
+      },
+      "flue_gas_fan_speed": {
+        "name": "烟气风扇速度"
+      },
+      "flue_gas_temperature": {
+        "name": "烟气温度"
+      },
+      "forced_output_during_cylinder_charging_code": {
+        "name": "水箱加热过程中的强制输出 ({code})"
+      },
+      "fresh_air_temperature": {
+        "name": "新鲜空气温度"
+      },
+      "frost_protection_function_code": {
+        "name": "霜冻保护功能 ({code})",
+        "state": {
+          "active": "运行",
+          "inactive": "暂停"
+        }
+      },
+      "frost_status": {
+        "name": "结霜情况",
+        "state": {
+          "fault": "故障",
+          "initialisation": "初始化",
+          "no_frost": "无霜冻",
+          "preheater": "预热器",
+          "uncompensated": "无补偿",
+          "waiting": "等待中"
+        }
+      },
+      "function_check_gravity_brake_code": {
+        "name": "功能检查，重力制动器 ({code})"
+      },
+      "function_input_e3_code": {
+        "state": {
+          "dhw": "DHW生活热水",
+          "dhw_lock_enable": "DHW锁定/启动",
+          "flue_gas_supply_air_damper": "烟气-/供风风阀",
+          "heating_and_dhw_lock_enable": "采暖与生活热水DHW锁定/启动",
+          "no_function": "无功能",
+          "operation_without_burner_burner_blocking": "无燃烧器操作（燃烧器堵塞）",
+          "operation_without_heating_burner_pump_disabled": "无采暖运行 （燃烧器和循环泵锁定）",
+          "pool": "水池",
+          "room_thermostat": "房间恒温器",
+          "zirkomat_dhw_circulation_remote_control": "Zirkomat（DHW循环按钮）"
+        }
+      },
+      "function_input_e4_code": {
+        "state": {
+          "dhw": "DHW生活热水",
+          "dhw_lock_enable": "DHW锁定/启动",
+          "flue_gas_supply_air_damper": "烟气-/供风风阀",
+          "heating_and_dhw_lock_enable": "采暖与生活热水DHW锁定/启动",
+          "no_function": "无功能",
+          "operation_without_burner_burner_blocking": "无燃烧器操作（燃烧器堵塞）",
+          "operation_without_heating_burner_pump_disabled": "无采暖运行 （燃烧器和循环泵锁定）",
+          "pool": "水池",
+          "room_thermostat": "房间恒温器",
+          "zirkomat_dhw_circulation_remote_control": "Zirkomat（DHW循环按钮）"
+        }
+      },
+      "function_of_input_e1_code": {
+        "name": "输入E1的功能 ({code})",
+        "state": {
+          "dhw": "DHW生活热水",
+          "dhw_lock": "DHW锁定",
+          "dhw_lock_enable": "DHW锁定/启动",
+          "flue_gas_supply_air_damper": "烟气-/供风风阀",
+          "heating_and_dhw_lock": "采暖和生活热水DHW锁定",
+          "heating_and_dhw_lock_enable": "采暖与生活热水DHW锁定/启动",
+          "heating_lock": "采暖锁定",
+          "no_function": "无功能",
+          "operation_without_burner_burner_blocking": "无燃烧器操作（燃烧器堵塞）",
+          "operation_without_heating_burner_pump_disabled": "无采暖运行 （燃烧器和循环泵锁定）",
+          "pool": "水池",
+          "room_thermostat": "房间恒温器",
+          "zirkomat_dhw_circulation_remote_control": "Zirkomat（DHW循环按钮）"
+        }
+      },
+      "function_of_output_a1_230vac_code": {
+        "name": "输出A1的功能（230 VAC） ({code})",
+        "state": {
+          "alarm_output": "提醒输出",
+          "cylinder_charging_pump": "水箱加热泵",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "flame_detector": "火焰探测器",
+          "no_function": "无功能"
+        }
+      },
+      "function_of_output_a1_code": {
+        "name": "输出A1的功能 ({code})",
+        "state": {
+          "alarm_output": "提醒输出",
+          "compressor_on": "压缩机开",
+          "cooling_on": "冷却装置启动",
+          "defrost": "除霜",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "external_ventilation": "外部通风",
+          "fault_message": "故障通知",
+          "flame": "火焰",
+          "flue_gas_damper": "烟气风阀",
+          "fuel_valve": "燃气阀",
+          "heating_circuit_pump": "采暖回路循环泵",
+          "no_function": "无功能",
+          "pool": "水池"
+        }
+      },
+      "function_of_output_a4_code": {
+        "name": "输出A4的功能 ({code})",
+        "state": {
+          "alarm_output": "提醒输出",
+          "compressor_on": "压缩机开",
+          "cooling_on": "冷却装置启动",
+          "cylinder_de_stratification_in_pasteurisation_mode": "在巴氏杀菌模式下，水箱取消分层",
+          "defrost": "除霜",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "external_ventilation": "外部通风",
+          "fault_message": "故障通知",
+          "flame": "火焰",
+          "flue_gas_damper": "烟气风阀",
+          "fuel_valve": "燃气阀",
+          "heating_circuit_pump": "采暖回路循环泵",
+          "no_function": "无功能",
+          "pool": "水池",
+          "thermostat_function_1": "恒温器功能1",
+          "thermostat_function_2": "恒温器功能2"
+        }
+      },
+      "function_output_a3_code": {
+        "state": {
+          "alarm_output": "提醒输出",
+          "compressor_on": "压缩机开",
+          "cooling_on": "冷却装置启动",
+          "defrost": "除霜",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "external_ventilation": "外部通风",
+          "fault_message": "故障通知",
+          "flame": "火焰",
+          "flue_gas_damper": "烟气风阀",
+          "fuel_valve": "燃气阀",
+          "heating_circuit_pump": "采暖回路循环泵",
+          "no_function": "无功能",
+          "pool": "水池"
+        }
+      },
+      "gas_type_code": {
+        "name": "天然气类型 ({code})",
+        "state": {
+          "28_kw_lpg": "28kW液化天然气",
+          "28_kw_nat_gas": "28kW天然气",
+          "35_kw_lpg": "35 kW液化天然气",
+          "35_kw_nat_gas": "35 kW天然气",
+          "lpg": "液化天然气",
+          "nat_gas": "天然气"
+        }
+      },
+      "geothermal_heat_exchanger_code": {
+        "name": "地热换热器 ({code})",
+        "state": {
+          "geothermal_heat_exchanger_valve_control_off": "地热换热器阀门控制关",
+          "geothermal_heat_exchanger_valve_control_on": "地热换热器阀门控制关"
+        }
+      },
+      "geothermal_heat_exchanger_maximum_temperature_code": {
+        "name": "地热换热器最高温度 ({code})"
+      },
+      "geothermal_heat_exchanger_minimum_temperature_code": {
+        "name": "地热换热器最低温度 ({code})"
+      },
+      "glycol_content_in_water_code": {
+        "name": "水中的乙二醇含量 ({code})"
+      },
+      "glycol_selection_code": {
+        "name": "乙二醇选择 ({code})",
+        "state": {
+          "ethylene_glycol": "乙烯乙二醇",
+          "propylene_glycol": "丙二醇",
+          "water": "水"
+        }
+      },
+      "hc_flow_rate": {
+        "name": "HC流速"
+      },
+      "hc_pressure": {
+        "name": "HK采暖回路压力"
+      },
+      "hc_pump_rate_maximum_code": {
+        "name": "采暖循环泵功率，最高 ({code})"
+      },
+      "hc_pump_rate_minimum_code": {
+        "name": "采暖循环泵功率，最低 ({code})"
+      },
+      "hcm_3_firmware": {
+        "name": "HCM-3固件"
+      },
+      "hcm_5_firmware": {
+        "name": "HCM-5 固件"
+      },
+      "hcm_firmware": {
+        "name": "固件HCM"
+      },
+      "header_temperature": {
+        "name": "耦合罐温度"
+      },
+      "heat_generated_current_day": {
+        "name": "当天产生的热量"
+      },
+      "heat_generated_current_month": {
+        "name": "当月产生的热量"
+      },
+      "heat_generated_current_year": {
+        "name": "当年产生的热量"
+      },
+      "heat_generated_previous_day": {
+        "name": "前一天产生的热量"
+      },
+      "heat_generated_previous_year": {
+        "name": "去年产生的热量"
+      },
+      "heat_generated_year_before_last": {
+        "name": "前年产生的热量"
+      },
+      "heat_metering_code": {
+        "name": "热计量 ({code})",
+        "state": {
+          "deactivated": "停用",
+          "externally_on_the_consumer_side": "外部，在消费者侧",
+          "externally_on_the_solar_side": "外部，在太阳能侧",
+          "with_a_specified_flow_rate": "特定流量",
+          "with_measured_flow_rate_l_pulse": "测量的流量升/脉冲",
+          "with_measured_flow_rate_ml_pulse": "测量的流量毫升/脉冲"
+        }
+      },
+      "heat_up_optimisation_code": {
+        "name": "加热优化 ({code})",
+        "state": {
+          "off": "关闭",
+          "outside_temperature_dependent": "随外部温度变化",
+          "room_temperature_dependent": "根据房间温度"
+        }
+      },
+      "heating_circuit_demand": {
+        "name": "加热回路要求",
+        "state": {
+          "automatic_cooling_off": "自动冷却关闭",
+          "automatic_cooling_on": "自动冷却启动",
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
+          "deactivated": "停用",
+          "economy_mode": "经济模式",
+          "emissions_test": "烟道清扫",
+          "external_deactivation": "外部停用",
+          "holiday_mode": "假日模式",
+          "initialisation": "初始化",
+          "party_mode": "派对功能",
+          "permanent_cooling": "永久冷却",
+          "permanent_mode": "永久运行",
+          "screed_drying": "砂浆层烘干",
+          "smarthome": "智能家",
+          "standby": "待机",
+          "telephone_remote_switch": "手机远程开关"
+        }
+      },
+      "heating_circuit_pump_run_on_code": {
+        "name": "采暖循环泵运行中 ({code})"
+      },
+      "heating_circuit_pump_speed": {
+        "name": "采暖回路循环泵速度"
+      },
+      "heating_circuit_run_on_time_code": {
+        "name": "采暖循环泵运行时 ({code})"
+      },
+      "heating_circuit_status": {
+        "name": "采暖回路状态",
+        "state": {
+          "dpm_triggered": "TPW 已触发",
+          "heating_mode": "采暖模式",
+          "off": "关闭",
+          "ot_frost_protection": "OT 防冻保护",
+          "ot_shutdown": "OT 关闭",
+          "prioritize_heating_over_cooling": "加热优先于冷却",
+          "rt_frost_protection": "RT霜冻保护",
+          "rt_shutdown": "RT关闭",
+          "setback_mode": "回拨模式",
+          "setback_stop": "温度调低停止",
+          "smarthome": "智能家"
+        }
+      },
+      "heating_coil_code": {
+        "name": "采暖线圈 ({code})",
+        "state": {
+          "off": "关闭",
+          "preheater_coil": "预热器",
+          "reheating_coil": "再加热器"
+        }
+      },
+      "heating_curve": {
+        "name": "采暖曲线"
+      },
+      "heating_curve_code": {
+        "name": "采暖曲线 ({code})"
+      },
+      "heating_curve_distance_code": {
+        "name": "采暖曲线距离 ({code})"
+      },
+      "heating_curve_low_end_temperature": {
+        "name": "采暖曲线最低温度"
+      },
+      "heating_curve_starting_point": {
+        "name": "采暖曲线起点"
+      },
+      "heating_flow_temperature_raising_code": {
+        "name": "提高HZ 采暖供水温度 ({code})"
+      },
+      "heating_hysteresis_code": {
+        "name": "启停温差，采暖 ({code})"
+      },
+      "heating_hysteresis_to_wp010_code": {
+        "name": "采暖启停温差  (WP010) ({code})"
+      },
+      "heating_output": {
+        "name": "采暖输出"
+      },
+      "heating_potentiometer_temperature_selection": {
+        "name": "加热电位器温度选择"
+      },
+      "high_limit_safety_cut_out": {
+        "name": "最大限度安全断流器",
+        "state": {
+          "ok": "好",
+          "ok_2": "好",
+          "triggered": "已触发"
+        }
+      },
+      "holiday_mode": {
+        "name": "假日模式",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用"
+        }
+      },
+      "holiday_mode_remote_control": {
+        "name": "度假模式遥控器"
+      },
+      "hot_gas_temperature_ctt": {
+        "name": "热气温度（CTT）"
+      },
+      "hours_run_solar_circuit_pump": {
+        "name": "操作时间，太阳能回路循环泵"
+      },
+      "hours_run_solar_circuit_pump_1": {
+        "name": "运行时间，太阳能回路循环泵1"
+      },
+      "hours_run_solar_circuit_pump_2": {
+        "name": "运行时间，太阳能回路循环泵2"
+      },
+      "hours_run_solar_circuit_pump_3": {
+        "name": "运行时间，太阳能回路循环泵3"
+      },
+      "hours_to_boiler_sequence_change_code": {
+        "name": "锅炉序列修改小时数 ({code})"
+      },
+      "hours_with_mains_power_on": {
+        "name": "主电源打开时间"
+      },
+      "hours_with_mains_power_on_2": {
+        "name": "主电源打开时间"
+      },
+      "hp_status": {
+        "name": "HP状态",
+        "state": {
+          "active_cooling": "运行冷却",
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
+          "on": "开启",
+          "ot_shutdown": "OT 关闭",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机",
+          "supply_air_lt_min": "供风< 分钟",
+          "test": "测试"
+        }
+      },
+      "hpm_firmware": {
+        "name": "固件HPM"
+      },
+      "hysteresis_bypass_sensor_code": {
+        "name": "启停温差，旁路传感器 ({code})"
+      },
+      "hysteresis_header_code": {
+        "name": "启停温差，耦合罐 ({code})"
+      },
+      "hysteresis_modulation_stop_code": {
+        "name": "启停温差，调节停止 ({code})"
+      },
+      "hysteresis_parallel_mode_code": {
+        "name": "启停温差，并行模式 ({code})"
+      },
+      "hysteresis_set_boiler_temperature_code": {
+        "name": "启停温差，设定锅炉温度 ({code})"
+      },
+      "hysteresis_set_buffer_temperature_code": {
+        "name": "启停温差，设置缓冲器温度 ({code})"
+      },
+      "hysteresis_solar_cylinder_1_code": {
+        "name": "启停温差，太阳能水箱1 ({code})"
+      },
+      "hysteresis_solar_cylinder_2_code": {
+        "name": "启停温差，太阳能水箱2 ({code})"
+      },
+      "hysteresis_solar_cylinder_3_code": {
+        "name": "启停温差，太阳能水箱3 ({code})"
+      },
+      "hysteresis_solar_cylinder_code": {
+        "name": "太阳能水箱加热启停温差 ({code})"
+      },
+      "hysteresis_time_code": {
+        "name": "迟滞时间 ({code})"
+      },
+      "hysteresis_tube_collector_function_code": {
+        "name": "启停温差，真空管集热器功能 ({code})"
+      },
+      "idle_time_code": {
+        "name": "空转时间 ({code})"
+      },
+      "input_0_10v_config_12_code": {
+        "name": "输入 0-10V（配置 12） ({code})"
+      },
+      "input_e1": {
+        "name": "输入E1",
+        "state": {
+          "closed": "关闭",
+          "closed_2": "关闭",
+          "open": "打开",
+          "open_2": "打开"
+        }
+      },
+      "input_e1_code": {
+        "name": "输入E1 ({code})"
+      },
+      "input_e2_code": {
+        "name": "输入E2 ({code})"
+      },
+      "input_e3": {
+        "name": "输入E3",
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "input_e3_code": {
+        "name": "输入E3 ({code})"
+      },
+      "input_e4": {
+        "state": {
+          "closed": "关闭",
+          "open": "打开"
+        }
+      },
+      "input_selection_1_code": {
+        "name": "输入选择1 ({code})",
+        "state": {
+          "0_10_v_input": "0 - 10 V输入",
+          "n_c_contact": "N/C连接",
+          "no_contact": "无接点",
+          "switching_output_1_bypass_opened_0_v_bypass_closed_12_v": "切换输出1（旁路打开0 V，旁路关闭12 V）",
+          "switching_output_1_bypass_opened_12_v_bypass_closed_0_v": "切换输出1（旁路打开12 V，旁路关闭0 V）"
+        }
+      },
+      "input_selection_2_code": {
+        "name": "输入选择2 ({code})",
+        "state": {
+          "0_10_v_input": "0 - 10 V输入",
+          "n_c_contact": "N/C连接",
+          "no_contact": "无接点",
+          "switching_output_2_bypass_opened_0_v_bypass_closed_12_v": "切换输出2（旁路打开0 V，旁路关闭12 V）",
+          "switching_output_2_bypass_opened_12_v_bypass_closed_0_v": "切换输出2（旁路打开12 V，旁路关闭0 V）"
+        }
+      },
+      "intensive_ventilation": {
+        "name": "集中通风",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用"
+        }
+      },
+      "language": {
+        "name": "语言",
+        "state": {
+          "bulgarian": "保加利亚",
+          "croatian": "克罗地亚语",
+          "czech": "捷克语",
+          "danish": "丹麦语",
+          "dutch": "荷兰",
+          "english": "英语",
+          "estonian": "爱沙尼亚",
+          "french": "法语",
+          "german": "德语",
+          "greek": "希腊",
+          "hungarian": "匈牙利语",
+          "italian": "意大利语",
+          "latvian": "拉脱维亚语",
+          "lithuanian": "立陶宛语",
+          "polish": "波兰语",
+          "portuguese": "葡萄牙语",
+          "romanian": "罗马尼亚语",
+          "russian": "俄语",
+          "serbian": "塞尔维亚语",
+          "slovakian": "斯洛伐克语",
+          "slovenian": "斯洛文尼亚语",
+          "spanish": "西班牙语",
+          "swedish": "瑞典语",
+          "turkish": "土耳其语"
+        }
+      },
+      "lower_burner_output_code": {
+        "name": "燃烧器最小输出 ({code})"
+      },
+      "lower_burner_output_htg_code": {
+        "name": "采暖运行时燃烧器功率最小值 ({code})"
+      },
+      "lower_pump_rate_code": {
+        "name": "水泵最低转速 ({code})"
+      },
+      "maintenance_message_code": {
+        "name": "维护信息 ({code})",
+        "state": {
+          "date_dependent": "与日期有关的",
+          "off": "关闭",
+          "operation_dep": "与运行有关的"
+        }
+      },
+      "max_boiler_temp_hz_tv_max_code": {
+        "name": "最高锅炉温度HZ TV -最高 ({code})"
+      },
+      "max_compressor_starts_per_hour_code": {
+        "name": "每小时最多压缩机启动次数 ({code})"
+      },
+      "max_cylinder_charging_time_code": {
+        "name": "最长水箱加热时间 ({code})"
+      },
+      "maximum_active_defrost_time_code": {
+        "name": "主动除霜最长时间 ({code})"
+      },
+      "maximum_boiler_temperature_tk_max_code": {
+        "name": "最高锅炉温度TK-最高 ({code})"
+      },
+      "maximum_boiler_water_temperature_hz_tv_max_code": {
+        "name": "最高锅炉水温HZ TV -最高 ({code})"
+      },
+      "maximum_collector_temperature_code": {
+        "name": "最高集热器温度 ({code})"
+      },
+      "maximum_control_deviation_solar_code": {
+        "name": "最大控制偏差，太阳能 ({code})"
+      },
+      "maximum_cylinder_charging_time_code": {
+        "name": "最长水箱加热时间 ({code})"
+      },
+      "maximum_cylinder_charging_time_code_2": {
+        "name": "最长水箱加热时间 ({code})"
+      },
+      "maximum_cylinder_temperature_solar_cylinder_1_code": {
+        "name": "最高水箱温度，太阳能水箱1 ({code})"
+      },
+      "maximum_cylinder_temperature_solar_cylinder_2_code": {
+        "name": "最高水箱温度，太阳能水箱2 ({code})"
+      },
+      "maximum_cylinder_temperature_solar_cylinder_3_code": {
+        "name": "最高水箱温度，太阳能水箱3 ({code})"
+      },
+      "maximum_cylinder_temperature_solar_cylinder_code": {
+        "name": "太阳能水箱最高水箱温度 ({code})"
+      },
+      "maximum_dhw_cylinder_heating_time_code": {
+        "name": "最大生活热水水箱加热时间 ({code})"
+      },
+      "maximum_dhw_temperature_code": {
+        "name": "最高DHW温度 ({code})"
+      },
+      "maximum_dhw_temperature_solar_24h": {
+        "name": "最高DHW温度，太阳能24小时"
+      },
+      "maximum_flow_temperature_heating_code": {
+        "name": "最高流动温度，加热 ({code})"
+      },
+      "maximum_header_temperature_code": {
+        "name": "最高耦合罐温度 ({code})"
+      },
+      "maximum_heat_up_time_code": {
+        "name": "最长加热时间。 ({code})"
+      },
+      "maximum_limit_boiler_circuit_tv_max_code": {
+        "name": "最高限值，锅炉回路TV-最高 ({code})"
+      },
+      "maximum_limit_mixer_circuit_tv_max_code": {
+        "name": "最高限值，混水回路TV-最高 ({code})"
+      },
+      "maximum_natural_defrost_time_code": {
+        "name": "自然除霜最长时间 ({code})"
+      },
+      "medium_selection_code": {
+        "name": "介质选择 ({code})",
+        "state": {
+          "ethylene_glycol": "乙烯乙二醇",
+          "propylene_glycol": "丙二醇",
+          "water": "水"
+        }
+      },
+      "min_boiler_temp_tk_min_code": {
+        "name": "最低锅炉温度 TK -最低 ({code})"
+      },
+      "min_flow_temp_for_cooling_code": {
+        "name": "最低冷却流动温度 ({code})"
+      },
+      "minimum_boiler_temperature_tk_min_code": {
+        "name": "最低锅炉温度TK-最低 ({code})"
+      },
+      "minimum_buffer_limit_code": {
+        "name": "最低缓冲水箱限值 ({code})"
+      },
+      "minimum_collector_limit_code": {
+        "name": "最低集热器限值 ({code})"
+      },
+      "minimum_collector_temperature_24h": {
+        "name": "最高集热器温度24小时"
+      },
+      "minimum_collector_temperature_24h_2": {
+        "name": "最低集热器温度24小时"
+      },
+      "minimum_dhw_temperature_code": {
+        "name": "最低生活热水温度 ({code})"
+      },
+      "minimum_dhw_temperature_code_2": {
+        "name": "最低DHW温度 ({code})"
+      },
+      "minimum_dhw_temperature_solar_24h": {
+        "name": "最低DHW温度，太阳能24小时"
+      },
+      "minimum_flow_temperature_t_fl_for_passive_cooling_code": {
+        "name": "用于被动冷却功能的最低供水温度 ({code})"
+      },
+      "minimum_header_temperature_code": {
+        "name": "最低耦合罐温度 ({code})"
+      },
+      "minimum_limit_mixer_circuit_tv_min_code": {
+        "name": "最低限值，混水回路TV-最高 ({code})"
+      },
+      "minimum_voltage_input_1_code": {
+        "name": "最低电压，输入1 ({code})"
+      },
+      "minimum_voltage_input_2_code": {
+        "name": "最低电压，输入2 ({code})"
+      },
+      "mixer_circuit_demand": {
+        "name": "混水回路要求",
+        "state": {
+          "automatic_cooling_off": "自动冷却关闭",
+          "automatic_cooling_on": "自动冷却启动",
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
+          "deactivated": "停用",
+          "economy_mode": "经济模式",
+          "emissions_test": "烟道清扫",
+          "external_deactivation": "外部停用",
+          "holiday_mode": "假日模式",
+          "initialisation": "初始化",
+          "party_mode": "派对功能",
+          "permanent_cooling": "永久冷却",
+          "permanent_mode": "永久运行",
+          "screed_drying": "砂浆层烘干",
+          "smarthome": "智能家",
+          "standby": "待机",
+          "telephone_remote_switch": "手机远程开关"
+        }
+      },
+      "mixer_circuit_status": {
+        "name": "混水回路状态",
+        "state": {
+          "dpm_triggered": "TPW 已触发",
+          "heating_mode": "采暖模式",
+          "off": "关闭",
+          "ot_frost_protection": "OT 防冻保护",
+          "ot_shutdown": "OT 关闭",
+          "prioritize_heating_over_cooling": "加热优先于冷却",
+          "rt_frost_protection": "RT霜冻保护",
+          "rt_shutdown": "RT关闭",
+          "setback_mode": "回拨模式",
+          "setback_stop": "温度调低停止",
+          "smarthome": "智能家"
+        }
+      },
+      "mixer_circuit_time_program": {
+        "name": "混水回路时间程序"
+      },
+      "mixer_motor": {
+        "name": "混水电动机",
+        "state": {
+          "closed": "至",
+          "off": "关闭",
+          "open": "开"
+        }
+      },
+      "mixer_set_temperature": {
+        "name": "混水设定温度"
+      },
+      "mode_code": {
+        "name": "模式 ({code})"
+      },
+      "modulation_block_code": {
+        "name": "调节模块 ({code})"
+      },
+      "modulation_current": {
+        "name": "调制电流"
+      },
+      "modulation_level": {
+        "name": "调节水平"
+      },
+      "modulation_level_boilers_code": {
+        "name": "锅炉调制度数 ({code})"
+      },
+      "modulation_level_shutdown_code": {
+        "name": "调节水平，关闭 ({code})"
+      },
+      "modulation_level_start_up_code": {
+        "name": "调节水平，启动 ({code})"
+      },
+      "modulation_runtime_code": {
+        "name": "调节运行时间 ({code})"
+      },
+      "moisture_protection": {
+        "name": "防潮保护",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用"
+        }
+      },
+      "mpf_current_month": {
+        "name": "当月性能系数 MAZ"
+      },
+      "night_mode_code": {
+        "name": "夜间运行模式 ({code})"
+      },
+      "number_of_active_defrost_cycl_without_fan_code": {
+        "name": "无风扇的主动除霜数量 ({code})"
+      },
+      "number_of_burner_starts": {
+        "name": "燃烧器启动次数"
+      },
+      "number_of_mains_power_starts": {
+        "name": "电源启动次数"
+      },
+      "odu_firmware": {
+        "name": "ODU 固件"
+      },
+      "offset_for_set_flow_temperature_cooling_code": {
+        "name": "补偿设定供水温度，制冷 ({code})"
+      },
+      "operating_mode": {
+        "name": "运行模式",
+        "state": {
+          "active_cooling": "主动冷却",
+          "active_cooling_2": "运行冷却",
+          "automatic_mode": "自动模式",
+          "bms_mode": "BMS 模式",
+          "calibration": "校准",
+          "cascade": "并联",
+          "cascade_operation": "并联运行",
+          "combi_mode": "复合模式",
+          "combi_mode_calibration": "双功能模式校准",
+          "defrost_mode": "除霜模式",
+          "dhw_calibration": "DHW校准",
+          "dhw_frost": "DHW结霜",
+          "dhw_frost_protection": "DHW霜冻保护",
+          "dhw_heating": "DHW生活热水加热",
+          "dhw_mode": "DHW模式",
+          "dhw_quick_start": "DHW快速启动",
+          "dhw_run_on": "DHW运行中",
+          "dhw_run_on_2": "生活热水DHW运行",
+          "dhw_run_on_3": "DHW运行中",
+          "emissions_test": "烟道清扫",
+          "external_deactivation": "外部停用",
+          "flow_rate_low": "流量，低",
+          "flue_gas_test": "烟气检测",
+          "frost_dhw": "生活热水回路防冻",
+          "frost_hc": "采暖回路防冻",
+          "frost_protection": "防冻保护",
+          "frost_protection_hc": "采暖时的防冻保护",
+          "hc_run_on": "采暖HK运行",
+          "heating_circuit_frost": "采暖回路结霜",
+          "heating_circuit_pump_run_on": "采暖循环泵运行中",
+          "heating_mode": "采暖模式",
+          "heating_mode_calibration": "采暖模式校准",
+          "heating_run_on": "采暖运行中",
+          "minimum_combi_time": "最低复合加热时间",
+          "odu_test": "ODU测试",
+          "parallel_mode": "并行模式",
+          "pass_cooling": "被动冷却",
+          "pasteurisation": "高温杀菌",
+          "pasteurisation_function": "巴氏杀菌功能",
+          "pool": "水池",
+          "preheating": "预加热",
+          "pump_down": "泵关闭",
+          "setback_mode": "回拨模式",
+          "standby": "待机",
+          "standby_lp": "备用LP",
+          "standby_mode": "待机模式",
+          "start": "开始",
+          "summer_mode": "夏季模式",
+          "test": "测试"
+        }
+      },
+      "operating_mode_0_10_v_input_code": {
+        "name": "操作模式0 - 10 V输入 ({code})"
+      },
+      "operating_mode_heater": {
+        "state": {
+          "active_cooling": "运行冷却",
+          "cascade": "并联",
+          "defrost_mode": "除霜模式",
+          "dhw_frost_protection": "DHW霜冻保护",
+          "dhw_mode": "DHW模式",
+          "dhw_run_on": "DHW运行中",
+          "flow_rate_low": "流量，低",
+          "frost_protection_hc": "采暖时的防冻保护",
+          "heating_mode": "采暖模式",
+          "heating_run_on": "采暖运行中",
+          "odu_test": "ODU测试",
+          "pasteurisation_function": "巴氏杀菌功能",
+          "pool": "水池",
+          "preheating": "预加热",
+          "pump_down": "泵关闭",
+          "standby": "待机",
+          "test": "测试"
+        }
+      },
+      "outlet_temperature": {
+        "name": "出口温度"
+      },
+      "output_category": {
+        "name": "功率等级"
+      },
+      "outside_sensor_averaging_time_code": {
+        "name": "外部传感器平均时间 ({code})"
+      },
+      "outside_temp_enable_cooling_code": {
+        "name": "外部温度启动制冷 ({code})"
+      },
+      "outside_temperature": {
+        "name": "室外温度"
+      },
+      "outside_temperature_correction_code": {
+        "name": "外部温度校正 ({code})"
+      },
+      "outside_temperature_max": {
+        "name": "最高外部温度"
+      },
+      "outside_temperature_min": {
+        "name": "最低外部温度"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_1_code": {
+        "name": "总数，泵启动，太阳能回路循环泵1 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_1_thousands_code": {
+        "name": "总数，泵启动，太阳能回路循环泵1，千 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_2_code": {
+        "name": "总数，泵启动，太阳能回路循环泵2 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_2_thousands_code": {
+        "name": "总数，泵启动，太阳能回路循环泵2，千 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_3_code": {
+        "name": "总数，泵启动，太阳能回路循环泵3 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_3_thousands_code": {
+        "name": "总数，泵启动，太阳能回路循环泵3，千 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_code": {
+        "name": "太阳能循环泵运行的总计时 ({code})"
+      },
+      "overall_counter_pump_starts_solar_circuit_pump_thousands_code": {
+        "name": "总数，泵启动，太阳能回路循环泵，千 ({code})"
+      },
+      "overall_modulation_level_code": {
+        "name": "总调节水平 ({code})"
+      },
+      "p_range_mixer_code": {
+        "name": "P范围，混水阀 ({code})"
+      },
+      "party_mode": {
+        "name": "派对功能",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用"
+        }
+      },
+      "party_mode_remote_control": {
+        "name": "聚会模式遥控器"
+      },
+      "pasteurisation_function_code": {
+        "name": "巴氏杀菌功能 ({code})",
+        "state": {
+          "daily": "日均",
+          "friday": "周五",
+          "monday": "周一",
+          "off": "关闭",
+          "saturday": "周六",
+          "sunday": "周日",
+          "thursday": "周四",
+          "tuesday": "周二",
+          "wednesday": "周三"
+        }
+      },
+      "pasteurisation_function_start_time_code": {
+        "name": "巴氏杀菌功能启动时间 ({code})"
+      },
+      "power_consumption": {
+        "name": "功率消耗"
+      },
+      "preheater_coil": {
+        "name": "预热器",
+        "state": {
+          "activated": "已激活",
+          "deactivated": "停用",
+          "initialisation": "初始化",
+          "test": "测试"
+        }
+      },
+      "pressure_imbalance_permissible_code": {
+        "name": "允许的压力不平衡 ({code})",
+        "state": {
+          "pressure_imbalance_permissible": "允许的压力不平衡",
+          "same_flow_rate_for_supply_and_extract_air": "供风和排风的流速相同"
+        }
+      },
+      "priority_solar_cylinder_1_code": {
+        "name": "优先，太阳能水箱1 ({code})"
+      },
+      "priority_solar_cylinder_2_code": {
+        "name": "优先，太阳能水箱2 ({code})"
+      },
+      "prog_select": {
+        "name": "程序选择",
+        "state": {
+          "auto": "自动",
+          "auto_cooling": "自动冷却",
+          "auto_heating": "自动加热",
+          "economy": "经济的",
+          "permanent": "永久的",
+          "permanent_cooling": "永久冷却",
+          "standby": "待机"
+        }
+      },
+      "program_selection_cgg_3": {
+        "state": {
+          "off": "关闭",
+          "summer_mode": "夏季模式",
+          "winter_mode": "冬季模式"
+        }
+      },
+      "program_selection_fgb": {
+        "name": "FGB程序选择",
+        "state": {
+          "off": "关闭",
+          "summer_mode": "夏季模式",
+          "winter_mode": "冬季模式"
+        }
+      },
+      "program_selection_remote_control": {
+        "name": "遥控器程序选择",
+        "state": {
+          "auto": "自动",
+          "automatic_mode": "自动模式",
+          "continuous_operation": "恒定运行",
+          "cooling": "制冷",
+          "standby": "待机"
+        }
+      },
+      "program_selection_ventilation_smarthome": {
+        "name": "SmartHome 通风方案选择",
+        "state": {
+          "auto": "自动",
+          "moisture_protection": "防潮保护",
+          "nominal_ventilation": "额定通风",
+          "reduced_ventilation": "减少通风"
+        }
+      },
+      "programmable_input_1_e1_code": {
+        "name": "可编程参数输入1 (E1) ({code})",
+        "state": {
+          "dhw": "DHW生活热水",
+          "flow": "流量",
+          "none": "无",
+          "pool": "水池"
+        }
+      },
+      "programmable_input_e1_code": {
+        "name": "可编程输入E1 ({code})",
+        "state": {
+          "burner_block": "燃烧器锁定",
+          "dhw_circulation_remote_control": "DHW循环泵遥控",
+          "dhw_circulation_remote_control_on_site": "DHW循环泵遥控 (现场)",
+          "external_burner_demand": "外部燃烧器要求",
+          "flow_switch": "流量开关",
+          "flue_gas_damper_supply_air_damper": "烟气风阀/ 供风风阀",
+          "flue_gas_damper_supply_air_damper_2": "烟气风阀/ 供风风阀",
+          "header_sensor": "耦合罐传感器",
+          "maximum_thermostat": "最高恒温器",
+          "maximum_thermostat_system_pressure_switch": "最高恒温器/系统压力调节",
+          "no_function": "无功能",
+          "no_function_2": "无功能",
+          "not_assigned_3": "未分配 (3)",
+          "not_assigned_6": "未分配 (6)",
+          "not_assigned_7": "未分配 (7)",
+          "return_sensor": "回水传感器",
+          "room_thermostat": "房间恒温器",
+          "supply_air_damper_monitoring": "供风风阀监控"
+        }
+      },
+      "programmable_output_1_a1_code": {
+        "name": "可编程参数输出1  (A1) ({code})",
+        "state": {
+          "alarm": "提醒",
+          "none": "无",
+          "pool": "水池"
+        }
+      },
+      "programmable_output_a1_code": {
+        "name": "可编程输出A1 ({code})",
+        "state": {
+          "alarm_output": "提醒输出",
+          "bypass_pump_for_return_temperature_raising": "旁路泵，用于回水温度提高",
+          "bypass_pump_for_return_temperature_raising_2": "旁路泵，用于回水温度提高",
+          "cylinder_charging_pump": "水箱加热泵",
+          "dhw_circulation_pump": "DHW循环泵",
+          "dhw_circulation_pump_100_percent": "DHW循环泵100%",
+          "dhw_circulation_pump_20_percent": "DHW循环泵20%",
+          "dhw_circulation_pump_50_percent": "DHW循环泵50%",
+          "diverter_valve": "三通阀",
+          "external_lpg_valve": "外部液化天然气阀",
+          "external_pump": "外部泵",
+          "external_ventilation": "外部通风",
+          "external_venting": "外部通风",
+          "feed_pump": "补水泵",
+          "flame_detector": "火焰探测器",
+          "flue_gas_damper_supply_air_damper": "烟气风阀/ 供风风阀",
+          "flue_gas_damper_supply_air_damper_2": "烟气风阀/ 供风风阀",
+          "no_function": "无功能",
+          "no_function_2": "无功能",
+          "oil_shut_off_valve": "燃油切断阀",
+          "output_a1_on": "输出A1开",
+          "pump_for_external_burner_demand": "在有外部燃烧器需求时的水泵",
+          "supply_air_damper": "供风风阀",
+          "supply_valve": "供风阀"
+        }
+      },
+      "programming_unit_function": {
+        "name": "编程单元功能",
+        "state": {
+          "mixer_module_1": "混水模块1",
+          "mixer_module_2": "混水模块2",
+          "mixer_module_3": "混水模块3",
+          "mixer_module_4": "混水模块4",
+          "mixer_module_5": "混水模块5",
+          "mixer_module_6": "混水模块6",
+          "mixer_module_7": "混水模块7",
+          "system": "系统"
+        }
+      },
+      "pulse_value_no_of_s0_pulses_code": {
+        "name": "SO脉冲值/数量 ({code})"
+      },
+      "pump_control_lead_boiler_code": {
+        "name": "泵控制，主锅炉 ({code})",
+        "state": {
+          "pump_control_lead_boiler_off": "泵控制，主锅炉关",
+          "pump_control_lead_boiler_on": "泵控制，主锅炉开"
+        }
+      },
+      "pump_control_type_code": {
+        "name": "泵控制类型 ({code})",
+        "state": {
+          "constant": "持续",
+          "linear": "线性",
+          "spread_control": "温差控制"
+        }
+      },
+      "pump_operating_mode_code": {
+        "name": "泵运行模式 ({code})"
+      },
+      "pv_status": {
+        "state": {
+          "off": "关闭",
+          "pv_increase": "PV 升压激活"
+        }
+      },
+      "pwm_appliance_pump": {
+        "name": "PWM，电器泵"
+      },
+      "pwm_pump": {
+        "name": "PWM，泵"
+      },
+      "pwm_signal_solar_circuit_pump": {
+        "name": "PWM信号，太阳能回路泵"
+      },
+      "pwm_signal_solar_circuit_pump_code": {
+        "name": "PWM信号，太阳能回路泵 ({code})"
+      },
+      "pwm_stratification_pump": {
+        "name": "PWM，分层水箱加热泵"
+      },
+      "reheater_bank_temperature_code": {
+        "name": "再加热器温度 ({code})"
+      },
+      "return_temperature": {
+        "name": "回水温度"
+      },
+      "return_temperature_code": {
+        "name": "回水温度 ({code})"
+      },
+      "return_temperature_raising_facility_code": {
+        "name": "回水温度上升设施 ({code})"
+      },
+      "rh_sensor_sensitivity_code": {
+        "name": "RH传感器敏感性 ({code})"
+      },
+      "room_influence_factor_code": {
+        "name": "房间影响因子 ({code})"
+      },
+      "room_sensor_matching_code": {
+        "name": "房间传感器匹配 ({code})"
+      },
+      "room_temperature": {
+        "name": "房间温度"
+      },
+      "room_temperature_pi_controller_kp_code": {
+        "name": "室温PI控制器Kp ({code})"
+      },
+      "room_temperature_pi_controller_tn_code": {
+        "name": "室温PI控制器Tn ({code})"
+      },
+      "room_temperature_remote_control": {
+        "name": "室温遥控器"
+      },
+      "room_temperature_remote_control_0": {
+        "name": "室温遥控器 0"
+      },
+      "run_on_time_boiler_circuit_pumps_code": {
+        "name": "运行时，锅炉回路泵 ({code})"
+      },
+      "run_on_time_brine_circuit_pump_sop_code": {
+        "name": "太阳能循环泵的运行时间 ({code})"
+      },
+      "run_on_time_charging_pump_code": {
+        "name": "运行时，加热泵 ({code})"
+      },
+      "run_on_time_cylinder_charging_pump_code": {
+        "name": "运行时，水箱加热泵 ({code})"
+      },
+      "run_on_time_feed_heating_circuit_pump_zhp_code": {
+        "name": "补充-/采暖回路循环泵ZHP的延时运行时间 ({code})"
+      },
+      "run_on_time_heating_circuit_pump_code": {
+        "name": "运行时，采暖循环泵 ({code})"
+      },
+      "run_on_time_heating_circuit_pump_direct_hc_code": {
+        "name": "采暖回路循环泵侧延时运行时间 （直接式采暖系统） ({code})"
+      },
+      "selection_boiler_sequence_code": {
+        "name": "选择，锅炉序列 ({code})"
+      },
+      "selection_cylinder_thermostat_function_code": {
+        "name": "选择，水箱恒温器功能 ({code})"
+      },
+      "serial_number": {
+        "name": "系列号码"
+      },
+      "service_date_dependent_due_date": {
+        "name": "按与日期有关的到期日期进行的维护"
+      },
+      "set_boiler_temperature": {
+        "name": "锅炉设定温度"
+      },
+      "set_boiler_temperature_code": {
+        "name": "设定锅炉温度 ({code})"
+      },
+      "set_boiler_water_temp_adjusted": {
+        "name": "可调锅炉设定温度"
+      },
+      "set_buffer_temperature_code": {
+        "name": "设定缓冲水箱温度 ({code})"
+      },
+      "set_cylinder_temperature": {
+        "name": "设定水箱温度"
+      },
+      "set_dhw_temperature": {
+        "name": "设定DHW温度"
+      },
+      "set_dhw_temperature_adjusted": {
+        "name": "设定DHW温度，调整后"
+      },
+      "set_dhw_temperature_adjusted_code": {
+        "name": "设定DHW温度，调整后 ({code})"
+      },
+      "set_flow_temperature": {
+        "name": "设定流动温度"
+      },
+      "set_flow_temperature_offset_code": {
+        "name": "供水设定温度的偏移 ({code})"
+      },
+      "set_header_temperature": {
+        "name": "设定耦合罐温度"
+      },
+      "set_header_temperature_external_config_12": {
+        "name": "外部集电极设定温度（配置 12）"
+      },
+      "set_return_temperature_code": {
+        "name": "设定回水温度 ({code})"
+      },
+      "set_room_temperature": {
+        "name": "室温设定温度"
+      },
+      "set_spread_dt_pump_control_code": {
+        "name": "设定温差，dT泵控制 ({code})"
+      },
+      "set_spread_offset_code": {
+        "name": "温差设定值 / 补偿 ({code})"
+      },
+      "set_value_correction": {
+        "name": "设定数值纠正"
+      },
+      "set_value_correction_fgb": {
+        "name": "FGB锅炉设定值更改"
+      },
+      "set_value_correction_remote_control": {
+        "name": "遥控器设定值校正"
+      },
+      "setback_stop_code": {
+        "name": "温度调低停止 ({code})"
+      },
+      "sg_status": {
+        "state": {
+          "off": "关闭"
+        }
+      },
+      "smart_grid_code": {
+        "name": "智能电网 ({code})"
+      },
+      "smarthome_dhw_set_temperature": {
+        "name": "SmartHome 热水设定温度"
+      },
+      "smarthome_program_selection": {
+        "name": "智能家程序选择",
+        "state": {
+          "auto": "自动",
+          "automatic_mode": "自动模式",
+          "economy_mode": "经济模式",
+          "heating_mode": "采暖模式",
+          "permanent": "永久的",
+          "standby": "待机"
+        }
+      },
+      "smarthome_set_flow_temperature": {
+        "name": "智能家供水设定温度"
+      },
+      "smarthome_set_value_correction": {
+        "name": "智能家设定值的校准"
+      },
+      "smarthome_system": {
+        "name": "智能家系统"
+      },
+      "soft_start_code": {
+        "name": "软启动 ({code})"
+      },
+      "soft_start_time_code": {
+        "name": "软启动时间 ({code})"
+      },
+      "solar_circuit_flow_rate_code": {
+        "name": "太阳能回路流量 ({code})"
+      },
+      "solar_circuit_pump_cycle_block_code": {
+        "name": "太阳能回路循环泵循环模块 ({code})"
+      },
+      "solar_cylinder_dhw_temperature_1": {
+        "name": "太阳能水箱DHW温度1"
+      },
+      "solar_cylinder_dhw_temperature_1_24_h_max": {
+        "name": "太阳能水箱DHW 温度1 24小时最高"
+      },
+      "solar_cylinder_dhw_temperature_1_24_h_min": {
+        "name": "太阳能水箱DHW 温度1 24小时最低"
+      },
+      "solar_cylinder_dhw_temperature_2": {
+        "name": "太阳能水箱DHW温度2"
+      },
+      "solar_cylinder_dhw_temperature_2_24_h_max": {
+        "name": "太阳能水箱DHW 温度2 24小时最高"
+      },
+      "solar_cylinder_dhw_temperature_2_24_h_min": {
+        "name": "太阳能水箱DHW 温度2 24小时最低"
+      },
+      "solar_cylinder_dhw_temperature_3": {
+        "name": "太阳能水箱DHW温度3"
+      },
+      "solar_cylinder_dhw_temperature_3_24_h_max": {
+        "name": "太阳能水箱DHW 温度3 24小时最高"
+      },
+      "solar_cylinder_dhw_temperature_3_24_h_min": {
+        "name": "太阳能水箱DHW 温度3 24小时最低"
+      },
+      "solar_cylinder_emergency_shutdown_1_code": {
+        "name": "太阳能水箱紧急关闭1 ({code})"
+      },
+      "solar_cylinder_emergency_shutdown_2_code": {
+        "name": "太阳能水箱紧急关闭2 ({code})"
+      },
+      "solar_cylinder_emergency_shutdown_3_code": {
+        "name": "太阳能水箱紧急关闭3 ({code})"
+      },
+      "solar_cylinder_emergency_shutdown_code": {
+        "name": "太阳能水箱紧急关闭 ({code})"
+      },
+      "solar_yield_month_of_april": {
+        "name": "太阳能产热量，四月"
+      },
+      "solar_yield_month_of_august": {
+        "name": "太阳能产热量，八月"
+      },
+      "solar_yield_month_of_december": {
+        "name": "太阳能产热量，十二月"
+      },
+      "solar_yield_month_of_february": {
+        "name": "太阳能产热量，二月"
+      },
+      "solar_yield_month_of_january": {
+        "name": "太阳能产热量，一月"
+      },
+      "solar_yield_month_of_july": {
+        "name": "太阳能产热量，七月"
+      },
+      "solar_yield_month_of_june": {
+        "name": "太阳能产热量，六月"
+      },
+      "solar_yield_month_of_march": {
+        "name": "太阳能产热量，三月"
+      },
+      "solar_yield_month_of_may": {
+        "name": "太阳能产热量，五月"
+      },
+      "solar_yield_month_of_november": {
+        "name": "太阳能产热量，十一月"
+      },
+      "solar_yield_month_of_october": {
+        "name": "太阳能产热量，十月"
+      },
+      "solar_yield_month_of_september": {
+        "name": "太阳能产热量，九月"
+      },
+      "solar_yield_year_1_current_year_4": {
+        "name": "太阳能产热量，第1年（当前年份 - 4）"
+      },
+      "solar_yield_year_2": {
+        "name": "太阳能产热量，第2年"
+      },
+      "solar_yield_year_3": {
+        "name": "太阳能产热量，第3年"
+      },
+      "solar_yield_year_4": {
+        "name": "太阳能产热量，第4年"
+      },
+      "solar_yield_year_5_current_year": {
+        "name": "太阳能产热量，第5年（当前年份）"
+      },
+      "speed_control_solar_circuit_pump_code": {
+        "name": "速度控制，太阳能回路循环泵 ({code})"
+      },
+      "spf_current_year": {
+        "name": "当年性能系数 JAZ"
+      },
+      "spf_previous_year": {
+        "name": "去年性能系数 JAZ"
+      },
+      "spf_year_before_last": {
+        "name": "前年性能系数 JAZ"
+      },
+      "standard_outside_temperature_for_heating_curve": {
+        "name": "标准外部温度采暖曲线"
+      },
+      "start_date": {
+        "name": "开始日期"
+      },
+      "start_differential_cylinder_parallel_mode_code": {
+        "name": "启动差速器，水箱并行模式 ({code})"
+      },
+      "start_differential_return_temperature_raising_code": {
+        "name": "启动差速器，回水温度提高 ({code})"
+      },
+      "start_differential_solar_cylinder_1_code": {
+        "name": "启动差速器，太阳能水箱1 ({code})"
+      },
+      "start_differential_solar_cylinder_2_code": {
+        "name": "启动差速器，太阳能水箱2 ({code})"
+      },
+      "start_differential_solar_cylinder_3_code": {
+        "name": "启动差速器，太阳能水箱3 ({code})"
+      },
+      "start_differential_solar_cylinder_code": {
+        "name": "太阳能水箱启动温差 ({code})"
+      },
+      "start_temperature_thermostat_function_1_2_code": {
+        "name": "启动温度，恒温器功能1/2 ({code})"
+      },
+      "start_time": {
+        "name": "开始时间"
+      },
+      "status": {
+        "name": "状态",
+        "state": {
+          "flue": "烟囱",
+          "moon": "月亮",
+          "standby": "待机",
+          "sun": "太阳",
+          "water_tap": "水龙头"
+        }
+      },
+      "status_filter": {
+        "name": "过滤器状态",
+        "state": {
+          "change_filter": "更换过滤器",
+          "ok": "好"
+        }
+      },
+      "status_heat_pump": {
+        "name": "热泵状态",
+        "state": {
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "brine_lt_min": "Sole <最小",
+          "condensation": "结露",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "VL/RL >最大",
+          "hot_gas_gt_max": "Heißg. >最大",
+          "on": "开启",
+          "pass_cooling": "被动冷却",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机"
+        }
+      },
+      "status_io_module": {
+        "state": {
+          "available": "可用",
+          "not_available": "不可用"
+        }
+      },
+      "status_of_additional_heat_generator": {
+        "name": "附加热发生器的状态",
+        "state": {
+          "active_cooling": "运行冷却",
+          "blocking_time_8": "堵塞时间 (8)",
+          "blocking_time_9": "堵塞时间 (9)",
+          "deactivated": "停用",
+          "deactivated_1": "停用 (1)",
+          "deactivated_2": "停用 (2)",
+          "deactivated_via_parameter": "通过参数停用",
+          "defrost_mode": "除霜模式",
+          "fault": "故障",
+          "fl_rt_gt_max": "FL/RT>最大",
+          "on": "开启",
+          "ot_shutdown": "OT 关闭",
+          "post_flush": "冲刷后",
+          "power_off": "关闭电源",
+          "pre_flush": "冲刷前",
+          "standby": "待机",
+          "supply_air_lt_min": "供风< 分钟",
+          "test": "测试"
+        }
+      },
+      "status_solar_cylinder": {
+        "name": "状态，太阳能水箱",
+        "state": {
+          "collector_cooling_function_active": "集热器冷却功能激活",
+          "fc_65_suppression": "FC 65抑制",
+          "frost_protection_function_active": "霜冻保护功能有效",
+          "no_activity": "无活动",
+          "reverse_cooling_function_active": "反向冷却功能激活",
+          "solar_circuit_pump_cycle_block_active": "太阳能回路循环泵循环模块激活",
+          "solar_heating_active": "太阳能加热激活",
+          "tube_collector_function_active": "真空管集热器功能激活"
+        }
+      },
+      "status_solar_cylinder_1": {
+        "name": "状态，太阳能水箱 1",
+        "state": {
+          "bypass_mode": "旁路模式",
+          "collector_cooling_function_active": "集热器冷却功能激活",
+          "cylinder_charging_lag_mode": "水箱加热，延迟模式",
+          "cylinder_charging_parallel_mode": "水箱加热，并行模式",
+          "cylinder_charging_priority_mode": "水箱加热，优先模式",
+          "fc_65_suppression": "FC 65抑制",
+          "frost_protection_function_active": "霜冻保护功能有效",
+          "idle_time_active": "空转时间激活",
+          "no_activity": "无活动",
+          "reverse_cooling_function_active": "反向冷却功能激活",
+          "solar_circuit_pump_blocking_time_active": "太阳能回路循环泵堵塞时间激活",
+          "solar_circuit_pump_cycle_block_active": "太阳能回路循环泵循环模块激活",
+          "tube_collector_function_active": "真空管集热器功能激活"
+        }
+      },
+      "status_solar_cylinder_2": {
+        "name": "状态，太阳能水箱 2",
+        "state": {
+          "bypass_mode": "旁路模式",
+          "collector_cooling_function_active": "集热器冷却功能激活",
+          "cylinder_charging_lag_mode": "水箱加热，延迟模式",
+          "cylinder_charging_parallel_mode": "水箱加热，并行模式",
+          "cylinder_charging_priority_mode": "水箱加热，优先模式",
+          "fc_65_suppression": "FC 65抑制",
+          "frost_protection_function_active": "霜冻保护功能有效",
+          "idle_time_active": "空转时间激活",
+          "no_activity": "无活动",
+          "reverse_cooling_function_active": "反向冷却功能激活",
+          "solar_circuit_pump_blocking_time_active": "太阳能回路循环泵堵塞时间激活",
+          "solar_circuit_pump_cycle_block_active": "太阳能回路循环泵循环模块激活",
+          "tube_collector_function_active": "真空管集热器功能激活"
+        }
+      },
+      "status_solar_cylinder_3": {
+        "name": "状态，太阳能水箱 3",
+        "state": {
+          "bypass_mode": "旁路模式",
+          "collector_cooling_function_active": "集热器冷却功能激活",
+          "cylinder_charging_lag_mode": "水箱加热，延迟模式",
+          "cylinder_charging_parallel_mode": "水箱加热，并行模式",
+          "cylinder_charging_priority_mode": "水箱加热，优先模式",
+          "fc_65_suppression": "FC 65抑制",
+          "frost_protection_function_active": "霜冻保护功能有效",
+          "idle_time_active": "空转时间激活",
+          "no_activity": "无活动",
+          "reverse_cooling_function_active": "反向冷却功能激活",
+          "solar_circuit_pump_blocking_time_active": "太阳能回路循环泵堵塞时间激活",
+          "solar_circuit_pump_cycle_block_active": "太阳能回路循环泵循环模块激活",
+          "tube_collector_function_active": "真空管集热器功能激活"
+        }
+      },
+      "stop_differential_return_temperature_raising_code": {
+        "name": "关闭差速器，回水温度提高 ({code})"
+      },
+      "stop_differential_solar_cylinder_1_code": {
+        "name": "关闭差速器，太阳能水箱1 ({code})"
+      },
+      "stop_differential_solar_cylinder_2_code": {
+        "name": "关闭差速器，太阳能水箱2 ({code})"
+      },
+      "stop_differential_solar_cylinder_3_code": {
+        "name": "关闭差速器，太阳能水箱3 ({code})"
+      },
+      "stop_differential_solar_cylinder_code": {
+        "name": "太阳能水箱关闭温差 ({code})"
+      },
+      "stop_differential_thermostat_function_1_2_code": {
+        "name": "关闭差速器，恒温器功能1/2 ({code})"
+      },
+      "stratification_temperature": {
+        "name": "分层温度"
+      },
+      "supply_air_fan_mode_switching_input_1_code": {
+        "name": "供风风扇模式切换输入1 ({code})",
+        "state": {
+          "absolute_min_flow_rate_50_m3_h": "绝对最低流速50 m³/h",
+          "air_flow_rate_stage_1": "空气风量，档位1",
+          "air_flow_rate_stage_2": "空气风量，档位2",
+          "air_flow_rate_stage_3": "空气风量，档位3",
+          "max_air_throughput": "最高通风量",
+          "no_switching_of_supply_air_fan": "未切换送风机",
+          "step_switch": "步进开关",
+          "supply_air_fan_off": "供风风扇关闭"
+        }
+      },
+      "supply_air_fan_mode_switching_input_2_code": {
+        "name": "供风风扇模式切换输入2 ({code})",
+        "state": {
+          "absolute_min_flow_rate_50_m3_h": "绝对最低流速50 m³/h",
+          "air_flow_rate_stage_1": "空气风量，档位1",
+          "air_flow_rate_stage_2": "空气风量，档位2",
+          "air_flow_rate_stage_3": "空气风量，档位3",
+          "max_air_throughput": "最高通风量",
+          "no_switching_of_supply_air_fan": "未切换送风机",
+          "step_switch": "步进开关",
+          "supply_air_fan_off": "供风风扇关闭"
+        }
+      },
+      "supply_air_flow_rate": {
+        "name": "供风风量"
+      },
+      "supply_air_pressure": {
+        "name": "供风压力"
+      },
+      "supply_air_temperature": {
+        "name": "进风温度"
+      },
+      "supply_air_temperature_oat": {
+        "name": "供风温度（OAT）"
+      },
+      "supply_air_temperature_sup_correction": {
+        "name": "供风温度校准  (ZL)"
+      },
+      "supply_air_temperature_t_supply_air_no_defrosting_code": {
+        "name": "供风温度, 无除霜时 ({code})"
+      },
+      "switching_input_conditions_1_code": {
+        "name": "切换输入状态1 ({code})",
+        "state": {
+          "bedroom_damper": "卧室气闸",
+          "bypass_control": "旁路控制",
+          "off": "关闭",
+          "on": "开启",
+          "on_if_conditions_met_for_bypass_open": "开，若达到打开旁路的条件"
+        }
+      },
+      "switching_input_conditions_2_code": {
+        "name": "切换输入状态2 ({code})",
+        "state": {
+          "bedroom_damper": "卧室气闸",
+          "bypass_control": "旁路控制",
+          "off": "关闭",
+          "on": "开启",
+          "on_if_conditions_met_for_bypass_open": "开，若达到打开旁路的条件"
+        }
+      },
+      "system_configuration_code": {
+        "name": "系统配置 ({code})",
+        "state": {
+          "configuration_1": "配置1",
+          "configuration_11": "配置11",
+          "configuration_12": "配置12",
+          "configuration_13": "配置13",
+          "configuration_14": "配置14",
+          "configuration_15": "配置15",
+          "configuration_2": "配置2",
+          "configuration_21": "配置21",
+          "configuration_22": "配置22",
+          "configuration_3": "配置3",
+          "configuration_31": "配置31",
+          "configuration_32": "配置32",
+          "configuration_33": "配置33",
+          "configuration_34": "配置34",
+          "configuration_35": "配置35",
+          "configuration_4": "配置4",
+          "configuration_41": "配置41",
+          "configuration_42": "配置42",
+          "configuration_5": "配置5",
+          "configuration_51": "配置51",
+          "configuration_52": "配置52"
+        }
+      },
+      "system_correction_factor_code": {
+        "name": "设备校正系数 ({code})"
+      },
+      "system_pressure": {
+        "name": "系统压力"
+      },
+      "t_brine_off": {
+        "name": "T_盐水出水温度"
+      },
+      "t_brine_on": {
+        "name": "T_盐水进水温度"
+      },
+      "t_dhw": {
+        "name": "T_DHW热水温度"
+      },
+      "t_flow": {
+        "name": "T_供水温度"
+      },
+      "t_headerrt": {
+        "name": "T_耦合罐回水温度"
+      },
+      "t_hot_gas": {
+        "name": "T_热气体"
+      },
+      "t_intake_gas": {
+        "name": "T_吸入气体"
+      },
+      "t_mischer": {
+        "name": "T_混水阀"
+      },
+      "t_outside": {
+        "name": "T_室外温度"
+      },
+      "t_outside_dual_mode_point_activation_add_hg_code": {
+        "name": "T_室外温度，双温度点启用辅助加热设备 ({code})"
+      },
+      "t_outside_dual_mode_point_disable_compressor_code": {
+        "name": "T_室外温度，双温度点禁用压缩机 ({code})"
+      },
+      "t_outside_dual_mode_point_disable_passive_cooling_code": {
+        "name": "T_室外温度， 双温度点禁用被动冷却功能 ({code})"
+      },
+      "t_outside_dual_mode_point_enable_electric_heater_code": {
+        "name": "T_室外温度，双温度点启用电加热采暖 ({code})"
+      },
+      "t_return": {
+        "name": "T_回水温度"
+      },
+      "t_set_dhw": {
+        "name": "T_DHW热水温度设定值"
+      },
+      "t_set_flow": {
+        "name": "T_供水温度设定值"
+      },
+      "t_set_flow_smart_grid_code": {
+        "name": "T_Vorlauf soll智能电网 ({code})"
+      },
+      "t_supply_air": {
+        "name": "T_供风"
+      },
+      "t_supply_air_enable_natural_defrosting_code": {
+        "name": "供风温度，自然除霜启用时 ({code})"
+      },
+      "t_supply_air_no_active_defrosting_code": {
+        "name": "供风温度，无主动除霜 ({code})"
+      },
+      "temporary_disabling_of_wp091_code": {
+        "name": "暂时停用 WP091 ({code})"
+      },
+      "time": {
+        "name": "时间"
+      },
+      "time_code": {
+        "name": "时间 ({code})"
+      },
+      "time_program": {
+        "name": "时间程序",
+        "state": {
+          "day_program": "天数编程"
+        }
+      },
+      "time_program_for_dhw_from_bm0": {
+        "name": "来自BM0的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm1": {
+        "name": "来自BM1的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm2": {
+        "name": "来自BM2的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm3": {
+        "name": "来自BM3的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm4": {
+        "name": "来自BM4的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm5": {
+        "name": "来自BM5的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm6": {
+        "name": "来自BM6的DHW的时间程序"
+      },
+      "time_program_for_dhw_from_bm7": {
+        "name": "来自BM7的DHW的时间程序"
+      },
+      "tn_header_temperature_control_code": {
+        "name": "Tn耦合罐温度控制 ({code})"
+      },
+      "total_modulation_level_add_heat_generator_e_heating_code": {
+        "name": "双箱/单箱加热总调制度数 ({code})"
+      },
+      "total_modulation_level_external_config_12": {
+        "name": "外部总调制度数（配置 12）"
+      },
+      "total_yield": {
+        "name": "总产热量"
+      },
+      "tube_collector_function_code": {
+        "name": "真空管集热器功能 ({code})",
+        "state": {
+          "inactive": "暂停",
+          "over_time": "随着时间",
+          "via_temperature_increase": "通过升温"
+        }
+      },
+      "tube_trimming_code": {
+        "name": "管道修剪 ({code})"
+      },
+      "type": {
+        "name": "类型"
+      },
+      "type_of_additional_heat_generator_add_hg_at_programmable_output_2_a2_code": {
+        "name": "输出端口A2处 辅助热源ZWE类型 （A2） ({code})",
+        "state": {
+          "el_htg_dhw": "eHZ 电加热 生活热水",
+          "none": "没有"
+        }
+      },
+      "type_of_electric_booster_heater_code": {
+        "name": "电加热器类型 ({code})",
+        "state": {
+          "none": "无"
+        }
+      },
+      "type_of_time_program_code": {
+        "state": {
+          "day_program": "天数编程"
+        }
+      },
+      "upm_fan": {
+        "name": "UPM_通风设备"
+      },
+      "upper_burner_output_dhw_code": {
+        "name": "生活热水运行时燃烧器功率最大值 ({code})"
+      },
+      "upper_burner_output_dhw_code_2": {
+        "name": "燃烧器高输出，生活热水 ({code})"
+      },
+      "upper_burner_output_heating_code": {
+        "name": "燃烧器高输出，供暖 ({code})"
+      },
+      "upper_burner_output_htg_code": {
+        "name": "采暖运行时燃烧器功率最大值 ({code})"
+      },
+      "upper_pump_rate_code": {
+        "name": "水泵高功率 ({code})"
+      },
+      "value_of_the_s0_pulses_fha_code": {
+        "name": "S0 脉冲 FHA 的值 ({code})"
+      },
+      "ventilation_demand": {
+        "name": "通风要求",
+        "state": {
+          "automatic_off": "自动关闭",
+          "automatic_on": "自动打开",
+          "fault": "故障",
+          "initialisation": "初始化",
+          "moisture_protection": "防潮保护",
+          "nominal_ventilation": "额定通风",
+          "off": "关闭",
+          "reduced_ventilation": "减少通风",
+          "smarthome": "智能家",
+          "temporary_intensive_ventilation": "临时集中通风",
+          "temporary_moisture_protection": "临时防潮保护"
+        }
+      },
+      "ventilation_level_set": {
+        "name": "通风等级已设置",
+        "state": {
+          "stage_0": "档位0",
+          "stage_1": "档位1",
+          "stage_2": "档位2",
+          "stage_3": "档位3"
+        }
+      },
+      "ventilation_program_selection": {
+        "name": "通风程序选择",
+        "state": {
+          "auto": "自动",
+          "moisture_protection": "防潮保护",
+          "nominal_ventilation": "额定通风",
+          "reduced_ventilation": "减少通风"
+        }
+      },
+      "ventilation_stage": {
+        "name": "通风阶段",
+        "state": {
+          "stage_0": "档位0",
+          "stage_1": "档位1",
+          "stage_2": "档位2",
+          "stage_3": "档位3"
+        }
+      },
+      "ventilation_status": {
+        "name": "通风状态",
+        "state": {
+          "intensive_ventilation": "集中通风",
+          "moisture_protection_ventilation": "防潮通风",
+          "nominal_ventilation": "额定通风",
+          "reduced_ventilation": "减少通风"
+        }
+      },
+      "ventilation_time_program": {
+        "name": "通风时间程序",
+        "state": {
+          "day_program": "天数编程"
+        }
+      },
+      "wi_su_changeover": {
+        "name": "冬季/夏季切换"
+      },
+      "winter_summer_changeover": {
+        "name": "冬季/夏季切换"
+      },
+      "winter_summertime_changeover": {
+        "name": "冬令时/夏令时变更",
+        "state": {
+          "auto": "自动",
+          "off": "关闭"
+        }
+      },
+      "winter_summertime_changeover_code": {
+        "name": "冬令时/夏令时变更 ({code})",
+        "state": {
+          "auto": "自动",
+          "off": "关闭"
+        }
+      },
+      "wireless_connection_quality": {
+        "state": {
+          "very_good": "特别好"
+        }
+      },
+      "wolf_plug_in_version": {
+        "name": "Wolf 插件版本"
+      },
+      "zhp_control": {
+        "name": "ZHP 控制"
+      },
+      "zhp_speed_dhw_code": {
+        "name": "辅助热泵循环泵用于生活热水时的转数 ({code})"
+      }
+    },
+    "switch": {
+      "activation_smarthome_code": {
+        "name": "启用智能家功能 ({code})"
+      },
+      "active_cooling": {
+        "name": "运行冷却"
+      },
+      "brine_outlet_temperature_monitoring_min_t_brine_off_code": {
+        "name": "监控盐水介质出口温度 (min. T_Sole Aus) ({code})"
+      },
+      "centr_htg_plus_heat_rec_code": {
+        "name": "集中供热+采暖循环 Centr. htg + heat rec. ({code})"
+      },
+      "charging_pump": {
+        "name": "加热泵"
+      },
+      "collector_cooling_function_code": {
+        "name": "集热器冷却功能 ({code})"
+      },
+      "cylinder_charging_pump": {
+        "name": "水箱加热泵"
+      },
+      "dhw_quick_heat_up": {
+        "name": "DHW生活热水快速加热"
+      },
+      "dhw_quick_heat_up_2": {
+        "name": "DHW快速加热"
+      },
+      "ebus_feed_code": {
+        "name": "eBUS电源 ({code})"
+      },
+      "enable_active_cooling_code": {
+        "name": "启动有效冷却 ({code})"
+      },
+      "enable_electric_booster_heater_for_heating_mode_code": {
+        "name": "启动电加热器，用于采暖模式 ({code})"
+      },
+      "enable_hg_pool_mode_code": {
+        "name": "允许双箱蓄水模式 ({code})"
+      },
+      "enable_immersion_heater_for_heating_mode_code": {
+        "name": "启用用于采暖模式的电加热器 ({code})"
+      },
+      "enable_max_cylinder_charging_time_code": {
+        "name": "支持最长水箱加热时间 ({code})"
+      },
+      "enable_maximum_dhw_cylinder_heating_time_code": {
+        "name": "最大生活热水水箱加热时间启用 ({code})"
+      },
+      "enable_parallel_mode_code": {
+        "name": "支持并行模式 ({code})"
+      },
+      "enable_passive_cooling_code": {
+        "name": "被动冷却功能启用 ({code})"
+      },
+      "enable_spread_control_code": {
+        "name": "支持传播控制 ({code})"
+      },
+      "function_check_flow_rate_code": {
+        "name": "功能检查，流速 ({code})"
+      },
+      "heating_circuit_pump": {
+        "name": "采暖回路循环泵"
+      },
+      "input_e1": {
+        "name": "输入E1"
+      },
+      "key_lock": {
+        "name": "钥匙锁"
+      },
+      "mixer_circuit_pump": {
+        "name": "混水回路泵"
+      },
+      "modulation_stop_code": {
+        "name": "调节停止 ({code})"
+      },
+      "night_mode": {
+        "name": "夜间运行模式"
+      },
+      "output_a1": {
+        "name": "输出A1"
+      },
+      "pasteurisation_function_code": {
+        "name": "巴氏杀菌功能 ({code})"
+      },
+      "power_off_for_electric_booster_heater_code": {
+        "name": "关闭电加热器电源 ({code})"
+      },
+      "preheater_coil_code": {
+        "name": "预热器 ({code})"
+      },
+      "program_selector_common_code": {
+        "name": "通用程序开关 ({code})"
+      },
+      "pump": {
+        "name": "泵"
+      },
+      "reverse_cooling_function_code": {
+        "name": "反向冷却功能 ({code})"
+      },
+      "rh_sensor_code": {
+        "name": "RH传感器 ({code})"
+      },
+      "room_influence": {
+        "name": "房间影响"
+      },
+      "room_influence_cooling": {
+        "name": "房间影响：冷却"
+      },
+      "room_temperature_dependent_shutdown_code": {
+        "name": "根据房间温度关闭 ({code})"
+      },
+      "room_temperature_dependent_summer_winter_changeover_code": {
+        "name": "根据房间温度切换夏/冬模式 ({code})"
+      },
+      "room_thermostat": {
+        "name": "房间恒温器"
+      },
+      "smart_grid_code": {
+        "name": "智能电网 ({code})"
+      },
+      "solar_circuit_pump": {
+        "name": "太阳能回路循环泵"
+      },
+      "solar_circuit_pump_skp1": {
+        "name": "太阳能回路循环泵SKP1"
+      },
+      "solar_circuit_pump_skp2": {
+        "name": "太阳能回路循环泵SKP2"
+      },
+      "solar_circuit_pump_skp3": {
+        "name": "太阳能回路循环泵SKP3"
+      },
+      "speed_control_solar_circuit_pump_code": {
+        "name": "速度控制，太阳能回路循环泵 ({code})"
+      }
+    }
+  }
+}

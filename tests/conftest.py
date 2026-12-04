@@ -96,6 +96,7 @@ def config_entry() -> MockConfigEntry:
         title="WOLF ISM7",
         unique_id=IDENTITY,
         data=dict(ENTRY_DATA),
+        minor_version=2,
     )
 
 

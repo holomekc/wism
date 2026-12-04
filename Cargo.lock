@@ -1297,6 +1297,7 @@ dependencies = [
  "futures",
  "quick-xml",
  "rust_decimal",
+ "serde",
  "serde_json",
  "thiserror",
  "tokio",
@@ -1398,6 +1399,18 @@ dependencies = [
  "wism-gateway",
  "wism-model",
  "wism-proto",
+]
+
+[[package]]
+name = "wism-translations"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "serde_json",
+ "wism-bridge",
+ "wism-gateway",
+ "wism-model",
 ]
 
 [[package]]

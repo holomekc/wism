@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
@@ -23,13 +23,11 @@ from custom_components.wism.const import (
     CONF_EXPERT,
     CONF_FAST_SAMPLING,
     CONF_IDENTITIES,
-    CONF_LANGUAGE,
     CONF_MEASURED_SAMPLING,
     CONF_READ_ONLY,
     CONF_SAMPLING_OVERRIDES,
     CONF_SLOW_SAMPLING,
     DOMAIN,
-    LANGUAGE_HOME_ASSISTANT,
 )
 from custom_components.wism.helpers import async_close_quietly
 
@@ -520,7 +518,6 @@ async def test_reconfigure_rejects_address_of_another_entry(
 async def test_options_flow(
     hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
 ) -> None:
-    hass.config.language = "de"
     config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
@@ -531,7 +528,6 @@ async def test_options_flow(
     schema = result["data_schema"].schema
     defaults = {str(key): key.default() for key in schema}
     assert defaults == {
-        CONF_LANGUAGE: LANGUAGE_HOME_ASSISTANT,
         CONF_EXPERT: False,
         CONF_READ_ONLY: False,
         CONF_FAST_SAMPLING: 60,
@@ -548,7 +544,6 @@ async def test_options_flow(
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
-            CONF_LANGUAGE: "en",
             CONF_EXPERT: True,
             CONF_READ_ONLY: True,
             CONF_FAST_SAMPLING: 10,
@@ -563,7 +558,6 @@ async def test_options_flow(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert config_entry.options == {
-        CONF_LANGUAGE: "en",
         CONF_EXPERT: True,
         CONF_READ_ONLY: True,
         CONF_FAST_SAMPLING: 10,
@@ -571,49 +565,10 @@ async def test_options_flow(
         CONF_SLOW_SAMPLING: 300,
         CONF_SAMPLING_OVERRIDES: {},
     }
-    # Reloaded with the new options: a new session, detected in English, read-only.
+    # Reloaded with the new options: a new session, read-only.
     assert config_entry.state is ConfigEntryState.LOADED
-    assert config_entry.runtime_data.language == "en"
     assert config_entry.runtime_data.read_only
     assert fake_gateway.stats()["logons"] == 2
-
-
-async def test_options_flow_offers_home_assistant_language_and_catalog_languages(
-    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
-) -> None:
-    hass.config.language = "fr"
-    config_entry.add_to_hass(hass)
-    hass.config_entries.async_update_entry(config_entry, options={CONF_LANGUAGE: "en"})
-    assert await hass.config_entries.async_setup(config_entry.entry_id)
-    await hass.async_block_till_done()
-
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    language = next(
-        key for key in result["data_schema"].schema if str(key) == CONF_LANGUAGE
-    )
-    # an explicit language stays the default
-    assert language.default() == "en"
-    selector = result["data_schema"].schema[language].config
-    assert selector["options"][0] == LANGUAGE_HOME_ASSISTANT
-    assert {"de", "en", "fr"} <= set(selector["options"])
-    assert selector["translation_key"] == CONF_LANGUAGE
-
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {
-            CONF_LANGUAGE: LANGUAGE_HOME_ASSISTANT,
-            CONF_EXPERT: False,
-            CONF_READ_ONLY: False,
-            CONF_FAST_SAMPLING: 60,
-            CONF_MEASURED_SAMPLING: 60,
-            CONF_SLOW_SAMPLING: 300,
-        },
-    )
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
-    await hass.async_block_till_done()
-
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert config_entry.runtime_data.language == "fr"
 
 
 def _entity_id(
@@ -636,7 +591,6 @@ async def _sampling_overrides_step(
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
-            CONF_LANGUAGE: LANGUAGE_HOME_ASSISTANT,
             CONF_EXPERT: True,
             CONF_READ_ONLY: False,
             CONF_FAST_SAMPLING: 10,
@@ -687,20 +641,6 @@ async def test_options_flow_sampling_overrides(
     }
     assert suggested == {"fast": [room], "measured": [pressure], "slow": [temperature]}
     await hass.config_entries.options.async_configure(flow_id, {})
-
-
-async def test_options_flow_aborts_without_catalog(
-    hass: HomeAssistant, config_entry: MockConfigEntry
-) -> None:
-    config_entry.add_to_hass(hass)
-    catalog = MagicMock()
-    catalog.default.side_effect = wism.CatalogError("corrupt")
-
-    with patch("custom_components.wism.gateway.Catalog", catalog):
-        result = await hass.config_entries.options.async_init(config_entry.entry_id)
-
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "catalog_error"
 
 
 @pytest.mark.parametrize(

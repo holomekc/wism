@@ -236,6 +236,20 @@ fn numbers_devices_that_share_a_name() {
             ("mm_2", "Mixer circuit 2"),
         ]
     );
+    // For translation keys: the German name, and the index only where it is appended.
+    let sources: Vec<_> = served
+        .devices
+        .iter()
+        .map(|d| (d.device.german_name.as_str(), d.device.name_index))
+        .collect();
+    assert_eq!(
+        sources,
+        [
+            ("Heizgerät", None),
+            ("Mischerkreis", Some(1)),
+            ("Mischerkreis", Some(2))
+        ]
+    );
 }
 
 #[test]

@@ -117,12 +117,15 @@ gw.info.firmware         # "4.50"
 # official client. Without `expert`, installer parameters are left out; with it they are
 # config/diagnostic entities, disabled by default.
 installation = await gw.detect(catalog, language="de", expert=False)
-for device in installation.devices:      # Device: slug, name, model, sw_version, via
+for device in installation.devices:      # Device: slug, name, model, sw_version, via,
+                                         #   translation_key, translation_placeholders
     for entity in device.entities:      # Entity: key, platform, name, unit, device_class,
         ...                              #   state_class, min, max, step, options {key: text}
                                          #   (display order), entity_category,
                                          #   enabled_by_default, display_precision,
-                                         #   sampling ("fast" | "measured" | "slow")
+                                         #   sampling ("fast" | "measured" | "slow"),
+                                         #   translation_key, translation_placeholders,
+                                         #   state_keys {key: state key} (option lists)
 
 # Serving: the session runs in Rust; start returns once serving has begun.
 # Sampling intervals in seconds (at least 10, else InvalidValueError); overrides map
@@ -305,9 +308,7 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
   already configured. The flow also checks that no other client (for example the MQTT bridge)
   is connected: the gateway accepts one LAN client.
   - **Reauth** on `LogonRefused(invalid_credentials)`.
-  - **Options flow**: language (default "Home Assistant language": Home Assistant's language,
-    de-CH as de, English if the catalog lacks it; the catalog is loaded with that language only),
-    installer parameters on/off, writes on/off (read-only mode for cautious
+  - **Options flow**: installer parameters on/off, writes on/off (read-only mode for cautious
     users), the three sampling intervals, and a second step that moves single entities to
     another sampling class.
 - **Updates**: push, not polling from Home Assistant. A plain `DataUpdateCoordinator` notifies
@@ -325,12 +326,7 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
   Rust and is documented as a deviation.
 - **Devices**: the gateway is the entry's device; every WOLF device is a device with
   `via_device` = gateway, matching the MQTT bridge.
-- **Translations**: entity names, option texts and device names come from the catalog at
-  runtime, in the configured language (22 languages). Home Assistant's `translation_key`
-  mechanism needs translations in the repository, which would publish WOLF texts, so it is
-  only used for wism's own strings (config flow, repairs, errors). Select options are the
-  translated texts, as with MQTT discovery. Automations should use `entity_id`s, not option
-  texts.
+- **Translations**: Home Assistant's own mechanism, see [Translations](#translations).
 - **Diagnostics**: gateway type and firmware, catalog source, detected templates and
   parameter counts, current states, refused writes. Host, passwords, certificate and serial
   numbers are redacted (`async_redact_data`), following the no-private-data rule.
@@ -346,6 +342,66 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
   bridge or the integration per gateway. Entity unique ids differ between the two, so moving
   from MQTT discovery to the integration creates new entities. Long-term statistics only
   carry over if the user renames the new entities to the old entity ids.
+
+## Translations
+
+Entity names, option lists and device names use Home Assistant's `translation_key`
+mechanism: the frontend and the backend show them in Home Assistant's language, and entity
+ids and states do not depend on it. The translation files
+(`custom_components/wism/translations/<language>.json`, one per catalog language, Chinese as
+`zh-Hans`; `es-419`, `pt-BR` and `zh-Hant` are copies, since Home Assistant falls back from
+them to English) are generated from the catalog, which ships with wism anyway (see
+[Catalog distribution](#catalog-distribution)):
+
+```sh
+cargo run -p wism-translations     # after a catalog or strings.json change; commit the result
+```
+
+CI runs it with `--check`. The generator owns the `entity` and `device` sections; the rest is
+hand-written (English in `strings.json`, which is copied into `en.json`; other languages in
+their file, where it is kept). It names every parameter a detected device can show, on every
+platform it can be on (writable, read-only, read-only mode), and every device name detection
+can give. Other languages leave out texts that read as in English; Home Assistant falls back
+to English per text, so `en.json` is complete.
+
+- **Keys** are derived once from the English text: lower case ASCII words joined by `_`
+  (umlauts spelled out, accents dropped, `+` `%` `<` `>` `≤` `≥` as `plus` `percent` `lt`
+  `gt` `le` `ge`, everything else separates words). A text without letters or digits in
+  English falls back to the German text, then to `text`.
+- **Collisions**: names and devices are assigned in sorted order of their German source; a
+  key that is taken gets `_2`, `_3`, … Names, states and devices are separate namespaces.
+- **State keys** only need to be unique per entity translation
+  (`entity.<platform>.<key>.state`). A German state text has one base key everywhere (texts
+  may share one: "Eco" and "ECO" are both `eco`). The scope of an entity translation is the
+  union of the option lists of all parameters that share its key, on every platform (so a
+  state keeps its key in read-only mode). Only there are colliding texts numbered (`_2`,
+  `_3`, …): new texts in the order: not repeated in their list first, then the texts more
+  lists of the scope have, then sorted.
+- **Stability**: `data/translation-keys.json` maps each German source text to its key, and
+  each scope's state texts to their keys (`state_keys`); it is only ever extended. A known text keeps its key when the English text changes; a text that
+  is gone keeps its entry, so its key is never reused. Keys are part of the state of option
+  lists, so changing one breaks automations: edit the registry by hand only to fix a key that
+  was never released.
+- **States**: option lists show state keys (`on`, `auto`, `ready_no_charge_6`); the labels
+  are `entity.<platform>.<key>.state.<state key>`. A text that repeats within one list (WOLF
+  has "ON" for 5 and 10) gets the option value: key `on_5`, text "ON (5)" (negative values
+  as `minus_N`), registered in its scope as `Ein (5)`. Selects map the state key back to the
+  WOLF option key when writing.
+- **Placeholders**: installer parameters with a service code are named with `{code}`
+  ("Burner switching differential ({code})" → "… (HG01)"). Devices that share a name
+  (two BM-2) carry `{index}`.
+- **English entity ids**: Home Assistant makes entity ids from the translated names, in its
+  own language for the languages in `NATIVE_ENTITY_IDS` (German among them), and prefixes
+  them with the device name, which a device `translation_key` resolves in Home Assistant's
+  language too. So the integration sets the entity id itself before the entity is added:
+  the platform and the slug of the English device name and the English entity name, taken
+  from the English translations (`sensor.heating_appliance_boiler_water_temperature` in every
+  language). Home Assistant keeps the registered id of an existing unique id, so ids already
+  in use stay.
+- **Language changes** reach entity and device names on the next reload or restart; state
+  labels follow at once (frontend).
+- Parameters of a catalog other than the built-in one have no key; they keep the catalog's
+  German name.
 
 ## Catalog distribution
 

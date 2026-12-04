@@ -25,9 +25,6 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
-    SelectSelector,
-    SelectSelectorConfig,
-    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -38,7 +35,6 @@ from .const import (
     CONF_EXPERT,
     CONF_FAST_SAMPLING,
     CONF_IDENTITIES,
-    CONF_LANGUAGE,
     CONF_MEASURED_SAMPLING,
     CONF_READ_ONLY,
     CONF_SAMPLING_OVERRIDES,
@@ -51,7 +47,6 @@ from .const import (
     DEFAULT_READ_ONLY,
     DEFAULT_SLOW_SAMPLING,
     DOMAIN,
-    LANGUAGE_HOME_ASSISTANT,
     MAX_SAMPLING,
     MIN_SAMPLING,
     SAMPLING_CLASSES,
@@ -60,20 +55,13 @@ from .entity import gateway_identifier
 from .gateway import (
     REASON_BUSY,
     REASON_INVALID_CREDENTIALS,
-    CatalogError,
     GatewayInfo,
     LogonRefused,
     TlsError,
     WismError,
     async_connect,
-    async_get_catalog,
 )
-from .helpers import (
-    async_close_quietly,
-    identities_data,
-    is_same_gateway,
-    preferred_languages,
-)
+from .helpers import async_close_quietly, identities_data, is_same_gateway
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -167,7 +155,8 @@ class WismConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up a WOLF ISM7 / WOLF Link gateway."""
 
     VERSION = 1
-    MINOR_VERSION = 1
+    # 1.2: the language option is gone (see async_migrate_entry).
+    MINOR_VERSION = 2
 
     # Reconfigure: the entry unloaded to hand the gateway to the flow, reloaded when the
     # flow ends (finished, aborted, closed or cancelled).
@@ -342,7 +331,7 @@ class WismConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class WismOptionsFlow(OptionsFlowWithReload):
-    """Language, installer parameters, read-only mode and sampling."""
+    """Installer parameters, read-only mode and sampling."""
 
     def __init__(self) -> None:
         """Start with nothing chosen."""
@@ -359,23 +348,8 @@ class WismOptionsFlow(OptionsFlowWithReload):
             }
             return await self.async_step_sampling_overrides()
         options = self.config_entry.options
-        configured = options.get(CONF_LANGUAGE, LANGUAGE_HOME_ASSISTANT)
-        try:
-            catalog = await async_get_catalog(
-                self.hass, preferred_languages(configured, self.hass.config.language)
-            )
-        except CatalogError:
-            _LOGGER.exception("The built-in WOLF catalog cannot be loaded")
-            return self.async_abort(reason="catalog_error")
         schema = vol.Schema(
             {
-                vol.Required(CONF_LANGUAGE, default=configured): SelectSelector(
-                    SelectSelectorConfig(
-                        options=[LANGUAGE_HOME_ASSISTANT, *sorted(catalog.languages)],
-                        mode=SelectSelectorMode.DROPDOWN,
-                        translation_key=CONF_LANGUAGE,
-                    )
-                ),
                 vol.Required(
                     CONF_EXPERT, default=options.get(CONF_EXPERT, DEFAULT_EXPERT)
                 ): BooleanSelector(),

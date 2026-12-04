@@ -171,14 +171,14 @@ impl Gateway {
         future_into_py(py, async move {
             let (reply, answer) = oneshot::channel();
             let request = Request::Detect {
-                catalog,
+                catalog: catalog.clone(),
                 language,
                 expert,
                 reply,
             };
             requests.send(request).await.map_err(|_| closed())?;
             let served = answer.await.map_err(|_| closed())??;
-            Ok(Installation::new(served, id))
+            Ok(Installation::new(served, id, catalog))
         })
     }
 

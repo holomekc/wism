@@ -37,6 +37,8 @@ async def async_setup_entry(
 class WismBinarySensor(WismEntity, BinarySensorEntity):
     """A WOLF on/off parameter shown as a binary sensor."""
 
+    _platform = Platform.BINARY_SENSOR
+
     _allow_config_category = False
 
     def __init__(

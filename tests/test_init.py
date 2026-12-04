@@ -37,9 +37,11 @@ from custom_components.wism.const import (
     CONF_SAMPLING_OVERRIDES,
     CONF_SLOW_SAMPLING,
     DOMAIN,
-    LANGUAGE_HOME_ASSISTANT,
 )
-from custom_components.wism.gateway import async_connect, async_get_catalog
+from custom_components.wism.gateway import (
+    async_connect,
+    async_get_catalog,
+)
 from custom_components.wism.helpers import (
     async_close_quietly,
     async_create_wrong_gateway_issue,
@@ -109,7 +111,6 @@ async def test_setup_and_unload(
 
     assert entry.state is ConfigEntryState.LOADED
     connect.assert_awaited_once_with(HOST, PORT, PASSWORD, 30.0)
-    assert entry.runtime_data.language == "en"
     assert fake_gateway.stats()["logons"] == 1
     assert fake_gateway.subscribed()
 
@@ -151,65 +152,49 @@ async def test_sampling_defaults(
     assert sampling[DHW_SET_POINT] == 300
 
 
-@pytest.mark.parametrize(
-    ("language", "expected"),
-    [
-        ("de", "de"),
-        ("de-CH", "de"),
-        ("en-GB", "en"),
-        ("pt-BR", "pt"),
-        ("zh-Hans", "zh"),
-        ("xx", "en"),
-    ],
-)
-async def test_language_follows_home_assistant(
-    hass: HomeAssistant,
-    setup_integration: SetupIntegration,
-    language: str,
-    expected: str,
+async def test_entry_with_the_removed_language_option_is_migrated(
+    hass: HomeAssistant, fake_gateway: FakeGateway
 ) -> None:
-    hass.config.language = language
+    """1.1 entries may carry the language option; names follow Home Assistant now."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=IDENTITY,
+        data=dict(ENTRY_DATA),
+        options={CONF_LANGUAGE: "de", CONF_FAST_SAMPLING: 10},
+        version=1,
+        minor_version=1,
+    )
+    entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.minor_version == 2
+    assert entry.options == {CONF_FAST_SAMPLING: 10}
+
+
+async def test_entry_from_a_newer_version_is_not_set_up(
+    hass: HomeAssistant, fake_gateway: FakeGateway
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=IDENTITY, data=dict(ENTRY_DATA), version=2
+    )
+    entry.add_to_hass(hass)
+
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.MIGRATION_ERROR
+
+
+async def test_catalog_carries_no_translations(
+    hass: HomeAssistant, setup_integration: SetupIntegration
+) -> None:
+    """Names come from the translation files, whatever Home Assistant's language."""
+    hass.config.language = "fr"
 
     entry = await setup_integration()
 
-    assert entry.runtime_data.language == expected
-    # the catalog holds the texts of that language only
-    assert entry.runtime_data.catalog.language == expected
-
-
-async def test_configured_language_missing_from_catalog_falls_back(
-    hass: HomeAssistant, setup_integration: SetupIntegration
-) -> None:
-    hass.config.language = "de"
-
-    entry = await setup_integration(language="xx")
-
-    assert entry.runtime_data.language == "de"
-
-
-async def test_home_assistant_language_option_follows_home_assistant(
-    hass: HomeAssistant, setup_integration: SetupIntegration
-) -> None:
-    hass.config.language = "fr"
-    entry = await setup_integration(language=LANGUAGE_HOME_ASSISTANT)
-    assert entry.runtime_data.language == "fr"
-
-    # Home Assistant's language changed: the next reload picks it up
-    hass.config.language = "de"
-    assert await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
-    assert entry.runtime_data.language == "de"
     assert entry.runtime_data.catalog.language == "de"
-
-
-async def test_configured_language_wins(
-    hass: HomeAssistant, setup_integration: SetupIntegration
-) -> None:
-    hass.config.language = "en"
-
-    entry = await setup_integration(language="fr")
-
-    assert entry.runtime_data.language == "fr"
 
 
 @pytest.mark.parametrize(
@@ -303,40 +288,46 @@ async def test_catalog_error_fails_setup(
     assert "corrupt" in config_entry.reason
 
 
-async def test_catalog_loads_once_per_language(hass: HomeAssistant) -> None:
+async def test_catalog_loads_once(hass: HomeAssistant) -> None:
     catalog = MagicMock()
     catalog.default.side_effect = wism.Catalog.default
 
     with patch("custom_components.wism.gateway.Catalog", catalog):
         first, second = await asyncio.gather(
-            async_get_catalog(hass, ["de", "en"]), async_get_catalog(hass, ["de", "en"])
+            async_get_catalog(hass), async_get_catalog(hass)
         )
-        # the same language preferred differently
-        third = await async_get_catalog(hass, ["de-AT", "de", "en"])
-        assert catalog.default.call_count == 1
-        english = await async_get_catalog(hass, ["en"])
+        third = await async_get_catalog(hass)
 
     assert first is second is third
-    assert first.language == "de"
-    assert english.language == "en"
-    assert catalog.default.call_count == 2
+    catalog.default.assert_called_once_with(languages=["de"])
 
 
-async def test_a_catalog_no_entry_uses_is_released(
+async def test_the_catalog_is_released_with_the_last_entry(
     hass: HomeAssistant, setup_integration: SetupIntegration
 ) -> None:
-    hass.config.language = "de"
     entry = await setup_integration()
-    german = entry.runtime_data.catalog
-    assert await async_get_catalog(hass, ["de"]) is german
+    catalog = entry.runtime_data.catalog
+    assert await async_get_catalog(hass) is catalog
 
-    hass.config_entries.async_update_entry(entry, options={CONF_LANGUAGE: "en"})
-    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert entry.runtime_data.catalog.language == "en"
-    # the German catalog was dropped with the entry that used it
-    assert await async_get_catalog(hass, ["de"]) is not german
+    assert await async_get_catalog(hass) is not catalog
+
+
+async def test_the_catalog_stays_while_another_entry_sets_up(
+    hass: HomeAssistant, setup_integration: SetupIntegration
+) -> None:
+    entry = await setup_integration()
+    catalog = entry.runtime_data.catalog
+    other = MockConfigEntry(domain=DOMAIN, unique_id="other", minor_version=2)
+    other.add_to_hass(hass)
+    other.mock_state(hass, ConfigEntryState.SETUP_IN_PROGRESS)
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert await async_get_catalog(hass) is catalog
 
 
 async def test_other_gateway_at_address_raises_repair_issue(

@@ -22,6 +22,10 @@ pub const CLIENT_CERT_PASSWORD: &str = "";
 /// client verifies them against.
 pub const GATEWAY_ROOT: &[u8] = include_bytes!("../gateway-root.pem");
 
+/// The translation keys of the Home Assistant integration (`data/translation-keys.json`, see
+/// `wism_bridge::translation::Registry`), generated with `tools/wism-translations`.
+pub const TRANSLATION_KEYS: &str = include_str!("../translation-keys.json");
+
 #[derive(Debug, thiserror::Error)]
 pub enum DataError {
     #[error("the built-in catalog is corrupt: {0}")]

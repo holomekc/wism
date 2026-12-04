@@ -237,6 +237,8 @@ fn served() -> Served {
             device: Device {
                 slug: "bm_2_0".into(),
                 name: "Control module".into(),
+                german_name: String::new(),
+                name_index: None,
                 model: "BM-2".into(),
                 sw_version: None,
                 via: None,

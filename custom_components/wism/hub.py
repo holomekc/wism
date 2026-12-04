@@ -55,7 +55,9 @@ class WismRuntime:
     catalog: Catalog
     installation: Installation
     hub: WismHub
-    language: str
+    # English entity and device names by translation key (`component.wism.…`): entity ids
+    # are made from them, whatever Home Assistant's language.
+    english: dict[str, str]
     read_only: bool
 
     def entities(self, platform: Platform) -> Iterator[tuple[Device, Entity]]:

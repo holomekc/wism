@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
+from homeassistant.util import slugify
 
 from .const import DOMAIN
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from homeassistant.config_entries import ConfigEntry
 
     from .gateway import Device, Entity as WolfEntity, State
@@ -31,12 +33,13 @@ def device_identifier(entry: ConfigEntry, slug: str) -> str:
 
 
 class WismEntity(Entity):
-    """Common behaviour: names from the catalog, push updates, availability."""
+    """Common behaviour: translated names, English entity ids, push updates, availability."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
     # Sensors and binary sensors cannot be configuration entities.
     _allow_config_category = True
+    _platform: ClassVar[Platform]
 
     def __init__(
         self, entry: WismConfigEntry, device: Device, description: WolfEntity
@@ -48,7 +51,21 @@ class WismEntity(Entity):
         self._description = description
         identifier = device_identifier(entry, device.slug)
         self._attr_unique_id = f"{identifier}_{description.key}"
-        self._attr_name = description.name
+        if description.translation_key is None:
+            # Not a parameter of the built-in catalog: no translation.
+            self._attr_name = description.name
+        else:
+            self._attr_translation_key = description.translation_key
+            self._attr_translation_placeholders = dict(
+                description.translation_placeholders
+            )
+        if (
+            object_id := english_object_id(
+                entry.runtime_data.english, self._platform, device, description
+            )
+        ) is not None:
+            # Suggested for new entities only; registered ones keep their entity id.
+            self.entity_id = f"{self._platform}.{object_id}"
         self._attr_entity_registry_enabled_default = description.enabled_by_default
         self._attr_entity_category = self._category(description.entity_category)
         # The device itself is registered at setup, with its via device.
@@ -83,18 +100,60 @@ class WismEntity(Entity):
         await self._hub.async_write(self._device_slug, self._key, payload)
 
 
-def option_labels(description: WolfEntity) -> dict[int, str]:
-    """Option key to the text shown in Home Assistant, unique per entity.
+def english_object_id(
+    english: Mapping[str, str],
+    platform: Platform,
+    device: Device,
+    description: WolfEntity,
+) -> str | None:
+    """The object id of a new entity: its English device and entity name.
 
-    Some WOLF option lists use the same text for several keys. Home Assistant identifies an
-    option by its text, so repeated texts get their key appended.
+    Home Assistant would make it from the names in its own language (German entity ids in
+    a German Home Assistant), and from the device name in the registry, which is in Home
+    Assistant's language. The integration's entity ids are English in every language, so
+    automations and templates can be shared. None if a name has no English text: Home
+    Assistant decides then.
     """
-    options = description.options or {}
-    seen = Counter(options.values())
-    return {
-        key: text if seen[text] == 1 else f"{text} ({key})"
-        for key, text in options.items()
-    }
+    if description.translation_key is None:
+        return None
+    name = _english(
+        english,
+        f"component.{DOMAIN}.entity.{platform}.{description.translation_key}.name",
+        description.translation_placeholders,
+    )
+    if device.translation_key is None:
+        # Names without a translation read the same in every language.
+        device_name: str | None = device.name
+    else:
+        device_name = _english(
+            english,
+            f"component.{DOMAIN}.device.{device.translation_key}.name",
+            device.translation_placeholders,
+        )
+    if name is None or device_name is None:
+        return None
+    return slugify(f"{device_name} {name}")
+
+
+def _english(
+    english: Mapping[str, str], key: str, placeholders: Mapping[str, str]
+) -> str | None:
+    text = english.get(key)
+    if text is None:
+        return None
+    try:
+        return text.format(**placeholders)
+    except KeyError, IndexError, ValueError:
+        return None
+
+
+def state_keys(description: WolfEntity) -> dict[int, str]:
+    """Option key to state key: language-neutral, unique per entity.
+
+    Home Assistant translates the state keys with the integration's translation files
+    (`entity.<platform>.<translation key>.state.<state key>`).
+    """
+    return dict(description.state_keys or {})
 
 
 def option_key(state: State) -> int | None:

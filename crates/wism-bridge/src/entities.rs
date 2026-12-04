@@ -15,6 +15,10 @@ pub struct Device {
     pub slug: String,
     /// Translated name, e.g. "Heat generator 1".
     pub name: String,
+    /// The German name `name` is translated from, without the index (`Heizgerät`).
+    pub german_name: String,
+    /// The index appended to `name` because several devices share it.
+    pub name_index: Option<u8>,
     /// Device template, e.g. `CGB-2`.
     pub model: String,
     pub sw_version: Option<String>,

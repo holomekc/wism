@@ -16,6 +16,7 @@ CONNECT_TIMEOUT: Final = 30.0
 # close in the background.
 CLOSE_TIMEOUT: Final = 10.0
 
+# Removed option (names follow Home Assistant's language); dropped by the migration to 1.2.
 CONF_LANGUAGE: Final = "language"
 CONF_EXPERT: Final = "expert"
 CONF_READ_ONLY: Final = "read_only"
@@ -37,9 +38,12 @@ DEFAULT_SLOW_SAMPLING: Final = 300
 MIN_SAMPLING: Final = 10
 MAX_SAMPLING: Final = 3600
 SAMPLING_CLASSES: Final = ("fast", "measured", "slow")
-FALLBACK_LANGUAGE: Final = "en"
-# Language option: follow Home Assistant's language (the default).
-LANGUAGE_HOME_ASSISTANT: Final = "home_assistant"
+# The catalog's own language: loading it with this one keeps no translations. Names come
+# from the translation files; the catalog's texts are only the fallback for names without a
+# translation key, which read the same in every language.
+CATALOG_LANGUAGE: Final = "de"
+# Entity ids are made from the English names, whatever Home Assistant's language.
+ENTITY_ID_LANGUAGE: Final = "en"
 
 PLATFORMS: Final = [
     Platform.BINARY_SENSOR,

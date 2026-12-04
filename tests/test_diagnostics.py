@@ -39,7 +39,6 @@ async def test_diagnostics(
         "identity": "**REDACTED**",
         "online": True,
     }
-    assert diagnostics["catalog"]["language"] == "en"
     assert diagnostics["catalog"]["source"].startswith("WOLF")
     boiler = diagnostics["devices"][0]
     assert boiler["slug"] == "cgb_2_1"

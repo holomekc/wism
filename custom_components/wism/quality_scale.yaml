@@ -71,9 +71,7 @@ rules:
     status: done
     comment: Sensors and binary sensors take the device class from the WOLF data. Numbers have none on purpose, so Home Assistant does not convert written values off the WOLF step.
   entity-disabled-by-default: done
-  entity-translations:
-    status: exempt
-    comment: Entity, device and option names come from the WOLF catalog at runtime, in the configured language.
+  entity-translations: done
   exception-translations: done
   icon-translations: todo
   reconfiguration-flow: done

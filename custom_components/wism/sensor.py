@@ -12,7 +12,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import Platform
 
-from .entity import WismEntity, option_key, option_labels
+from .entity import WismEntity, option_key, state_keys
 
 if TYPE_CHECKING:
     from decimal import Decimal
@@ -39,19 +39,20 @@ async def async_setup_entry(
 
 
 class WismSensor(WismEntity, SensorEntity):
-    """A WOLF parameter shown as a sensor."""
+    """A WOLF parameter shown as a sensor; option lists show their state key."""
 
     _allow_config_category = False
+    _platform = Platform.SENSOR
 
     def __init__(
         self, entry: WismConfigEntry, device: Device, description: WolfEntity
     ) -> None:
         """Initialize."""
         super().__init__(entry, device, description)
-        self._labels = option_labels(description)
+        self._states = state_keys(description)
         if description.options is not None:
             self._attr_device_class = SensorDeviceClass.ENUM
-            self._attr_options = list(self._labels.values())
+            self._attr_options = list(self._states.values())
             return
         self._attr_native_unit_of_measurement = description.unit
         device_class = _enum_or_none(SensorDeviceClass, description.device_class)
@@ -72,7 +73,7 @@ class WismSensor(WismEntity, SensorEntity):
         state = self._state
         if self._description.options is not None:
             key = option_key(state)
-            return None if key is None else self._labels.get(key)
+            return None if key is None else self._states.get(key)
         if isinstance(state, bool):
             return int(state)
         if self.device_class is SensorDeviceClass.DATE and isinstance(state, str):

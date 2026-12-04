@@ -1,0 +1,26 @@
+[package]
+name = "wism-translations"
+description = "Generates the translation files of the Home Assistant integration from the catalog"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# The generator never connects; wism-bridge pulls in OpenSSL all the same. Vendored as in the
+# binary, so it builds without OpenSSL headers.
+default = ["vendored-openssl"]
+vendored-openssl = ["wism-gateway/vendored"]
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+wism-bridge.workspace = true
+wism-gateway.workspace = true
+wism-model.workspace = true
+
+[lints]
+workspace = true

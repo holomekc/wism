@@ -11,4 +11,5 @@ pub mod serve;
 pub mod supervise;
 #[cfg(feature = "testing")]
 pub mod testing;
+pub mod translation;
 pub mod values;

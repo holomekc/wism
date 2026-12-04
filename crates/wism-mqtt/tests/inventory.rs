@@ -23,6 +23,8 @@ fn device(slug: &str, entities: &[(&str, EntityKind)]) -> ServedDevice {
         device: Device {
             slug: slug.into(),
             name: slug.into(),
+            german_name: String::new(),
+            name_index: None,
             model: "BM-2".into(),
             sw_version: None,
             via: None,

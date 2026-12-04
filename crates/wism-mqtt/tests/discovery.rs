@@ -15,6 +15,8 @@ fn boiler() -> Device {
     Device {
         slug: "cgb_2_1".into(),
         name: "Heat generator 1".into(),
+        german_name: String::new(),
+        name_index: None,
         model: "CGB-2".into(),
         sw_version: Some("1.1".into()),
         via: None,

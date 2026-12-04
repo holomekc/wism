@@ -65,7 +65,7 @@ async def async_get_config_entry_diagnostics(
                 "identity": info.identity,
                 "online": runtime.hub.online,
             },
-            "catalog": {"source": runtime.catalog.source, "language": runtime.language},
+            "catalog": {"source": runtime.catalog.source},
             "read_only": runtime.read_only,
             "devices": devices,
             "refused_writes": list(runtime.hub.refused_writes),
