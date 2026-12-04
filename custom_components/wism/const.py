@@ -20,6 +20,8 @@ CONF_LANGUAGE: Final = "language"
 CONF_POLL_INTERVAL: Final = "poll_interval"
 CONF_EXPERT: Final = "expert"
 CONF_READ_ONLY: Final = "read_only"
+# Every identity the gateway was recognized by (entry data); the unique id never changes.
+CONF_IDENTITIES: Final = "identities"
 
 DEFAULT_POLL_INTERVAL: Final = 60
 MIN_POLL_INTERVAL: Final = 10

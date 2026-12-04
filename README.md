@@ -59,7 +59,7 @@ restart Home Assistant.
 the gateway's host, port (9092) and password. The integration finds the WOLF devices and
 creates their entities. Values are pushed by the gateway; the rest is read at the poll
 interval. Entities are unavailable while the gateway is offline. If the gateway gets a new
-address, use *Reconfigure* on the entry.
+address or password, use *Reconfigure* on the entry.
 
 **Options** (*Configure* on the entry):
 
@@ -71,8 +71,8 @@ address, use *Reconfigure* on the entry.
 **Remove**: *Settings → Devices & services → WOLF ISM7 (local) → ⋮ → Delete*, then remove
 the integration in HACS.
 
-Limitations: the gateway accepts one local client at a time. Devices added to the heating
-system appear after a reload of the entry.
+Limitations: the gateway accepts one local client at a time. Modules added to the heating
+system are found when the gateway reconnects or the entry is reloaded.
 
 ## Documentation
 

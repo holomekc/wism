@@ -29,11 +29,25 @@ from custom_components.wism import (
     async_remove_config_entry_device,
     async_setup_entry,
 )
-from custom_components.wism.const import DOMAIN
+from custom_components.wism.const import CONF_IDENTITIES, DOMAIN
 from custom_components.wism.gateway import async_connect, async_get_catalog
+from custom_components.wism.helpers import (
+    async_close_quietly,
+    async_create_wrong_gateway_issue,
+)
 
-from .conftest import HOST, IDENTITY, PASSWORD, PORT, SetupIntegration, until
-from .test_entities import WATER, state_of
+from .conftest import (
+    BOILER_WATER_TEMPERATURE,
+    ENTRY_DATA,
+    HOST,
+    IDENTITY,
+    MIXER_FLOW_TEMPERATURE,
+    PASSWORD,
+    PORT,
+    SetupIntegration,
+    until,
+)
+from .test_entities import MIXER, WATER, state_of
 
 
 def closed(fake: FakeGateway) -> Callable[[], bool]:
@@ -57,6 +71,11 @@ class SessionProxy:
 
     def changes(self) -> AsyncIterator[Any]:
         return self._changes
+
+
+def spy_close(module: str) -> Any:
+    """Records the integration's own closes; the library would also close a dropped session."""
+    return patch(f"{module}.async_close_quietly", wraps=async_close_quietly)
 
 
 def patch_connect(
@@ -275,10 +294,12 @@ async def test_detection_failure_closes_session(
 
     with (
         patch_connect(drop),
+        spy_close("custom_components.wism") as close,
         pytest.raises(ConfigEntryNotReady) as raised,
     ):
         await async_setup_entry(hass, config_entry)  # type: ignore[arg-type]
 
+    close.assert_awaited_once()
     assert raised.value.translation_key == "cannot_connect"
     assert raised.value.translation_placeholders is not None
     assert "detecting the devices" in raised.value.translation_placeholders["error"]
@@ -306,18 +327,22 @@ async def test_runtime_invalid_credentials_start_reauth(
 ) -> None:
     entry = await setup_integration()
 
-    fake_gateway.set_password("changed")
-    fake_gateway.disconnect()
-    await until(
-        hass, lambda: hass.config_entries.flow.async_progress_by_handler(DOMAIN)
-    )
+    gateway = entry.runtime_data.gateway
+
+    with spy_close("custom_components.wism.hub") as close:
+        fake_gateway.set_password("changed")
+        fake_gateway.disconnect()
+        await until(
+            hass, lambda: hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+        )
+
+    # Closed by the hub, so the reauth flow can log on.
+    close.assert_awaited_once_with(gateway)
 
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
     assert flows[0]["context"]["entry_id"] == entry.entry_id
     assert state_of(hass, WATER) == STATE_UNAVAILABLE
-    # Closed, so the reauth flow can log on.
-    await until(hass, closed(fake_gateway))
 
 
 async def test_runtime_other_gateway_raises_repair_issue_without_reloading(
@@ -565,3 +590,161 @@ async def test_hub_close_failure_is_logged(
 
     assert "Closing the gateway session failed: broken" in caplog.text
     await gateway.close()
+
+
+async def _identity_of(fake: FakeGateway) -> str:
+    gateway = await wism.Gateway.connect(fake.host, PASSWORD, port=fake.port)
+    identity = gateway.info.identity
+    await gateway.close()
+    return identity
+
+
+async def test_firmware_adding_a_serial_number_keeps_the_entry(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """The gateway was set up by its MAC address; its new serial number is accepted."""
+    fake_gateway.set_identity(serial_number=None, mac_address="02:00:00:00:00:01")
+    by_mac = await _identity_of(fake_gateway)
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="WOLF ISM7", unique_id=by_mac, data=dict(ENTRY_DATA)
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await until(hass, lambda: entry.runtime_data.hub.online)
+    water = entity_registry.async_get(WATER)
+    assert water is not None
+    assert water.unique_id.startswith(by_mac)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    fake_gateway.set_identity(
+        serial_number="FAKE00000001", mac_address="02:00:00:00:00:01"
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await until(hass, lambda: entry.runtime_data.hub.online)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert (
+        issue_registry.async_get_issue(DOMAIN, f"wrong_gateway_{entry.entry_id}")
+        is None
+    )
+    # Never renamed: the entry and its entities keep their unique ids.
+    assert entry.unique_id == by_mac
+    assert entity_registry.async_get(WATER) == water
+    assert set(entry.data[CONF_IDENTITIES]) == {by_mac, IDENTITY}
+
+
+async def test_stored_identities_are_accepted(
+    hass: HomeAssistant, fake_gateway: FakeGateway
+) -> None:
+    """Once the serial number's id is stored, a gateway that no longer reads its MAC
+    address (best effort) is still the same."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="WOLF ISM7",
+        unique_id="000000000000000000000000",
+        data={**ENTRY_DATA, CONF_IDENTITIES: [IDENTITY]},
+    )
+    entry.add_to_hass(hass)
+    fake_gateway.set_identity(serial_number="FAKE00000001", mac_address=None)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.unique_id == "000000000000000000000000"
+
+
+async def test_a_module_missing_after_a_reconnect_reloads_the_entry(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    fake_gateway.set_value(*MIXER_FLOW_TEMPERATURE, 382)
+    entry = await setup_integration()
+    assert state_of(hass, MIXER) == "38.2"
+    first = entry.runtime_data.gateway
+
+    fake_gateway.remove_bus_device(0x51)
+    fake_gateway.disconnect()
+
+    await until(
+        hass,
+        lambda: (
+            entry.state is ConfigEntryState.LOADED
+            and entry.runtime_data.gateway is not first
+            and entry.runtime_data.hub.online
+        ),
+    )
+    assert "mk_bm_2_1" not in {d.slug for d in entry.runtime_data.installation.devices}
+    # Not the last value of a module that does not answer.
+    assert state_of(hass, MIXER) == STATE_UNAVAILABLE
+    # Kept, in case the module answers again.
+    assert entity_registry.async_get(MIXER) is not None
+
+
+async def test_a_new_module_after_a_reconnect_reloads_the_entry(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+) -> None:
+    fake_gateway.remove_bus_device(0x51)
+    entry = await setup_integration()
+    assert hass.states.get(MIXER) is None
+
+    fake_gateway.add_bus_device(
+        bus_address=0x51,
+        device_id=0x14,
+        software_version=0x02,
+        software_revision=0x08,
+        config=0x10,
+    )
+    fake_gateway.disconnect()
+
+    await until(hass, lambda: hass.states.get(MIXER) is not None)
+    await until(hass, lambda: entry.runtime_data.hub.online)
+    assert entry.state is ConfigEntryState.LOADED
+
+
+async def test_removing_the_entry_deletes_its_repair_issues(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    config_entry: MockConfigEntry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    config_entry.add_to_hass(hass)
+    fake_gateway.refuse_logon("busy")
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    async_create_wrong_gateway_issue(hass, config_entry)
+    assert issue_registry.async_get_issue(
+        DOMAIN, f"already_connected_{config_entry.entry_id}"
+    )
+
+    await hass.config_entries.async_remove(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert not [i for i in issue_registry.issues.values() if i.domain == DOMAIN]
+
+
+async def test_a_failing_entity_update_does_not_stop_the_changes(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    entry = await setup_integration()
+
+    def broken() -> None:
+        raise ValueError("broken entity")
+
+    entry.runtime_data.hub.async_add_listener("cgb_2_1", "180005", broken)
+    fake_gateway.set_value(*BOILER_WATER_TEMPERATURE, 470)
+    await until(hass, lambda: state_of(hass, WATER) == "47")
+    assert "broken entity" in caplog.text
+
+    # Still consuming.
+    fake_gateway.set_value(*BOILER_WATER_TEMPERATURE, 480)
+    await until(hass, lambda: state_of(hass, WATER) == "48")

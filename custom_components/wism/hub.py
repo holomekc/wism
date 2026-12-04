@@ -18,6 +18,7 @@ from .gateway import (
     REASON_INVALID_CREDENTIALS,
     CommandError,
     GatewayError,
+    InstallationChanged,
     LogonRefused,
     WismError,
 )
@@ -137,6 +138,14 @@ class WismHub:
                 self._entry.async_start_reauth(self._hass)
             else:
                 self._async_restart(err)
+        except InstallationChanged as err:
+            # A reconnect found other devices: start over at once, so a module that went
+            # missing does not keep showing its last values and new ones show up. Not a
+            # failure, and not a loop: the reload detects what the reconnect found.
+            self._set_online(False)
+            _LOGGER.info("%s: %s, reloading", self._entry.title, err)
+            if not self._closing:
+                self._hass.config_entries.async_schedule_reload(self._entry.entry_id)
         except GatewayError as err:
             # A different gateway answers at the address (or it no longer says which one
             # it is). Reloading would find the same gateway again; the user reconfigures.
@@ -192,7 +201,7 @@ class WismHub:
     def _set_state(self, device: str, key: str, state: State) -> None:
         self._states[(device, key)] = state
         for update in list(self._listeners.get((device, key), ())):
-            update()
+            _call(update)
 
     @callback
     def _set_online(self, online: bool) -> None:
@@ -207,7 +216,7 @@ class WismHub:
             _LOGGER.info("Gateway %s is available again", self._entry.title)
         for listeners in list(self._listeners.values()):
             for update in list(listeners):
-                update()
+                _call(update)
 
     @callback
     def _async_restart(self, err: BaseException | None) -> None:
@@ -232,3 +241,13 @@ class WismHub:
                 self._hass.config_entries.async_schedule_reload(self._entry.entry_id)
 
         self._entry.async_on_unload(async_call_later(self._hass, delay, _reload))
+
+
+@callback
+def _call(update: CALLBACK_TYPE) -> None:
+    """Call one listener; a failing entity must not stop the change stream."""
+    try:
+        update()
+    except Exception:
+        entity = getattr(getattr(update, "__self__", None), "entity_id", update)
+        _LOGGER.exception("Updating %s failed", entity)

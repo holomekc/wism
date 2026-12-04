@@ -47,9 +47,13 @@ from .gateway import (
     async_get_catalog,
 )
 from .helpers import (
+    already_connected_issue_id,
     async_close_quietly,
     async_create_wrong_gateway_issue,
+    async_delete_issues,
     async_delete_wrong_gateway_issue,
+    async_remember_identities,
+    is_same_gateway,
     resolve_language,
 )
 from .hub import WismConfigEntry, WismHub, WismRuntime
@@ -62,6 +66,7 @@ if TYPE_CHECKING:
 __all__ = [
     "WismConfigEntry",
     "async_remove_config_entry_device",
+    "async_remove_entry",
     "async_setup_entry",
     "async_unload_entry",
 ]
@@ -85,7 +90,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool
     gateway = await _async_connect(hass, entry)
     hub = WismHub(hass, entry, gateway)
     try:
-        if gateway.info.identity != entry.unique_id:
+        if not is_same_gateway(entry, gateway.info):
             # Retrying would only find the other gateway again: the user has to point the
             # entry at the right address (reconfigure).
             async_create_wrong_gateway_issue(hass, entry)
@@ -93,6 +98,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool
                 translation_domain=DOMAIN, translation_key="wrong_gateway"
             )
         async_delete_wrong_gateway_issue(hass, entry)
+        async_remember_identities(hass, entry, gateway.info)
         installation = await gateway.detect(
             catalog,
             language=language,
@@ -163,8 +169,13 @@ async def async_remove_config_entry_device(
     return not device.identifiers & detected
 
 
+async def async_remove_entry(hass: HomeAssistant, entry: WismConfigEntry) -> None:
+    """The entry is deleted: its repair issues go with it."""
+    async_delete_issues(hass, entry)
+
+
 async def _async_connect(hass: HomeAssistant, entry: WismConfigEntry) -> Gateway:
-    issue_id = f"already_connected_{entry.entry_id}"
+    issue_id = already_connected_issue_id(entry)
     try:
         gateway = await async_connect(
             entry.data[CONF_HOST],

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -16,13 +17,16 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 import wism
 from wism.testing import FakeGateway
 
+from custom_components.wism.config_flow import _async_resolve
 from custom_components.wism.const import (
     CONF_EXPERT,
+    CONF_IDENTITIES,
     CONF_LANGUAGE,
     CONF_POLL_INTERVAL,
     CONF_READ_ONLY,
     DOMAIN,
 )
+from custom_components.wism.helpers import async_close_quietly
 
 from .conftest import ENTRY_DATA, HOST, IDENTITY, PASSWORD, PORT, until
 
@@ -32,6 +36,15 @@ OTHER_HOST = "wism-test-2.invalid"
 
 def closed(fake: FakeGateway) -> Callable[[], bool]:
     return lambda: fake.stats()["open"] == 0
+
+
+def spy_close(module: str) -> Any:
+    """Records the integration's own closes; the library would also close a dropped session."""
+    return patch(f"{module}.async_close_quietly", wraps=async_close_quietly)
+
+
+def without_identities(data: Any) -> dict[str, Any]:
+    return {k: v for k, v in data.items() if k != CONF_IDENTITIES}
 
 
 async def _start_user_flow(hass: HomeAssistant) -> str:
@@ -49,16 +62,20 @@ async def test_user_flow_creates_entry(
 ) -> None:
     flow_id = await _start_user_flow(hass)
 
-    with patch("custom_components.wism.async_setup_entry", return_value=True):
+    with (
+        patch("custom_components.wism.async_setup_entry", return_value=True),
+        spy_close("custom_components.wism.config_flow") as close,
+    ):
         result = await hass.config_entries.flow.async_configure(flow_id, USER_INPUT)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "WOLF ISM7"
-    assert result["data"] == ENTRY_DATA
+    assert without_identities(result["data"]) == ENTRY_DATA
+    assert IDENTITY in result["data"][CONF_IDENTITIES]
     assert result["result"].unique_id == IDENTITY
     # The gateway accepts one client: the flow hands the session back.
+    close.assert_awaited_once()
     await until(hass, closed(fake_gateway))
-    assert fake_gateway.stats()["clean_closes"] == 1
 
 
 @pytest.mark.parametrize(
@@ -216,26 +233,36 @@ async def _start_reconfigure(
     return dict(result)
 
 
+async def _loaded(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+
+
 async def test_reconfigure_changes_address_of_loaded_entry(
     hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
 ) -> None:
     """The entry holds the gateway's only session: the flow hands it over and back."""
     moved = FakeGateway.reference(password=PASSWORD, host=OTHER_HOST)
-    config_entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(config_entry.entry_id)
-    await hass.async_block_till_done()
+    await _loaded(hass, config_entry)
     result = await _start_reconfigure(hass, config_entry)
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_HOST: OTHER_HOST, CONF_PORT: PORT}
-    )
-    await hass.async_block_till_done()
+    with spy_close("custom_components.wism") as close:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: OTHER_HOST, CONF_PORT: PORT}
+        )
+        await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
-    assert config_entry.data == {**ENTRY_DATA, CONF_HOST: OTHER_HOST}
+    # The password field was left empty: the stored one stays.
+    assert without_identities(config_entry.data) == {
+        **ENTRY_DATA,
+        CONF_HOST: OTHER_HOST,
+    }
     assert config_entry.state is ConfigEntryState.LOADED
-    await until(hass, closed(fake_gateway))
+    close.assert_awaited_once()
     assert moved.stats()["open"] == 1
     moved.close()
 
@@ -252,27 +279,205 @@ async def test_reconfigure_errors_keep_the_entry(
     error: str,
 ) -> None:
     other = FakeGateway.reference(
-        password=PASSWORD, host=OTHER_HOST, serial_number=serial_number
+        password=PASSWORD,
+        host=OTHER_HOST,
+        serial_number=serial_number,
+        mac_address="02:00:00:00:00:02",
     )
     if error == "cannot_connect":
         other.set_unreachable(True)
-    config_entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(config_entry.entry_id)
-    await hass.async_block_till_done()
+    await _loaded(hass, config_entry)
+    data = dict(config_entry.data)
     result = await _start_reconfigure(hass, config_entry)
+
+    with spy_close("custom_components.wism") as close:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: OTHER_HOST, CONF_PORT: PORT}
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": error}
+    assert config_entry.data == data
+    # The entry handed its session over while the address was checked; it stays unloaded
+    # while the user may try another address.
+    close.assert_awaited_once()
+    assert config_entry.state is ConfigEntryState.NOT_LOADED
+
+    # The user gives up: back on the old address.
+    hass.config_entries.flow.async_abort(result["flow_id"])
+    await until(hass, lambda: config_entry.state is ConfigEntryState.LOADED)
+    other.close()
+
+
+async def test_reconfigure_retry_after_an_error(
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
+) -> None:
+    """A second try finds the gateway free: no reload of the entry in between."""
+    moved = FakeGateway.reference(password=PASSWORD, host=OTHER_HOST)
+    await _loaded(hass, config_entry)
+    result = await _start_reconfigure(hass, config_entry)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "wism-test-3.invalid", CONF_PORT: PORT}
+    )
+    await hass.async_block_till_done()
+    assert result["errors"] == {"base": "cannot_connect"}
+    assert config_entry.state is ConfigEntryState.NOT_LOADED
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: OTHER_HOST, CONF_PORT: PORT}
     )
     await hass.async_block_till_done()
 
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": error}
-    assert config_entry.data == ENTRY_DATA
-    # Back on the old address.
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.data[CONF_HOST] == OTHER_HOST
     assert config_entry.state is ConfigEntryState.LOADED
-    await until(hass, closed(other))
-    other.close()
+    assert fake_gateway.stats()["logons"] == 1
+    moved.close()
+
+
+async def test_reconfigure_unloads_an_entry_that_waits_to_retry(
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
+) -> None:
+    fake_gateway.set_unreachable(True)
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY
+    fake_gateway.set_unreachable(False)
+    result = await _start_reconfigure(hass, config_entry)
+    states: list[ConfigEntryState] = []
+
+    async def validate(*args: Any) -> Any:
+        # No retry may take the gateway while the flow checks it.
+        states.append(config_entry.state)
+        return await validate_for_real(*args)
+
+    from custom_components.wism import config_flow
+
+    validate_for_real = config_flow._async_validate
+    with patch.object(config_flow, "_async_validate", validate):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: HOST, CONF_PORT: PORT}
+        )
+        await hass.async_block_till_done()
+
+    assert states == [ConfigEntryState.NOT_LOADED]
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.state is ConfigEntryState.LOADED
+
+
+async def test_reconfigure_cancelled_reloads_the_entry(
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
+) -> None:
+    """Home Assistant cancels the step when the browser goes away mid-check."""
+    await _loaded(hass, config_entry)
+    result = await _start_reconfigure(hass, config_entry)
+    checking = asyncio.Event()
+
+    async def hang(*args: Any) -> Any:
+        checking.set()
+        await asyncio.Event().wait()
+
+    with patch("custom_components.wism.config_flow._async_validate", hang):
+        step = asyncio.ensure_future(
+            hass.config_entries.flow.async_configure(
+                result["flow_id"], {CONF_HOST: OTHER_HOST, CONF_PORT: PORT}
+            )
+        )
+        await checking.wait()
+        assert config_entry.state is ConfigEntryState.NOT_LOADED
+        step.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await step
+
+    await until(hass, lambda: config_entry.state is ConfigEntryState.LOADED)
+
+
+async def test_reconfigure_fixes_a_wrong_password(
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
+) -> None:
+    fake_gateway.set_password("new-secret")
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    assert config_entry.state is ConfigEntryState.SETUP_ERROR
+    result = await _start_reconfigure(hass, config_entry)
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: HOST, CONF_PORT: PORT}
+    )
+    assert result["errors"] == {"base": "invalid_auth"}
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_HOST: HOST, CONF_PORT: PORT, CONF_PASSWORD: "new-secret"},
+    )
+    await hass.async_block_till_done()
+
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.data[CONF_PASSWORD] == "new-secret"
+    assert config_entry.state is ConfigEntryState.LOADED
+
+
+async def test_reconfigure_accepts_any_stored_identity(
+    hass: HomeAssistant, fake_gateway: FakeGateway
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="000000000000000000000000",
+        data={**ENTRY_DATA, CONF_HOST: OTHER_HOST, CONF_IDENTITIES: [IDENTITY]},
+    )
+    entry.add_to_hass(hass)
+    result = await _start_reconfigure(hass, entry)
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: HOST, CONF_PORT: PORT}
+    )
+    await hass.async_block_till_done()
+
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.unique_id == "000000000000000000000000"
+
+
+async def test_user_flow_aborts_for_gateway_known_by_another_identity(
+    hass: HomeAssistant, fake_gateway: FakeGateway
+) -> None:
+    """Set up by its MAC address; a firmware update added a serial number since."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="000000000000000000000000",
+        data={**ENTRY_DATA, CONF_HOST: OTHER_HOST, CONF_IDENTITIES: [IDENTITY]},
+    )
+    entry.add_to_hass(hass)
+    flow_id = await _start_user_flow(hass)
+
+    with patch("custom_components.wism.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(flow_id, USER_INPUT)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.data[CONF_HOST] == HOST
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+
+
+async def test_user_flow_aborts_for_another_name_of_a_configured_address(
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
+) -> None:
+    """The library's lease is per resolved address: probing would wait for the entry."""
+    config_entry.add_to_hass(hass)
+    flow_id = await _start_user_flow(hass)
+
+    async def resolve(host: str) -> set[str]:
+        return {"192.0.2.10"}
+
+    with patch("custom_components.wism.config_flow._async_resolve", resolve):
+        result = await hass.config_entries.flow.async_configure(
+            flow_id, {**USER_INPUT, CONF_HOST: "alias.invalid"}
+        )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert fake_gateway.stats()["connections"] == 0
 
 
 async def test_reconfigure_rejects_address_of_another_entry(
@@ -352,3 +557,15 @@ async def test_options_flow_aborts_without_catalog(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "catalog_error"
+
+
+@pytest.mark.parametrize(
+    ("host", "addresses"),
+    [
+        ("192.0.2.10", {"192.0.2.10"}),
+        ("2001:db8::0:1", {"2001:db8::1"}),
+        ("gateway.invalid", {"gateway.invalid"}),
+    ],
+)
+async def test_resolve_without_dns(host: str, addresses: set[str]) -> None:
+    assert await _async_resolve(host) == addresses

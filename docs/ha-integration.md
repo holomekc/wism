@@ -441,25 +441,39 @@ the quality scale and their status are in `custom_components/wism/quality_scale.
 
 - `gateway.py` is the only module that imports `wism`; the integration is type-checked
   against the library's stubs (`mypy --strict`, no override for `wism`).
-- The config entry's unique id is `GatewayInfo.identity`; devices and entities use
-  `{identity}_{device_slug}` and `{identity}_{device_slug}_{key}`. The flow refuses a host
-  and port that is already configured without connecting (the gateway accepts one client).
-  Reconfigure changes host and port: it unloads the entry while it checks the new address
-  and reloads it afterwards, whatever the outcome.
+- The config entry's unique id is `GatewayInfo.identity` at setup, and it never changes;
+  devices and entities use `{unique id}_{device_slug}` and `{unique id}_{device_slug}_{key}`.
+  The entry also stores every identity the gateway was recognized by (`identities` in the
+  entry data). A gateway is the entry's if any of `GatewayInfo.identities` matches any of
+  them, so a firmware update that adds a serial number (and so changes `identity`) keeps
+  the entry; new identities are added to the data.
+- The user step refuses a host and port that is already configured without connecting
+  (the gateway accepts one client), also when the host is another name for a configured
+  address (the library's lease is per resolved address, so the check would wait for the
+  entry). A gateway that matches an entry by any identity updates that entry's address.
+- Reconfigure changes host, port and optionally the password (empty keeps the stored
+  one). It unloads the entry while it holds the gateway or may take it (loaded, setting
+  up, waiting to retry) and reloads it when the flow ends: finished, aborted, closed, or
+  cancelled while checking. Further attempts in the same flow find the gateway free.
 - Setup: catalog (once per instance, in the executor, behind a lock), connect, identity
   check, detection, device registration (`via_device` from `Device.via`), `start`, then a
   background task that consumes `changes()`. `ConfigEntryNotReady` carries the library's
   `retry_after`. A different gateway at the address raises a `wrong_gateway` repair issue
   and fails setup instead of retrying; another client at the gateway raises
-  `already_connected` and retries.
-- The hub keeps the states and calls per-entity listeners. Availability follows
-  `Gateway.online` (logged once when lost and once when back). When supervision gives up,
-  `LogonRefused` starts reauth and `GatewayError` raises the `wrong_gateway` issue; both
-  close the session. Any other end of the stream (not expected from the library) reloads
-  the entry after the error's `retry_after`, at least 60 s.
-- Entities: numbers never get a device class (see step 1 of the refactoring above); on/off
-  states that are not `bool` are unknown; option texts that repeat within one list get
-  their key appended (`ON (10)`), since Home Assistant identifies options by text.
+  `already_connected` and retries. A successful setup deletes `wrong_gateway`; deleting the
+  entry deletes both issues.
+- The hub keeps the states and calls per-entity listeners; a failing listener is logged
+  and the stream goes on. Availability follows `Gateway.online` (logged once when lost and
+  once when back). When supervision gives up, `LogonRefused` starts reauth and
+  `GatewayError` raises the `wrong_gateway` issue; both close the session.
+  `InstallationChanged` (a reconnect found other devices or parameters) reloads the entry
+  at once: a module that no longer answers goes unavailable instead of showing its last
+  values, and new modules appear. Any other end of the stream (not expected from the
+  library) reloads the entry after the error's `retry_after`, at least 60 s.
+- Entities: numbers never get a device class (see step 1 of the refactoring above), and
+  written values are rounded to the step's decimals first (`1.1 * 50` is written as `55`);
+  on/off states that are not `bool` are unknown; option texts that repeat within one list
+  get their key appended (`ON (10)`), since Home Assistant identifies options by text.
   Read-only mode maps writable parameters to read-only platforms (number and select become
   sensors without a state class, switch becomes binary sensor). Entities that a detected
   device no longer serves are removed from the entity registry; those of devices missing

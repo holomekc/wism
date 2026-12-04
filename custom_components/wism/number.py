@@ -65,10 +65,18 @@ class WismNumber(WismEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Write; the library validates range and step before sending."""
-        await self._async_write(format_number(value))
+        await self._async_write(format_number(value, self._description.step))
 
 
-def format_number(value: float) -> str:
-    """Plain decimal text without float noise: 22.0 -> "22", 22.5 -> "22.5"."""
-    number = Decimal(repr(value)).normalize()
-    return f"{number:f}"
+def format_number(value: float, step: float | None) -> str:
+    """Plain decimal text without float noise: 22.0 -> "22", 22.5 -> "22.5".
+
+    Arithmetic in automations leaves noise (1.1 * 50 = 55.00000000000001) that the library
+    would refuse as off the step, so the value is first rounded to the step's decimals.
+    """
+    number = Decimal(repr(value))
+    if step is not None:
+        exponent = Decimal(repr(step)).normalize().as_tuple().exponent
+        if isinstance(exponent, int):
+            number = number.quantize(Decimal(1).scaleb(min(exponent, 0)))
+    return f"{number.normalize():f}"

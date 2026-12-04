@@ -30,11 +30,13 @@
         "description": "Während die neue Adresse geprüft wird, ist die Verbindung zum Gateway getrennt.",
         "data": {
           "host": "Host",
-          "port": "Port"
+          "port": "Port",
+          "password": "Gateway-Passwort"
         },
         "data_description": {
           "host": "Hostname oder IP-Adresse des Gateways in deinem Netzwerk.",
-          "port": "TCP-Port des Gateways. Belasse ihn bei 9092, sofern du ihn nicht weiterleitest."
+          "port": "TCP-Port des Gateways. Belasse ihn bei 9092, sofern du ihn nicht weiterleitest.",
+          "password": "Leer lassen, um das gespeicherte Passwort zu behalten."
         }
       }
     },
@@ -71,6 +73,9 @@
           "read_only": "Niemals in die Heizung schreiben: schreibbare Parameter werden zu Sensoren."
         }
       }
+    },
+    "abort": {
+      "catalog_error": "Die in wism eingebauten WOLF-Daten können nicht geladen werden. Installiere die Integration neu."
     }
   },
   "exceptions": {

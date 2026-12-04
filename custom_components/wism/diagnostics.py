@@ -18,6 +18,7 @@ TO_REDACT = {
     CONF_HOST,
     CONF_PASSWORD,
     "identity",
+    "identities",
     "unique_id",
     "serial",
     "serial_number",

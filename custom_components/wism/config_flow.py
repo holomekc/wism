@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+import ipaddress
 import logging
+import socket
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import (
+    ConfigEntry,
     ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
@@ -30,6 +34,7 @@ import probatio as vol
 
 from .const import (
     CONF_EXPERT,
+    CONF_IDENTITIES,
     CONF_LANGUAGE,
     CONF_POLL_INTERVAL,
     CONF_READ_ONLY,
@@ -53,7 +58,12 @@ from .gateway import (
     async_connect,
     async_get_catalog,
 )
-from .helpers import async_close_quietly, resolve_language
+from .helpers import (
+    async_close_quietly,
+    identities_data,
+    is_same_gateway,
+    resolve_language,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -77,8 +87,32 @@ _RECONFIGURE_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_HOST): str,
         vol.Required(CONF_PORT, default=DEFAULT_PORT): cv.port,
+        # Empty: keep the stored password.
+        vol.Optional(CONF_PASSWORD): _PASSWORD_SELECTOR,
     }
 )
+
+# How long resolving a host name for the duplicate check may take.
+_RESOLVE_TIMEOUT = 5.0
+
+
+async def _async_resolve(host: str) -> set[str]:
+    """The addresses of `host`; the name itself if it does not resolve."""
+    try:
+        return {str(ipaddress.ip_address(host))}
+    except ValueError:
+        pass
+    # RFC 6761: names under .invalid never resolve (the library's test gateways use them).
+    if host.rstrip(".").lower().endswith(".invalid"):
+        return {host}
+    try:
+        async with asyncio.timeout(_RESOLVE_TIMEOUT):
+            infos = await asyncio.get_running_loop().getaddrinfo(
+                host, None, type=socket.SOCK_STREAM
+            )
+    except OSError, TimeoutError:
+        return {host}
+    return {str(info[4][0]) for info in infos} or {host}
 
 
 async def _async_validate(
@@ -111,27 +145,36 @@ class WismConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     MINOR_VERSION = 1
 
+    # Reconfigure: the entry unloaded to hand the gateway to the flow, reloaded when the
+    # flow ends (finished, aborted, closed or cancelled).
+    _unloaded_entry_id: str | None = None
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Ask for address and password and check them on the gateway."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            host = user_input[CONF_HOST]
-            # A configured gateway is busy with its entry; a second client would be refused.
-            self._async_abort_entries_match(
-                {CONF_HOST: host, CONF_PORT: user_input[CONF_PORT]}
-            )
-            info, errors = await _async_validate(
-                host, user_input[CONF_PORT], user_input[CONF_PASSWORD]
-            )
+            host, port = user_input[CONF_HOST], user_input[CONF_PORT]
+            # A configured gateway is busy with its entry; a second client would be refused,
+            # and one from this process waits for the entry's session (per address).
+            self._async_abort_entries_match({CONF_HOST: host, CONF_PORT: port})
+            if await self._async_address_configured(host, port):
+                return self.async_abort(reason="already_configured")
+            info, errors = await _async_validate(host, port, user_input[CONF_PASSWORD])
             if info is not None:
+                for entry in self._async_current_entries(include_ignore=False):
+                    if is_same_gateway(entry, info):
+                        return self.async_update_reload_and_abort(
+                            entry,
+                            data_updates={CONF_HOST: host, CONF_PORT: port},
+                            reason="already_configured",
+                        )
                 await self.async_set_unique_id(info.identity)
-                self._abort_if_unique_id_configured(
-                    updates={CONF_HOST: host, CONF_PORT: user_input[CONF_PORT]}
-                )
+                self._abort_if_unique_id_configured()
                 return self.async_create_entry(
-                    title=f"WOLF {info.type}", data=user_input
+                    title=f"WOLF {info.type}",
+                    data={**user_input, CONF_IDENTITIES: list(info.identities)},
                 )
         return self.async_show_form(
             step_id="user",
@@ -141,6 +184,21 @@ class WismConfigFlow(ConfigFlow, domain=DOMAIN):
             ),
             errors=errors,
         )
+
+    async def _async_address_configured(self, host: str, port: int) -> bool:
+        """Whether `host` resolves to the address of a configured gateway."""
+        entries = [
+            entry
+            for entry in self._async_current_entries(include_ignore=False)
+            if entry.data.get(CONF_PORT) == port
+        ]
+        if not entries:
+            return False
+        addresses = await _async_resolve(host)
+        for entry in entries:
+            if not addresses.isdisjoint(await _async_resolve(entry.data[CONF_HOST])):
+                return True
+        return False
 
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
@@ -159,10 +217,14 @@ class WismConfigFlow(ConfigFlow, domain=DOMAIN):
                 entry.data[CONF_HOST], entry.data[CONF_PORT], user_input[CONF_PASSWORD]
             )
             if info is not None:
-                await self.async_set_unique_id(info.identity)
-                self._abort_if_unique_id_mismatch(reason="wrong_gateway")
+                if not is_same_gateway(entry, info):
+                    return self.async_abort(reason="wrong_gateway")
                 return self.async_update_reload_and_abort(
-                    entry, data_updates={CONF_PASSWORD: user_input[CONF_PASSWORD]}
+                    entry,
+                    data_updates={
+                        CONF_PASSWORD: user_input[CONF_PASSWORD],
+                        **identities_data(entry, info),
+                    },
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
@@ -174,36 +236,79 @@ class WismConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Change the gateway's address; it must still be the same gateway."""
+        """Change the gateway's address (and password); it must be the same gateway."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
             host, port = user_input[CONF_HOST], user_input[CONF_PORT]
+            password = user_input.get(CONF_PASSWORD) or entry.data[CONF_PASSWORD]
             for other in self._async_current_entries(include_ignore=False):
                 if other.entry_id != entry.entry_id and (
                     other.data.get(CONF_HOST),
                     other.data.get(CONF_PORT),
                 ) == (host, port):
                     return self.async_abort(reason="already_configured")
-            # The gateway accepts one client, and this entry may be it: hand the session
-            # back while checking, and reconnect afterwards whatever the outcome.
-            if entry.state is ConfigEntryState.LOADED:
-                await self.hass.config_entries.async_unload(entry.entry_id)
-            info, errors = await _async_validate(host, port, entry.data[CONF_PASSWORD])
+            try:
+                await self._async_hand_over(entry)
+                info, errors = await _async_validate(host, port, password)
+            except asyncio.CancelledError:
+                # The browser went away: no flow end will tell us to reconnect the entry.
+                self._async_reload_unloaded()
+                raise
             if info is not None:
-                if info.identity == entry.unique_id:
-                    return self.async_update_reload_and_abort(
-                        entry, data_updates={CONF_HOST: host, CONF_PORT: port}
+                if is_same_gateway(entry, info):
+                    self.hass.config_entries.async_update_entry(
+                        entry,
+                        data={
+                            **entry.data,
+                            CONF_HOST: host,
+                            CONF_PORT: port,
+                            CONF_PASSWORD: password,
+                            **identities_data(entry, info),
+                        },
                     )
+                    # Reloaded when the flow ends (async_remove), loaded before or not.
+                    self._unloaded_entry_id = entry.entry_id
+                    return self.async_abort(reason="reconfigure_successful")
                 errors = {"base": "wrong_gateway"}
-            self.hass.config_entries.async_schedule_reload(entry.entry_id)
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
-                _RECONFIGURE_SCHEMA, user_input or entry.data
+                _RECONFIGURE_SCHEMA,
+                {
+                    k: v
+                    for k, v in (user_input or entry.data).items()
+                    if k != CONF_PASSWORD
+                },
             ),
             errors=errors,
         )
+
+    async def _async_hand_over(self, entry: ConfigEntry) -> None:
+        """Unload the entry if it holds the gateway's session or may take it.
+
+        The gateway accepts one client, and the library one session per address and
+        process: the check would wait for the entry otherwise. The entry is reloaded when
+        the flow ends, not after each attempt, so a second attempt finds the gateway free.
+        """
+        if entry.state is ConfigEntryState.SETUP_IN_PROGRESS:
+            # Unloading is not allowed during setup; wait for it.
+            async with entry.setup_lock:
+                pass
+        if entry.state in (ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY):
+            self._unloaded_entry_id = entry.entry_id
+            await self.hass.config_entries.async_unload(entry.entry_id)
+
+    @callback
+    def _async_reload_unloaded(self) -> None:
+        if (entry_id := self._unloaded_entry_id) is not None:
+            self._unloaded_entry_id = None
+            self.hass.config_entries.async_schedule_reload(entry_id)
+
+    @callback
+    def async_remove(self) -> None:
+        """The flow ended: reconnect an entry that reconfigure unloaded."""
+        self._async_reload_unloaded()
 
     @staticmethod
     @callback

@@ -65,7 +65,7 @@ rules:
   docs-use-cases: todo
   dynamic-devices:
     status: todo
-    comment: Devices added to the heating system appear after a reload of the entry.
+    comment: Devices are detected again on every reconnect, and a changed installation reloads the entry; there is no detection while connected.
   entity-category: done
   entity-device-class:
     status: done

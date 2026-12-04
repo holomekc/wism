@@ -15,7 +15,11 @@ What the integration relies on:
   stream yields the first read as one batch, a batch whenever states change, and a
   (possibly empty) batch whenever `online` flips. It ends after `close()` and raises
   `LogonRefused` (password changed) or `GatewayError` (a different gateway answers) when
-  supervision gives up.
+  supervision gives up, and `InstallationChanged` when a reconnect detected other devices or
+  parameters (detect again).
+- `info.identity` is the preferred id of the gateway (serial number, else MAC address);
+  `info.identities` holds every id it can be recognized by. A firmware update that adds a
+  serial number changes `identity`, so entries match any of `identities`.
 - `write` validates before sending (`CommandError`), writes and returns the state read back.
 - `close(timeout=…)` is idempotent, removes subscriptions and closes TLS cleanly.
 - Errors carry `retry_after` (seconds), the library's backoff for the next attempt.
@@ -40,6 +44,7 @@ from wism import (
     GatewayInfo,
     GatewayUnreachable,
     Installation,
+    InstallationChanged,
     LogonRefused,
     TlsError,
     WismError,
@@ -62,6 +67,7 @@ __all__ = [
     "GatewayInfo",
     "GatewayUnreachable",
     "Installation",
+    "InstallationChanged",
     "LogonRefused",
     "State",
     "TlsError",

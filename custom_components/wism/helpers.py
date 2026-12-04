@@ -9,7 +9,7 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
 
-from .const import CLOSE_TIMEOUT, DOMAIN, FALLBACK_LANGUAGE
+from .const import CLOSE_TIMEOUT, CONF_IDENTITIES, DOMAIN, FALLBACK_LANGUAGE
 from .gateway import WismError
 
 if TYPE_CHECKING:
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
 
-    from .gateway import Gateway
+    from .gateway import Gateway, GatewayInfo
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -63,3 +63,45 @@ def async_create_wrong_gateway_issue(hass: HomeAssistant, entry: ConfigEntry) ->
 def async_delete_wrong_gateway_issue(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """The entry's address answers with the configured gateway again."""
     ir.async_delete_issue(hass, DOMAIN, _wrong_gateway_issue_id(entry))
+
+
+def known_identities(entry: ConfigEntry) -> set[str]:
+    """Every id the entry's gateway was recognized by, its unique id included."""
+    return {entry.unique_id or "", *entry.data.get(CONF_IDENTITIES, ())} - {""}
+
+
+def is_same_gateway(entry: ConfigEntry, info: GatewayInfo) -> bool:
+    """Whether the gateway that answers is the entry's, by any of its identities.
+
+    A firmware update that adds a serial number changes `info.identity`; the MAC address's
+    id stays among `info.identities`.
+    """
+    return not known_identities(entry).isdisjoint(info.identities)
+
+
+def identities_data(entry: ConfigEntry, info: GatewayInfo) -> dict[str, list[str]]:
+    """Entry data with the gateway's current identities added to the stored ones."""
+    stored = list(entry.data.get(CONF_IDENTITIES, ()))
+    return {CONF_IDENTITIES: stored + [i for i in info.identities if i not in stored]}
+
+
+@callback
+def async_remember_identities(
+    hass: HomeAssistant, entry: ConfigEntry, info: GatewayInfo
+) -> None:
+    """Store identities the gateway has gained; never touches the unique id."""
+    data = identities_data(entry, info)
+    if data[CONF_IDENTITIES] != entry.data.get(CONF_IDENTITIES):
+        hass.config_entries.async_update_entry(entry, data={**entry.data, **data})
+
+
+@callback
+def async_delete_issues(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """The entry is gone: so are its repair issues."""
+    ir.async_delete_issue(hass, DOMAIN, already_connected_issue_id(entry))
+    ir.async_delete_issue(hass, DOMAIN, _wrong_gateway_issue_id(entry))
+
+
+def already_connected_issue_id(entry: ConfigEntry) -> str:
+    """Raised while another client holds the gateway."""
+    return f"already_connected_{entry.entry_id}"

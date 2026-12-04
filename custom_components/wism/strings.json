@@ -30,11 +30,13 @@
         "description": "The connection to the gateway is closed while the new address is checked.",
         "data": {
           "host": "Host",
-          "port": "Port"
+          "port": "Port",
+          "password": "Gateway password"
         },
         "data_description": {
           "host": "Hostname or IP address of the gateway in your network.",
-          "port": "TCP port of the gateway. Leave it at 9092 unless you forward it."
+          "port": "TCP port of the gateway. Leave it at 9092 unless you forward it.",
+          "password": "Leave empty to keep the stored password."
         }
       }
     },
@@ -71,6 +73,9 @@
           "read_only": "Never write to the heating system: writable parameters become sensors."
         }
       }
+    },
+    "abort": {
+      "catalog_error": "The WOLF data built into wism cannot be loaded. Reinstall the integration."
     }
   },
   "exceptions": {

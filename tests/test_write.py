@@ -11,6 +11,7 @@ import pytest
 from wism.testing import FakeGateway
 
 from custom_components.wism.const import DOMAIN
+from custom_components.wism.number import format_number
 
 from .conftest import DHW_PROGRAM, DHW_SET_POINT, ONE_TIME_DHW, SetupIntegration
 from .test_entities import ONE_TIME, PROGRAM, SETPOINT, state_of
@@ -139,18 +140,19 @@ async def test_step_violation_from_the_service_is_refused(
     fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
 ) -> None:
+    """Rounding to the step's decimals removes float noise, not real step violations."""
     await setup_integration()
 
     with pytest.raises(HomeAssistantError) as raised:
         await hass.services.async_call(
             "number",
             SERVICE_SET_VALUE,
-            {ATTR_ENTITY_ID: SETPOINT, ATTR_VALUE: 55.5},
+            {ATTR_ENTITY_ID: CORRECTION, ATTR_VALUE: 1.3},
             blocking=True,
         )
 
     assert raised.value.translation_key == "command_rejected"
-    assert "55.5" in str(raised.value)
+    assert "1.3" in str(raised.value)
     assert fake_gateway.writes() == []
 
 
@@ -174,3 +176,36 @@ async def test_write_the_gateway_rejects(
     assert raised.value.translation_key == "write_failed"
     assert "rejected" in str(raised.value)
     assert state_of(hass, SETPOINT) == "50.0"
+
+
+async def test_number_writes_without_float_noise(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+) -> None:
+    """1.1 * 50 is 55.00000000000001 as a float; the step (1) says 55."""
+    await setup_integration()
+
+    await hass.services.async_call(
+        "number",
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: SETPOINT, ATTR_VALUE: 1.1 * 50},
+        blocking=True,
+    )
+
+    assert [(i, v) for _, i, v in written(fake_gateway)] == [(DHW_SET_POINT[1], 550)]
+    assert state_of(hass, SETPOINT) == "55.0"
+
+
+@pytest.mark.parametrize(
+    ("value", "step", "payload"),
+    [
+        (55.00000000000001, 1.0, "55"),
+        (-1.4999999999999998, 0.5, "-1.5"),
+        (0.30000000000000004, 0.1, "0.3"),
+        (22.0, None, "22"),
+        (22.5, None, "22.5"),
+    ],
+)
+def test_format_number(value: float, step: float | None, payload: str) -> None:
+    assert format_number(value, step) == payload
