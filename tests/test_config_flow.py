@@ -24,6 +24,7 @@ from custom_components.wism.const import (
     CONF_LANGUAGE,
     CONF_READ_ONLY,
     DOMAIN,
+    LANGUAGE_HOME_ASSISTANT,
 )
 from custom_components.wism.helpers import async_close_quietly
 
@@ -517,7 +518,7 @@ async def test_options_flow(
     schema = result["data_schema"].schema
     defaults = {str(key): key.default() for key in schema}
     assert defaults == {
-        CONF_LANGUAGE: "de",
+        CONF_LANGUAGE: LANGUAGE_HOME_ASSISTANT,
         CONF_EXPERT: False,
         CONF_READ_ONLY: False,
     }
@@ -543,6 +544,40 @@ async def test_options_flow(
     assert config_entry.runtime_data.language == "en"
     assert config_entry.runtime_data.read_only
     assert fake_gateway.stats()["logons"] == 2
+
+
+async def test_options_flow_offers_home_assistant_language_and_catalog_languages(
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
+) -> None:
+    hass.config.language = "fr"
+    config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(config_entry, options={CONF_LANGUAGE: "en"})
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    language = next(
+        key for key in result["data_schema"].schema if str(key) == CONF_LANGUAGE
+    )
+    # an explicit language stays the default
+    assert language.default() == "en"
+    selector = result["data_schema"].schema[language].config
+    assert selector["options"][0] == LANGUAGE_HOME_ASSISTANT
+    assert {"de", "en", "fr"} <= set(selector["options"])
+    assert selector["translation_key"] == CONF_LANGUAGE
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_LANGUAGE: LANGUAGE_HOME_ASSISTANT,
+            CONF_EXPERT: False,
+            CONF_READ_ONLY: False,
+        },
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert config_entry.runtime_data.language == "fr"
 
 
 async def test_options_flow_aborts_without_catalog(

@@ -31,6 +31,7 @@ from .const import (
     DEFAULT_EXPERT,
     DEFAULT_READ_ONLY,
     DOMAIN,
+    FALLBACK_LANGUAGE,
     MANUFACTURER,
     PLATFORMS,
 )
@@ -43,6 +44,7 @@ from .gateway import (
     WismError,
     async_connect,
     async_get_catalog,
+    async_release_catalogs,
 )
 from .helpers import (
     already_connected_issue_id,
@@ -52,7 +54,7 @@ from .helpers import (
     async_delete_wrong_gateway_issue,
     async_remember_identities,
     is_same_gateway,
-    resolve_language,
+    preferred_languages,
 )
 from .hub import WismConfigEntry, WismHub, WismRuntime
 
@@ -75,16 +77,17 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool:
     """Connect, detect and start serving."""
     try:
-        catalog = await async_get_catalog(hass)
+        catalog = await async_get_catalog(
+            hass,
+            preferred_languages(entry.options.get(CONF_LANGUAGE), hass.config.language),
+        )
     except CatalogError as err:
         raise ConfigEntryError(
             translation_domain=DOMAIN,
             translation_key="catalog_error",
             translation_placeholders={"error": str(err)},
         ) from err
-    language = resolve_language(
-        entry.options.get(CONF_LANGUAGE), hass.config.language, catalog.languages
-    )
+    language = catalog.language or FALLBACK_LANGUAGE
     gateway = await _async_connect(hass, entry)
     hub = WismHub(hass, entry, gateway)
     try:
@@ -142,6 +145,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: WismConfigEntry) -> boo
     if unloaded:
         entry.runtime_data.hub.async_closing()
         await async_close_quietly(entry.runtime_data.gateway)
+        # A catalog left over from another language would stay in memory otherwise.
+        async_release_catalogs(
+            hass,
+            (
+                loaded.runtime_data.catalog
+                for loaded in hass.config_entries.async_loaded_entries(DOMAIN)
+            ),
+        )
     return unloaded
 
 

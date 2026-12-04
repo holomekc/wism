@@ -66,7 +66,7 @@
           "read_only": "Read-only mode"
         },
         "data_description": {
-          "language": "Entity names, option texts and device names come from the WOLF data in this language. Changing it does not change entity IDs.",
+          "language": "Entity names, option texts and device names come from the WOLF data in this language. Home Assistant language follows Home Assistant's language setting (English if the WOLF data lacks it). Changing it does not change entity IDs.",
           "expert": "Also create the parameters meant for heating installers. They are disabled by default.",
           "read_only": "Never write to the heating system: writable parameters become sensors."
         }
@@ -107,6 +107,13 @@
     "wrong_gateway": {
       "title": "{title} answers with a different gateway",
       "description": "At {host}, a different WOLF gateway answers (or the gateway no longer reports which one it is), so {title} is not served. If the gateway got a new address, open the integration entry and select **Reconfigure** to enter it."
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "home_assistant": "Home Assistant language"
+      }
     }
   }
 }

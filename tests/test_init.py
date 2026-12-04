@@ -29,7 +29,12 @@ from custom_components.wism import (
     async_remove_config_entry_device,
     async_setup_entry,
 )
-from custom_components.wism.const import CONF_IDENTITIES, DOMAIN
+from custom_components.wism.const import (
+    CONF_IDENTITIES,
+    CONF_LANGUAGE,
+    DOMAIN,
+    LANGUAGE_HOME_ASSISTANT,
+)
 from custom_components.wism.gateway import async_connect, async_get_catalog
 from custom_components.wism.helpers import (
     async_close_quietly,
@@ -112,7 +117,15 @@ async def test_setup_and_unload(
 
 
 @pytest.mark.parametrize(
-    ("language", "expected"), [("de", "de"), ("de-CH", "de"), ("xx", "en")]
+    ("language", "expected"),
+    [
+        ("de", "de"),
+        ("de-CH", "de"),
+        ("en-GB", "en"),
+        ("pt-BR", "pt"),
+        ("zh-Hans", "zh"),
+        ("xx", "en"),
+    ],
 )
 async def test_language_follows_home_assistant(
     hass: HomeAssistant,
@@ -125,6 +138,8 @@ async def test_language_follows_home_assistant(
     entry = await setup_integration()
 
     assert entry.runtime_data.language == expected
+    # the catalog holds the texts of that language only
+    assert entry.runtime_data.catalog.language == expected
 
 
 async def test_configured_language_missing_from_catalog_falls_back(
@@ -135,6 +150,21 @@ async def test_configured_language_missing_from_catalog_falls_back(
     entry = await setup_integration(language="xx")
 
     assert entry.runtime_data.language == "de"
+
+
+async def test_home_assistant_language_option_follows_home_assistant(
+    hass: HomeAssistant, setup_integration: SetupIntegration
+) -> None:
+    hass.config.language = "fr"
+    entry = await setup_integration(language=LANGUAGE_HOME_ASSISTANT)
+    assert entry.runtime_data.language == "fr"
+
+    # Home Assistant's language changed: the next reload picks it up
+    hass.config.language = "de"
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.language == "de"
+    assert entry.runtime_data.catalog.language == "de"
 
 
 async def test_configured_language_wins(
@@ -238,18 +268,40 @@ async def test_catalog_error_fails_setup(
     assert "corrupt" in config_entry.reason
 
 
-async def test_catalog_loads_once_for_concurrent_setups(hass: HomeAssistant) -> None:
+async def test_catalog_loads_once_per_language(hass: HomeAssistant) -> None:
     catalog = MagicMock()
     catalog.default.side_effect = wism.Catalog.default
 
     with patch("custom_components.wism.gateway.Catalog", catalog):
         first, second = await asyncio.gather(
-            async_get_catalog(hass), async_get_catalog(hass)
+            async_get_catalog(hass, ["de", "en"]), async_get_catalog(hass, ["de", "en"])
         )
-        third = await async_get_catalog(hass)
+        # the same language preferred differently
+        third = await async_get_catalog(hass, ["de-AT", "de", "en"])
+        assert catalog.default.call_count == 1
+        english = await async_get_catalog(hass, ["en"])
 
     assert first is second is third
-    assert catalog.default.call_count == 1
+    assert first.language == "de"
+    assert english.language == "en"
+    assert catalog.default.call_count == 2
+
+
+async def test_a_catalog_no_entry_uses_is_released(
+    hass: HomeAssistant, setup_integration: SetupIntegration
+) -> None:
+    hass.config.language = "de"
+    entry = await setup_integration()
+    german = entry.runtime_data.catalog
+    assert await async_get_catalog(hass, ["de"]) is german
+
+    hass.config_entries.async_update_entry(entry, options={CONF_LANGUAGE: "en"})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.runtime_data.catalog.language == "en"
+    # the German catalog was dropped with the entry that used it
+    assert await async_get_catalog(hass, ["de"]) is not german
 
 
 async def test_other_gateway_at_address_raises_repair_issue(

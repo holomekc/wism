@@ -66,7 +66,7 @@
           "read_only": "Nur lesen"
         },
         "data_description": {
-          "language": "Entitätsnamen, Optionstexte und Gerätenamen stammen aus den WOLF-Daten in dieser Sprache. Ein Wechsel ändert die Entitäts-IDs nicht.",
+          "language": "Entitätsnamen, Optionstexte und Gerätenamen stammen aus den WOLF-Daten in dieser Sprache. Sprache von Home Assistant folgt der Spracheinstellung von Home Assistant (Englisch, wenn die WOLF-Daten sie nicht enthalten). Ein Wechsel ändert die Entitäts-IDs nicht.",
           "expert": "Auch die Parameter für Heizungsfachleute anlegen. Sie sind standardmäßig deaktiviert.",
           "read_only": "Niemals in die Heizung schreiben: schreibbare Parameter werden zu Sensoren."
         }
@@ -107,6 +107,13 @@
     "wrong_gateway": {
       "title": "{title} antwortet mit einem anderen Gateway",
       "description": "Unter {host} antwortet ein anderes WOLF-Gateway (oder das Gateway meldet nicht mehr, welches es ist), daher wird {title} nicht bedient. Wenn das Gateway eine neue Adresse hat, öffne den Integrationseintrag und wähle **Neu konfigurieren**, um sie einzugeben."
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "home_assistant": "Sprache von Home Assistant"
+      }
     }
   }
 }
