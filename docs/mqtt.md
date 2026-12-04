@@ -95,9 +95,10 @@ wism therefore remembers what it announced and removes what is gone for good:
     answer makes it incomplete;
   - every bus device was recognised, and the gateway firmware is known;
   - the gateway refused the same reads as at the detection before. `ER` usually means a
-    device does not have a value, but a refusal that comes and goes (a firmware read, say) changes what is selected. A changed set of
-    refused reads is recorded and counts from the next detection on, so the first detection
-    after an update only records;
+    device does not have a value, but a refusal that comes and goes (a firmware read, say)
+    changes what is selected. A changed set of refused reads is recorded and counts from the
+    next detection on, so the first detection after an update only records. The first
+    detection of a new inventory counts: nothing announced before can be missing;
   - the system clock is set (a Raspberry Pi without a real-time clock starts in 1970 until NTP
     answers).
 - Nothing is removed while the inventory cannot be read (no broker connection, subscription
