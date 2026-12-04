@@ -243,14 +243,14 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # The release PR (CI dispatched on its branch by release.yml) is merged once every check is
-  # green, then Release on main publishes it and CI on main builds the edge image.
+  # The release PR is merged once every check of its pull_request run is green (release.yml
+  # approves that run), then Release on main publishes it and CI on main builds the edge image.
   release-automerge:
     needs: [lint, test, msrv, deny, actionlint, build, python, wheel, integration, home-assistant, pr-title]
-    # pr-title is skipped outside pull_request events; any failure stops the merge.
     if: >-
-      !cancelled() && !failure() && github.event_name == 'workflow_dispatch' &&
-      startsWith(github.ref_name, 'release-please--')
+      github.event_name == 'pull_request' &&
+      startsWith(github.head_ref, 'release-please--') &&
+      github.event.pull_request.user.login == 'github-actions[bot]'
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -258,11 +258,11 @@ jobs:
       pull-requests: write
     steps:
       - run: |
-          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open --json number -q '.[0].number')
-          if [ -z "$pr" ]; then echo "no open release PR for $GITHUB_REF_NAME"; exit 0; fi
           # Only the commit these checks ran on: a newer push gets its own run.
-          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$GITHUB_SHA"
+          gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
           gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main
           gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

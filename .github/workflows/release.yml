@@ -52,16 +52,32 @@ jobs:
             git push
           fi
 
-  # Pushes with the GITHUB_TOKEN (release-please, the sync above) start no workflows, so the
-  # release PR would have no checks. workflow_dispatch is the documented exception.
+  # CI runs for the release PR's pull_request events, started by pushes with the GITHUB_TOKEN
+  # (release-please, the sync above), wait for approval. Approve the one of the PR's head, so
+  # its checks count for the PR and its `release-automerge` job merges it. Without such a run,
+  # CI is dispatched on the branch instead (its checks do not count for the PR).
   release-pr-ci:
     needs: [release-please, sync-release-pr]
     if: needs.release-please.outputs.pr_branch != ''
     runs-on: ubuntu-latest
     permissions:
       actions: write
+      pull-requests: read
     steps:
-      - run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+      - run: |
+          sha=$(gh pr view "$BRANCH" --repo "$GITHUB_REPOSITORY" --json headRefOid -q .headRefOid)
+          for _ in $(seq 1 12); do
+            run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch "$BRANCH" \
+              --event pull_request --commit "$sha" --json databaseId,conclusion \
+              -q '[.[] | select(.conclusion == "action_required")][0].databaseId // empty')
+            if [ -n "$run" ]; then
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$run/approve" && exit 0
+              break
+            fi
+            sleep 10
+          done
+          echo "::warning::no approvable CI run for $sha; dispatching CI, the release PR must be merged by hand"
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
         env:
           BRANCH: ${{ needs.release-please.outputs.pr_branch }}
           GH_TOKEN: ${{ github.token }}
