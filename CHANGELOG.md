@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/holomekc/wism/compare/v0.2.0...v0.3.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* WISM_SETTINGS_SAMPLING_SECS and Gateway.start(settings_sampling=...) are replaced by the three classes.
+
+### Features
+
+* sample important live values in a fast class ([#32](https://github.com/holomekc/wism/issues/32)) ([a701eb0](https://github.com/holomekc/wism/commit/a701eb0068d42a0ed1582996f40f54553a52bace))
+
 ## [0.2.0](https://github.com/holomekc/wism/compare/v0.1.0...v0.2.0) (2026-12-04)
 
 
