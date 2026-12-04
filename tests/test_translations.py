@@ -12,6 +12,7 @@ import pytest
 from custom_components.wism.const import CONF_LANGUAGE, LANGUAGE_HOME_ASSISTANT
 
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "wism"
+GENERATED_SECTIONS = ("entity", "device")
 STRINGS = json.loads((COMPONENT / "strings.json").read_text(encoding="utf-8"))
 
 _REASON = re.compile(r'reason="([a-z_]+)"')
@@ -67,9 +68,13 @@ def test_translations_match_strings(language: str) -> None:
     translation = json.loads(
         (COMPONENT / "translations" / f"{language}.json").read_text(encoding="utf-8")
     )
-    assert _keys(translation) == _keys(STRINGS)
+    # Entity and device names are generated (tools/wism-translations).
+    hand_written = {
+        k: v for k, v in translation.items() if k not in GENERATED_SECTIONS
+    }
+    assert _keys(hand_written) == _keys(STRINGS)
     if language == "en":
-        assert translation == STRINGS
+        assert hand_written == STRINGS
 
 
 def test_language_selector_names_the_home_assistant_choice() -> None:

@@ -12,6 +12,7 @@ use wism_bridge::sampling::{HIGH_LOAD, Sampling, SamplingClass, bus_load};
 use wism_bridge::serve::{Command, End, Gateway, Input, SessionEvent, Sink, serve};
 use wism_bridge::supervise::ConnectError;
 use wism_bridge::testing::{FakeGateway, Written};
+use wism_bridge::translation::Registry;
 use wism_gateway::plan::{ReadItem, sampled_entries};
 use wism_model::catalog::Catalog;
 use wism_proto::logon::LogonState;
@@ -367,4 +368,28 @@ async fn the_reference_installation_samples_its_live_values_fast() {
     let classes: Vec<(&[ReadItem], u16)> = reads.iter().map(|(r, s)| (r.as_slice(), *s)).collect();
     let load = bus_load(&sampled_entries(&classes));
     assert!(load < HIGH_LOAD, "{load}");
+}
+
+/// Every device and entity of the reference installation has a translation key in the
+/// built-in registry, so Home Assistant names them in its language.
+#[tokio::test]
+async fn the_reference_installation_is_named_by_translation_keys() {
+    let fake = FakeGateway::reference("secret");
+    let (_stop, shutdown) = watch::channel(false);
+    let catalog = catalog();
+    let registry = Registry::from_json(wism_data::TRANSLATION_KEYS).unwrap();
+    let opened = open_stream(fake.connect().unwrap(), "secret", &catalog, &shutdown)
+        .await
+        .unwrap();
+    let served = serving_plan(&catalog, &opened, "de", "wism_test");
+    assert!(!served.devices.is_empty());
+    for d in &served.devices {
+        let device = registry.device_name(&d.device.german_name, d.device.name_index);
+        assert!(device.key.is_some(), "{:?}", d.device);
+        for e in &d.entities {
+            let p = catalog.parameter(e.key.parse().unwrap()).unwrap();
+            let name = registry.entity_name(p, e.category.is_some());
+            assert!(name.key.is_some(), "{} {}", d.device.slug, p.name);
+        }
+    }
 }

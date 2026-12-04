@@ -1402,6 +1402,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "wism-translations"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "serde_json",
+ "wism-bridge",
+ "wism-gateway",
+ "wism-model",
+]
+
+[[package]]
 name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
