@@ -15,7 +15,7 @@ local, without a cloud, for any WOLF installation.
   gateway does not lock up.
 - **Heating check** (in development): findings about cycling, condensing, hot water and
   legionella, with the numbers behind them. wism only recommends, it never changes settings.
-- A **native Home Assistant integration** without MQTT is being designed.
+- A **native Home Assistant integration** (preview) that needs no MQTT broker.
 - One static binary or a small Docker image for PCs, servers and every Raspberry Pi.
 
 ## Quick start
@@ -45,6 +45,34 @@ services:
 ```
 
 Home Assistant picks the devices up through MQTT discovery.
+
+## Home Assistant integration
+
+A native integration (preview) connects Home Assistant to the gateway directly, without
+MQTT. Use either the integration or the MQTT bridge for a gateway, not both.
+
+**Install** with [HACS](https://hacs.xyz): *HACS → ⋮ → Custom repositories*, add
+`https://github.com/holomekc/wism` as type *Integration*, install **WOLF ISM7 (local)** and
+restart Home Assistant.
+
+**Configure**: *Settings → Devices & services → Add integration → WOLF ISM7 (local)*. Enter
+the gateway's host, port (9092) and password. The integration finds the WOLF devices and
+creates their entities. Values are pushed by the gateway; the rest is read at the poll
+interval. Entities are unavailable while the gateway is offline. If the gateway gets a new
+address, use *Reconfigure* on the entry.
+
+**Options** (*Configure* on the entry):
+
+- *Language* of entity, device and option names (default: Home Assistant's).
+- *Poll interval* for values the gateway does not push (default 60 s).
+- *Installer parameters*: also create them, disabled by default.
+- *Read-only mode*: never write; writable parameters become sensors.
+
+**Remove**: *Settings → Devices & services → WOLF ISM7 (local) → ⋮ → Delete*, then remove
+the integration in HACS.
+
+Limitations: the gateway accepts one local client at a time. Devices added to the heating
+system appear after a reload of the entry.
 
 ## Documentation
 

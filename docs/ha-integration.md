@@ -427,45 +427,57 @@ hacs.json
 Still open: defaults for writes (enabled or read-only) and installer parameters (hidden, as
 with MQTT).
 
-## Integration (draft, `custom_components/wism`)
+## Integration (`custom_components/wism`)
 
-The integration is written against the contract in
-[`custom_components/wism/gateway.py`](../custom_components/wism/gateway.py): `typing.Protocol`
-classes for the gateway session and the objects it returns, plus the error types. That module
-is the only one that imports `wism`. Differences from the proposed API above, following the
-owner's decisions:
+User documentation is in the [README](../README.md#home-assistant-integration). The rules of
+the quality scale and their status are in `custom_components/wism/quality_scale.yaml`.
 
-- Catalog and client certificate ship inside the package: `wism.Catalog.default()` (blocking)
-  and `Gateway.connect(host, password, *, port=9092, timeout=30.0)` without certificate
-  arguments. The config flow asks only for host, port and password.
-- `GatewayInfo.identity`: a stable id of the gateway (never the IP), used as the config entry's
-  unique id and in device and entity ids (`{identity}_{device_slug}_{key}`).
-- `changes()` also yields a (possibly empty) batch whenever `online` flips, so availability can
-  follow it without polling. It returns after `close()` and raises `LogonRefused` / `WismError`
-  if supervision gives up; the integration then starts reauth or reloads after the error's
-  `retry_after` (at least 60 s).
-- Errors carry `retry_after: float | None` (seconds); `LogonRefused.reason` is
-  `"invalid_credentials"`, `"busy"` or another string.
-- `Entity.display_precision`, `Entity.options` in display order, `Device.via` = parent slug or
-  None for the gateway. Entities' own `unique_id` is not used.
-
-Read-only mode maps writable parameters to read-only platforms (number and select become
-sensors, switch becomes binary sensor); entities that a detected device no longer serves are
-removed from the entity registry, those of devices missing from one detection are kept.
+- `gateway.py` is the only module that imports `wism`; the integration is type-checked
+  against the library's stubs (`mypy --strict`, no override for `wism`).
+- The config entry's unique id is `GatewayInfo.identity`; devices and entities use
+  `{identity}_{device_slug}` and `{identity}_{device_slug}_{key}`. The flow refuses a host
+  and port that is already configured without connecting (the gateway accepts one client).
+  Reconfigure changes host and port: it unloads the entry while it checks the new address
+  and reloads it afterwards, whatever the outcome.
+- Setup: catalog (once per instance, in the executor, behind a lock), connect, identity
+  check, detection, device registration (`via_device` from `Device.via`), `start`, then a
+  background task that consumes `changes()`. `ConfigEntryNotReady` carries the library's
+  `retry_after`. A different gateway at the address raises a `wrong_gateway` repair issue
+  and fails setup instead of retrying; another client at the gateway raises
+  `already_connected` and retries.
+- The hub keeps the states and calls per-entity listeners. Availability follows
+  `Gateway.online` (logged once when lost and once when back). When supervision gives up,
+  `LogonRefused` starts reauth and `GatewayError` raises the `wrong_gateway` issue; both
+  close the session. Any other end of the stream (not expected from the library) reloads
+  the entry after the error's `retry_after`, at least 60 s.
+- Entities: numbers never get a device class (see step 1 of the refactoring above); on/off
+  states that are not `bool` are unknown; option texts that repeat within one list get
+  their key appended (`ON (10)`), since Home Assistant identifies options by text.
+  Read-only mode maps writable parameters to read-only platforms (number and select become
+  sensors without a state class, switch becomes binary sensor). Entities that a detected
+  device no longer serves are removed from the entity registry; those of devices missing
+  from one detection are kept, and such devices can be removed by the user.
 
 ### Tests
 
 `tests/` at the repository root holds the integration tests
-(`pytest-homeassistant-custom-component`). `tests/fake_wism.py` is a pure-Python stand-in for
-the library that `tests/conftest.py` installs as `sys.modules["wism"]`, so no Rust build is
-needed. Tool settings are in the root `pyproject.toml` (not a package; the library's own
-`pyproject.toml` is in `crates/wism-py`).
+(`pytest-homeassistant-custom-component`). They run the real library against
+`wism.testing.FakeGateway` (reference installation, raw telegram words), so the session,
+detection, serving, supervision and write validation are the real ones. Only paths the
+library never takes (a change stream that ends without `close()` or fails unexpectedly) and
+errors the fake cannot produce (TLS) are forced with patches. Tool settings are in the root
+`pyproject.toml` (not a package; the library's own `pyproject.toml` is in `crates/wism-py`).
 
 ```sh
 uv venv -p 3.14 .venv-ha
-uv pip install -p .venv-ha/bin/python -r requirements_test.txt
+uv pip install -p .venv-ha/bin/python -r requirements_test.txt maturin
+(cd crates/wism-py && VIRTUAL_ENV=$PWD/../../.venv-ha ../../.venv-ha/bin/maturin develop --locked)
 .venv-ha/bin/ruff format --check custom_components tests
 .venv-ha/bin/ruff check custom_components tests
 .venv-ha/bin/mypy
 .venv-ha/bin/pytest
 ```
+
+The newest test harness (0.13.375) is on Home Assistant 2026.10.4, while `hacs.json` asks for
+2026.12.0; `ConfigEntryNotReady(retry_after=…)` therefore sets the attribute instead of the
+2026.12 argument until a newer harness exists.
