@@ -49,6 +49,7 @@ impl Topics {
         set("unique_id", json!(e.unique_id));
         set("name", json!(e.name));
         set("state_topic", json!(self.state(device, &e.key)));
+        set("value_template", json!(value_template("value")));
         let command = json!(self.command(device, &e.key));
         match &e.kind {
             EntityKind::Sensor {
@@ -85,12 +86,18 @@ impl Topics {
             EntityKind::Enum { options } => {
                 set("device_class", json!("enum"));
                 set("options", json!(texts(options)));
-                set("value_template", json!(key_to_text_template(options)));
+                set(
+                    "value_template",
+                    json!(value_template(&key_to_text(options))),
+                );
             }
             EntityKind::Select { options } => {
                 set("command_topic", command);
                 set("options", json!(texts(options)));
-                set("value_template", json!(key_to_text_template(options)));
+                set(
+                    "value_template",
+                    json!(value_template(&key_to_text(options))),
+                );
                 set("command_template", json!(text_to_key_template(options)));
             }
             EntityKind::BinarySensor => {
@@ -137,14 +144,21 @@ fn texts(options: &Options) -> Vec<&str> {
     options.0.iter().map(|(_, t)| t.as_str()).collect()
 }
 
+/// The state template: `expression` of the payload `value`. A cleared topic (no value known)
+/// arrives as an empty payload, which Home Assistant ignores or shows as empty text; `None`
+/// makes the state unknown on every platform.
+fn value_template(expression: &str) -> String {
+    format!("{{{{ 'None' if value == '' else {expression} }}}}")
+}
+
 /// Jinja expression mapping the option key in the payload to its text.
-fn key_to_text_template(options: &Options) -> String {
+fn key_to_text(options: &Options) -> String {
     let pairs: Vec<String> = options
         .0
         .iter()
         .map(|(k, t)| format!("{}: {}", quote(&k.to_string()), quote(t)))
         .collect();
-    format!("{{{{ {{{}}}.get(value, value) }}}}", pairs.join(", "))
+    format!("{{{}}}.get(value, value)", pairs.join(", "))
 }
 
 /// Jinja expression mapping the selected text to the option key to write.

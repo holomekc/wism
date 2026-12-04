@@ -197,6 +197,9 @@ In use: US 1243, SS10 781, SS 137, US10 119, SS100 65, SSPR 9 (Brennerleistung %
 ### 3.2 NumericConverter32Template, UINT32 (`CS/NumericConverter32Template.cs:53-68`)
 - Bytes: `[High.dh, High.dl, Low.dh, Low.dl]`, read as uint32 big-endian. Output is a decimal string.
 - **No sentinel.** BusconfigWriter applies 0x80008000 only to serial numbers.
+  - wism deviates: 0x80008000 (0x8000 in both telegrams) is "no value" for every UINT32 value.
+    Devices report it for counters they do not keep (energy statistics of a CGB-2 without
+    extended statistics); the app shows 2147516416. wism refuses to write it.
 - Encode: `decimal.ToUInt32(decimal.Parse(v))` truncates fractions and throws on negatives.
 
 ### 3.3 BinaryReadOnlyConverterTemplate (`CS/BinaryReadOnlyConverterTemplate.cs:53-70`)

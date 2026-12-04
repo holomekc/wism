@@ -156,16 +156,21 @@ pub(super) fn encode16(kind: Numeric16Kind, input: &str) -> Result<Vec<u8>, Conv
     })
 }
 
+/// "Not available" in both telegrams of a 32-bit value. The official client decodes it as a
+/// number, but treats it as "no value" for serial numbers; devices report it for counters
+/// they do not keep.
+const NOT_AVAILABLE_32: u32 = 0x8000_8000;
+
 pub(super) fn decode32(b: &[u8]) -> Result<Option<Value>, ConvertError> {
-    Ok(Some(Value::Number(
-        u32::from_be_bytes(fixed::<4>(b)?).into(),
-    )))
+    let raw = u32::from_be_bytes(fixed::<4>(b)?);
+    Ok((raw != NOT_AVAILABLE_32).then(|| Value::Number(raw.into())))
 }
 
 pub(super) fn encode32(input: &str) -> Result<Vec<u8>, ConvertError> {
     let raw = parse_decimal(input)?
         .trunc()
         .to_u32()
+        .filter(|&raw| raw != NOT_AVAILABLE_32)
         .ok_or_else(|| ConvertError::OutOfRange(input.to_owned()))?;
     Ok(raw.to_be_bytes().to_vec())
 }
