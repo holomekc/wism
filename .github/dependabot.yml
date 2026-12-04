@@ -1,3 +1,5 @@
+# Version updates wait until a release is 7 days old (cooldown: supply-chain attacks are
+# usually found and yanked by then); security updates are not delayed.
 # Minor and patch updates are grouped per ecosystem and merged by the `automerge` job in
 # ci.yml once CI is green; major updates come as single PRs and are left for review.
 version: 2
@@ -6,6 +8,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -16,6 +20,8 @@ updates:
     directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "ci(deps)"
     groups:
@@ -27,6 +33,8 @@ updates:
     directories: ["/crates/wism-py", "/"]
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -36,5 +44,7 @@ updates:
     directory: /docker
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "chore(deps)"

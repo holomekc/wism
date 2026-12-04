@@ -192,7 +192,8 @@ jobs:
   # `latest` and version tags are set by release.yml only.
   edge-image:
     needs: [lint, test, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # push, or dispatched on main after a merge made by CI
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -219,20 +220,55 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Dependabot PRs are merged once every check above is green (no branch protection on
-  # this plan, so the gate is the `needs` list). Major updates are left for review.
+  # Dependabot PRs are merged once every check above is green; major updates are left for
+  # review. A merge with the GITHUB_TOKEN starts no workflow, so CI and Release on main are
+  # dispatched explicitly (CI builds the edge image, Release updates the release PR).
   automerge:
     needs: [lint, test, msrv, deny, actionlint, build, python, wheel, integration, home-assistant, pr-title]
-    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    # Only Dependabot's own PRs from this repository, never PRs of other people or forks.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     steps:
       - id: meta
         uses: dependabot/fetch-metadata@v3
       - if: steps.meta.outputs.update-type != 'version-update:semver-major'
-        run: gh pr merge --squash --delete-branch "$PR_URL"
+        run: |
+          gh pr merge --squash --delete-branch "$PR_URL"
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The release PR is merged once every check of its pull_request run is green (release.yml
+  # approves that run), then Release on main publishes it and CI on main builds the edge image.
+  release-automerge:
+    needs: [lint, test, msrv, deny, actionlint, build, python, wheel, integration, home-assistant, pr-title]
+    if: >-
+      github.event_name == 'pull_request' &&
+      startsWith(github.head_ref, 'release-please--') &&
+      github.event.pull_request.user.login == 'github-actions[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - run: |
+          # Only the commit these checks ran on: a newer push gets its own run.
+          gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
