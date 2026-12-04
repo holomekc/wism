@@ -87,6 +87,32 @@ The MQTT bridge plugs in `wism_mqtt::sink::MqttSink` (topics, discovery, `bridge
 `bridge/error`), and the MQTT client delivers `Input`s. The Python bindings plug in their own
 sink and command channel; both share the engine, its safety rules and its tests.
 
+## Sampling classes
+
+Every value is subscribed with a sampling interval (`wism_bridge::sampling`). The gateway
+reads it from the bus once per interval and pushes changes; the eBus manages about 6 reads/s,
+so the important live values get their own class. The class comes from the WOLF data of the
+device template, not from a per-installation list:
+
+1. **slow**: writable settings and counters, and read-only numbers without a WOLF unit that
+   are not recorded in the history (firmware, production date, bus address);
+2. **fast**: read-only values at the ports of the plant schematic (`schema_view.xml`), the
+   time series of the heating check (`roles`), and the values recorded in the history
+   (`protocol`) that are not installer-only. A template with neither a schematic nor
+   recorded values falls back to the temperatures, percentages and on/off states users see.
+   Set points, averaged values and pressures are never fast: they follow other values or move
+   slowly. The WOLF data has no flag for them; they are recognised by their (German,
+   consistent) names, `soll` and `gemittelt`, and the unit bar;
+3. **measured**: everything else.
+
+On a reference installation (boiler, control module, mixer module), the values that changed
+most often are all fast: boiler, return, hot water, mixer circuit, outside and flue gas
+temperatures, modulation, burner, pump speed and operating state. No setting changed by
+itself. `the_reference_installation_samples_its_live_values_fast` in
+`crates/wism-bridge/tests/fake_gateway.rs` pins that set. A telegram that several values share
+is read at the fastest of their intervals. Overrides (`device/key` → class) apply to the
+points of a session; the `Entity.sampling` that is announced stays the template's class.
+
 ## Rules
 
 - Dependencies point inwards: adapters depend on pure crates and on the application layer,

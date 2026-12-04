@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 import wism
@@ -20,15 +21,27 @@ from wism.testing import FakeGateway
 from custom_components.wism.config_flow import _async_resolve
 from custom_components.wism.const import (
     CONF_EXPERT,
+    CONF_FAST_SAMPLING,
     CONF_IDENTITIES,
     CONF_LANGUAGE,
+    CONF_MEASURED_SAMPLING,
     CONF_READ_ONLY,
+    CONF_SAMPLING_OVERRIDES,
+    CONF_SLOW_SAMPLING,
     DOMAIN,
     LANGUAGE_HOME_ASSISTANT,
 )
 from custom_components.wism.helpers import async_close_quietly
 
-from .conftest import ENTRY_DATA, HOST, IDENTITY, PASSWORD, PORT, until
+from .conftest import (
+    ENTRY_DATA,
+    HOST,
+    IDENTITY,
+    PASSWORD,
+    PORT,
+    SetupIntegration,
+    until,
+)
 
 USER_INPUT = {CONF_HOST: HOST, CONF_PORT: PORT, CONF_PASSWORD: PASSWORD}
 OTHER_HOST = "wism-test-2.invalid"
@@ -521,7 +534,16 @@ async def test_options_flow(
         CONF_LANGUAGE: LANGUAGE_HOME_ASSISTANT,
         CONF_EXPERT: False,
         CONF_READ_ONLY: False,
+        CONF_FAST_SAMPLING: 60,
+        CONF_MEASURED_SAMPLING: 60,
+        CONF_SLOW_SAMPLING: 300,
     }
+    fast = (
+        result["data_schema"]
+        .schema[next(key for key in schema if str(key) == CONF_FAST_SAMPLING)]
+        .config
+    )
+    assert fast["min"] == 10
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -529,8 +551,14 @@ async def test_options_flow(
             CONF_LANGUAGE: "en",
             CONF_EXPERT: True,
             CONF_READ_ONLY: True,
+            CONF_FAST_SAMPLING: 10,
+            CONF_MEASURED_SAMPLING: 30,
+            CONF_SLOW_SAMPLING: 300,
         },
     )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "sampling_overrides"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -538,6 +566,10 @@ async def test_options_flow(
         CONF_LANGUAGE: "en",
         CONF_EXPERT: True,
         CONF_READ_ONLY: True,
+        CONF_FAST_SAMPLING: 10,
+        CONF_MEASURED_SAMPLING: 30,
+        CONF_SLOW_SAMPLING: 300,
+        CONF_SAMPLING_OVERRIDES: {},
     }
     # Reloaded with the new options: a new session, detected in English, read-only.
     assert config_entry.state is ConfigEntryState.LOADED
@@ -572,12 +604,89 @@ async def test_options_flow_offers_home_assistant_language_and_catalog_languages
             CONF_LANGUAGE: LANGUAGE_HOME_ASSISTANT,
             CONF_EXPERT: False,
             CONF_READ_ONLY: False,
+            CONF_FAST_SAMPLING: 60,
+            CONF_MEASURED_SAMPLING: 60,
+            CONF_SLOW_SAMPLING: 300,
         },
     )
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert config_entry.runtime_data.language == "fr"
+
+
+def _entity_id(
+    hass: HomeAssistant, config_entry: MockConfigEntry, slug: str, key: str
+) -> str:
+    registry = er.async_get(hass)
+    unique_id = f"{IDENTITY}_{slug}_{key}"
+    entity_id = next(
+        e.entity_id
+        for e in er.async_entries_for_config_entry(registry, config_entry.entry_id)
+        if e.unique_id == unique_id
+    )
+    return entity_id
+
+
+async def _sampling_overrides_step(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> str:
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_LANGUAGE: LANGUAGE_HOME_ASSISTANT,
+            CONF_EXPERT: True,
+            CONF_READ_ONLY: False,
+            CONF_FAST_SAMPLING: 10,
+            CONF_MEASURED_SAMPLING: 30,
+            CONF_SLOW_SAMPLING: 300,
+        },
+    )
+    assert result["step_id"] == "sampling_overrides"
+    return str(result["flow_id"])
+
+
+async def test_options_flow_sampling_overrides(
+    hass: HomeAssistant, setup_integration: SetupIntegration
+) -> None:
+    """Overrides are chosen per entity and stored by device and parameter id."""
+    config_entry = await setup_integration(**{CONF_EXPERT: True})
+    temperature = _entity_id(hass, config_entry, "cgb_2_1", "180005")
+    pressure = _entity_id(hass, config_entry, "cgb_2_1", "180051")
+    room = _entity_id(hass, config_entry, "mk_bm_2_1", "360116")
+
+    flow_id = await _sampling_overrides_step(hass, config_entry)
+    # an entity in two classes is refused
+    result = await hass.config_entries.options.async_configure(
+        flow_id, {"fast": [room], "slow": [room]}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "sampling_overlap"}
+
+    result = await hass.config_entries.options.async_configure(
+        flow_id, {"fast": [room], "measured": [pressure], "slow": [temperature]}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert config_entry.options[CONF_SAMPLING_OVERRIDES] == {
+        "mk_bm_2_1/360116": "fast",
+        "cgb_2_1/180051": "measured",
+        "cgb_2_1/180005": "slow",
+    }
+
+    # shown again as chosen
+    flow_id = await _sampling_overrides_step(hass, config_entry)
+    result = await hass.config_entries.options.async_configure(flow_id, None)
+    assert result["step_id"] == "sampling_overrides"
+    suggested = {
+        str(key): key.description["suggested_value"]
+        for key in result["data_schema"].schema
+        if key.description
+    }
+    assert suggested == {"fast": [room], "measured": [pressure], "slow": [temperature]}
+    await hass.config_entries.options.async_configure(flow_id, {})
 
 
 async def test_options_flow_aborts_without_catalog(

@@ -117,8 +117,9 @@ struct State {
     reject_writes: bool,
     writes: Vec<Written>,
     stats: Stats,
-    /// Subscribed telegrams per open connection.
-    subscribed: HashMap<usize, Vec<(u8, u16)>>,
+    /// Subscribed telegrams (bus address, info number, sampling interval) per open
+    /// connection.
+    subscribed: HashMap<usize, Vec<(u8, u16, Option<u16>)>>,
 }
 
 /// The reference installation of the research notes: CGB-2, BM-2 and a mixer module, with the
@@ -288,11 +289,25 @@ impl FakeGateway {
             .subscribed
             .values()
             .flatten()
-            .copied()
+            .map(|&(bus_address, infonumber, _)| (bus_address, infonumber))
             .collect();
         all.sort_unstable();
         all.dedup();
         all
+    }
+
+    /// The sampling interval (seconds) of each subscribed telegram (bus address, info
+    /// number); the shortest if several connections subscribed to it.
+    pub fn sampling(&self) -> HashMap<(u8, u16), u16> {
+        let mut out: HashMap<(u8, u16), u16> = HashMap::new();
+        for &(bus_address, infonumber, secs) in self.state().subscribed.values().flatten() {
+            if let Some(secs) = secs {
+                out.entry((bus_address, infonumber))
+                    .and_modify(|s| *s = (*s).min(secs))
+                    .or_insert(secs);
+            }
+        }
+        out
     }
 
     pub fn stats(&self) -> Stats {
@@ -356,6 +371,7 @@ struct Read {
     seq: String,
     bus_address: u8,
     infonumbers: Vec<u16>,
+    sampling_secs: Option<u16>,
     service: Option<u16>,
 }
 
@@ -601,7 +617,11 @@ impl Connection {
             .subscriptions
             .values()
             .flatten()
-            .flat_map(|r| r.infonumbers.iter().map(|n| (r.bus_address, *n)))
+            .flat_map(|r| {
+                r.infonumbers
+                    .iter()
+                    .map(|n| (r.bus_address, *n, r.sampling_secs))
+            })
             .collect();
         self.inner.state().subscribed.insert(self.id, telegrams);
     }
@@ -719,6 +739,7 @@ fn parse_bundle(xml: &str) -> Option<(u32, String, Vec<Entry>)> {
                     .map(str::parse)
                     .collect::<Result<_, _>>()
                     .ok()?,
+                sampling_secs: get("is").map(str::parse).transpose().ok()?,
                 service: get("snr").map(str::parse).transpose().ok()?,
             })),
             "iwr" => {

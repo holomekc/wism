@@ -3,7 +3,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use rust_decimal::Decimal;
-use wism_datagen::{condition_source, converters, devices, faults, parameters, texts, views};
+use wism_datagen::{
+    condition_source, converters, devices, faults, mark_schematic, parameters, schematics, texts,
+    views,
+};
 use wism_model::catalog::{ConverterSpec, DescriptorKind, ListOption};
 
 const NS: &str = r#"xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema""#;
@@ -276,6 +279,59 @@ fn converter_templates() {
             format: "US".into()
         }
     );
+}
+
+/// The plant schematic per device template: the parameters at its ports in any
+/// configuration. Ports without a parameter (`-1`) and never shown (`False`) are left out.
+#[test]
+fn schematic_views() {
+    let xml = format!(
+        r#"<?xml version="1.0" encoding="utf-8"?>
+<SchemaViewConfig {NS} Version="1"><SchemaViews>
+  <SchemaViewTemplate DTID="40000" DeviceName="MM">
+    <ConfigPTID>-1</ConfigPTID><ViewType>SchemaView</ViewType>
+    <Configurations>
+      <Configuration><ConfigIndex>0</ConfigIndex><ConfigName>1</ConfigName>
+        <ConfigDesc>Mischerkreis</ConfigDesc><ImageName>a.png</ImageName>
+        <Parameters>
+          <PDescDTO ChooseCondition="True"><PortName>VF</PortName><PortDesc>VF</PortDesc><PTID>40027</PTID></PDescDTO>
+          <PDescDTO ChooseCondition="True"><PortName>MaxTh</PortName><PortDesc>MaxTh</PortDesc><PTID>-1</PTID></PDescDTO>
+        </Parameters>
+      </Configuration>
+      <Configuration><ConfigIndex>1</ConfigIndex><ConfigName>2</ConfigName>
+        <ConfigDesc>Speicher</ConfigDesc><ImageName>b.png</ImageName>
+        <Parameters>
+          <PDescDTO ChooseCondition="C_2771"><PortName>A1</PortName><PortDesc>SPLP</PortDesc><PTID>40003</PTID></PDescDTO>
+          <PDescDTO ChooseCondition="False"><PortName>E1</PortName><PortDesc>SPF</PortDesc><PTID>40024</PTID></PDescDTO>
+          <PDescDTO ChooseCondition="True"><PortName>VF</PortName><PortDesc>VF</PortDesc><PTID>40027</PTID></PDescDTO>
+        </Parameters>
+      </Configuration>
+    </Configurations>
+  </SchemaViewTemplate>
+  <SvgPluginViewTemplate DTID="660000" DeviceName="WRS-K"><ViewType>SVGPluginView</ViewType></SvgPluginViewTemplate>
+</SchemaViews></SchemaViewConfig>"#
+    );
+    let s = schematics(&xml).unwrap();
+    assert_eq!(s, BTreeMap::from([(40000, BTreeSet::from([40003, 40027]))]));
+
+    let device = format!(
+        r#"<DeviceTemplateConfig {NS} Version="1"><DeviceTemplates>
+  <DeviceTemplate DTID="40000" Name="MM"><ParameterReferenceList>
+    <ParameterReference PTID="40027" />
+    <ParameterReference PTID="40001" />
+    <ParameterReference PTID="40003" IsDependent="true" />
+  </ParameterReferenceList></DeviceTemplate>
+</DeviceTemplates></DeviceTemplateConfig>"#
+    );
+    let mut d = devices(&device).unwrap();
+    mark_schematic(&mut d, &s);
+    // values of other devices that a template shows (dependent) are not its own
+    let marked: Vec<_> = d[0]
+        .parameters
+        .iter()
+        .map(|p| (p.ptid, p.schematic))
+        .collect();
+    assert_eq!(marked, [(40027, true), (40001, false), (40003, false)]);
 }
 
 #[test]

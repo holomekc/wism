@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::{Value, json};
 use wism_bridge::entities::{Device, Entity, EntityKind};
+use wism_bridge::sampling::SamplingClass;
 use wism_bridge::serve::{DetectionGap, Served, ServedDevice, SessionEvent, Sink};
 use wism_mqtt::inventory::{Inventory, Rules};
 use wism_mqtt::sink::{Cleanup, MqttSink, Publisher, Unreadable};
@@ -114,6 +115,7 @@ fn device(slug: &str, keys: &[&str]) -> ServedDevice {
                 kind: EntityKind::BinarySensor,
                 category: None,
                 enabled_by_default: true,
+                sampling: SamplingClass::Measured,
             })
             .collect(),
     }
@@ -123,8 +125,6 @@ fn served(devices: Vec<ServedDevice>, gaps: Vec<DetectionGap>) -> Arc<Served> {
     Arc::new(Served {
         devices,
         points: vec![],
-        measured: vec![],
-        settings: vec![],
         targets: HashMap::new(),
         info: json!({}),
         gaps,

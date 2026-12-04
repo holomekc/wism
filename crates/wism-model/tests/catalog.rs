@@ -12,7 +12,7 @@ const SAMPLE: &str = r#"{
   "source": "test",
   "devices": [
     { "dtid": 180000, "name": "CGB-2", "parameters": [
-      { "ptid": 180001, "expert_only": false },
+      { "ptid": 180001, "expert_only": false, "schematic": true },
       { "ptid": 180002, "preload": true }
     ] }
   ],
@@ -54,6 +54,8 @@ fn loads_and_indexes_the_data() {
     // ExpertOnly defaults to true, Preload to false
     assert!(!device.parameters[0].expert_only && !device.parameters[0].preload);
     assert!(device.parameters[1].expert_only && device.parameters[1].preload);
+    // Schematic (shown in the plant schematic) defaults to false
+    assert!(device.parameters[0].schematic && !device.parameters[1].schematic);
 
     let p = catalog.parameter(180001).unwrap();
     assert_eq!(p.kind, DescriptorKind::Numeric);

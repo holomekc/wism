@@ -10,7 +10,8 @@ use wism_gateway::backoff::Outcome;
 use wism_proto::logon::LogonState;
 
 use crate::guard::HostLease;
-use crate::serve::{End, Gateway, Input, Sampling, Served, Sink, WriteError, report, serve};
+use crate::sampling::Sampling;
+use crate::serve::{End, Gateway, Input, Served, Sink, WriteError, report, serve};
 
 /// Opens a gateway session and detects what to serve.
 ///
@@ -77,7 +78,7 @@ pub async fn supervise<C: Connector, S: Sink>(
             }
             Ok((gateway, served)) => {
                 let started = Instant::now();
-                match serve(gateway, served, sink, inputs, shutdown, sampling).await {
+                match serve(gateway, served, sink, inputs, shutdown, &sampling).await {
                     End::Shutdown => return,
                     end => {
                         warn!(?end, "gateway session ended");

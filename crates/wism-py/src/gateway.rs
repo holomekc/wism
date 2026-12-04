@@ -23,9 +23,8 @@ use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
 use tokio::sync::{Notify, mpsc, oneshot, watch};
 use wism_bridge::connect::{LoggedOn, PlanOptions, SessionGateway, log_on, plan_detected};
 use wism_bridge::guard::{HostGuard, HostLease};
-use wism_bridge::serve::{
-    Command, Gateway as _, Input, Sampling, Served, SessionEvent, Sink, WriteError,
-};
+use wism_bridge::sampling::{Overrides, Sampling};
+use wism_bridge::serve::{Command, Gateway as _, Input, Served, SessionEvent, Sink, WriteError};
 use wism_bridge::supervise::{ConnectError, Connector, supervise};
 use wism_bridge::values;
 use wism_gateway::backoff::Outcome;
@@ -184,16 +183,27 @@ impl Gateway {
     }
 
     /// Starts serving the installation `detect` returned: subscribes every value (the first
-    /// read), reconnects. The gateway samples measured values every 60 s, settings and
-    /// counters every `settings_sampling` seconds, and pushes what changed. Returns once
+    /// read), reconnects. The gateway samples each value with the interval of its class
+    /// (seconds, at least 10) and pushes what changed; `overrides` moves single values
+    /// (`"device/key"`) to another class (`"fast"`, `"measured"`, `"slow"`). Returns once
     /// serving has begun; the values arrive through `changes()`.
-    #[pyo3(signature = (installation, *, settings_sampling = 300))]
+    #[pyo3(signature = (
+        installation,
+        *,
+        fast_sampling = 60,
+        measured_sampling = 60,
+        slow_sampling = 300,
+        overrides = None,
+    ))]
     #[expect(clippy::needless_pass_by_value, reason = "pyo3 extracts the argument")]
     fn start<'py>(
         &self,
         py: Python<'py>,
         installation: PyRef<'py, Installation>,
-        settings_sampling: i64,
+        fast_sampling: i64,
+        measured_sampling: i64,
+        slow_sampling: i64,
+        overrides: Option<HashMap<String, String>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         if installation.gateway != self.handle.shared.id {
             return Err(Error::Value(
@@ -201,15 +211,26 @@ impl Gateway {
             )
             .into());
         }
-        let sampling = Sampling {
-            settings_secs: u16::try_from(settings_sampling)
-                .ok()
-                .filter(|s| *s > 0)
-                .ok_or_else(|| {
-                    Error::Value("settings_sampling must be 1 to 65535 seconds".into())
-                })?,
-            ..Sampling::default()
+        let secs = |name: &str, secs: i64| {
+            u16::try_from(secs).map_err(|_| {
+                Error::Value(format!("{name} must be 10 to 65535 seconds, not {secs}"))
+            })
         };
+        let mut sampling = Sampling {
+            fast_secs: secs("fast_sampling", fast_sampling)?,
+            measured_secs: secs("measured_sampling", measured_sampling)?,
+            slow_secs: secs("slow_sampling", slow_sampling)?,
+            overrides: Overrides::default(),
+        };
+        sampling
+            .validate()
+            .map_err(|e| Error::Value(e.to_string()))?;
+        for (value, class) in overrides.unwrap_or_default() {
+            sampling
+                .overrides
+                .insert(&value, &class)
+                .map_err(|e| Error::Value(e.to_string()))?;
+        }
         let served = installation.served.clone();
         let requests = self.handle.requests.clone();
         future_into_py(py, async move {

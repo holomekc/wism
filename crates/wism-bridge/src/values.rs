@@ -6,10 +6,13 @@ use std::fmt;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
 use tracing::warn;
+use wism_gateway::plan::ReadItem;
 use wism_model::convert::Converter;
 use wism_model::telegrams::{Source, TelegramCache};
 use wism_model::value::Value;
 use wism_proto::bundle::{EntryState, ResponseEntry};
+
+use crate::sampling::SamplingClass;
 
 /// A served value: where its telegrams come from, how to decode them, and what state type
 /// its entity expects.
@@ -21,6 +24,19 @@ pub struct Point {
     pub telegrams: Vec<u16>,
     pub converter: Converter,
     pub kind: StateKind,
+    /// How often the gateway samples it.
+    pub sampling: SamplingClass,
+}
+
+impl Point {
+    /// What to read for this value.
+    pub fn read_item(&self) -> ReadItem {
+        ReadItem {
+            bus_address: self.source.0,
+            telegrams: self.telegrams.clone(),
+            service: self.source.1,
+        }
+    }
 }
 
 /// The current state of a value, typed for its entity.

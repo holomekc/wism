@@ -12,6 +12,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use wism_bridge::entities::{Device, Entity, EntityKind};
+use wism_bridge::sampling::SamplingClass;
 use wism_bridge::serve::{Input, Served, ServedDevice, SessionEvent, Sink};
 use wism_mqtt::client::{Client, MqttConfig};
 use wism_mqtt::inventory::Rules;
@@ -109,6 +110,7 @@ fn served(keys: &[&str]) -> Arc<Served> {
             kind: EntityKind::BinarySensor,
             category: None,
             enabled_by_default: true,
+            sampling: SamplingClass::Measured,
         })
         .collect();
     Arc::new(Served {
@@ -123,8 +125,6 @@ fn served(keys: &[&str]) -> Arc<Served> {
             entities,
         }],
         points: vec![],
-        measured: vec![],
-        settings: vec![],
         targets: HashMap::new(),
         info: json!({}),
         gaps: vec![],

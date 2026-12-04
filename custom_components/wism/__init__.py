@@ -25,11 +25,18 @@ from homeassistant.helpers import (
 
 from .const import (
     CONF_EXPERT,
+    CONF_FAST_SAMPLING,
     CONF_LANGUAGE,
+    CONF_MEASURED_SAMPLING,
     CONF_READ_ONLY,
+    CONF_SAMPLING_OVERRIDES,
+    CONF_SLOW_SAMPLING,
     CONNECT_TIMEOUT,
     DEFAULT_EXPERT,
+    DEFAULT_FAST_SAMPLING,
+    DEFAULT_MEASURED_SAMPLING,
     DEFAULT_READ_ONLY,
+    DEFAULT_SLOW_SAMPLING,
     DOMAIN,
     FALLBACK_LANGUAGE,
     MANUFACTURER,
@@ -114,7 +121,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool
             read_only=entry.options.get(CONF_READ_ONLY, DEFAULT_READ_ONLY),
         )
         detected = _async_register_devices(hass, entry, gateway, installation)
-        await gateway.start(installation)
+        await _async_start(entry, gateway, installation)
         entry.async_create_background_task(
             hass, hub.async_run(), f"{DOMAIN} changes {entry.title}"
         )
@@ -178,6 +185,32 @@ async def async_remove_config_entry_device(
 async def async_remove_entry(hass: HomeAssistant, entry: WismConfigEntry) -> None:
     """The entry is deleted: its repair issues go with it."""
     async_delete_issues(hass, entry)
+
+
+async def _async_start(
+    entry: WismConfigEntry, gateway: Gateway, installation: Installation
+) -> None:
+    """Serve with the sampling options; overrides of values not served are left out."""
+    options = entry.options
+    served = {
+        f"{device.slug}/{entity.key}"
+        for device in installation.devices
+        for entity in device.entities
+    }
+    overrides = {
+        value: sampling
+        for value, sampling in options.get(CONF_SAMPLING_OVERRIDES, {}).items()
+        if value in served
+    }
+    await gateway.start(
+        installation,
+        fast_sampling=int(options.get(CONF_FAST_SAMPLING, DEFAULT_FAST_SAMPLING)),
+        measured_sampling=int(
+            options.get(CONF_MEASURED_SAMPLING, DEFAULT_MEASURED_SAMPLING)
+        ),
+        slow_sampling=int(options.get(CONF_SLOW_SAMPLING, DEFAULT_SLOW_SAMPLING)),
+        overrides=overrides,
+    )
 
 
 async def _async_connect(hass: HomeAssistant, entry: WismConfigEntry) -> Gateway:

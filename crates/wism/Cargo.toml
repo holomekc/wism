@@ -24,7 +24,9 @@ tokio-openssl.workspace = true
 wism-bridge.workspace = true
 wism-model.workspace = true
 wism-mqtt.workspace = true
+serde.workspace = true
 serde_json.workspace = true
+toml.workspace = true
 wism-data.workspace = true
 
 [lints]

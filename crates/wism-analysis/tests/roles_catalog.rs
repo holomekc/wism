@@ -236,3 +236,23 @@ fn every_heat_generator_has_a_dhw_storage_temperature() {
         assert!(HYGIENE.iter().any(|(n, _)| *n == name), "{name}");
     }
 }
+
+/// The time series the heating check analyses, e.g. to sample them more often.
+#[test]
+fn series_are_the_measured_roles() {
+    let c = catalog();
+    let cgb2 = resolve(&c, c.device_by_name("CGB-2").unwrap());
+    let series = cgb2.series();
+    // flow, DHW, return, modulation, burner, 3-way valve, charging pump, DHW setpoint
+    assert_eq!(
+        series,
+        [
+            180005, 180006, 180008, 180012, 180016, 180026, 180028, 180155
+        ]
+    );
+    // settings are not series
+    assert!(!series.contains(&cgb2.hg25.unwrap()));
+
+    let circuit = resolve(&c, c.device_by_name("MK_BM-2").unwrap());
+    assert_eq!(circuit.series(), [360011], "the circuit's flow temperature");
+}

@@ -63,14 +63,37 @@
         "data": {
           "language": "Sprache für Namen und Optionen",
           "expert": "Fachmann-Parameter",
-          "read_only": "Nur lesen"
+          "read_only": "Nur lesen",
+          "fast_sampling": "Abtastung wichtiger Live-Werte",
+          "measured_sampling": "Abtastung anderer Live-Werte",
+          "slow_sampling": "Abtastung von Einstellungen und Zählern"
         },
         "data_description": {
           "language": "Entitätsnamen, Optionstexte und Gerätenamen stammen aus den WOLF-Daten in dieser Sprache. Sprache von Home Assistant folgt der Spracheinstellung von Home Assistant (Englisch, wenn die WOLF-Daten sie nicht enthalten). Ein Wechsel ändert die Entitäts-IDs nicht.",
           "expert": "Auch die Parameter für Heizungsfachleute anlegen. Sie sind standardmäßig deaktiviert.",
-          "read_only": "Niemals in die Heizung schreiben: schreibbare Parameter werden zu Sensoren."
+          "read_only": "Niemals in die Heizung schreiben: schreibbare Parameter werden zu Sensoren.",
+          "fast_sampling": "Wie oft das Gateway Temperaturen, Brenner, Pumpen, Modulation und Betriebszustand vom Heizungsbus liest, in Sekunden. Es meldet einen Wert nur, wenn er sich geändert hat.",
+          "measured_sampling": "Wie oft es die anderen Live-Werte liest, in Sekunden.",
+          "slow_sampling": "Wie oft es Einstellungen, Zähler und feste Angaben wie die Firmware liest, in Sekunden.\n\nDer Heizungsbus schafft etwa 6 Lesungen pro Sekunde. Bleibe mit der Summe deutlich darunter: Werte je Klasse geteilt durch ihr Intervall, zusammengezählt."
+        }
+      },
+      "sampling_overrides": {
+        "title": "Abtastung einzelner Entitäten",
+        "description": "wism legt die Klasse jeder Entität fest. Hier kannst du einzelne Entitäten in eine andere Klasse verschieben; leere Felder behalten die Wahl von wism.",
+        "data": {
+          "fast": "Schnell",
+          "measured": "Andere Live-Werte",
+          "slow": "Langsam"
+        },
+        "data_description": {
+          "fast": "Mit dem Intervall wichtiger Live-Werte abgetastet.",
+          "measured": "Mit dem Intervall anderer Live-Werte abgetastet.",
+          "slow": "Mit dem Intervall von Einstellungen und Zählern abgetastet."
         }
       }
+    },
+    "error": {
+      "sampling_overlap": "Eine Entität kann nur in einer Klasse sein."
     },
     "abort": {
       "catalog_error": "Die in wism eingebauten WOLF-Daten können nicht geladen werden. Installiere die Integration neu."

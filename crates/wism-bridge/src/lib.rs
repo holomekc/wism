@@ -6,6 +6,7 @@ pub mod detection;
 pub mod entities;
 pub mod guard;
 pub mod plan;
+pub mod sampling;
 pub mod serve;
 pub mod supervise;
 #[cfg(feature = "testing")]

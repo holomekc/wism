@@ -31,7 +31,10 @@ fn main() -> Result<()> {
         fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
     };
 
-    let devices = wism_datagen::devices(&read("device.xml")?).context("device.xml")?;
+    let mut devices = wism_datagen::devices(&read("device.xml")?).context("device.xml")?;
+    let schematics =
+        wism_datagen::schematics(&read("schema_view.xml")?).context("schema_view.xml")?;
+    wism_datagen::mark_schematic(&mut devices, &schematics);
     let parameters =
         wism_datagen::parameters(&read("parameter.xml")?, &read("parameter_order.xml")?)
             .context("parameter.xml")?;

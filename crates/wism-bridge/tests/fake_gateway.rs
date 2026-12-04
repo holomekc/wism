@@ -8,9 +8,11 @@ use std::time::Duration;
 
 use tokio::sync::{mpsc, watch};
 use wism_bridge::connect::{PlanOptions, log_on, open_stream, plan_detected, serving_plan};
-use wism_bridge::serve::{Command, End, Gateway, Input, Sampling, SessionEvent, Sink, serve};
+use wism_bridge::sampling::{HIGH_LOAD, Sampling, SamplingClass, bus_load};
+use wism_bridge::serve::{Command, End, Gateway, Input, SessionEvent, Sink, serve};
 use wism_bridge::supervise::ConnectError;
 use wism_bridge::testing::{FakeGateway, Written};
+use wism_gateway::plan::{ReadItem, sampled_entries};
 use wism_model::catalog::Catalog;
 use wism_proto::logon::LogonState;
 
@@ -113,10 +115,7 @@ async fn serves_pushes_and_writes_then_removes_the_subscriptions() {
         .points
         .iter()
         .find(|p| {
-            served
-                .measured
-                .iter()
-                .any(|r| r.bus_address == p.source.0 && r.telegrams == p.telegrams)
+            p.sampling == SamplingClass::Measured
                 && p.telegrams.len() == 1
                 && p.kind == wism_bridge::values::StateKind::Number
         })
@@ -130,6 +129,12 @@ async fn serves_pushes_and_writes_then_removes_the_subscriptions() {
         })
         .map(|(k, t)| (k.clone(), t.clone()))
         .expect("a writable switch");
+    let setting = served
+        .points
+        .iter()
+        .find(|p| p.device == device && p.key == key)
+        .map(|p| (p.source.0, p.telegrams[0]))
+        .unwrap();
 
     let sink = Recorder::default();
     let (inputs, mut inputs_rx) = mpsc::channel(4);
@@ -141,7 +146,7 @@ async fn serves_pushes_and_writes_then_removes_the_subscriptions() {
             &recorder,
             &mut inputs_rx,
             &mut shutdown,
-            Sampling::default(),
+            &Sampling::default(),
         )
         .await
     });
@@ -151,6 +156,13 @@ async fn serves_pushes_and_writes_then_removes_the_subscriptions() {
         fake.subscribed()
             .contains(&(pushed.source.0, pushed.telegrams[0]))
     );
+    // measured every minute, settings every five minutes
+    let sampling = fake.sampling();
+    assert_eq!(
+        sampling.get(&(pushed.source.0, pushed.telegrams[0])),
+        Some(&60)
+    );
+    assert_eq!(sampling.get(&setting), Some(&300));
 
     fake.set_value(pushed.source.0, pushed.telegrams[0], Some(42));
     sink.wait_for(|e| {
@@ -277,4 +289,82 @@ async fn the_hardware_id_is_the_serial_number_else_the_lan_mac_address() {
         assert_eq!(id.as_deref(), expected, "serial {serial:?}, MAC {mac:?}");
         logged_on.gateway.close().await;
     }
+}
+
+/// The fast class of the reference installation: the values in the plant schematics, the
+/// time series of the heating check, and what the official client records in its history
+/// for users, without set points, averaged values and pressure. On a reference installation
+/// these were the values that changed most often:
+/// boiler, return, DHW, mixer flow and outside temperatures, modulation, flue gas, pump speed,
+/// burner status and operating state.
+#[tokio::test]
+async fn the_reference_installation_samples_its_live_values_fast() {
+    let fake = FakeGateway::reference("secret");
+    let (_stop, shutdown) = watch::channel(false);
+    let catalog = catalog();
+    let opened = open_stream(fake.connect().unwrap(), "secret", &catalog, &shutdown)
+        .await
+        .unwrap();
+    let served = serving_plan(&catalog, &opened, "en", "wism_test");
+    opened.gateway.close().await;
+
+    let fast: Vec<String> = served
+        .points
+        .iter()
+        .filter(|p| p.sampling == SamplingClass::Fast)
+        .map(|p| format!("{}/{}", p.device, p.key))
+        .collect();
+    assert_eq!(
+        fast,
+        [
+            "cgb_2_1/180142",   // operating mode
+            "cgb_2_1/180143",   // burner status
+            "cgb_2_1/180005",   // boiler (flow) temperature
+            "cgb_2_1/180016",   // burner on/off
+            "cgb_2_1/180012",   // modulation
+            "cgb_2_1/180110",   // pump speed
+            "cgb_2_1/180028",   // DHW charging pump
+            "cgb_2_1/180026",   // 3-way valve
+            "cgb_2_1/180145",   // outside temperature
+            "cgb_2_1/180008",   // return temperature
+            "cgb_2_1/180006",   // DHW temperature
+            "cgb_2_1/180050",   // DHW outlet temperature
+            "cgb_2_1/180010",   // DHW flow rate
+            "cgb_2_1/180025",   // heating circuit pump
+            "cgb_2_1/180054",   // flue gas temperature
+            "mm_1/40001",       // mixer circuit pump output
+            "mm_1/40002",       // mixer motor
+            "mm_1/40027",       // mixer flow temperature (sensor)
+            "mk_bm_2_1/360000", // room temperature
+            "mk_bm_2_1/360011", // mixer circuit flow temperature
+        ]
+    );
+    assert_eq!(served.counts(), [20, 34, 90]);
+    // entities carry the class too
+    let entity = served
+        .devices
+        .iter()
+        .flat_map(|d| d.entities.iter().map(move |e| (d.device.slug.as_str(), e)))
+        .find(|(d, e)| *d == "cgb_2_1" && e.key == "180005")
+        .unwrap()
+        .1;
+    assert_eq!(entity.sampling, SamplingClass::Fast);
+    // every writable value is slow
+    assert!(served.points.iter().all(|p| {
+        !served
+            .targets
+            .contains_key(&(p.device.clone(), p.key.clone()))
+            || p.sampling == SamplingClass::Slow
+    }));
+
+    // 10/30/300 s stays well below what the eBus manages
+    let sampling = Sampling {
+        fast_secs: 10,
+        measured_secs: 30,
+        ..Sampling::default()
+    };
+    let reads = SamplingClass::ALL.map(|c| (served.reads(c), sampling.secs(c)));
+    let classes: Vec<(&[ReadItem], u16)> = reads.iter().map(|(r, s)| (r.as_slice(), *s)).collect();
+    let load = bus_load(&sampled_entries(&classes));
+    assert!(load < HIGH_LOAD, "{load}");
 }

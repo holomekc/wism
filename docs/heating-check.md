@@ -140,7 +140,8 @@ Not covered by the boiler rules:
   boiler rules run only for boilers.
 
 Where a rule's input is missing, the rule stays silent (e.g. no condensing share on COB-2).
-Values are sampled by the gateway every 60 s, so burner runs are only as precise as that.
+These time series are in the fast sampling class (60 s by default), so burner runs are only
+as precise as its interval.
 
 The coverage tables are asserted by `crates/wism-analysis/tests/roles_catalog.rs` against the
 committed `data/catalog.json` (`WISM_CATALOG=…` checks another catalog).

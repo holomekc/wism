@@ -48,6 +48,10 @@ pub struct DeviceTemplate {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent flags of the WOLF data"
+)]
 pub struct ParameterRef {
     pub ptid: u32,
     /// Only for experts; expert parameters are polled instead of pushed.
@@ -58,6 +62,10 @@ pub struct ParameterRef {
     pub preload: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub dependent: bool,
+    /// Shown in the plant schematic of the official client (a sensor or an actuator of the
+    /// device, in any of its configurations).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub schematic: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

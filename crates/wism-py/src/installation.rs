@@ -187,6 +187,13 @@ impl Entity {
         kind::display_precision(&self.0.kind)
     }
 
+    /// How often the gateway samples the value by default: `fast`, `measured` or `slow`.
+    /// `Gateway.start(overrides=...)` changes what is subscribed, not this.
+    #[getter]
+    fn sampling(&self) -> &'static str {
+        self.0.sampling.as_str()
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "Entity(key={:?}, platform={:?}, name={:?})",

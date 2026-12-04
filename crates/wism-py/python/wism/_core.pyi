@@ -2,7 +2,7 @@
 
 from collections.abc import AsyncIterator, Mapping, Sequence
 from os import PathLike
-from typing import Self, final
+from typing import Literal, Self, final
 
 from wism._types import State
 
@@ -142,6 +142,10 @@ class Entity:
     def enabled_by_default(self) -> bool: ...
     @property
     def display_precision(self) -> int | None: ...
+    @property
+    def sampling(self) -> Literal["fast", "measured", "slow"]:
+        """How often the gateway samples the value by default. `Gateway.start(overrides=...)`
+        changes what is subscribed, not this."""
 
 @final
 class Device:
@@ -200,9 +204,19 @@ class Gateway:
     def online(self) -> bool:
         """True while serving (after the first read)."""
     async def detect(self, catalog: Catalog, *, language: str, expert: bool) -> Installation: ...
-    async def start(self, installation: Installation, *, settings_sampling: int = 300) -> None:
-        """Subscribes every value; the gateway samples measured values every 60 s, settings
-        and counters every `settings_sampling` seconds (1 to 65535), and pushes changes."""
+    async def start(
+        self,
+        installation: Installation,
+        *,
+        fast_sampling: int = 60,
+        measured_sampling: int = 60,
+        slow_sampling: int = 300,
+        overrides: dict[str, str] | None = None,
+    ) -> None:
+        """Subscribes every value; the gateway samples each value with the interval of its
+        class (seconds, 10 to 65535) and pushes changes. `overrides` moves single values
+        (`"device/key"`) to another class (`"fast"`, `"measured"` or `"slow"`); values that
+        are not served are ignored."""
     def changes(self) -> ChangeStream:
         """Consumed once: batches of changes, the whole first read first; a batch whenever
         `online` flips; ends after `close()`. When supervision gives up it raises
@@ -259,6 +273,8 @@ class FakeGateway:
     def set_value(self, bus_address: int, infonumber: int, value: int | None) -> None: ...
     def value(self, bus_address: int, infonumber: int) -> int | None: ...
     def subscribed(self) -> list[tuple[int, int]]: ...
+    def sampling(self) -> dict[tuple[int, int], int]:
+        """The sampling interval in seconds per subscribed `(bus_address, infonumber)`."""
     def writes(self) -> list[dict[str, int | None]]: ...
     def refuse_logon(self, reason: str | None) -> None: ...
     def set_identity(self, *, serial_number: str | None, mac_address: str | None) -> None:

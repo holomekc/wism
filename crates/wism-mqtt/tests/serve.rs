@@ -10,11 +10,9 @@ use std::time::Duration;
 use tokio::sync::{mpsc, watch};
 use wism_bridge::command::{Rule, Target};
 use wism_bridge::entities::{Device, Entity, EntityKind};
-use wism_bridge::serve::{
-    Command, End, Gateway, GatewayError, Input, Sampling, Served, ServedDevice, serve,
-};
+use wism_bridge::sampling::{Sampling, SamplingClass};
+use wism_bridge::serve::{Command, End, Gateway, GatewayError, Input, Served, ServedDevice, serve};
 use wism_bridge::values::{Point, StateKind};
-use wism_gateway::plan::ReadItem;
 use wism_gateway::session::{CloseReason, Event};
 use wism_model::convert::{Converter, Numeric16Kind};
 use wism_mqtt::sink::{MqttSink, Publisher, Unreadable};
@@ -211,18 +209,14 @@ impl FakeMqtt {
 /// Device `bm_2_0` with a measured temperature, a setpoint (writable) and an expert value
 /// (measured).
 fn served() -> Served {
-    let point = |key: &str, telegram| Point {
+    let point = |key: &str, telegram, sampling| Point {
         device: "bm_2_0".into(),
         key: key.into(),
         source: (0x35, None),
         telegrams: vec![telegram],
         converter: Converter::Numeric16(Numeric16Kind::Ss10),
         kind: StateKind::Number,
-    };
-    let item = |telegram| ReadItem {
-        bus_address: 0x35,
-        telegrams: vec![telegram],
-        service: None,
+        sampling,
     };
     let entity = |key: &str| Entity {
         key: key.into(),
@@ -236,6 +230,7 @@ fn served() -> Served {
         },
         category: None,
         enabled_by_default: true,
+        sampling: SamplingClass::Measured,
     };
     Served {
         devices: vec![ServedDevice {
@@ -248,9 +243,11 @@ fn served() -> Served {
             },
             entities: vec![entity("1"), entity("2"), entity("3")],
         }],
-        points: vec![point("1", 10), point("2", 20), point("3", 30)],
-        measured: vec![item(10), item(30)],
-        settings: vec![item(20)],
+        points: vec![
+            point("1", 10, SamplingClass::Measured),
+            point("2", 20, SamplingClass::Slow),
+            point("3", 30, SamplingClass::Measured),
+        ],
         targets: HashMap::from([(
             ("bm_2_0".to_owned(), "2".to_owned()),
             Target {
@@ -306,7 +303,7 @@ fn start_with(write_state: Option<EntryState>) -> Harness {
             &sink,
             &mut commands_rx,
             &mut shutdown_rx,
-            Sampling::default(),
+            &Sampling::default(),
         )
         .await
     });
