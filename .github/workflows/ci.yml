@@ -60,6 +60,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: EmbarkStudios/cargo-deny-action@v2
 
+  # Workflow files (release.yml only runs on main, so its mistakes would show up too late).
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+
   build:
     runs-on: ubuntu-latest
     strategy:
@@ -215,7 +222,7 @@ jobs:
   # Dependabot PRs are merged once every check above is green (no branch protection on
   # this plan, so the gate is the `needs` list). Major updates are left for review.
   automerge:
-    needs: [lint, test, msrv, deny, build, python, wheel, integration, home-assistant, pr-title]
+    needs: [lint, test, msrv, deny, actionlint, build, python, wheel, integration, home-assistant, pr-title]
     if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
