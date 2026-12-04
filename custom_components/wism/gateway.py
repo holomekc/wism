@@ -28,8 +28,10 @@ What the integration relies on:
 from __future__ import annotations
 
 import asyncio
+from functools import partial
 from typing import TYPE_CHECKING, Final
 
+from homeassistant.core import callback
 from homeassistant.util.hass_dict import HassKey
 import wism
 from wism import (
@@ -51,6 +53,8 @@ from wism import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
     from homeassistant.core import HomeAssistant
 
 __all__ = [
@@ -74,6 +78,7 @@ __all__ = [
     "WismError",
     "async_connect",
     "async_get_catalog",
+    "async_release_catalogs",
 ]
 
 # `LogonRefused.reason` values the integration distinguishes; others count as "cannot connect".
@@ -85,24 +90,51 @@ REASON_BUSY: Final = "busy"
 # and programs ISO text; None: no value.
 type State = wism.State | None
 
-_CATALOG: HassKey[Catalog] = HassKey("wism_catalog")
+# The built-in catalog by the language it holds the texts of.
+_CATALOGS: HassKey[dict[str, Catalog]] = HassKey("wism_catalogs")
 _CATALOG_LOCK: HassKey[asyncio.Lock] = HassKey("wism_catalog_lock")
 
 
-async def async_get_catalog(hass: HomeAssistant) -> Catalog:
-    """Load the built-in catalog once per Home Assistant instance.
+async def async_get_catalog(hass: HomeAssistant, languages: Sequence[str]) -> Catalog:
+    """The built-in catalog with the texts of the first of `languages` it has.
 
-    Loading is blocking and takes a moment, so it runs in the executor, and entries set up
-    at the same time wait for one load. Raises `CatalogError`.
+    Loaded once per language and Home Assistant instance. Loading is blocking and takes a
+    moment, so it runs in the executor, and entries set up at the same time wait for one
+    load. Raises `CatalogError`.
     """
-    if (catalog := hass.data.get(_CATALOG)) is not None:
+    catalogs = hass.data.setdefault(_CATALOGS, {})
+    if (catalog := _cached(catalogs, languages)) is not None:
         return catalog
     lock = hass.data.setdefault(_CATALOG_LOCK, asyncio.Lock())
     async with lock:
-        if (catalog := hass.data.get(_CATALOG)) is None:
-            catalog = await hass.async_add_executor_job(Catalog.default)
-            hass.data[_CATALOG] = catalog
+        if (catalog := _cached(catalogs, languages)) is None:
+            catalog = await hass.async_add_executor_job(
+                partial(Catalog.default, languages=languages)
+            )
+            catalogs[_selected(languages, catalog)] = catalog
     return catalog
+
+
+@callback
+def async_release_catalogs(hass: HomeAssistant, in_use: Iterable[Catalog]) -> None:
+    """Forget the catalogs that are not `in_use`, so their memory is freed."""
+    kept = list(in_use)
+    catalogs = hass.data.get(_CATALOGS, {})
+    for language, catalog in list(catalogs.items()):
+        if not any(catalog is used for used in kept):
+            del catalogs[language]
+
+
+def _selected(languages: Sequence[str], catalog: Catalog) -> str:
+    """The language a catalog is loaded with for `languages` (every catalog lists all)."""
+    return next((lang for lang in languages if lang in catalog.languages), "de")
+
+
+def _cached(catalogs: dict[str, Catalog], languages: Sequence[str]) -> Catalog | None:
+    any_catalog = next(iter(catalogs.values()), None)
+    if any_catalog is None:
+        return None
+    return catalogs.get(_selected(languages, any_catalog))
 
 
 async def async_connect(host: str, port: int, password: str, timeout: float) -> Gateway:

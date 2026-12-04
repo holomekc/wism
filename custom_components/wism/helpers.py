@@ -9,12 +9,16 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
 
-from .const import CLOSE_TIMEOUT, CONF_IDENTITIES, DOMAIN, FALLBACK_LANGUAGE
+from .const import (
+    CLOSE_TIMEOUT,
+    CONF_IDENTITIES,
+    DOMAIN,
+    FALLBACK_LANGUAGE,
+    LANGUAGE_HOME_ASSISTANT,
+)
 from .gateway import WismError
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
 
@@ -23,14 +27,16 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
-def resolve_language(
-    configured: str | None, home_assistant: str, available: Sequence[str]
-) -> str:
-    """The configured language, else Home Assistant's, else en; if the catalog has it."""
-    for candidate in (configured, home_assistant, home_assistant.split("-", 1)[0]):
-        if candidate and candidate in available:
-            return candidate
-    return FALLBACK_LANGUAGE
+def preferred_languages(configured: str | None, home_assistant: str) -> list[str]:
+    """Languages for names, best first; the catalog is loaded with the first it has.
+
+    The configured language unless it is "Home Assistant language", then Home
+    Assistant's (e.g. de-CH, then de), then English.
+    """
+    candidates = [home_assistant, home_assistant.split("-", 1)[0], FALLBACK_LANGUAGE]
+    if configured and configured != LANGUAGE_HOME_ASSISTANT:
+        candidates.insert(0, configured)
+    return list(dict.fromkeys(candidates))
 
 
 async def async_close_quietly(gateway: Gateway) -> None:

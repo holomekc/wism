@@ -268,6 +268,19 @@ async def test_installer_parameters_and_language(fake: FakeGateway, catalog: wis
     assert expert.devices[0].name != ""
 
 
+async def test_refuses_to_detect_in_a_language_the_catalog_did_not_load(
+    fake: FakeGateway,
+) -> None:
+    gw = await connect(fake)
+    catalog = wism.Catalog.default(languages=["en"])
+    with pytest.raises(ValueError, match="fr"):
+        await gw.detect(catalog, language="fr", expert=False)
+    # German, the language of the catalog itself, and the loaded one work
+    assert (await gw.detect(catalog, language="de", expert=False)).devices
+    assert (await gw.detect(catalog, language="en", expert=False)).devices
+    await gw.close()
+
+
 async def test_a_cancelled_detect_does_not_drop_the_session(
     fake: FakeGateway, catalog: wism.Catalog
 ) -> None:

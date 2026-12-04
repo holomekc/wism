@@ -39,6 +39,7 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_READ_ONLY,
     DOMAIN,
+    LANGUAGE_HOME_ASSISTANT,
 )
 from .gateway import (
     REASON_BUSY,
@@ -55,7 +56,7 @@ from .helpers import (
     async_close_quietly,
     identities_data,
     is_same_gateway,
-    resolve_language,
+    preferred_languages,
 )
 
 if TYPE_CHECKING:
@@ -319,21 +320,22 @@ class WismOptionsFlow(OptionsFlowWithReload):
         """Show and store the options; the entry reloads afterwards."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
+        options = self.config_entry.options
+        configured = options.get(CONF_LANGUAGE, LANGUAGE_HOME_ASSISTANT)
         try:
-            catalog = await async_get_catalog(self.hass)
+            catalog = await async_get_catalog(
+                self.hass, preferred_languages(configured, self.hass.config.language)
+            )
         except CatalogError:
             _LOGGER.exception("The built-in WOLF catalog cannot be loaded")
             return self.async_abort(reason="catalog_error")
-        options = self.config_entry.options
-        language = resolve_language(
-            options.get(CONF_LANGUAGE), self.hass.config.language, catalog.languages
-        )
         schema = vol.Schema(
             {
-                vol.Required(CONF_LANGUAGE, default=language): SelectSelector(
+                vol.Required(CONF_LANGUAGE, default=configured): SelectSelector(
                     SelectSelectorConfig(
-                        options=sorted(catalog.languages),
+                        options=[LANGUAGE_HOME_ASSISTANT, *sorted(catalog.languages)],
                         mode=SelectSelectorMode.DROPDOWN,
+                        translation_key=CONF_LANGUAGE,
                     )
                 ),
                 vol.Required(

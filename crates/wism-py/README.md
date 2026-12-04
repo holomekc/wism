@@ -6,7 +6,7 @@ protocol, device detection and value conversion, implemented in Rust.
 ```python
 import wism
 
-catalog = wism.Catalog.default()
+catalog = wism.Catalog.default(languages=["en"])  # only the texts of this language
 gw = await wism.Gateway.connect(host, password)
 installation = await gw.detect(catalog, language="en", expert=False)
 await gw.start(installation)

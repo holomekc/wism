@@ -149,7 +149,8 @@ impl Gateway {
     }
 
     /// Detects the devices on the open session, with names in `language`; installer
-    /// parameters only if `expert`.
+    /// parameters only if `expert`. A catalog loaded with one language serves only that one
+    /// (and German).
     #[pyo3(signature = (catalog, *, language, expert))]
     #[expect(clippy::needless_pass_by_value, reason = "pyo3 extracts the argument")]
     fn detect<'py>(
@@ -160,6 +161,12 @@ impl Gateway {
         expert: bool,
     ) -> PyResult<Bound<'py, PyAny>> {
         let catalog = catalog.inner.clone();
+        if !catalog.loaded(&language) && catalog.languages().contains(&language.as_str()) {
+            return Err(Error::Value(format!(
+                "the catalog was loaded without the language {language:?}"
+            ))
+            .into());
+        }
         let requests = self.handle.requests.clone();
         let id = self.handle.shared.id;
         future_into_py(py, async move {

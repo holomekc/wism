@@ -2,6 +2,7 @@
 
 use openssl::nid::Nid;
 use wism_gateway::tls::ClientIdentity;
+use wism_model::catalog::Languages;
 
 #[test]
 fn the_built_in_catalog_is_the_committed_one() {
@@ -19,6 +20,20 @@ fn the_built_in_catalog_loads() {
         languages.contains(&"de") && languages.contains(&"en"),
         "{languages:?}"
     );
+}
+
+#[test]
+fn the_built_in_catalog_loads_with_one_language() {
+    let catalog = wism_data::catalog_with(Languages::Preferred(&["fr"])).expect("catalog");
+    assert_eq!(catalog.language(), Some("fr"));
+    assert_eq!(
+        catalog.translate("Betriebsart", "fr"),
+        "Mode fonctionnement:"
+    );
+    assert!(!catalog.loaded("en"));
+    let all = wism_data::catalog().expect("catalog");
+    assert_eq!(catalog.languages(), all.languages());
+    assert_eq!(catalog.devices(), all.devices());
 }
 
 #[test]

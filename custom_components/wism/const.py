@@ -25,6 +25,8 @@ CONF_IDENTITIES: Final = "identities"
 DEFAULT_EXPERT: Final = False
 DEFAULT_READ_ONLY: Final = False
 FALLBACK_LANGUAGE: Final = "en"
+# Language option: follow Home Assistant's language (the default).
+LANGUAGE_HOME_ASSISTANT: Final = "home_assistant"
 
 PLATFORMS: Final = [
     Platform.BINARY_SENSOR,

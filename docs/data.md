@@ -40,3 +40,13 @@ dangling condition references, malformed option lists).
 | Visibility conditions | `C_*.cs` | 1058 |
 | Fault messages | `fault_messages.xml` | 440 |
 | Translations of the texts above | `dictionary.xml` | 3468 texts, 22 languages |
+
+## Memory
+
+wism loads only the configured language and parses the catalog while inflating it: about
+7 MiB of heap instead of 17 MiB with all languages. To measure (heap per loading step,
+detection and plan of the reference installation):
+
+```sh
+cargo run --release -p wism-bridge --features wism-gateway/vendored --example catalog_memory -- en
+```

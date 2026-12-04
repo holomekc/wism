@@ -87,9 +87,12 @@ need no GIL.
 import wism
 
 # Catalog: blocking, run in an executor.
-catalog = wism.Catalog.default()                # built in; or Catalog.load(path) / from_json(text)
-catalog.source                                   # "WOLF Smartset 4.0.7"
-catalog.languages                                # ["cs", "de", "en", ...]
+catalog = wism.Catalog.default(languages=["de", "en"])  # built in; or Catalog.load(path) /
+                                         # from_json(text); keeps the texts of the first
+                                         # language it has (all without `languages`)
+catalog.source                           # "WOLF Smartset 4.0.7"
+catalog.language                         # "de"
+catalog.languages                        # ["cs", "de", "en", ...], also those not loaded
 
 # Connect: lease, TCP, TLS (built-in client certificate), logon, system configuration, all
 # within `timeout`. Raises
@@ -297,7 +300,8 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
   already configured. The flow also checks that no other client (for example the MQTT bridge)
   is connected: the gateway accepts one LAN client.
   - **Reauth** on `LogonRefused(invalid_credentials)`.
-  - **Options flow**: language (defaults to Home Assistant's language if the catalog has it),
+  - **Options flow**: language (default "Home Assistant language": Home Assistant's language,
+    de-CH as de, English if the catalog lacks it; the catalog is loaded with that language only),
     installer parameters on/off, writes on/off (read-only mode for cautious
     users).
 - **Updates**: push, not polling from Home Assistant. A plain `DataUpdateCoordinator` notifies

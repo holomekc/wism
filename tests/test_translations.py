@@ -9,6 +9,8 @@ from typing import Any
 
 import pytest
 
+from custom_components.wism.const import CONF_LANGUAGE, LANGUAGE_HOME_ASSISTANT
+
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "wism"
 STRINGS = json.loads((COMPONENT / "strings.json").read_text(encoding="utf-8"))
 
@@ -68,3 +70,8 @@ def test_translations_match_strings(language: str) -> None:
     assert _keys(translation) == _keys(STRINGS)
     if language == "en":
         assert translation == STRINGS
+
+
+def test_language_selector_names_the_home_assistant_choice() -> None:
+    options = STRINGS["selector"][CONF_LANGUAGE]["options"]
+    assert options[LANGUAGE_HOME_ASSISTANT]

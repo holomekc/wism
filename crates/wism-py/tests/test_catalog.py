@@ -40,6 +40,28 @@ def test_translates_texts(catalog_json: str) -> None:
     assert catalog.translate("Betriebsart", "fr") == "Betriebsart"
 
 
+def test_loads_every_language_by_default(catalog_json: str) -> None:
+    assert wism.Catalog.from_json(catalog_json).language is None
+
+
+def test_keeps_the_first_preferred_language_the_catalog_has(catalog_json: str) -> None:
+    catalog = wism.Catalog.from_json(catalog_json, languages=["fr", "en"])
+    assert catalog.language == "en"
+    assert catalog.translate("Betriebsart", "en") == "Operating mode"
+    # every language is still listed, for choosing one
+    assert catalog.languages == ["de", "en"]
+    assert wism.Catalog.from_json(catalog_json, languages=["ja"]).language == "de"
+
+
+def test_names_in_a_language_that_is_not_loaded_stay_german(catalog_json: str) -> None:
+    catalog = wism.Catalog.from_json(catalog_json, languages=["de"])
+    assert catalog.translate("Betriebsart", "en") == "Betriebsart"
+
+
+def test_loads_one_language_from_a_file(catalog_file: Path) -> None:
+    assert wism.Catalog.load(catalog_file, languages=["en"]).language == "en"
+
+
 def test_describes_a_read_only_temperature(catalog_json: str) -> None:
     entity = wism.Catalog.from_json(catalog_json).describe(1, language="en")
     assert entity is not None

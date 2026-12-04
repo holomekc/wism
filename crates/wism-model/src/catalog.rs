@@ -7,6 +7,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use rust_decimal::Decimal;
+use serde::de::DeserializeSeed;
 use serde::{Deserialize, Serialize};
 
 use crate::condition::{Condition, ConditionError};
@@ -319,10 +320,32 @@ pub enum CatalogError {
     Duplicate { kind: &'static str, id: u32 },
 }
 
+/// Which translations a catalog keeps. All of them take about 10 MB; one language less
+/// than half a megabyte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Languages<'a> {
+    /// Every language (tools, tests).
+    All,
+    /// The first of these languages (ISO 639-1) that the catalog has; German, the language of
+    /// the data itself, if it has none of them.
+    Preferred(&'a [&'a str]),
+}
+
+impl Languages<'_> {
+    fn wants(self, language: &str) -> bool {
+        match self {
+            Self::All => true,
+            Self::Preferred(preferred) => preferred.contains(&language),
+        }
+    }
+}
+
 /// The catalog, indexed for lookups, with compiled conditions.
 #[derive(Debug)]
 pub struct Catalog {
+    /// Without [`CatalogData::texts`], see `texts`.
     data: CatalogData,
+    texts: Texts,
     devices: HashMap<u32, usize>,
     parameters: HashMap<u32, usize>,
     converters: HashMap<u32, usize>,
@@ -331,11 +354,49 @@ pub struct Catalog {
 }
 
 impl Catalog {
+    /// Loads a catalog with every language.
     pub fn from_json(json: &str) -> Result<Self, CatalogError> {
-        Self::new(serde_json::from_str(json)?)
+        Self::from_json_with(json, Languages::All)
     }
 
-    pub fn new(data: CatalogData) -> Result<Self, CatalogError> {
+    /// Loads a catalog with the given translations.
+    pub fn from_json_with(json: &str, languages: Languages<'_>) -> Result<Self, CatalogError> {
+        Self::load(&mut serde_json::Deserializer::from_str(json), languages)
+    }
+
+    /// Loads a catalog while reading it, without holding the whole JSON in memory, and keeps
+    /// only the given translations. Pass a buffered reader.
+    pub fn from_reader(
+        reader: impl std::io::Read,
+        languages: Languages<'_>,
+    ) -> Result<Self, CatalogError> {
+        Self::load(
+            &mut serde_json::Deserializer::from_reader(reader),
+            languages,
+        )
+    }
+
+    fn load<'de, R: serde_json::de::Read<'de>>(
+        de: &mut serde_json::Deserializer<R>,
+        languages: Languages<'_>,
+    ) -> Result<Self, CatalogError> {
+        let (data, texts) = load::DataSeed(languages).deserialize(&mut *de)?;
+        de.end()?;
+        Self::build(data, texts)
+    }
+
+    /// A catalog with every language.
+    pub fn new(mut data: CatalogData) -> Result<Self, CatalogError> {
+        let mut texts = Texts::default();
+        for (german, translations) in std::mem::take(&mut data.texts) {
+            for (language, text) in translations {
+                texts.insert(language, german.clone(), text);
+            }
+        }
+        Self::build(data, texts.select(Languages::All))
+    }
+
+    fn build(data: CatalogData, texts: Texts) -> Result<Self, CatalogError> {
         if data.format != FORMAT {
             return Err(CatalogError::Format(data.format));
         }
@@ -386,6 +447,7 @@ impl Catalog {
         }
         Ok(Self {
             data,
+            texts,
             devices,
             parameters,
             converters,
@@ -448,27 +510,269 @@ impl Catalog {
             .find(|f| f.code == code && f.dtids.contains(&dtid))
     }
 
-    /// Translation of a German text; falls back to German.
+    /// Translation of a German text; falls back to German, also for languages that are not
+    /// loaded (see [`Catalog::loaded`]).
     pub fn translate<'a>(&'a self, german: &'a str, language: &str) -> &'a str {
-        self.data
-            .texts
-            .get(german)
-            .and_then(|t| t.get(language))
+        self.texts
+            .by_language
+            .get(language)
+            .and_then(|t| t.get(german))
             .map_or(german, String::as_str)
     }
 
-    /// Languages with at least one translation, plus German.
+    /// Languages with at least one translation, plus German; also those that are not loaded.
     pub fn languages(&self) -> Vec<&str> {
-        let mut out: Vec<&str> = self
-            .data
-            .texts
-            .values()
-            .flat_map(|t| t.keys().map(String::as_str))
-            .chain(["de"])
-            .collect();
-        out.sort_unstable();
-        out.dedup();
-        out
+        self.texts.languages.iter().map(String::as_str).collect()
+    }
+
+    /// The language kept by [`Languages::Preferred`]; `None` if all are loaded.
+    pub fn language(&self) -> Option<&str> {
+        self.texts.language.as_deref()
+    }
+
+    /// Whether the translations of `language` are loaded; always true for German.
+    pub fn loaded(&self, language: &str) -> bool {
+        language == "de" || self.texts.by_language.contains_key(language)
+    }
+}
+
+/// The translations of the catalog.
+#[derive(Debug, Default)]
+struct Texts {
+    /// Language → German text → translation.
+    by_language: HashMap<String, HashMap<String, String>>,
+    /// Every language of the data, plus German; sorted.
+    languages: Vec<String>,
+    /// The language kept by [`Languages::Preferred`].
+    language: Option<String>,
+}
+
+impl Texts {
+    /// Notes a language of the data.
+    fn saw(&mut self, language: &str) {
+        if !self.languages.iter().any(|l| l == language) {
+            self.languages.push(language.to_owned());
+        }
+    }
+
+    fn insert(&mut self, language: String, german: String, text: String) {
+        self.saw(&language);
+        if let Some(texts) = self.by_language.get_mut(&language) {
+            texts.insert(german, text);
+        } else {
+            self.by_language
+                .insert(language, HashMap::from([(german, text)]));
+        }
+    }
+
+    /// Keeps the selected language once every text is read.
+    fn select(mut self, languages: Languages<'_>) -> Self {
+        self.saw("de");
+        self.languages.sort_unstable();
+        if let Languages::Preferred(preferred) = languages {
+            let kept = preferred
+                .iter()
+                .find(|l| self.languages.iter().any(|known| known == *l))
+                .map_or("de", |l| *l);
+            self.by_language.retain(|language, _| language == kept);
+            self.language = Some(kept.to_owned());
+        }
+        for texts in self.by_language.values_mut() {
+            texts.shrink_to_fit();
+        }
+        self
+    }
+}
+
+/// Deserialization that keeps only the selected translations, so the others are never
+/// allocated.
+mod load {
+    use std::fmt;
+
+    use serde::de::{self, DeserializeSeed, IgnoredAny, MapAccess, Visitor};
+    use serde::{Deserialize, Deserializer};
+
+    use super::{CatalogData, Languages, Texts};
+
+    pub(super) struct DataSeed<'a>(pub(super) Languages<'a>);
+
+    impl<'de> DeserializeSeed<'de> for DataSeed<'_> {
+        type Value = (CatalogData, Texts);
+
+        fn deserialize<D: Deserializer<'de>>(self, de: D) -> Result<Self::Value, D::Error> {
+            de.deserialize_map(self)
+        }
+    }
+
+    #[derive(Deserialize)]
+    #[serde(field_identifier, rename_all = "snake_case")]
+    enum Field {
+        Format,
+        Source,
+        Devices,
+        Parameters,
+        Converters,
+        Views,
+        Conditions,
+        Faults,
+        Texts,
+        #[serde(other)]
+        Other,
+    }
+
+    impl<'de> Visitor<'de> for DataSeed<'_> {
+        type Value = (CatalogData, Texts);
+
+        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str("a catalog")
+        }
+
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+            let mut format = None;
+            let mut source = None;
+            let mut devices = None;
+            let mut parameters = None;
+            let mut converters = None;
+            let mut views = None;
+            let mut conditions = None;
+            let mut faults = Vec::new();
+            let mut texts = Texts::default();
+            while let Some(field) = map.next_key()? {
+                match field {
+                    Field::Format => format = Some(map.next_value()?),
+                    Field::Source => source = Some(map.next_value()?),
+                    Field::Devices => devices = Some(map.next_value()?),
+                    Field::Parameters => parameters = Some(map.next_value()?),
+                    Field::Converters => converters = Some(map.next_value()?),
+                    Field::Views => views = Some(map.next_value()?),
+                    Field::Conditions => conditions = Some(map.next_value()?),
+                    Field::Faults => faults = map.next_value()?,
+                    Field::Texts => map.next_value_seed(TextsSeed {
+                        languages: self.0,
+                        texts: &mut texts,
+                    })?,
+                    Field::Other => {
+                        map.next_value::<IgnoredAny>()?;
+                    }
+                }
+            }
+            let data = CatalogData {
+                format: format.ok_or_else(|| de::Error::missing_field("format"))?,
+                source: source.ok_or_else(|| de::Error::missing_field("source"))?,
+                devices: devices.ok_or_else(|| de::Error::missing_field("devices"))?,
+                parameters: parameters.ok_or_else(|| de::Error::missing_field("parameters"))?,
+                converters: converters.ok_or_else(|| de::Error::missing_field("converters"))?,
+                views: views.ok_or_else(|| de::Error::missing_field("views"))?,
+                conditions: conditions.ok_or_else(|| de::Error::missing_field("conditions"))?,
+                faults,
+                texts: std::collections::BTreeMap::new(),
+            };
+            Ok((data, texts.select(self.0)))
+        }
+    }
+
+    /// `texts`: German text → language → translation.
+    struct TextsSeed<'a, 'b> {
+        languages: Languages<'a>,
+        texts: &'b mut Texts,
+    }
+
+    impl<'de> DeserializeSeed<'de> for TextsSeed<'_, '_> {
+        type Value = ();
+
+        fn deserialize<D: Deserializer<'de>>(self, de: D) -> Result<(), D::Error> {
+            de.deserialize_map(self)
+        }
+    }
+
+    impl<'de> Visitor<'de> for TextsSeed<'_, '_> {
+        type Value = ();
+
+        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str("texts by German text")
+        }
+
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<(), A::Error> {
+            while let Some(german) = map.next_key::<String>()? {
+                let mut kept = map.next_value_seed(TranslationsSeed {
+                    languages: self.languages,
+                    texts: &mut *self.texts,
+                })?;
+                if let Some((language, text)) = kept.pop() {
+                    for (language, text) in kept {
+                        self.texts.insert(language, german.clone(), text);
+                    }
+                    self.texts.insert(language, german, text);
+                }
+            }
+            Ok(())
+        }
+    }
+
+    /// The translations of one text: language → translation. Yields the selected ones and
+    /// notes every language.
+    struct TranslationsSeed<'a, 'b> {
+        languages: Languages<'a>,
+        texts: &'b mut Texts,
+    }
+
+    impl<'de> DeserializeSeed<'de> for TranslationsSeed<'_, '_> {
+        type Value = Vec<(String, String)>;
+
+        fn deserialize<D: Deserializer<'de>>(self, de: D) -> Result<Self::Value, D::Error> {
+            de.deserialize_map(self)
+        }
+    }
+
+    impl<'de> Visitor<'de> for TranslationsSeed<'_, '_> {
+        type Value = Vec<(String, String)>;
+
+        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str("translations by language")
+        }
+
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+            let mut kept = Vec::new();
+            while let Some(language) = map.next_key_seed(LanguageSeed {
+                languages: self.languages,
+                texts: &mut *self.texts,
+            })? {
+                match language {
+                    Some(language) => kept.push((language, map.next_value()?)),
+                    None => {
+                        map.next_value::<IgnoredAny>()?;
+                    }
+                }
+            }
+            Ok(kept)
+        }
+    }
+
+    /// A language code: notes it and yields it if it is selected.
+    struct LanguageSeed<'a, 'b> {
+        languages: Languages<'a>,
+        texts: &'b mut Texts,
+    }
+
+    impl<'de> DeserializeSeed<'de> for LanguageSeed<'_, '_> {
+        type Value = Option<String>;
+
+        fn deserialize<D: Deserializer<'de>>(self, de: D) -> Result<Self::Value, D::Error> {
+            de.deserialize_str(self)
+        }
+    }
+
+    impl Visitor<'_> for LanguageSeed<'_, '_> {
+        type Value = Option<String>;
+
+        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str("a language code")
+        }
+
+        fn visit_str<E: de::Error>(self, language: &str) -> Result<Self::Value, E> {
+            self.texts.saw(language);
+            Ok(self.languages.wants(language).then(|| language.to_owned()))
+        }
     }
 }
 

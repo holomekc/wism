@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use rust_decimal::Decimal;
-use wism_model::catalog::Catalog;
+use wism_model::catalog::{Catalog, Languages};
 use wism_model::detect::template::dtid;
 use wism_model::detect::{
     BusDevice, Installation, Issue, PreflightValues, PreloadValues, Refresh, SystemConfig,
@@ -196,6 +196,24 @@ fn reference_installation() {
 /// A parameter is writable when any view reference the installer sees allows editing, as the
 /// installer can change it there in the official client. The heating curve of the mixer
 /// circuit is display-only in its first reference but editable in the BM-2 installer menu.
+/// Loading one language changes nothing but the texts.
+#[test]
+fn reference_installation_with_one_language() {
+    let Some(all) = catalog() else { return };
+    let path = std::env::var_os("WISM_CATALOG").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/catalog.json"),
+        PathBuf::from,
+    );
+    let file = std::io::BufReader::new(std::fs::File::open(path).expect("catalog"));
+    let one = Catalog::from_reader(file, Languages::Preferred(&["en"])).expect("catalog");
+    assert_eq!(one.language(), Some("en"));
+    assert_eq!(one.languages(), all.languages());
+    assert_eq!(
+        detect(&one, reference_devices(), REFERENCE_VALUES),
+        detect(&all, reference_devices(), REFERENCE_VALUES)
+    );
+}
+
 #[test]
 fn writable_where_any_installer_reference_allows_it() {
     let Some(c) = catalog() else { return };

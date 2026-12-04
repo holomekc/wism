@@ -1,8 +1,10 @@
 //! The catalog is the WOLF data set (devices, parameters, converters, views, conditions,
 //! texts) in the compact form produced by `wism-datagen`.
 
+#![allow(clippy::unwrap_used)]
+
 use rust_decimal::Decimal;
-use wism_model::catalog::{Catalog, CatalogError, ConverterSpec, DescriptorKind};
+use wism_model::catalog::{Catalog, CatalogError, ConverterSpec, DescriptorKind, Languages};
 use wism_model::convert::{BinaryWidth, Converter, Numeric16Kind};
 
 const SAMPLE: &str = r#"{
@@ -188,4 +190,85 @@ fn binary_converter_width_follows_the_format() {
             on_value: 2
         })
     );
+}
+
+fn only(json: &str, languages: &[&str]) -> Catalog {
+    Catalog::from_reader(json.as_bytes(), Languages::Preferred(languages)).unwrap()
+}
+
+#[test]
+fn keeps_the_texts_of_one_language_only() {
+    let catalog = only(SAMPLE, &["en"]);
+    assert_eq!(catalog.language(), Some("en"));
+    assert_eq!(
+        catalog.translate("Kesseltemperatur", "en"),
+        "Boiler temperature"
+    );
+    // other languages are not loaded: German, as for a language the catalog lacks
+    assert_eq!(
+        catalog.translate("Kesseltemperatur", "fr"),
+        "Kesseltemperatur"
+    );
+    assert!(catalog.loaded("en") && catalog.loaded("de") && !catalog.loaded("fr"));
+    // every language of the data is still known
+    assert_eq!(catalog.languages(), ["de", "en", "fr"]);
+}
+
+#[test]
+fn keeps_the_first_preferred_language_the_data_has() {
+    assert_eq!(only(SAMPLE, &["de-CH", "fr", "en"]).language(), Some("fr"));
+    assert_eq!(
+        only(SAMPLE, &["ja", "en"]).translate("Kesseltemperatur", "en"),
+        "Boiler temperature"
+    );
+    // German is the language of the data itself
+    let german = only(SAMPLE, &["de", "en"]);
+    assert_eq!(german.language(), Some("de"));
+    assert!(!german.loaded("en"));
+    assert_eq!(only(SAMPLE, &["ja"]).language(), Some("de"));
+    assert_eq!(only(SAMPLE, &[]).language(), Some("de"));
+}
+
+#[test]
+fn loads_the_same_data_with_one_language_as_with_all() {
+    let all = Catalog::from_json(SAMPLE).unwrap();
+    assert_eq!(all.language(), None);
+    assert!(all.loaded("en") && all.loaded("fr"));
+    let one = only(SAMPLE, &["en"]);
+    assert_eq!(one.source(), all.source());
+    assert_eq!(one.devices(), all.devices());
+    assert_eq!(one.parameter(180001), all.parameter(180001));
+    assert_eq!(one.converters(), all.converters());
+    assert_eq!(one.views_for(180000).count(), 1);
+    assert!(one.condition("C_1").is_some());
+    assert_eq!(one.faults_for(180000, 1), all.faults_for(180000, 1));
+    let reader = Catalog::from_reader(SAMPLE.as_bytes(), Languages::All).unwrap();
+    assert_eq!(reader.languages(), all.languages());
+    assert_eq!(
+        reader.translate("Kesseltemperatur", "fr"),
+        "Température chaudière"
+    );
+}
+
+#[test]
+fn loading_with_one_language_checks_the_data_as_well() {
+    let unknown_format = SAMPLE.replace("\"format\": 1", "\"format\": 99");
+    assert!(matches!(
+        Catalog::from_reader(unknown_format.as_bytes(), Languages::Preferred(&["en"])),
+        Err(CatalogError::Format(99))
+    ));
+    let without_devices = SAMPLE.replace("\"devices\"", "\"other\"");
+    assert!(matches!(
+        Catalog::from_reader(without_devices.as_bytes(), Languages::Preferred(&["en"])),
+        Err(CatalogError::Json(_))
+    ));
+    let truncated = &SAMPLE[..SAMPLE.len() / 2];
+    assert!(matches!(
+        Catalog::from_reader(truncated.as_bytes(), Languages::Preferred(&["en"])),
+        Err(CatalogError::Json(_))
+    ));
+    // optional parts may be missing, unknown ones are ignored
+    let minimal = r#"{"format":1,"source":"test","devices":[],"views":[],"conditions":{},
+        "parameters":[],"converters":[],"fault_messages":[]}"#;
+    assert_eq!(only(minimal, &["en"]).languages(), ["de"]);
 }

@@ -26,17 +26,23 @@ __all__ = [
 @final
 class Catalog:
     @staticmethod
-    def from_json(json: str) -> Catalog: ...
+    def from_json(json: str, *, languages: Sequence[str] | None = None) -> Catalog:
+        """With every language, or only the first of `languages` the catalog has (German
+        if none): a few hundred kilobytes instead of about ten megabytes."""
     @staticmethod
-    def load(path: str | PathLike[str]) -> Catalog:
-        """Blocking; run it in an executor."""
+    def load(path: str | PathLike[str], *, languages: Sequence[str] | None = None) -> Catalog:
+        """See `from_json`. Blocking; run it in an executor."""
     @staticmethod
-    def default() -> Catalog:
-        """The catalog built into wism. Blocking; run it in an executor."""
+    def default(*, languages: Sequence[str] | None = None) -> Catalog:
+        """The catalog built into wism, see `from_json`. Blocking; run it in an executor."""
     @property
     def source(self) -> str: ...
     @property
-    def languages(self) -> list[str]: ...
+    def languages(self) -> list[str]:
+        """Every language of the catalog, also those not loaded."""
+    @property
+    def language(self) -> str | None:
+        """The one language loaded; None if all are."""
     def translate(self, german: str, language: str) -> str: ...
     def describe(
         self,
