@@ -123,8 +123,8 @@ fn served(devices: Vec<ServedDevice>, gaps: Vec<DetectionGap>) -> Arc<Served> {
     Arc::new(Served {
         devices,
         points: vec![],
-        push: vec![],
-        poll: vec![],
+        measured: vec![],
+        settings: vec![],
         targets: HashMap::new(),
         info: json!({}),
         gaps,

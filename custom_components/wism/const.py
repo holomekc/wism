@@ -17,15 +17,11 @@ CONNECT_TIMEOUT: Final = 30.0
 CLOSE_TIMEOUT: Final = 10.0
 
 CONF_LANGUAGE: Final = "language"
-CONF_POLL_INTERVAL: Final = "poll_interval"
 CONF_EXPERT: Final = "expert"
 CONF_READ_ONLY: Final = "read_only"
 # Every identity the gateway was recognized by (entry data); the unique id never changes.
 CONF_IDENTITIES: Final = "identities"
 
-DEFAULT_POLL_INTERVAL: Final = 60
-MIN_POLL_INTERVAL: Final = 10
-MAX_POLL_INTERVAL: Final = 3600
 DEFAULT_EXPERT: Final = False
 DEFAULT_READ_ONLY: Final = False
 FALLBACK_LANGUAGE: Final = "en"

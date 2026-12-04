@@ -189,13 +189,13 @@ async def test_push_updates_reach_entities(
     )
 
 
-async def test_mixer_values_arrive_by_polling(
+async def test_mixer_values_arrive_by_push(
     hass: HomeAssistant,
     fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
 ) -> None:
-    """Values without a push subscription are read on the next poll."""
-    await setup_integration(poll_interval=1)
+    """Every value is subscribed, including those the official client polls."""
+    await setup_integration()
 
     fake_gateway.set_value(*MIXER_FLOW_TEMPERATURE, 382)
 

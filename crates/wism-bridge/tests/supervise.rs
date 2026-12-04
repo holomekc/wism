@@ -10,7 +10,7 @@ use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 use wism_bridge::guard::HostGuard;
 use wism_bridge::serve::{
-    Command, Gateway, GatewayError, Input, Served, SessionEvent, Sink, WriteError,
+    Command, Gateway, GatewayError, Input, Sampling, Served, SessionEvent, Sink, WriteError,
 };
 use wism_bridge::supervise::{ConnectError, Connector, supervise};
 use wism_gateway::backoff::Backoff;
@@ -100,8 +100,8 @@ impl Connector for FakeConnector {
             Served {
                 devices: vec![],
                 points: vec![],
-                push: vec![],
-                poll: vec![],
+                measured: vec![],
+                settings: vec![],
                 targets: HashMap::new(),
                 info: serde_json::json!({}),
                 gaps: vec![],
@@ -184,7 +184,7 @@ fn start_with(guard: &'static HostGuard, script: Vec<Attempt>) -> Harness {
             &recorder,
             &mut commands_rx,
             &mut shutdown_rx,
-            Duration::from_secs(600),
+            Sampling::default(),
             lease,
         )
         .await;

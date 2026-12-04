@@ -194,7 +194,9 @@ class Gateway:
     def online(self) -> bool:
         """True while serving (after the first read)."""
     async def detect(self, catalog: Catalog, *, language: str, expert: bool) -> Installation: ...
-    async def start(self, installation: Installation, *, poll_interval: float) -> None: ...
+    async def start(self, installation: Installation, *, settings_sampling: int = 300) -> None:
+        """Subscribes every value; the gateway samples measured values every 60 s, settings
+        and counters every `settings_sampling` seconds (1 to 65535), and pushes changes."""
     def changes(self) -> ChangeStream:
         """Consumed once: batches of changes, the whole first read first; a batch whenever
         `online` flips; ends after `close()`. When supervision gives up it raises

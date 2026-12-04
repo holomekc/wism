@@ -33,8 +33,6 @@ pub struct DetectedDevice {
 pub struct DetectedParameter {
     pub ptid: u32,
     pub access: Access,
-    /// Subscribed for changes; otherwise polled.
-    pub push: bool,
 }
 
 /// Entity unique ids are `{unique_id_prefix}_{device slug}_{parameter id}`; the MQTT bridge
@@ -49,8 +47,8 @@ pub fn plan(
     let mut served = Served {
         devices: vec![],
         points: vec![],
-        push: vec![],
-        poll: vec![],
+        measured: vec![],
+        settings: vec![],
         targets: HashMap::new(),
         info,
         gaps: vec![],
@@ -139,10 +137,11 @@ impl Served {
             telegrams: described.telegrams.clone(),
             service: described.read_service,
         };
-        if parameter.push {
-            self.push.push(read);
+        // Settings and counters change seldom; see `Sampling`.
+        if parameter.access.writable || described.kind.is_counter() {
+            self.settings.push(read);
         } else {
-            self.poll.push(read);
+            self.measured.push(read);
         }
         if described.rule != Rule::ReadOnly {
             self.targets.insert(

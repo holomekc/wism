@@ -121,7 +121,7 @@ for device in installation.devices:      # Device: slug, name, model, sw_version
                                          #   enabled_by_default, display_precision
 
 # Serving: the session runs in Rust; start returns once serving has begun.
-await gw.start(installation, poll_interval=60)
+await gw.start(installation)            # settings_sampling=300 (seconds) by default
 async for changes in gw.changes():       # list[Change(device, key, state)]
     ...                                  # state: Decimal | int (option key) | bool | str | None
 gw.online                                # True from the first read until the session ends
@@ -154,7 +154,7 @@ How it behaves:
   delivered with `online` turning true (`SessionEvent::Ready`); a consumer that arrives
   while the first read is still running waits for all of it. While offline, changes wait
   for the next first read (pending ones are still delivered before the iterator ends).
-  Afterwards: pushes, polls,
+  Afterwards: pushes,
   write read-backs, and a batch (possibly empty) whenever `online` flips. The iterator ends
   after `close()`. It raises `LogonRefused(reason="invalid_credentials")` when a reconnect
   is refused for the password, and `GatewayError` when a different gateway (other serial
@@ -298,7 +298,7 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
   is connected: the gateway accepts one LAN client.
   - **Reauth** on `LogonRefused(invalid_credentials)`.
   - **Options flow**: language (defaults to Home Assistant's language if the catalog has it),
-    poll interval, installer parameters on/off, writes on/off (read-only mode for cautious
+    installer parameters on/off, writes on/off (read-only mode for cautious
     users).
 - **Updates**: push, not polling from Home Assistant. A plain `DataUpdateCoordinator` notifies
   every entity on every update; with several hundred entities and frequent pushes that is

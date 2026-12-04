@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use tokio::sync::{mpsc, watch};
 use wism_bridge::connect::{PlanOptions, log_on, open_stream, plan_detected, serving_plan};
-use wism_bridge::serve::{Command, End, Gateway, Input, SessionEvent, Sink, serve};
+use wism_bridge::serve::{Command, End, Gateway, Input, Sampling, SessionEvent, Sink, serve};
 use wism_bridge::supervise::ConnectError;
 use wism_bridge::testing::{FakeGateway, Written};
 use wism_model::catalog::Catalog;
@@ -114,7 +114,7 @@ async fn serves_pushes_and_writes_then_removes_the_subscriptions() {
         .iter()
         .find(|p| {
             served
-                .push
+                .measured
                 .iter()
                 .any(|r| r.bus_address == p.source.0 && r.telegrams == p.telegrams)
                 && p.telegrams.len() == 1
@@ -141,7 +141,7 @@ async fn serves_pushes_and_writes_then_removes_the_subscriptions() {
             &recorder,
             &mut inputs_rx,
             &mut shutdown,
-            Duration::from_secs(600),
+            Sampling::default(),
         )
         .await
     });

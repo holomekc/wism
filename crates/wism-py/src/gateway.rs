@@ -23,7 +23,9 @@ use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
 use tokio::sync::{Notify, mpsc, oneshot, watch};
 use wism_bridge::connect::{LoggedOn, PlanOptions, SessionGateway, log_on, plan_detected};
 use wism_bridge::guard::{HostGuard, HostLease};
-use wism_bridge::serve::{Command, Gateway as _, Input, Served, SessionEvent, Sink, WriteError};
+use wism_bridge::serve::{
+    Command, Gateway as _, Input, Sampling, Served, SessionEvent, Sink, WriteError,
+};
 use wism_bridge::supervise::{ConnectError, Connector, supervise};
 use wism_bridge::values;
 use wism_gateway::backoff::Outcome;
@@ -174,16 +176,17 @@ impl Gateway {
         })
     }
 
-    /// Starts serving the installation `detect` returned: first read, push subscriptions,
-    /// polling every `poll_interval` seconds, reconnects. Returns once serving has begun;
-    /// the values arrive through `changes()`.
-    #[pyo3(signature = (installation, *, poll_interval))]
+    /// Starts serving the installation `detect` returned: subscribes every value (the first
+    /// read), reconnects. The gateway samples measured values every 60 s, settings and
+    /// counters every `settings_sampling` seconds, and pushes what changed. Returns once
+    /// serving has begun; the values arrive through `changes()`.
+    #[pyo3(signature = (installation, *, settings_sampling = 300))]
     #[expect(clippy::needless_pass_by_value, reason = "pyo3 extracts the argument")]
     fn start<'py>(
         &self,
         py: Python<'py>,
         installation: PyRef<'py, Installation>,
-        poll_interval: f64,
+        settings_sampling: i64,
     ) -> PyResult<Bound<'py, PyAny>> {
         if installation.gateway != self.handle.shared.id {
             return Err(Error::Value(
@@ -191,14 +194,22 @@ impl Gateway {
             )
             .into());
         }
-        let poll_interval = seconds(poll_interval, "poll_interval")?;
+        let sampling = Sampling {
+            settings_secs: u16::try_from(settings_sampling)
+                .ok()
+                .filter(|s| *s > 0)
+                .ok_or_else(|| {
+                    Error::Value("settings_sampling must be 1 to 65535 seconds".into())
+                })?,
+            ..Sampling::default()
+        };
         let served = installation.served.clone();
         let requests = self.handle.requests.clone();
         future_into_py(py, async move {
             let (reply, answer) = oneshot::channel();
             let request = Request::Start {
                 served,
-                poll_interval,
+                sampling,
                 reply,
             };
             requests.send(request).await.map_err(|_| closed())?;
@@ -207,7 +218,7 @@ impl Gateway {
         })
     }
 
-    /// Batches of changes: the whole first read as the first batch, then pushes and polls,
+    /// Batches of changes: the whole first read as the first batch, then pushes,
     /// and a (possibly empty) batch whenever `online` flips. Ends after `close()`; raises
     /// `LogonRefused` (the password changed) or `GatewayError` (a different gateway answers)
     /// when supervision gives up. Consumed once.
@@ -816,7 +827,7 @@ enum Request {
     },
     Start {
         served: Arc<Served>,
-        poll_interval: Duration,
+        sampling: Sampling,
         reply: oneshot::Sender<Result<(), Error>>,
     },
 }
@@ -904,11 +915,11 @@ impl Session {
                 },
                 Request::Start {
                     served,
-                    poll_interval,
+                    sampling,
                     reply,
                 } => match detected.take() {
                     Some(d) if Arc::ptr_eq(&d.served, &served) => {
-                        break Some((d, poll_interval, reply));
+                        break Some((d, sampling, reply));
                     }
                     other => {
                         detected = other;
@@ -919,7 +930,7 @@ impl Session {
                 },
             }
         };
-        let Some((detected, poll_interval, reply)) = start else {
+        let Some((detected, sampling, reply)) = start else {
             logged_on.gateway.close().await;
             drop(lease);
             shared.finish();
@@ -943,14 +954,8 @@ impl Session {
             detected: served,
         };
         {
-            let supervising = supervise(
-                connector,
-                &sink,
-                &mut inputs_rx,
-                &mut stop,
-                poll_interval,
-                lease,
-            );
+            let supervising =
+                supervise(connector, &sink, &mut inputs_rx, &mut stop, sampling, lease);
             tokio::pin!(supervising);
             let mut open = true;
             loop {

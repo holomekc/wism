@@ -62,13 +62,11 @@
         "title": "WOLF gateway options",
         "data": {
           "language": "Language of names and options",
-          "poll_interval": "Poll interval",
           "expert": "Installer parameters",
           "read_only": "Read-only mode"
         },
         "data_description": {
           "language": "Entity names, option texts and device names come from the WOLF data in this language. Changing it does not change entity IDs.",
-          "poll_interval": "How often values without push updates are read.",
           "expert": "Also create the parameters meant for heating installers. They are disabled by default.",
           "read_only": "Never write to the heating system: writable parameters become sensors."
         }

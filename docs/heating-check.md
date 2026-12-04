@@ -21,7 +21,7 @@ it can be checked and reproduced. Thresholds are configurable defaults, not magi
 The sourced background for the rules (thresholds, WOLF defaults, literature) is in
 [research/heating-tuning.md](research/heating-tuning.md).
 
-## Signals (per device, from the push/poll stream)
+## Signals (per device, from the pushed values)
 
 | Signal | Typical CGB-2 parameter |
 |---|---|
@@ -92,7 +92,7 @@ reads as "fine":
 | Template | burner | flow | return | modulation | DHW setpoint | DHW temperature | DHW charging | HG23 | HG25 | HG40 | gas |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | CGB-2, CGB-2-3855, CGB-2-75100, MGK-2, TGB-2, TOB | Brenner | Kesseltemperatur | ✓ | Modulationsgrad | Warmwassersoll | Warmwassertemperatur | Speicherladepumpe (+ 3-Wege-Ventil on CGB-2, + Schichtladepumpe on TOB/TGB-2) | – | ✓ | ✓ | CGB-2 only |
-| CGG-3, FGB | Brenner (expert, polled) | Kesseltemperatur | ✓ | Modulationsgrad | Warmwassersoll | Warmwassertemperatur | 3-Wege-Ventil | ✓ | ✓ | ✓ | FGB only |
+| CGG-3, FGB | Brenner (expert) | Kesseltemperatur | ✓ | Modulationsgrad | Warmwassersoll | Warmwassertemperatur | 3-Wege-Ventil | ✓ | ✓ | ✓ | FGB only |
 | COB-2 (two-stage oil) | Brenner | Kesseltemperatur | – | – | Warmwassersoll | Warmwassertemperatur | Speicher-, Schichtladepumpe | – | ✓ | ✓ | – |
 | CGG-2, CGU-2 | Flamme | Vorlauftemperatur 1 | – | Aktuelle Brennerleistung (expert) | Speichersoll | Speichertemperatur | 3-Wege-Umschaltventil | ✓ | ✓ | – | – (HG12 without options) |
 | CGB | Flamme | Vorlauftemperatur | ✓ | – | Speichersoll | Speichertemperatur | 3-Wege-Umschaltventil | – | – | – | – |
@@ -140,8 +140,7 @@ Not covered by the boiler rules:
   boiler rules run only for boilers.
 
 Where a rule's input is missing, the rule stays silent (e.g. no condensing share on COB-2).
-Expert-only parameters are polled, not pushed, so on CGG-3 and FGB the burner runs are only as
-precise as the poll interval.
+Values are sampled by the gateway every 60 s, so burner runs are only as precise as that.
 
 The coverage tables are asserted by `crates/wism-analysis/tests/roles_catalog.rs` against the
 committed `data/catalog.json` (`WISM_CATALOG=…` checks another catalog).

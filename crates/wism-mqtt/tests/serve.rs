@@ -1,4 +1,4 @@
-//! The serving loop as seen on MQTT: discovery, availability, values, pushes, polls and writes,
+//! The serving loop as seen on MQTT: discovery, availability, values, pushes and writes,
 //! with a fake gateway and a fake MQTT publisher behind the MQTT sink.
 
 #![allow(clippy::unwrap_used)]
@@ -10,7 +10,9 @@ use std::time::Duration;
 use tokio::sync::{mpsc, watch};
 use wism_bridge::command::{Rule, Target};
 use wism_bridge::entities::{Device, Entity, EntityKind};
-use wism_bridge::serve::{Command, End, Gateway, GatewayError, Input, Served, ServedDevice, serve};
+use wism_bridge::serve::{
+    Command, End, Gateway, GatewayError, Input, Sampling, Served, ServedDevice, serve,
+};
 use wism_bridge::values::{Point, StateKind};
 use wism_gateway::plan::ReadItem;
 use wism_gateway::session::{CloseReason, Event};
@@ -206,8 +208,8 @@ impl FakeMqtt {
     }
 }
 
-/// Device `bm_2_0` with a measured temperature (pushed), a setpoint (writable, pushed) and an
-/// expert value (polled).
+/// Device `bm_2_0` with a measured temperature, a setpoint (writable) and an expert value
+/// (measured).
 fn served() -> Served {
     let point = |key: &str, telegram| Point {
         device: "bm_2_0".into(),
@@ -247,8 +249,8 @@ fn served() -> Served {
             entities: vec![entity("1"), entity("2"), entity("3")],
         }],
         points: vec![point("1", 10), point("2", 20), point("3", 30)],
-        push: vec![item(10), item(20)],
-        poll: vec![item(30)],
+        measured: vec![item(10), item(30)],
+        settings: vec![item(20)],
         targets: HashMap::from([(
             ("bm_2_0".to_owned(), "2".to_owned()),
             Target {
@@ -279,10 +281,10 @@ struct Harness {
 }
 
 fn start() -> Harness {
-    start_with(Some(EntryState::Ok), Duration::from_secs(600))
+    start_with(Some(EntryState::Ok))
 }
 
-fn start_with(write_state: Option<EntryState>, poll_interval: Duration) -> Harness {
+fn start_with(write_state: Option<EntryState>) -> Harness {
     let (events_tx, events) = mpsc::channel(8);
     let (commands, commands_rx) = mpsc::channel(8);
     let (shutdown, shutdown_rx) = watch::channel(false);
@@ -304,7 +306,7 @@ fn start_with(write_state: Option<EntryState>, poll_interval: Duration) -> Harne
             &sink,
             &mut commands_rx,
             &mut shutdown_rx,
-            poll_interval,
+            Sampling::default(),
         )
         .await
     });
@@ -343,12 +345,8 @@ async fn publishes_discovery_availability_and_initial_values() {
     assert_eq!(h.mqtt.last("wism/bm_2_0/3"), Some(Some("0.7".into())));
     let log = h.log.lock().unwrap();
     let kinds: Vec<_> = log.requests.iter().map(|(k, _)| *k).collect();
-    assert_eq!(
-        kinds,
-        vec!["pull", "subscribe"],
-        "initial pull of the polled values, then the push subscription"
-    );
-    // the subscription answers with the current values, so pushed values are not read twice
+    // the subscription answers with the current values: nothing is pulled
+    assert_eq!(kinds, vec!["subscribe"]);
     let infonumbers = |i: usize| -> Vec<u16> {
         log.requests[i]
             .1
@@ -359,8 +357,7 @@ async fn publishes_discovery_availability_and_initial_values() {
             })
             .collect()
     };
-    assert_eq!(infonumbers(0), [30]);
-    assert_eq!(infonumbers(1), [10, 20]);
+    assert_eq!(infonumbers(0), [10, 30, 20]);
 }
 
 #[tokio::test]
@@ -477,28 +474,9 @@ async fn a_lost_gateway_ends_the_session() {
     );
 }
 
-#[tokio::test(start_paused = true)]
-async fn expert_values_are_polled_periodically() {
-    let h = start();
-    settle().await;
-    let pulls = || {
-        h.log
-            .lock()
-            .unwrap()
-            .requests
-            .iter()
-            .filter(|(k, _)| *k == "pull")
-            .count()
-    };
-    assert_eq!(pulls(), 1);
-    tokio::time::sleep(Duration::from_secs(601)).await;
-    settle().await;
-    assert_eq!(pulls(), 2);
-}
-
 #[tokio::test]
 async fn reports_writes_the_gateway_rejects() {
-    let h = start_with(Some(EntryState::Error), Duration::from_secs(600));
+    let h = start_with(Some(EntryState::Error));
     settle().await;
     h.commands
         .send(Input::Command(Command::new("bm_2_0", "2", "22.5")))
@@ -533,25 +511,9 @@ async fn commands_sent_while_starting_are_refused_not_written_late() {
     assert_eq!(h.mqtt.all("wism/bridge/error").len(), 1);
 }
 
-#[tokio::test(start_paused = true)]
-async fn a_zero_poll_interval_disables_polling() {
-    let h = start_with(Some(EntryState::Ok), Duration::ZERO);
-    tokio::time::sleep(Duration::from_secs(3600)).await;
-    let pulls = h
-        .log
-        .lock()
-        .unwrap()
-        .requests
-        .iter()
-        .filter(|(k, _)| *k == "pull")
-        .count();
-    assert_eq!(pulls, 1);
-    assert!(!h.task.is_finished());
-}
-
 #[tokio::test]
 async fn reports_writes_the_gateway_does_not_acknowledge() {
-    let h = start_with(None, Duration::from_secs(600));
+    let h = start_with(None);
     settle().await;
     h.commands
         .send(Input::Command(Command::new("bm_2_0", "2", "22.5")))

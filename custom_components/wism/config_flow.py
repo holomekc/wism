@@ -20,9 +20,6 @@ from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.selector import (
     BooleanSelector,
-    NumberSelector,
-    NumberSelectorConfig,
-    NumberSelectorMode,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -36,16 +33,12 @@ from .const import (
     CONF_EXPERT,
     CONF_IDENTITIES,
     CONF_LANGUAGE,
-    CONF_POLL_INTERVAL,
     CONF_READ_ONLY,
     CONNECT_TIMEOUT,
     DEFAULT_EXPERT,
-    DEFAULT_POLL_INTERVAL,
     DEFAULT_PORT,
     DEFAULT_READ_ONLY,
     DOMAIN,
-    MAX_POLL_INTERVAL,
-    MIN_POLL_INTERVAL,
 )
 from .gateway import (
     REASON_BUSY,
@@ -318,19 +311,14 @@ class WismConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class WismOptionsFlow(OptionsFlowWithReload):
-    """Language, poll interval, installer parameters and read-only mode."""
+    """Language, installer parameters and read-only mode."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Show and store the options; the entry reloads afterwards."""
         if user_input is not None:
-            return self.async_create_entry(
-                data={
-                    **user_input,
-                    CONF_POLL_INTERVAL: int(user_input[CONF_POLL_INTERVAL]),
-                }
-            )
+            return self.async_create_entry(data=user_input)
         try:
             catalog = await async_get_catalog(self.hass)
         except CatalogError:
@@ -346,18 +334,6 @@ class WismOptionsFlow(OptionsFlowWithReload):
                     SelectSelectorConfig(
                         options=sorted(catalog.languages),
                         mode=SelectSelectorMode.DROPDOWN,
-                    )
-                ),
-                vol.Required(
-                    CONF_POLL_INTERVAL,
-                    default=options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
-                ): NumberSelector(
-                    NumberSelectorConfig(
-                        min=MIN_POLL_INTERVAL,
-                        max=MAX_POLL_INTERVAL,
-                        step=1,
-                        unit_of_measurement="s",
-                        mode=NumberSelectorMode.BOX,
                     )
                 ),
                 vol.Required(

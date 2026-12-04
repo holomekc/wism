@@ -26,11 +26,9 @@ from homeassistant.helpers import (
 from .const import (
     CONF_EXPERT,
     CONF_LANGUAGE,
-    CONF_POLL_INTERVAL,
     CONF_READ_ONLY,
     CONNECT_TIMEOUT,
     DEFAULT_EXPERT,
-    DEFAULT_POLL_INTERVAL,
     DEFAULT_READ_ONLY,
     DOMAIN,
     MANUFACTURER,
@@ -113,10 +111,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool
             read_only=entry.options.get(CONF_READ_ONLY, DEFAULT_READ_ONLY),
         )
         detected = _async_register_devices(hass, entry, gateway, installation)
-        await gateway.start(
-            installation,
-            poll_interval=entry.options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
-        )
+        await gateway.start(installation)
         entry.async_create_background_task(
             hass, hub.async_run(), f"{DOMAIN} changes {entry.title}"
         )
