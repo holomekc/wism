@@ -95,23 +95,6 @@ jobs:
           TAG: ${{ needs.release-please.outputs.tag }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Trusted Publishing (OIDC): PyPI trusts this repository, this workflow file and the
-  # `pypi` environment; no token is stored.
-  pypi:
-    needs: [release-please, wheels, sdist]
-    runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/p/wism
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: python-*
-          path: dist
-          merge-multiple: true
-      - uses: pypa/gh-action-pypi-publish@release/v1
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
