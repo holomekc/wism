@@ -368,9 +368,10 @@ hacs.json
   belongs in the other crates, where Rust tests cover it.
 - **CI**: `python` runs `maturin develop` + `pytest` (Python 3.13 via `astral-sh/setup-uv`);
   `wheel` builds the musllinux x86_64 wheel as in a release and runs the tests with it on
-  `python:3.13-alpine`, and builds the sdist (it must carry `data/`); `home-assistant` runs
-  hassfest and the HACS validation once `custom_components/wism` exists (HACS is not blocking
-  while the repository is private).
+  `python:3.13-alpine`, and builds the sdist (it must carry `data/`); `integration` builds
+  the library into a Python 3.14 environment and runs the integration's ruff, mypy and
+  pytest (`requirements_test.txt`); `home-assistant` runs hassfest and the HACS validation
+  (HACS is not blocking while the repository is private).
 - **Release** (`release.yml`): a wheel matrix with `PyO3/maturin-action`
   (`musllinux_1_2` and `manylinux_2_17` × x86_64/aarch64, `--zig`) plus the sdist, attached to
   the GitHub release. PyPI comes later as one more job on the same artifacts (Trusted
