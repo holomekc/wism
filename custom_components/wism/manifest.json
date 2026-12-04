@@ -13,7 +13,7 @@
     "wism"
   ],
   "requirements": [
-    "wism==0.2.0"
+    "wism==0.3.0"
   ],
   "version": "0.3.0"
 }
