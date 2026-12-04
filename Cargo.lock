@@ -1262,7 +1262,7 @@ dependencies = [
 
 [[package]]
 name = "wism"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1283,7 +1283,7 @@ dependencies = [
 
 [[package]]
 name = "wism-analysis"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rust_decimal",
  "thiserror",
@@ -1292,7 +1292,7 @@ dependencies = [
 
 [[package]]
 name = "wism-bridge"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "futures",
  "quick-xml",
@@ -1312,7 +1312,7 @@ dependencies = [
 
 [[package]]
 name = "wism-data"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "miniz_oxide",
  "openssl",
@@ -1323,7 +1323,7 @@ dependencies = [
 
 [[package]]
 name = "wism-datagen"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1335,7 +1335,7 @@ dependencies = [
 
 [[package]]
 name = "wism-gateway"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bytes",
  "futures",
@@ -1351,7 +1351,7 @@ dependencies = [
 
 [[package]]
 name = "wism-model"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rust_decimal",
  "serde",
@@ -1361,7 +1361,7 @@ dependencies = [
 
 [[package]]
 name = "wism-mqtt"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rumqttc",
  "serde",
@@ -1377,7 +1377,7 @@ dependencies = [
 
 [[package]]
 name = "wism-proto"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bytes",
  "quick-xml",
@@ -1387,7 +1387,7 @@ dependencies = [
 
 [[package]]
 name = "wism-py"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "openssl",
  "pyo3",
@@ -1403,7 +1403,7 @@ dependencies = [
 
 [[package]]
 name = "wism-translations"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "clap",
