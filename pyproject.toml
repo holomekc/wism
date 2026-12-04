@@ -9,9 +9,9 @@ asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 src = ["custom_components", "tests"]
-extend-exclude = ["crates", "tools"]
+extend-exclude = ["crates", "tools", "docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PT", "TC", "PL", "D"]
@@ -31,6 +31,8 @@ ignore = [
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
 known-first-party = ["custom_components"]
+# The library, not the integration in custom_components/wism.
+known-third-party = ["wism"]
 combine-as-imports = true
 
 [tool.mypy]
@@ -41,8 +43,8 @@ files = ["custom_components/wism"]
 # `wism` and confuse it with the library.
 mypy_path = "."
 explicit_package_bases = true
-# The wism library is a compiled extension; its own stubs are checked in crates/wism-py.
+# Home Assistant re-exports names without `__all__` (e.g. `BinarySensorDeviceClass` from
+# `homeassistant.components.binary_sensor`); its integrations import them from there.
 [[tool.mypy.overrides]]
-module = ["wism", "wism.*"]
-ignore_missing_imports = true
-follow_imports = "skip"
+module = ["homeassistant.*"]
+implicit_reexport = true

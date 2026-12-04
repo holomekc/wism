@@ -13,3 +13,4 @@ __pycache__/
 .venv-ha/
 .mypy_cache/
 .ruff_cache/
+.coverage

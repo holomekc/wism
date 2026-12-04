@@ -3,7 +3,7 @@
   "name": "WOLF ISM7 (local)",
   "codeowners": ["@holomekc"],
   "config_flow": true,
-  "documentation": "https://github.com/holomekc/wism/blob/main/docs/ha-integration.md",
+  "documentation": "https://github.com/holomekc/wism#home-assistant-integration",
   "integration_type": "hub",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/holomekc/wism/issues",

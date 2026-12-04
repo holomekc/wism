@@ -1,10 +1,15 @@
-"""Setup, unload, retries, reauth and the push hub's lifecycle."""
+"""Setup, unload, retries, reauth, repairs and the push hub's lifecycle."""
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import AsyncIterator, Callable
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
+
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import (
@@ -17,113 +22,143 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
 )
+import wism
+from wism.testing import FakeGateway
 
 from custom_components.wism import (
     async_remove_config_entry_device,
     async_setup_entry,
 )
 from custom_components.wism.const import DOMAIN
+from custom_components.wism.gateway import async_connect, async_get_catalog
 
-from . import fake_wism
-from .conftest import HOST, IDENTITY, PASSWORD, ConnectRecorder, SetupIntegration
+from .conftest import HOST, IDENTITY, PASSWORD, PORT, SetupIntegration, until
+from .test_entities import WATER, state_of
+
+
+def closed(fake: FakeGateway) -> Callable[[], bool]:
+    """No session to the fake is open any more."""
+    return lambda: fake.stats()["open"] == 0
+
+
+class SessionProxy:
+    """The real session with `changes()` replaced.
+
+    For the paths the library never takes, but the integration must survive: a change
+    stream that ends without `close()`, or fails with an unexpected error.
+    """
+
+    def __init__(self, gateway: wism.Gateway, changes: AsyncIterator[Any]) -> None:
+        self._gateway = gateway
+        self._changes = changes
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._gateway, name)
+
+    def changes(self) -> AsyncIterator[Any]:
+        return self._changes
+
+
+def patch_connect(
+    after: Callable[[wism.Gateway], Any],
+) -> Any:
+    """Connect for real, then hand the session to `after`; it returns what setup gets."""
+
+    async def connect(host: str, port: int, password: str, timeout: float) -> Any:
+        return after(await async_connect(host, port, password, timeout))
+
+    return patch("custom_components.wism.async_connect", side_effect=connect)
 
 
 async def test_setup_and_unload(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
 ) -> None:
-    entry = await setup_integration()
+    with patch("custom_components.wism.async_connect", wraps=async_connect) as connect:
+        entry = await setup_integration()
 
     assert entry.state is ConfigEntryState.LOADED
-    gateway = wism_connect.gateway
-    assert wism_connect.calls == [
-        {"host": HOST, "password": PASSWORD, "port": 9092, "timeout": 30.0}
-    ]
-    assert gateway.detect_calls[0]["language"] == "en"
-    assert gateway.detect_calls[0]["expert"] is False
-    assert gateway.detect_calls[0]["catalog"] == fake_wism.Catalog()
-    assert gateway.start_calls[0]["poll_interval"] == 60
-    assert gateway._consumers == 1
+    connect.assert_awaited_once_with(HOST, PORT, PASSWORD, 30.0)
+    assert entry.runtime_data.language == "en"
+    assert fake_gateway.stats()["logons"] == 1
+    assert fake_gateway.subscribed()
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.NOT_LOADED
-    assert gateway.close_count >= 1
+    await until(hass, closed(fake_gateway))
+    assert fake_gateway.stats()["clean_closes"] == 1
 
 
 @pytest.mark.parametrize(
-    ("language", "expected"), [("de", "de"), ("de-CH", "de"), ("fr", "en")]
+    ("language", "expected"), [("de", "de"), ("de-CH", "de"), ("xx", "en")]
 )
 async def test_language_follows_home_assistant(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
     setup_integration: SetupIntegration,
     language: str,
     expected: str,
 ) -> None:
     hass.config.language = language
 
-    await setup_integration()
+    entry = await setup_integration()
 
-    assert wism_connect.gateway.detect_calls[0]["language"] == expected
+    assert entry.runtime_data.language == expected
 
 
 async def test_configured_language_missing_from_catalog_falls_back(
-    hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
-    setup_integration: SetupIntegration,
+    hass: HomeAssistant, setup_integration: SetupIntegration
 ) -> None:
     hass.config.language = "de"
 
-    await setup_integration(language="xx")
+    entry = await setup_integration(language="xx")
 
-    assert wism_connect.gateway.detect_calls[0]["language"] == "de"
+    assert entry.runtime_data.language == "de"
 
 
 async def test_configured_language_wins(
-    hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
-    setup_integration: SetupIntegration,
+    hass: HomeAssistant, setup_integration: SetupIntegration
 ) -> None:
     hass.config.language = "en"
 
-    await setup_integration(language="de")
+    entry = await setup_integration(language="fr")
 
-    assert wism_connect.gateway.detect_calls[0]["language"] == "de"
+    assert entry.runtime_data.language == "fr"
 
 
 @pytest.mark.parametrize(
-    ("error", "translation_key"),
+    ("control", "translation_key"),
     [
-        (fake_wism.GatewayUnreachable("timeout", retry_after=30.0), "cannot_connect"),
-        (fake_wism.LogonRefused("busy", retry_after=300.0), "already_connected"),
-        (fake_wism.TlsError("handshake", retry_after=600.0), "cannot_connect"),
+        (lambda fake: fake.set_unreachable(True), "cannot_connect"),
+        (lambda fake: fake.refuse_logon("busy"), "already_connected"),
+        (lambda fake: fake.refuse_logon("pending"), "cannot_connect"),
     ],
 )
 async def test_setup_not_ready_passes_library_backoff(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     config_entry: MockConfigEntry,
-    error: fake_wism.WismError,
+    control: Callable[[FakeGateway], None],
     translation_key: str,
 ) -> None:
     config_entry.add_to_hass(hass)
-    wism_connect.error = error
+    control(fake_gateway)
 
     with pytest.raises(ConfigEntryNotReady) as raised:
         await async_setup_entry(hass, config_entry)  # type: ignore[arg-type]
 
-    assert raised.value.retry_after == error.retry_after
+    # The fake's reconnect delay, as the library reports it.
+    assert raised.value.retry_after == pytest.approx(0.05)  # type: ignore[attr-defined]
     assert raised.value.translation_key == translation_key
 
 
 async def test_setup_retry_state(
-    hass: HomeAssistant, wism_connect: ConnectRecorder, config_entry: MockConfigEntry
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
 ) -> None:
     config_entry.add_to_hass(hass)
-    wism_connect.error = fake_wism.GatewayUnreachable("timeout")
+    fake_gateway.set_unreachable(True)
 
     await hass.config_entries.async_setup(config_entry.entry_id)
 
@@ -131,35 +166,35 @@ async def test_setup_retry_state(
 
 
 async def test_busy_gateway_raises_repair_issue_until_setup_works(
-    hass: HomeAssistant, wism_connect: ConnectRecorder, config_entry: MockConfigEntry
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    config_entry: MockConfigEntry,
+    issue_registry: ir.IssueRegistry,
 ) -> None:
     config_entry.add_to_hass(hass)
-    wism_connect.error = fake_wism.LogonRefused("busy")
-    issues = ir.async_get(hass)
+    fake_gateway.refuse_logon("busy")
 
     await hass.config_entries.async_setup(config_entry.entry_id)
 
-    issue = issues.async_get_issue(DOMAIN, f"already_connected_{config_entry.entry_id}")
+    issue_id = f"already_connected_{config_entry.entry_id}"
+    issue = issue_registry.async_get_issue(DOMAIN, issue_id)
     assert issue is not None
     assert issue.translation_key == "already_connected"
     assert issue.severity is ir.IssueSeverity.WARNING
 
-    wism_connect.error = None
+    fake_gateway.refuse_logon(None)
     await hass.config_entries.async_reload(config_entry.entry_id)
     await hass.async_block_till_done()
 
     assert config_entry.state is ConfigEntryState.LOADED
-    assert (
-        issues.async_get_issue(DOMAIN, f"already_connected_{config_entry.entry_id}")
-        is None
-    )
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
 
 
 async def test_invalid_credentials_start_reauth(
-    hass: HomeAssistant, wism_connect: ConnectRecorder, config_entry: MockConfigEntry
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
 ) -> None:
     config_entry.add_to_hass(hass)
-    wism_connect.error = fake_wism.LogonRefused("invalid_credentials", retry_after=3600)
+    fake_gateway.set_password("changed")
 
     await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
@@ -169,41 +204,90 @@ async def test_invalid_credentials_start_reauth(
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
 
 
-async def test_other_gateway_at_address_is_not_used(
-    hass: HomeAssistant, wism_connect: ConnectRecorder, config_entry: MockConfigEntry
+async def test_catalog_error_fails_setup(
+    hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> None:
     config_entry.add_to_hass(hass)
-    wism_connect.configure = lambda gw: setattr(
-        gw, "info", fake_wism.GatewayInfo(identity="ffeeddccbbaa")
-    )
+    catalog = MagicMock()
+    catalog.default.side_effect = wism.CatalogError("corrupt")
 
-    with pytest.raises(ConfigEntryNotReady) as raised:
-        await async_setup_entry(hass, config_entry)  # type: ignore[arg-type]
+    with patch("custom_components.wism.gateway.Catalog", catalog):
+        await hass.config_entries.async_setup(config_entry.entry_id)
 
-    assert raised.value.translation_key == "wrong_gateway"
-    assert wism_connect.gateway.close_count == 1
-    assert wism_connect.gateway.detect_calls == []
+    assert config_entry.state is ConfigEntryState.SETUP_ERROR
+    assert config_entry.reason is not None
+    assert "corrupt" in config_entry.reason
+
+
+async def test_catalog_loads_once_for_concurrent_setups(hass: HomeAssistant) -> None:
+    catalog = MagicMock()
+    catalog.default.side_effect = wism.Catalog.default
+
+    with patch("custom_components.wism.gateway.Catalog", catalog):
+        first, second = await asyncio.gather(
+            async_get_catalog(hass), async_get_catalog(hass)
+        )
+        third = await async_get_catalog(hass)
+
+    assert first is second is third
+    assert catalog.default.call_count == 1
+
+
+async def test_other_gateway_at_address_raises_repair_issue(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    config_entry: MockConfigEntry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Retrying would find the other gateway again: no retry loop, a repair issue."""
+    config_entry.add_to_hass(hass)
+    fake_gateway.set_identity(serial_number="FAKE00000002", mac_address=None)
+
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert config_entry.state is ConfigEntryState.SETUP_ERROR
+    issue_id = f"wrong_gateway_{config_entry.entry_id}"
+    issue = issue_registry.async_get_issue(DOMAIN, issue_id)
+    assert issue is not None
+    assert issue.severity is ir.IssueSeverity.ERROR
+    assert issue.translation_placeholders == {"title": "WOLF ISM7", "host": HOST}
+    await until(hass, closed(fake_gateway))
+    assert fake_gateway.subscribed() == []
+
+    # The configured gateway answers again (e.g. after the user fixed the address).
+    fake_gateway.set_identity(serial_number="FAKE00000001", mac_address=None)
+    await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
 
 
 async def test_detection_failure_closes_session(
-    hass: HomeAssistant, wism_connect: ConnectRecorder, config_entry: MockConfigEntry
+    hass: HomeAssistant, fake_gateway: FakeGateway, config_entry: MockConfigEntry
 ) -> None:
     config_entry.add_to_hass(hass)
-    wism_connect.configure = lambda gw: setattr(
-        gw, "detect_error", fake_wism.GatewayError("no answer", retry_after=60.0)
-    )
 
-    with pytest.raises(ConfigEntryNotReady) as raised:
+    def drop(gateway: wism.Gateway) -> wism.Gateway:
+        fake_gateway.disconnect()
+        return gateway
+
+    with (
+        patch_connect(drop),
+        pytest.raises(ConfigEntryNotReady) as raised,
+    ):
         await async_setup_entry(hass, config_entry)  # type: ignore[arg-type]
 
     assert raised.value.translation_key == "cannot_connect"
-    assert raised.value.retry_after == 60.0
-    assert wism_connect.gateway.close_count == 1
+    assert raised.value.translation_placeholders is not None
+    assert "detecting the devices" in raised.value.translation_placeholders["error"]
+    await until(hass, closed(fake_gateway))
 
 
 async def test_stop_closes_session(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
 ) -> None:
     await setup_integration()
@@ -211,85 +295,123 @@ async def test_stop_closes_session(
     hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
     await hass.async_block_till_done()
 
-    assert wism_connect.gateway.close_count == 1
+    await until(hass, closed(fake_gateway))
+    assert fake_gateway.stats()["clean_closes"] == 1
 
 
 async def test_runtime_invalid_credentials_start_reauth(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
 ) -> None:
     entry = await setup_integration()
 
-    wism_connect.gateway.fail(fake_wism.LogonRefused("invalid_credentials"))
-    await hass.async_block_till_done()
+    fake_gateway.set_password("changed")
+    fake_gateway.disconnect()
+    await until(
+        hass, lambda: hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    )
 
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
     assert flows[0]["context"]["entry_id"] == entry.entry_id
-    assert hass.states.get("sensor.heat_generator_flow_temperature").state == (
-        "unavailable"
-    )
+    assert state_of(hass, WATER) == STATE_UNAVAILABLE
+    # Closed, so the reauth flow can log on.
+    await until(hass, closed(fake_gateway))
+
+
+async def test_runtime_other_gateway_raises_repair_issue_without_reloading(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    entry = await setup_integration()
+
+    fake_gateway.set_identity(serial_number="FAKE00000002", mac_address=None)
+    fake_gateway.disconnect()
+    issue_id = f"wrong_gateway_{entry.entry_id}"
+    await until(hass, lambda: issue_registry.async_get_issue(DOMAIN, issue_id))
+
+    assert state_of(hass, WATER) == STATE_UNAVAILABLE
+    await until(hass, closed(fake_gateway))
+    logons = fake_gateway.stats()["logons"]
+    freezer.tick(3600)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert fake_gateway.stats()["logons"] == logons
+
+
+async def _changes_ending_with(error: BaseException | None) -> AsyncIterator[Any]:
+    if error is not None:
+        raise error
+    return
+    yield
 
 
 @pytest.mark.parametrize(
     ("error", "delay"),
     [
-        (fake_wism.GatewayError("session lost"), 60),
-        (fake_wism.GatewayError("busy", retry_after=300.0), 300),
-        (fake_wism.LogonRefused("busy", retry_after=120.0), 120),
+        (None, 60),
+        (wism.GatewayUnreachable("lost", 120.0), 120),
+        (wism.GatewayUnreachable("lost", 1.0), 60),
+        (wism.LogonRefused("refused", 300.0, "busy"), 300),
         (RuntimeError("bug in the library"), 60),
     ],
 )
-async def test_runtime_failure_reloads_after_backoff(
+async def test_unexpected_end_of_changes_reloads_after_backoff(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
-    wism_connect: ConnectRecorder,
-    setup_integration: SetupIntegration,
-    error: BaseException,
+    fake_gateway: FakeGateway,
+    config_entry: MockConfigEntry,
+    error: BaseException | None,
     delay: int,
 ) -> None:
     """A session the library gave up on is reloaded, but never in a tight loop."""
-    entry = await setup_integration()
-    first = wism_connect.gateway
+    config_entry.add_to_hass(hass)
+    with patch_connect(
+        lambda gateway: SessionProxy(gateway, _changes_ending_with(error))
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
 
-    first.fail(error)
-    await hass.async_block_till_done()
-
-    assert hass.states.get("sensor.heat_generator_flow_temperature").state == (
-        "unavailable"
-    )
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert state_of(hass, WATER) == STATE_UNAVAILABLE
     freezer.tick(delay - 1)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-    assert len(wism_connect.gateways) == 1
+    assert fake_gateway.stats()["logons"] == 1
 
     freezer.tick(2)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
 
-    assert entry.state is ConfigEntryState.LOADED
-    assert len(wism_connect.gateways) == 2
-    assert first.close_count >= 1
+    await until(hass, lambda: state_of(hass, WATER) == "45.3")
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert fake_gateway.stats()["logons"] == 2
 
 
 async def test_pending_reload_is_cancelled_on_unload(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
-    wism_connect: ConnectRecorder,
-    setup_integration: SetupIntegration,
+    fake_gateway: FakeGateway,
+    config_entry: MockConfigEntry,
 ) -> None:
-    entry = await setup_integration()
-    wism_connect.gateway.fail(fake_wism.GatewayError("session lost"))
-    await hass.async_block_till_done()
+    config_entry.add_to_hass(hass)
+    with patch_connect(
+        lambda gateway: SessionProxy(gateway, _changes_ending_with(None))
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
 
-    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     freezer.tick(3600)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
 
-    assert entry.state is ConfigEntryState.NOT_LOADED
-    assert len(wism_connect.gateways) == 1
+    assert config_entry.state is ConfigEntryState.NOT_LOADED
+    assert fake_gateway.stats()["logons"] == 1
 
 
 async def test_devices_and_hub(
@@ -299,44 +421,43 @@ async def test_devices_and_hub(
 ) -> None:
     entry = await setup_integration()
 
-    hub = device_registry.async_get_device_by_identifier(
-        (DOMAIN, IDENTITY), entry.entry_id
-    )
-    assert hub is not None
+    def device(slug: str | None) -> dr.DeviceEntry:
+        identifier = IDENTITY if slug is None else f"{IDENTITY}_{slug}"
+        found = device_registry.async_get_device_by_identifier(
+            (DOMAIN, identifier), entry.entry_id
+        )
+        assert found is not None, slug
+        return found
+
+    hub = device(None)
     assert hub.manufacturer == "WOLF"
     assert hub.model == "ISM7"
-    assert hub.sw_version == "1.2.3"
+    assert hub.sw_version == "4.50"
     assert hub.config_entry_id == entry.entry_id
 
-    boiler = device_registry.async_get_device_by_identifier(
-        (DOMAIN, f"{IDENTITY}_cgb_2_0"), entry.entry_id
-    )
-    assert boiler is not None
-    assert boiler.name == "Heat generator"
+    boiler = device("cgb_2_1")
+    assert boiler.name == "Heating appliance"
     assert boiler.model == "CGB-2"
-    assert boiler.sw_version == "2.10"
     assert boiler.via_device_id == hub.id
 
-    control = device_registry.async_get_device_by_identifier(
-        (DOMAIN, f"{IDENTITY}_bm_2_0"), entry.entry_id
-    )
-    mixer = device_registry.async_get_device_by_identifier(
-        (DOMAIN, f"{IDENTITY}_mk_bm_2_1"), entry.entry_id
-    )
-    assert control is not None
-    assert mixer is not None
-    assert mixer.via_device_id == control.id
+    control = device("bm_2_0")
+    assert control.sw_version == "330"
+    assert control.via_device_id == hub.id
+    # As the library nests them: the mixer circuit under its mixer module, hot water
+    # under the heat generator.
+    assert device("mk_bm_2_1").via_device_id == device("mm_1").id
+    assert device("mm_1").via_device_id == hub.id
+    assert device("wwsystem_bm_2_0").via_device_id == boiler.id
 
 
 async def test_read_only_switch_replaces_entities(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
     setup_integration: SetupIntegration,
     entity_registry: er.EntityRegistry,
 ) -> None:
     """Toggling read-only moves writable parameters between platforms, no leftovers."""
     entry = await setup_integration()
-    unique_id = f"{IDENTITY}_bm_2_0_5112"
+    unique_id = f"{IDENTITY}_wwsystem_bm_2_0_350009"
     assert entity_registry.async_get_entity_id("number", DOMAIN, unique_id)
 
     hass.config_entries.async_update_entry(entry, options={"read_only": True})
@@ -353,7 +474,7 @@ async def test_expert_off_removes_installer_parameters(
     entity_registry: er.EntityRegistry,
 ) -> None:
     entry = await setup_integration(expert=True)
-    unique_id = f"{IDENTITY}_cgb_2_0_3400"
+    unique_id = f"{IDENTITY}_cgb_2_1_180054"
     assert entity_registry.async_get_entity_id("sensor", DOMAIN, unique_id)
 
     hass.config_entries.async_update_entry(entry, options={"expert": False})
@@ -365,29 +486,37 @@ async def test_expert_off_removes_installer_parameters(
 
 async def test_undetected_device_keeps_its_entities(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
     setup_integration: SetupIntegration,
     entity_registry: er.EntityRegistry,
 ) -> None:
     """A device missing from one detection is not wiped with its customizations."""
     entry = await setup_integration()
-    unique_id = f"{IDENTITY}_mk_bm_2_1_6101"
+    unique_id = f"{IDENTITY}_mk_bm_2_1_360011"
     assert entity_registry.async_get_entity_id("sensor", DOMAIN, unique_id)
 
-    def without_mixer(gw: fake_wism.FakeGateway) -> None:
-        async def detect(
-            catalog: fake_wism.Catalog, *, language: str, expert: bool
-        ) -> fake_wism.Installation:
-            full = fake_wism.build_installation(language, expert)
-            return fake_wism.Installation(devices=full.devices[:2])
-
-        gw.detect = detect  # type: ignore[method-assign]
-
-    wism_connect.configure = without_mixer
+    # The same gateway, but the mixer module (0x51) does not answer this time.
+    without_mixer = FakeGateway(password=PASSWORD, host=HOST, port=PORT)
+    without_mixer.add_bus_device(
+        bus_address=0x08,
+        device_id=0x21,
+        software_version=0x70,
+        software_revision=0x01,
+        config=0x405A,
+    )
+    without_mixer.add_bus_device(
+        bus_address=0x35,
+        device_id=0x20,
+        software_version=0x02,
+        software_revision=0x04,
+        config=0xC000,
+    )
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
 
+    assert entry.state is ConfigEntryState.LOADED
+    assert "mk_bm_2_1" not in {d.slug for d in entry.runtime_data.installation.devices}
     assert entity_registry.async_get_entity_id("sensor", DOMAIN, unique_id)
+    without_mixer.close()
 
 
 async def test_only_undetected_devices_can_be_removed(
@@ -397,7 +526,7 @@ async def test_only_undetected_devices_can_be_removed(
 ) -> None:
     entry = await setup_integration()
     boiler = device_registry.async_get_device_by_identifier(
-        (DOMAIN, f"{IDENTITY}_cgb_2_0"), entry.entry_id
+        (DOMAIN, f"{IDENTITY}_cgb_2_1"), entry.entry_id
     )
     hub = device_registry.async_get_device_by_identifier(
         (DOMAIN, IDENTITY), entry.entry_id
@@ -405,7 +534,34 @@ async def test_only_undetected_devices_can_be_removed(
     gone = device_registry.async_get_or_create(
         config_entry_id=entry.entry_id, identifiers={(DOMAIN, f"{IDENTITY}_mm_9")}
     )
+    assert boiler is not None
+    assert hub is not None
 
     assert not await async_remove_config_entry_device(hass, entry, boiler)
     assert not await async_remove_config_entry_device(hass, entry, hub)
     assert await async_remove_config_entry_device(hass, entry, gone)
+
+    # Not loaded: WOLF devices can go, the gateway itself cannot.
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert await async_remove_config_entry_device(hass, entry, boiler)
+    assert not await async_remove_config_entry_device(hass, entry, hub)
+
+
+async def test_hub_close_failure_is_logged(
+    hass: HomeAssistant,
+    setup_integration: SetupIntegration,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    entry = await setup_integration()
+    gateway = entry.runtime_data.gateway
+    entry.runtime_data.gateway = SessionProxy(gateway, _changes_ending_with(None))  # type: ignore[assignment]
+    with patch.object(
+        SessionProxy,
+        "close",
+        AsyncMock(side_effect=wism.GatewayError("broken")),
+        create=True,
+    ):
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+    assert "Closing the gateway session failed: broken" in caplog.text
+    await gateway.close()

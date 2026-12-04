@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
-
 from homeassistant.const import (
+    ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
@@ -12,20 +11,38 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from wism.testing import FakeGateway
 
 from custom_components.wism.const import DOMAIN
 
-from . import fake_wism
-from .conftest import IDENTITY, ConnectRecorder, SetupIntegration
+from .conftest import (
+    BOILER_WATER_TEMPERATURE,
+    BURNER,
+    BURNER_STATUS,
+    DHW_STATUS,
+    IDENTITY,
+    MIXER_FLOW_TEMPERATURE,
+    ONE_TIME_DHW,
+    SetupIntegration,
+    until,
+)
 
-FLOW = "sensor.heat_generator_flow_temperature"
-STATUS = "sensor.heat_generator_operating_state"
-BURNER = "binary_sensor.heat_generator_burner"
-MAINTENANCE = "sensor.heat_generator_maintenance_date"
-SETPOINT = "number.control_module_room_set_point"
-PROGRAM = "select.control_module_program"
-ECO = "switch.control_module_eco_mode"
-MIXER = "sensor.mixer_circuit_1_mixer_temperature"
+WATER = "sensor.heating_appliance_boiler_water_temperature"
+STATUS = "sensor.heating_appliance_burner_status"
+BURNER_ON = "binary_sensor.heating_appliance_burner"
+DHW_STATE = "sensor.dhw_dhw_status"
+SETPOINT = "number.dhw_set_dhw_temperature_adjusted"
+PROGRAM = "select.dhw_prog_select"
+ONE_TIME = "switch.bm_2_programming_unit_0_1x_dhw"
+MIXER = "sensor.circuit_with_mixer_1_flow_temperature"
+
+
+def state_of(hass: HomeAssistant, entity_id: str) -> str:
+    state = hass.states.get(entity_id)
+    assert state is not None, entity_id
+    return state.state
 
 
 async def test_initial_states(
@@ -33,34 +50,72 @@ async def test_initial_states(
 ) -> None:
     await setup_integration()
 
-    flow = hass.states.get(FLOW)
-    assert flow is not None
-    assert flow.state == "45.3"
-    assert flow.attributes[ATTR_UNIT_OF_MEASUREMENT] == "°C"
-    assert flow.attributes["device_class"] == "temperature"
-    assert flow.attributes["state_class"] == "measurement"
+    water = hass.states.get(WATER)
+    assert water is not None
+    assert water.state == "45.3"
+    assert water.attributes[ATTR_UNIT_OF_MEASUREMENT] == "°C"
+    assert water.attributes[ATTR_DEVICE_CLASS] == "temperature"
+    assert water.attributes["state_class"] == "measurement"
 
     status = hass.states.get(STATUS)
     assert status is not None
-    assert status.state == "Heating"
-    assert status.attributes["options"] == ["Off", "Heating"]
+    assert status.state == "ON"
+    assert status.attributes[ATTR_DEVICE_CLASS] == "enum"
+    assert status.attributes["options"][:3] == ["OFF", "NC contact", "Pre-flush"]
 
-    assert hass.states.get(BURNER).state == "on"
-    assert hass.states.get(MAINTENANCE).state == "2026-11-02"
+    assert state_of(hass, BURNER_ON) == "on"
+    assert state_of(hass, ONE_TIME) == "off"
 
     setpoint = hass.states.get(SETPOINT)
-    assert setpoint.state == "21.5"
-    assert setpoint.attributes["min"] == 5.0
-    assert setpoint.attributes["max"] == 30.0
-    assert setpoint.attributes["step"] == 0.5
+    assert setpoint is not None
+    assert setpoint.state == "50.0"
+    assert setpoint.attributes["min"] == 25.0
+    assert setpoint.attributes["max"] == 65.0
+    assert setpoint.attributes["step"] == 1.0
     assert setpoint.attributes["mode"] == "box"
+    assert setpoint.attributes[ATTR_UNIT_OF_MEASUREMENT] == "°C"
 
     program = hass.states.get(PROGRAM)
-    assert program.state == "Automatic"
-    assert program.attributes["options"] == ["Standby", "Automatic", "Heating"]
+    assert program is not None
+    assert program.state == "Auto"
+    assert program.attributes["options"] == ["Standby", "Auto", "Permanent"]
 
-    assert hass.states.get(ECO).state == "off"
-    assert hass.states.get(MIXER).state == STATE_UNKNOWN
+    # Served, but the fake has no value for it.
+    assert state_of(hass, MIXER) == STATE_UNKNOWN
+
+
+async def test_numbers_have_no_device_class(
+    hass: HomeAssistant, setup_integration: SetupIntegration
+) -> None:
+    """With one, Home Assistant would convert to the user's units, off the WOLF step."""
+    await setup_integration()
+
+    setpoint = hass.states.get(SETPOINT)
+    assert setpoint is not None
+    assert ATTR_DEVICE_CLASS not in setpoint.attributes
+    for state in hass.states.async_all("number"):
+        assert ATTR_DEVICE_CLASS not in state.attributes, state.entity_id
+
+
+async def test_repeated_option_texts_stay_distinct(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+) -> None:
+    """WOLF uses "ON" for keys 5 and 10 of the hot water status, for example."""
+    await setup_integration()
+
+    status = hass.states.get(DHW_STATE)
+    assert status is not None
+    options = status.attributes["options"]
+    assert len(options) == len(set(options))
+    assert "ON (5)" in options
+    assert "ON (10)" in options
+    assert "Standby" in options
+    assert status.state == "Ready, no charge (6)"
+
+    fake_gateway.set_value(*DHW_STATUS, 10)
+    await until(hass, lambda: state_of(hass, DHW_STATE) == "ON (10)")
 
 
 async def test_entity_registry_metadata(
@@ -72,17 +127,29 @@ async def test_entity_registry_metadata(
 
     setpoint = entity_registry.async_get(SETPOINT)
     assert setpoint is not None
-    assert setpoint.unique_id == f"{IDENTITY}_bm_2_0_5112"
-    assert setpoint.entity_category is EntityCategory.CONFIG
-    assert setpoint.original_name == "Room set point"
+    assert setpoint.unique_id == f"{IDENTITY}_wwsystem_bm_2_0_350009"
+    assert setpoint.original_name == "Set DHW temperature, adjusted"
     assert setpoint.translation_key is None
+    assert setpoint.disabled_by is None
 
-    starts_id = entity_registry.async_get_entity_id(
-        "sensor", DOMAIN, f"{IDENTITY}_cgb_2_0_3400"
+    # Installer parameters: configuration or diagnostic, disabled by default.
+    hysteresis_id = entity_registry.async_get_entity_id(
+        "number", DOMAIN, f"{IDENTITY}_cgb_2_1_180113"
     )
-    starts = entity_registry.async_get(starts_id)
-    assert starts.disabled_by is er.RegistryEntryDisabler.INTEGRATION
-    assert starts.entity_category is EntityCategory.DIAGNOSTIC
+    assert hysteresis_id is not None
+    hysteresis = entity_registry.async_get(hysteresis_id)
+    assert hysteresis is not None
+    assert hysteresis.entity_category is EntityCategory.CONFIG
+    assert hysteresis.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+
+    flue_gas_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{IDENTITY}_cgb_2_1_180054"
+    )
+    assert flue_gas_id is not None
+    flue_gas = entity_registry.async_get(flue_gas_id)
+    assert flue_gas is not None
+    assert flue_gas.entity_category is EntityCategory.DIAGNOSTIC
+    assert flue_gas.disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
 
 async def test_names_in_configured_language(
@@ -90,89 +157,116 @@ async def test_names_in_configured_language(
 ) -> None:
     await setup_integration(language="de")
 
-    assert hass.states.get("sensor.warmeerzeuger_vorlauftemperatur").state == "45.3"
-    assert hass.states.get("select.bedienmodul_programmwahl").attributes["options"] == [
-        "Standby",
-        "Automatik",
-        "Heizbetrieb",
-    ]
+    assert state_of(hass, "sensor.heizgerat_kesseltemperatur") == "45.3"
+    party = hass.states.get("select.bedienmodul_bm_2_0_partymodus")
+    assert party is not None
+    assert party.attributes["options"] == ["Deaktiviert", "Aktiviert"]
 
 
 async def test_push_updates_reach_entities(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
 ) -> None:
     await setup_integration()
-    gateway = wism_connect.gateway
 
-    gateway.push(
-        fake_wism.Change("cgb_2_0", "3101", Decimal("47.0")),
-        fake_wism.Change("cgb_2_0", "3200", 0),
-        fake_wism.Change("bm_2_0", "5114", True),
-        fake_wism.Change("mk_bm_2_1", "6101", Decimal("38.25")),
+    fake_gateway.set_value(*BOILER_WATER_TEMPERATURE, 470)
+    fake_gateway.set_value(*BURNER_STATUS, 0)
+    fake_gateway.set_value(*BURNER, 16)
+    fake_gateway.set_value(*ONE_TIME_DHW, 1)
+
+    await until(
+        hass,
+        lambda: (
+            (
+                state_of(hass, WATER),
+                state_of(hass, STATUS),
+                state_of(hass, BURNER_ON),
+                state_of(hass, ONE_TIME),
+            )
+            == ("47", "OFF", "off", "on")
+        ),
     )
-    await hass.async_block_till_done()
 
-    assert hass.states.get(FLOW).state == "47.0"
-    assert hass.states.get(STATUS).state == "Off"
-    assert hass.states.get(ECO).state == "on"
-    assert hass.states.get(MIXER).state == "38.25"
 
-    gateway.push(fake_wism.Change("cgb_2_0", "3101", None))
-    await hass.async_block_till_done()
-    assert hass.states.get(FLOW).state == STATE_UNKNOWN
+async def test_mixer_values_arrive_by_polling(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+) -> None:
+    """Values without a push subscription are read on the next poll."""
+    await setup_integration(poll_interval=1)
+
+    fake_gateway.set_value(*MIXER_FLOW_TEMPERATURE, 382)
+
+    await until(hass, lambda: state_of(hass, MIXER) == "38.2", timeout=10)
+
+
+async def test_on_off_value_that_is_neither_is_unknown(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+) -> None:
+    """The library hands over an on/off value other than 0 and 1 as a number."""
+    await setup_integration()
+
+    fake_gateway.set_value(*ONE_TIME_DHW, 2)
+
+    await until(hass, lambda: state_of(hass, ONE_TIME) == STATE_UNKNOWN)
 
 
 async def test_unknown_option_key_is_unknown(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
 ) -> None:
     await setup_integration()
 
-    wism_connect.gateway.push(
-        fake_wism.Change("cgb_2_0", "3200", 9), fake_wism.Change("bm_2_0", "5113", 9)
-    )
-    await hass.async_block_till_done()
+    fake_gateway.set_value(*BURNER_STATUS, 99)
 
-    assert hass.states.get(STATUS).state == STATE_UNKNOWN
-    assert hass.states.get(PROGRAM).state == STATE_UNKNOWN
-
-
-async def test_changes_for_unknown_entities_are_ignored(
-    hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
-    setup_integration: SetupIntegration,
-) -> None:
-    await setup_integration()
-
-    wism_connect.gateway.push(
-        fake_wism.Change("cgb_2_0", "9999", 1),
-        fake_wism.Change("cgb_2_0", "3101", Decimal("50")),
-    )
-    await hass.async_block_till_done()
-
-    assert hass.states.get(FLOW).state == "50"
+    await until(hass, lambda: state_of(hass, STATUS) == STATE_UNKNOWN)
 
 
 async def test_availability_follows_online(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    await setup_integration()
-    gateway = wism_connect.gateway
+    entry = await setup_integration()
+    hub = entry.runtime_data.hub
 
-    gateway.set_online(False)
-    await hass.async_block_till_done()
-    assert hass.states.get(FLOW).state == STATE_UNAVAILABLE
-    assert hass.states.get(SETPOINT).state == STATE_UNAVAILABLE
+    # Offline until the fake answers again; the library reconnects on its own.
+    fake_gateway.set_unreachable(True)
+    fake_gateway.disconnect()
+    await until(hass, lambda: state_of(hass, WATER) == STATE_UNAVAILABLE)
+    assert state_of(hass, SETPOINT) == STATE_UNAVAILABLE
+    assert not hub.online
 
-    gateway.set_online(True)
+    fake_gateway.set_unreachable(False)
+    await until(hass, lambda: state_of(hass, WATER) == "45.3")
+    assert state_of(hass, SETPOINT) == "50.0"
+
+    # Logged once each way, not on every failed reconnect.
+    messages = [r.getMessage() for r in caplog.records]
+    assert messages.count("Gateway WOLF ISM7 is unavailable") == 1
+    assert messages.count("Gateway WOLF ISM7 is available again") == 1
+
+
+async def test_entities_unavailable_until_first_read(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    config_entry: MockConfigEntry,
+) -> None:
+    fake_gateway.hold_subscriptions(True)
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(FLOW).state == "45.3"
-    assert hass.states.get(SETPOINT).state == "21.5"
+
+    assert state_of(hass, WATER) == STATE_UNAVAILABLE
+
+    fake_gateway.hold_subscriptions(False)
+    await until(hass, lambda: state_of(hass, WATER) == "45.3")
 
 
 async def test_read_only_mode_uses_read_only_platforms(
@@ -182,21 +276,18 @@ async def test_read_only_mode_uses_read_only_platforms(
 ) -> None:
     await setup_integration(read_only=True)
 
-    assert hass.states.get(SETPOINT) is None
-    assert hass.states.get(PROGRAM) is None
-    assert hass.states.get(ECO) is None
+    assert hass.states.async_all("number") == []
+    assert hass.states.async_all("select") == []
+    assert hass.states.async_all("switch") == []
 
-    setpoint = hass.states.get("sensor.control_module_room_set_point")
-    assert setpoint.state == "21.5"
+    setpoint = hass.states.get("sensor.dhw_set_dhw_temperature_adjusted")
+    assert setpoint is not None
+    assert setpoint.state == "50"
     assert setpoint.attributes[ATTR_UNIT_OF_MEASUREMENT] == "°C"
-    # Sensors cannot be configuration entities in Home Assistant.
-    assert (
-        entity_registry.async_get(
-            "sensor.control_module_room_set_point"
-        ).entity_category
-        is EntityCategory.DIAGNOSTIC
-    )
-    program = hass.states.get("sensor.control_module_program")
-    assert program.state == "Automatic"
-    assert program.attributes["options"] == ["Standby", "Automatic", "Heating"]
-    assert hass.states.get("binary_sensor.control_module_eco_mode").state == "off"
+    # A setting, not a measurement: no long-term statistics.
+    assert "state_class" not in setpoint.attributes
+    program = hass.states.get("sensor.dhw_prog_select")
+    assert program is not None
+    assert program.state == "Auto"
+    assert program.attributes["options"] == ["Standby", "Auto", "Permanent"]
+    assert state_of(hass, "binary_sensor.bm_2_programming_unit_0_1x_dhw") == "off"

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
-from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
 from homeassistant.const import Platform
 
-from .entity import WismEntity
+from .entity import WismEntity, on_off
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -54,5 +56,4 @@ class WismBinarySensor(WismEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         """On, off or unknown."""
-        state = self._state
-        return None if state is None else bool(state)
+        return on_off(self._state)

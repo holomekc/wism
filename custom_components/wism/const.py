@@ -12,8 +12,9 @@ MANUFACTURER: Final = "WOLF"
 DEFAULT_PORT: Final = 9092
 # Connect, logon and system configuration; enforced by the library.
 CONNECT_TIMEOUT: Final = 30.0
-# Upper bound for `Gateway.close()`; the library bounds it as well.
-CLOSE_TIMEOUT: Final = 15.0
+# How long `Gateway.close()` waits; if the gateway is slower, the library finishes the
+# close in the background.
+CLOSE_TIMEOUT: Final = 10.0
 
 CONF_LANGUAGE: Final = "language"
 CONF_POLL_INTERVAL: Final = "poll_interval"

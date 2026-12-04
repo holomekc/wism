@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -82,12 +83,31 @@ class WismEntity(Entity):
         await self._hub.async_write(self._device_slug, self._key, payload)
 
 
-def option_text(description: WolfEntity, state: State) -> str | None:
-    """Translated text of an option key; None if the key is unknown."""
-    if description.options is None or isinstance(state, bool):
+def option_labels(description: WolfEntity) -> dict[int, str]:
+    """Option key to the text shown in Home Assistant, unique per entity.
+
+    Some WOLF option lists use the same text for several keys. Home Assistant identifies an
+    option by its text, so repeated texts get their key appended.
+    """
+    options = description.options or {}
+    seen = Counter(options.values())
+    return {
+        key: text if seen[text] == 1 else f"{text} ({key})"
+        for key, text in options.items()
+    }
+
+
+def option_key(state: State) -> int | None:
+    """The option key of a state, None if it is none."""
+    if isinstance(state, bool):
         return None
     if isinstance(state, Decimal) and state == state.to_integral_value():
-        state = int(state)
+        return int(state)
     if isinstance(state, int):
-        return description.options.get(state)
+        return state
     return None
+
+
+def on_off(state: State) -> bool | None:
+    """On, off, or None for no value and for values that are not on/off."""
+    return state if isinstance(state, bool) else None

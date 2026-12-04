@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from homeassistant.components.select import SelectEntity
 from homeassistant.const import Platform
 
-from .entity import WismEntity, option_text
+from .entity import WismEntity, option_key, option_labels
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -39,14 +39,15 @@ class WismSelect(WismEntity, SelectEntity):
     ) -> None:
         """Initialize."""
         super().__init__(entry, device, description)
-        options = description.options or {}
-        self._keys = {text: key for key, text in options.items()}
-        self._attr_options = list(options.values())
+        self._labels = option_labels(description)
+        self._keys = {text: key for key, text in self._labels.items()}
+        self._attr_options = list(self._labels.values())
 
     @property
     def current_option(self) -> str | None:
         """Text of the current option key."""
-        return option_text(self._description, self._state)
+        key = option_key(self._state)
+        return None if key is None else self._labels.get(key)
 
     async def async_select_option(self, option: str) -> None:
         """Write the option's key, which does not depend on the language."""

@@ -5,7 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
+from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.const import Platform
 
 from .entity import WismEntity
@@ -34,7 +34,11 @@ async def async_setup_entry(
 
 
 class WismNumber(WismEntity, NumberEntity):
-    """A writable WOLF number; range and step come from the WOLF data."""
+    """A writable WOLF number; range and step come from the WOLF data.
+
+    No device class: with one, Home Assistant converts values to the user's unit system
+    (70 °F would be written as 21.11 °C), and the gateway refuses values off the step.
+    """
 
     _attr_mode = NumberMode.BOX
 
@@ -50,14 +54,6 @@ class WismNumber(WismEntity, NumberEntity):
             self._attr_native_max_value = description.max
         if description.step is not None:
             self._attr_native_step = description.step
-        try:
-            self._attr_device_class = (
-                NumberDeviceClass(description.device_class)
-                if description.device_class
-                else None
-            )
-        except ValueError:
-            self._attr_device_class = None
 
     @property
     def native_value(self) -> float | None:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import TYPE_CHECKING, NoReturn
 
@@ -13,7 +12,11 @@ from homeassistant.const import (
     CONF_PORT,
     EVENT_HOMEASSISTANT_STOP,
 )
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    ConfigEntryError,
+    ConfigEntryNotReady,
+)
 from homeassistant.helpers import (
     device_registry as dr,
     entity_registry as er,
@@ -21,7 +24,6 @@ from homeassistant.helpers import (
 )
 
 from .const import (
-    CLOSE_TIMEOUT,
     CONF_EXPERT,
     CONF_LANGUAGE,
     CONF_POLL_INTERVAL,
@@ -31,7 +33,6 @@ from .const import (
     DEFAULT_POLL_INTERVAL,
     DEFAULT_READ_ONLY,
     DOMAIN,
-    FALLBACK_LANGUAGE,
     MANUFACTURER,
     PLATFORMS,
 )
@@ -39,29 +40,45 @@ from .entity import device_identifier, gateway_identifier
 from .gateway import (
     REASON_BUSY,
     REASON_INVALID_CREDENTIALS,
+    CatalogError,
     LogonRefused,
     WismError,
     async_connect,
     async_get_catalog,
-    retry_after,
+)
+from .helpers import (
+    async_close_quietly,
+    async_create_wrong_gateway_issue,
+    async_delete_wrong_gateway_issue,
+    resolve_language,
 )
 from .hub import WismConfigEntry, WismHub, WismRuntime
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from homeassistant.core import Event, HomeAssistant
 
     from .gateway import Gateway, Installation
 
-__all__ = ["WismConfigEntry", "async_setup_entry", "async_unload_entry"]
+__all__ = [
+    "WismConfigEntry",
+    "async_remove_config_entry_device",
+    "async_setup_entry",
+    "async_unload_entry",
+]
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool:
     """Connect, detect and start serving."""
-    catalog = await async_get_catalog(hass)
+    try:
+        catalog = await async_get_catalog(hass)
+    except CatalogError as err:
+        raise ConfigEntryError(
+            translation_domain=DOMAIN,
+            translation_key="catalog_error",
+            translation_placeholders={"error": str(err)},
+        ) from err
     language = resolve_language(
         entry.options.get(CONF_LANGUAGE), hass.config.language, catalog.languages
     )
@@ -69,9 +86,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool
     hub = WismHub(hass, entry, gateway)
     try:
         if gateway.info.identity != entry.unique_id:
-            raise ConfigEntryNotReady(
+            # Retrying would only find the other gateway again: the user has to point the
+            # entry at the right address (reconfigure).
+            async_create_wrong_gateway_issue(hass, entry)
+            raise ConfigEntryError(
                 translation_domain=DOMAIN, translation_key="wrong_gateway"
             )
+        async_delete_wrong_gateway_issue(hass, entry)
         installation = await gateway.detect(
             catalog,
             language=language,
@@ -96,16 +117,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except WismError as err:
         hub.async_closing()
-        await async_close(gateway)
+        await async_close_quietly(gateway)
         _raise_not_ready("cannot_connect", err)
     except BaseException:
         hub.async_closing()
-        await async_close(gateway)
+        await async_close_quietly(gateway)
         raise
 
     async def _async_stop(_: Event) -> None:
         hub.async_closing()
-        await async_close(gateway)
+        await async_close_quietly(gateway)
 
     entry.async_on_unload(
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _async_stop)
@@ -119,42 +140,27 @@ async def async_unload_entry(hass: HomeAssistant, entry: WismConfigEntry) -> boo
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         entry.runtime_data.hub.async_closing()
-        await async_close(entry.runtime_data.gateway)
+        await async_close_quietly(entry.runtime_data.gateway)
     return unloaded
 
 
 async def async_remove_config_entry_device(
     hass: HomeAssistant, entry: WismConfigEntry, device: dr.DeviceEntry
 ) -> bool:
-    """Allow removing devices that the last detection did not find."""
+    """Allow removing WOLF devices that the last detection did not find.
+
+    The gateway device belongs to the entry and is never removable on its own.
+    """
+    gateway = (DOMAIN, gateway_identifier(entry))
+    if gateway in device.identifiers:
+        return False
     if entry.state is not ConfigEntryState.LOADED:
         return True
-    detected = {(DOMAIN, gateway_identifier(entry))} | {
+    detected = {
         (DOMAIN, device_identifier(entry, wolf.slug))
         for wolf in entry.runtime_data.installation.devices
     }
     return not device.identifiers & detected
-
-
-async def async_close(gateway: Gateway) -> None:
-    """Close the session, bounded; never raises."""
-    try:
-        async with asyncio.timeout(CLOSE_TIMEOUT):
-            await gateway.close()
-    except TimeoutError:
-        _LOGGER.warning("Closing the gateway session timed out")
-    except WismError as err:
-        _LOGGER.warning("Closing the gateway session failed: %s", err)
-
-
-def resolve_language(
-    configured: str | None, home_assistant: str, available: Sequence[str]
-) -> str:
-    """The configured language, else Home Assistant's, else en; if the catalog has it."""
-    for candidate in (configured, home_assistant, home_assistant.split("-", 1)[0]):
-        if candidate and candidate in available:
-            return candidate
-    return FALLBACK_LANGUAGE
 
 
 async def _async_connect(hass: HomeAssistant, entry: WismConfigEntry) -> Gateway:
@@ -195,8 +201,10 @@ def _raise_not_ready(translation_key: str, err: WismError) -> NoReturn:
         translation_key=translation_key,
         translation_placeholders={"error": str(err)},
     )
-    # Home Assistant 2026.12+ waits at least this long; older versions ignore it.
-    not_ready.retry_after = retry_after(err)  # type: ignore[attr-defined,unused-ignore]
+    # Home Assistant 2026.12 takes `retry_after` as an argument and waits at least that
+    # long. The test harness is still on 2026.10, which lacks the argument, so set the
+    # attribute that 2026.12 reads (switch to the argument with the next harness).
+    not_ready.retry_after = err.retry_after  # type: ignore[attr-defined,unused-ignore]
     raise not_ready from err
 
 
@@ -230,7 +238,8 @@ def _async_register_devices(
         ).id
         for wolf in installation.devices
     }
-    # Second pass: a parent may be listed after its child.
+    # `via` is set by the library (a mixer circuit under its mixer module, hot water under
+    # the heat generator); a second pass, so the order of the devices does not matter.
     for wolf in installation.devices:
         parent = ids.get(wolf.via, hub.id) if wolf.via else hub.id
         registry.async_update_device(ids[wolf.slug], via_device_id=parent)

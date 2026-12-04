@@ -17,10 +17,11 @@ from .const import DOMAIN
 from .gateway import (
     REASON_INVALID_CREDENTIALS,
     CommandError,
+    GatewayError,
     LogonRefused,
     WismError,
-    retry_after,
 )
+from .helpers import async_close_quietly, async_create_wrong_gateway_issue
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
@@ -90,7 +91,10 @@ class WismHub:
         self._states: dict[EntityKey, State] = {}
         self._listeners: dict[EntityKey, list[CALLBACK_TYPE]] = {}
         self._closing = False
+        # False until the library has read all values once.
         self.online = gateway.online
+        # Whether the gateway went offline after serving (logged once, see _set_online).
+        self._lost = False
         self.refused_writes: deque[dict[str, str]] = deque(maxlen=REFUSED_WRITES_KEPT)
 
     def state(self, device: str, key: str) -> State:
@@ -128,9 +132,18 @@ class WismHub:
             self._set_online(False)
             if err.reason == REASON_INVALID_CREDENTIALS:
                 _LOGGER.warning("Gateway refused the password, reauthentication needed")
+                # Supervision gave up; close, so the reauth flow gets the gateway.
+                await async_close_quietly(self._gateway)
                 self._entry.async_start_reauth(self._hass)
             else:
                 self._async_restart(err)
+        except GatewayError as err:
+            # A different gateway answers at the address (or it no longer says which one
+            # it is). Reloading would find the same gateway again; the user reconfigures.
+            self._set_online(False)
+            _LOGGER.error("Stopped serving %s: %s", self._entry.title, err)
+            async_create_wrong_gateway_issue(self._hass, self._entry)
+            await async_close_quietly(self._gateway)
         except WismError as err:
             self._set_online(False)
             self._async_restart(err)
@@ -140,6 +153,8 @@ class WismHub:
             self._async_restart(err)
         else:
             self._set_online(False)
+            # The stream ends after `close()`; if nobody closed it, start over.
+            self._async_restart(None)
 
     @callback
     def async_closing(self) -> None:
@@ -184,12 +199,18 @@ class WismHub:
         if online == self.online:
             return
         self.online = online
+        if not online and not self._closing:
+            self._lost = True
+            _LOGGER.info("Gateway %s is unavailable", self._entry.title)
+        elif online and self._lost:
+            self._lost = False
+            _LOGGER.info("Gateway %s is available again", self._entry.title)
         for listeners in list(self._listeners.values()):
             for update in list(listeners):
                 update()
 
     @callback
-    def _async_restart(self, err: Exception) -> None:
+    def _async_restart(self, err: BaseException | None) -> None:
         """Reload the entry after the library's backoff, never in a tight loop.
 
         Every reload is a full logon and detection on a gateway that may lock up
@@ -197,8 +218,13 @@ class WismHub:
         """
         if self._closing:
             return
-        delay = max(retry_after(err) or 0.0, MIN_RELOAD_DELAY)
-        _LOGGER.warning("Gateway session ended (%s), reloading in %.0f s", err, delay)
+        backoff = err.retry_after if isinstance(err, WismError) else None
+        delay = max(backoff or 0.0, MIN_RELOAD_DELAY)
+        _LOGGER.warning(
+            "Gateway session ended (%s), reloading in %.0f s",
+            err or "the change stream ended",
+            delay,
+        )
 
         @callback
         def _reload(_: datetime) -> None:

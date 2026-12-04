@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import Platform
 
-from .entity import WismEntity
+from .entity import WismEntity, on_off
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -36,8 +36,7 @@ class WismSwitch(WismEntity, SwitchEntity):
     @property
     def is_on(self) -> bool | None:
         """On, off or unknown."""
-        state = self._state
-        return None if state is None else bool(state)
+        return on_off(self._state)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Write 1."""

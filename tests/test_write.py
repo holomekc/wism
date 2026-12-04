@@ -1,8 +1,6 @@
-"""Writes from number, select and switch entities."""
+"""Writes from number, select and switch entities, through the library to the fake."""
 
 from __future__ import annotations
-
-from decimal import Decimal
 
 from homeassistant.components.number import ATTR_VALUE, SERVICE_SET_VALUE
 from homeassistant.components.select import ATTR_OPTION, SERVICE_SELECT_OPTION
@@ -10,31 +8,32 @@ from homeassistant.const import ATTR_ENTITY_ID, SERVICE_TURN_OFF, SERVICE_TURN_O
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 import pytest
+from wism.testing import FakeGateway
 
 from custom_components.wism.const import DOMAIN
 
-from . import fake_wism
-from .conftest import ConnectRecorder, SetupIntegration
-from .test_entities import ECO, PROGRAM, SETPOINT
+from .conftest import DHW_PROGRAM, DHW_SET_POINT, ONE_TIME_DHW, SetupIntegration
+from .test_entities import ONE_TIME, PROGRAM, SETPOINT, state_of
+
+CORRECTION = "number.circuit_with_mixer_1_set_value_correction"
 
 
-@pytest.mark.parametrize(
-    ("value", "payload"), [(22.0, "22"), (22.5, "22.5"), (5.0, "5"), (29.5, "29.5")]
-)
+def written(fake: FakeGateway) -> list[tuple[int, int, int | None]]:
+    return [
+        (write["bus_address"] or 0, write["infonumber"] or 0, write["value"])
+        for write in fake.writes()
+    ]
+
+
+@pytest.mark.parametrize(("value", "raw"), [(55.0, 550), (25.0, 250), (65.0, 650)])
 async def test_number_writes_and_shows_read_back(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
     value: float,
-    payload: str,
+    raw: int,
 ) -> None:
     await setup_integration()
-    gateway = wism_connect.gateway
-
-    async def read_back(device: str, key: str, payload: str) -> Decimal:
-        return Decimal(payload)
-
-    gateway.write_handler = read_back
 
     await hass.services.async_call(
         "number",
@@ -43,97 +42,135 @@ async def test_number_writes_and_shows_read_back(
         blocking=True,
     )
 
-    assert gateway.writes == [{"device": "bm_2_0", "key": "5112", "payload": payload}]
-    assert float(hass.states.get(SETPOINT).state) == value
+    # The hot water system is written at the control module's write address.
+    assert [(i, v) for _, i, v in written(fake_gateway)] == [(DHW_SET_POINT[1], raw)]
+    assert float(state_of(hass, SETPOINT)) == value
+
+
+async def test_number_writes_negative_fractions(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+) -> None:
+    await setup_integration()
+
+    await hass.services.async_call(
+        "number",
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: CORRECTION, ATTR_VALUE: -1.5},
+        blocking=True,
+    )
+
+    # -1.5 in tenths as a 16-bit word
+    assert written(fake_gateway) == [(0x85, 10165, 0x10000 - 15)]
+    assert state_of(hass, CORRECTION) == "-1.5"
 
 
 async def test_select_writes_option_key(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
 ) -> None:
     await setup_integration()
-    gateway = wism_connect.gateway
-
-    async def read_back(device: str, key: str, payload: str) -> int:
-        return int(payload)
-
-    gateway.write_handler = read_back
 
     await hass.services.async_call(
         "select",
         SERVICE_SELECT_OPTION,
-        {ATTR_ENTITY_ID: PROGRAM, ATTR_OPTION: "Heating"},
+        {ATTR_ENTITY_ID: PROGRAM, ATTR_OPTION: "Permanent"},
         blocking=True,
     )
 
-    assert gateway.writes == [{"device": "bm_2_0", "key": "5113", "payload": "2"}]
-    assert hass.states.get(PROGRAM).state == "Heating"
+    assert [(i, v) for _, i, v in written(fake_gateway)] == [(DHW_PROGRAM[1], 2)]
+    assert state_of(hass, PROGRAM) == "Permanent"
 
 
 @pytest.mark.parametrize(
-    ("service", "payload", "state"),
-    [(SERVICE_TURN_ON, "1", "on"), (SERVICE_TURN_OFF, "0", "off")],
+    ("initial", "service", "raw", "state"),
+    [(0, SERVICE_TURN_ON, 1, "on"), (1, SERVICE_TURN_OFF, 0, "off")],
 )
 async def test_switch_writes(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
+    initial: int,
     service: str,
-    payload: str,
+    raw: int,
     state: str,
 ) -> None:
+    fake_gateway.set_value(*ONE_TIME_DHW, initial)
     await setup_integration()
-    gateway = wism_connect.gateway
-
-    async def read_back(device: str, key: str, payload: str) -> bool:
-        return payload == "1"
-
-    gateway.write_handler = read_back
-    if service == SERVICE_TURN_OFF:
-        gateway.push(fake_wism.Change("bm_2_0", "5114", True))
-        await hass.async_block_till_done()
 
     await hass.services.async_call(
-        "switch", service, {ATTR_ENTITY_ID: ECO}, blocking=True
+        "switch", service, {ATTR_ENTITY_ID: ONE_TIME}, blocking=True
     )
 
-    assert gateway.writes == [{"device": "bm_2_0", "key": "5114", "payload": payload}]
-    assert hass.states.get(ECO).state == state
+    assert [(i, v) for _, i, v in written(fake_gateway)] == [(ONE_TIME_DHW[1], raw)]
+    assert state_of(hass, ONE_TIME) == state
 
 
 @pytest.mark.parametrize(
-    ("error", "translation_key"),
-    [
-        (fake_wism.CommandError("22.3 is not a multiple of 0.5"), "command_rejected"),
-        (fake_wism.GatewayError("gateway offline"), "write_failed"),
-    ],
+    ("value", "message"),
+    [(55.5, "not a multiple of the step"), (70.0, "out of range")],
 )
-async def test_write_errors_are_translated(
+async def test_values_the_wolf_data_refuses_are_not_written(
     hass: HomeAssistant,
-    wism_connect: ConnectRecorder,
+    fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
-    error: fake_wism.WismError,
-    translation_key: str,
+    value: float,
+    message: str,
+) -> None:
+    """The library checks range and step; Home Assistant's own bounds are wider here."""
+    entry = await setup_integration()
+    # Bypass Home Assistant's range check to reach the library's.
+    with pytest.raises(HomeAssistantError, match=message) as raised:
+        await entry.runtime_data.hub.async_write(
+            "wwsystem_bm_2_0", "350009", str(value)
+        )
+
+    assert raised.value.translation_domain == DOMAIN
+    assert raised.value.translation_key == "command_rejected"
+    assert fake_gateway.writes() == []
+    assert state_of(hass, SETPOINT) == "50.0"
+    assert entry.runtime_data.hub.refused_writes[-1]["payload"] == str(value)
+
+
+async def test_step_violation_from_the_service_is_refused(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
 ) -> None:
     await setup_integration()
-    gateway = wism_connect.gateway
-
-    async def refuse(device: str, key: str, payload: str) -> Decimal:
-        raise error
-
-    gateway.write_handler = refuse
 
     with pytest.raises(HomeAssistantError) as raised:
         await hass.services.async_call(
             "number",
             SERVICE_SET_VALUE,
-            {ATTR_ENTITY_ID: SETPOINT, ATTR_VALUE: 22.0},
+            {ATTR_ENTITY_ID: SETPOINT, ATTR_VALUE: 55.5},
+            blocking=True,
+        )
+
+    assert raised.value.translation_key == "command_rejected"
+    assert "55.5" in str(raised.value)
+    assert fake_gateway.writes() == []
+
+
+async def test_write_the_gateway_rejects(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+) -> None:
+    await setup_integration()
+    fake_gateway.reject_writes(True)
+
+    with pytest.raises(HomeAssistantError) as raised:
+        await hass.services.async_call(
+            "number",
+            SERVICE_SET_VALUE,
+            {ATTR_ENTITY_ID: SETPOINT, ATTR_VALUE: 55.0},
             blocking=True,
         )
 
     assert raised.value.translation_domain == DOMAIN
-    assert raised.value.translation_key == translation_key
-    assert raised.value.translation_placeholders == {"error": str(error)}
-    assert str(error) in str(raised.value)
-    assert hass.states.get(SETPOINT).state == "21.5"
+    assert raised.value.translation_key == "write_failed"
+    assert "rejected" in str(raised.value)
+    assert state_of(hass, SETPOINT) == "50.0"
