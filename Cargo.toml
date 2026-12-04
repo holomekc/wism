@@ -14,6 +14,7 @@ publish = false
 
 [workspace.dependencies]
 # Workspace crates.
+wism-analysis = { path = "crates/wism-analysis" }
 wism-bridge = { path = "crates/wism-bridge" }
 wism-data = { path = "data" }
 wism-gateway = { path = "crates/wism-gateway" }
@@ -36,6 +37,7 @@ rust_decimal = { version = "1", features = ["serde-with-str"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
 # What the libraries need; the binary and wism-py add `rt-multi-thread`.
 tokio = { version = "1", features = ["rt", "macros", "net", "io-util", "sync", "time"] }
 tokio-openssl = "0.6"

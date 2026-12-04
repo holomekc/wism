@@ -4,6 +4,7 @@
 
 use serde_json::{Value, json};
 use wism_bridge::entities::{Category, Device, Entity, EntityKind, Options};
+use wism_bridge::sampling::SamplingClass;
 use wism_mqtt::topics::Topics;
 
 fn topics() -> Topics {
@@ -28,6 +29,7 @@ fn entity(key: &str, kind: EntityKind) -> Entity {
         kind,
         category: None,
         enabled_by_default: true,
+        sampling: SamplingClass::Measured,
     }
 }
 

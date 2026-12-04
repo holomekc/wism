@@ -6,6 +6,7 @@ mod detect;
 mod gateway_args;
 mod probe;
 mod run;
+mod sampling_args;
 
 use clap::{Parser, Subcommand};
 
@@ -23,7 +24,7 @@ enum Command {
     /// Connect once, detect the installation and show what would be served; never writes.
     Detect(detect::DetectArgs),
     /// Run the bridge: gateway to MQTT with Home Assistant discovery.
-    Run(run::RunArgs),
+    Run(Box<run::RunArgs>),
 }
 
 #[tokio::main]
@@ -36,6 +37,6 @@ async fn main() -> anyhow::Result<()> {
     match Cli::parse().command {
         Command::Probe(args) => probe::run(args).await,
         Command::Detect(args) => detect::run(args).await,
-        Command::Run(args) => run::run(args).await,
+        Command::Run(args) => run::run(*args).await,
     }
 }

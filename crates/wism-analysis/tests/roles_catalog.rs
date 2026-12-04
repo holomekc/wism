@@ -246,7 +246,9 @@ fn series_are_the_measured_roles() {
     // flow, DHW, return, modulation, burner, 3-way valve, charging pump, DHW setpoint
     assert_eq!(
         series,
-        [180005, 180006, 180008, 180012, 180016, 180026, 180028, 180155]
+        [
+            180005, 180006, 180008, 180012, 180016, 180026, 180028, 180155
+        ]
     );
     // settings are not series
     assert!(!series.contains(&cgb2.hg25.unwrap()));

@@ -21,6 +21,7 @@ thiserror.workspace = true
 tokio.workspace = true
 tokio-util = { workspace = true, optional = true }
 tracing.workspace = true
+wism-analysis.workspace = true
 wism-gateway.workspace = true
 wism-model.workspace = true
 wism-proto.workspace = true

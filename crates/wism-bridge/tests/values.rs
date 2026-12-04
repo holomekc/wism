@@ -3,6 +3,7 @@
 #![allow(clippy::unwrap_used)]
 
 use rust_decimal::Decimal;
+use wism_bridge::sampling::SamplingClass;
 use wism_bridge::values::{Change, Point, State, StateKind, ValueTracker};
 use wism_model::convert::{Converter, Numeric16Kind};
 use wism_model::value::Value;
@@ -33,6 +34,7 @@ fn points() -> Vec<Point> {
             telegrams: vec![5],
             converter: Converter::Numeric16(Numeric16Kind::Ss10),
             kind: StateKind::Number,
+            sampling: SamplingClass::Measured,
         },
         Point {
             device: "cgb_2_1".into(),
@@ -41,6 +43,7 @@ fn points() -> Vec<Point> {
             telegrams: vec![551, 550],
             converter: Converter::Numeric32,
             kind: StateKind::Number,
+            sampling: SamplingClass::Measured,
         },
         // a second parameter on the same telegram (another unit or variant)
         Point {
@@ -50,6 +53,7 @@ fn points() -> Vec<Point> {
             telegrams: vec![5],
             converter: Converter::Numeric16(Numeric16Kind::Ss),
             kind: StateKind::Number,
+            sampling: SamplingClass::Measured,
         },
     ]
 }
@@ -170,6 +174,7 @@ fn decode_errors_keep_the_last_value() {
         telegrams: vec![7],
         converter: Converter::Bm2Date,
         kind: StateKind::Number,
+        sampling: SamplingClass::Measured,
     }]);
     // 2024-02-03: year 24, month index 1, day index 2
     let valid = (24 << 9) | (1 << 5) | 2;
@@ -283,6 +288,7 @@ fn option_lists_and_switches_change_in_their_own_type() {
         telegrams: vec![telegram],
         converter: Converter::Numeric16(Numeric16Kind::Us),
         kind,
+        sampling: SamplingClass::Measured,
     };
     let mut t = ValueTracker::new(vec![
         point("mode", 1, StateKind::Key),

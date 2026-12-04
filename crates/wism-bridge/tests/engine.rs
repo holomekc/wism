@@ -11,12 +11,12 @@ use std::time::Duration;
 use rust_decimal::Decimal;
 use tokio::sync::{mpsc, oneshot, watch};
 use wism_bridge::command::{Rule, Target};
+use wism_bridge::sampling::{Overrides, Sampling, SamplingClass};
 use wism_bridge::serve::{
-    Command, End, Gateway, GatewayError, Input, Reply, Sampling, Served, SessionEvent, Sink,
-    WriteError, serve,
+    Command, End, Gateway, GatewayError, Input, Reply, Served, SessionEvent, Sink, WriteError,
+    serve,
 };
 use wism_bridge::values::{Change, Point, State, StateKind};
-use wism_gateway::plan::ReadItem;
 use wism_gateway::session::Event;
 use wism_model::convert::{Converter, Numeric16Kind};
 use wism_proto::bundle::{EntryKind, EntryState, RequestEntry, ResponseEntry};
@@ -175,26 +175,24 @@ impl Recorder {
     }
 }
 
-/// `bm_2_0`: `1` measured, `2` a writable setpoint, `3` an expert value (measured).
+/// `bm_2_0`: `1` fast, `2` a writable setpoint (slow), `3` an expert value (measured).
 fn served() -> Served {
-    let point = |key: &str, telegram| Point {
+    let point = |key: &str, telegram, sampling| Point {
         device: "bm_2_0".into(),
         key: key.into(),
         source: (0x35, None),
         telegrams: vec![telegram],
         converter: Converter::Numeric16(Numeric16Kind::Ss10),
         kind: StateKind::Number,
-    };
-    let item = |telegram| ReadItem {
-        bus_address: 0x35,
-        telegrams: vec![telegram],
-        service: None,
+        sampling,
     };
     Served {
         devices: vec![],
-        points: vec![point("1", 10), point("2", 20), point("3", 30)],
-        measured: vec![item(10), item(30)],
-        settings: vec![item(20)],
+        points: vec![
+            point("1", 10, SamplingClass::Fast),
+            point("2", 20, SamplingClass::Slow),
+            point("3", 30, SamplingClass::Measured),
+        ],
         targets: HashMap::from([(
             ("bm_2_0".to_owned(), "2".to_owned()),
             Target {
@@ -259,7 +257,7 @@ fn start_with(writes: Writes, sampling: Sampling) -> Harness {
             &recorder,
             &mut inputs_rx,
             &mut shutdown_rx,
-            sampling,
+            &sampling,
         )
         .await
     });
@@ -322,8 +320,8 @@ async fn announces_goes_online_then_reports_the_first_values_then_ready() {
     );
 }
 
-/// Everything is subscribed, which also reads the first values: measured values sampled every
-/// minute, settings and counters every five minutes.
+/// Everything is subscribed, which also reads the first values: by default live values are
+/// sampled every minute, settings, counters and static values every five minutes.
 #[tokio::test]
 async fn subscribes_everything_with_a_sampling_per_class() {
     let h = start(Writes::Accept);
@@ -338,12 +336,45 @@ async fn subscribes_everything_with_a_sampling_per_class() {
     let h = start_with(
         Writes::Accept,
         Sampling {
-            measured_secs: 60,
-            settings_secs: 900,
+            fast_secs: 10,
+            measured_secs: 30,
+            slow_secs: 900,
+            overrides: Overrides::default(),
         },
     );
     settle().await;
-    assert_eq!(h.requests.lock().unwrap()[0].1[2], (20, Some(900)));
+    assert_eq!(
+        h.requests.lock().unwrap()[0].1,
+        [(10, Some(10)), (30, Some(30)), (20, Some(900))]
+    );
+}
+
+/// An override moves a value to another class; one for a value that is not served is
+/// ignored.
+#[tokio::test]
+async fn overrides_move_values_between_classes() {
+    let h = start_with(
+        Writes::Accept,
+        Sampling {
+            fast_secs: 10,
+            measured_secs: 30,
+            slow_secs: 900,
+            overrides: "bm_2_0/3=fast,bm_2_0/1=slow,bm_2_0/99=fast,mm_1/3=slow"
+                .parse()
+                .unwrap(),
+        },
+    );
+    settle().await;
+    assert_eq!(
+        h.requests.lock().unwrap()[0].1,
+        [(30, Some(10)), (10, Some(900)), (20, Some(900))]
+    );
+    assert!(!h.task.is_finished());
+    let events = h.sink.events();
+    let SessionEvent::Announce(served) = &events[0] else {
+        panic!("{events:?}");
+    };
+    assert_eq!(served.counts(), [1, 0, 2]);
 }
 
 #[tokio::test(start_paused = true)]
@@ -529,7 +560,7 @@ async fn dropped_pushes_are_read_again() {
     // every subscribed value, settings too
     assert_eq!(
         h.requests.lock().unwrap().last(),
-        Some(&("pull", vec![(10, None), (30, None), (20, None)]))
+        Some(&("pull", vec![(10, None), (20, None), (30, None)]))
     );
     assert!(!h.task.is_finished());
 }

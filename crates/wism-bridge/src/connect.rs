@@ -304,11 +304,13 @@ fn plan(
     );
     served.gaps = detection::gaps(installation, unanswered_reads);
     served.refused_reads.clone_from(refused_reads);
+    let [fast, measured, slow] = served.counts();
     info!(
         devices = served.devices.len(),
         values = served.points.len(),
-        measured = served.measured.len(),
-        settings = served.settings.len(),
+        fast,
+        measured,
+        slow,
         "serving"
     );
     served

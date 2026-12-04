@@ -177,6 +177,11 @@ impl FakeGateway {
         self.fake.subscribed()
     }
 
+    /// The sampling interval in seconds per subscribed `(bus_address, infonumber)`.
+    fn sampling(&self) -> HashMap<(u8, u16), u16> {
+        self.fake.sampling()
+    }
+
     /// Writes received: dicts with `bus_address`, `infonumber`, `value`, `service`.
     fn writes(&self) -> Vec<HashMap<&'static str, Option<u16>>> {
         self.fake

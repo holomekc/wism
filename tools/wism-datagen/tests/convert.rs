@@ -312,10 +312,7 @@ fn schematic_views() {
 </SchemaViews></SchemaViewConfig>"#
     );
     let s = schematics(&xml).unwrap();
-    assert_eq!(
-        s,
-        BTreeMap::from([(40000, BTreeSet::from([40003, 40027]))])
-    );
+    assert_eq!(s, BTreeMap::from([(40000, BTreeSet::from([40003, 40027]))]));
 
     let device = format!(
         r#"<DeviceTemplateConfig {NS} Version="1"><DeviceTemplates>

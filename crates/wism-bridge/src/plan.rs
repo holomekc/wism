@@ -2,11 +2,11 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use wism_gateway::plan::ReadItem;
 use wism_model::catalog::Catalog;
 
 use crate::command::{Rule, Target};
 use crate::entities::{Access, Described, Device, Entity, describe};
+use crate::sampling::{Classifier, SamplingClass};
 use crate::serve::{Served, ServedDevice};
 use crate::values::Point;
 
@@ -47,8 +47,6 @@ pub fn plan(
     let mut served = Served {
         devices: vec![],
         points: vec![],
-        measured: vec![],
-        settings: vec![],
         targets: HashMap::new(),
         info,
         gaps: vec![],
@@ -69,17 +67,22 @@ pub fn plan(
             name = format!("{name} {}", detected.index);
         }
 
+        let classifier = Classifier::new(catalog, &detected.template);
         let mut entities = vec![];
         let mut seen = HashSet::new();
         for p in &detected.parameters {
             if !seen.insert(p.ptid) {
                 continue;
             }
-            let Some(described) = describe(catalog, p.ptid, p.access, language) else {
+            let (Some(described), Some(parameter)) = (
+                describe(catalog, p.ptid, p.access, language),
+                catalog.parameter(p.ptid),
+            ) else {
                 continue;
             };
+            let sampling = classifier.classify(parameter, p.access, &described.kind);
             let key = p.ptid.to_string();
-            served.add(&slug, &key, detected, *p, &described);
+            served.add(&slug, &key, detected, &described, sampling);
             entities.push(Entity {
                 unique_id: format!("{unique_id_prefix}_{slug}_{key}"),
                 key,
@@ -87,6 +90,7 @@ pub fn plan(
                 kind: described.kind,
                 category: described.category,
                 enabled_by_default: described.enabled_by_default,
+                sampling,
             });
         }
         if entities.is_empty() {
@@ -121,8 +125,8 @@ impl Served {
         slug: &str,
         key: &str,
         device: &DetectedDevice,
-        parameter: DetectedParameter,
         described: &Described,
+        sampling: SamplingClass,
     ) {
         self.points.push(Point {
             device: slug.to_owned(),
@@ -131,18 +135,8 @@ impl Served {
             telegrams: described.telegrams.clone(),
             converter: described.converter.clone(),
             kind: described.kind.state_kind(),
+            sampling,
         });
-        let read = ReadItem {
-            bus_address: device.read_address,
-            telegrams: described.telegrams.clone(),
-            service: described.read_service,
-        };
-        // Settings and counters change seldom; see `Sampling`.
-        if parameter.access.writable || described.kind.is_counter() {
-            self.settings.push(read);
-        } else {
-            self.measured.push(read);
-        }
         if described.rule != Rule::ReadOnly {
             self.targets.insert(
                 (slug.to_owned(), key.to_owned()),

@@ -7,7 +7,7 @@ use clap::Args;
 use tokio::sync::watch;
 use wism_bridge::detection;
 use wism_bridge::serve::Gateway;
-use wism_bridge::values::ValueTracker;
+use wism_bridge::values::{Point, ValueTracker};
 use wism_gateway::plan::{ReadItem, read_entries};
 
 use wism_bridge::connect;
@@ -94,23 +94,19 @@ pub(crate) async fn run(args: DetectArgs) -> anyhow::Result<()> {
         );
     }
     println!(
-        "\nserved: {} devices, {} values ({} measured, {} settings and counters), {} writable",
+        "\nserved: {} devices, {} values ({} fast, {} measured, {} slow), {} writable",
         served.devices.len(),
         served.points.len(),
-        served.measured.len(),
-        served.settings.len(),
+        served.counts()[0],
+        served.counts()[1],
+        served.counts()[2],
         served.targets.len()
     );
 
     let outcome = async {
         let mut current = std::collections::HashMap::new();
         if args.values {
-            let items: Vec<ReadItem> = served
-                .measured
-                .iter()
-                .chain(&served.settings)
-                .cloned()
-                .collect();
+            let items: Vec<ReadItem> = served.points.iter().map(Point::read_item).collect();
             let t = Instant::now();
             let answers = gateway.pull(read_entries(&items, None)).await?;
             println!("read {} answers in {:?}", answers.len(), t.elapsed());
@@ -133,7 +129,7 @@ pub(crate) async fn run(args: DetectArgs) -> anyhow::Result<()> {
                         None => String::new(),
                     };
                     println!(
-                        "  {:>7} {}{}{} = {value}",
+                        "  {:>7} {}{}{} [{}] = {value}",
                         e.key,
                         e.name,
                         if writable { " [w]" } else { "" },
@@ -142,6 +138,7 @@ pub(crate) async fn run(args: DetectArgs) -> anyhow::Result<()> {
                         } else {
                             " [expert]"
                         },
+                        e.sampling,
                     );
                 }
             }

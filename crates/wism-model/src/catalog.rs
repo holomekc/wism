@@ -48,6 +48,10 @@ pub struct DeviceTemplate {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent flags of the WOLF data"
+)]
 pub struct ParameterRef {
     pub ptid: u32,
     /// Only for experts; expert parameters are polled instead of pushed.

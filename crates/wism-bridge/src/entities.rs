@@ -1,6 +1,7 @@
 //! How a WOLF parameter appears in Home Assistant, and what writing it accepts.
 
 use crate::command::Rule;
+use crate::sampling::SamplingClass;
 use crate::values::StateKind;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
@@ -32,6 +33,8 @@ pub struct Entity {
     pub kind: EntityKind,
     pub category: Option<Category>,
     pub enabled_by_default: bool,
+    /// How often the value is sampled, as wism classifies it (overrides aside).
+    pub sampling: SamplingClass,
 }
 
 /// Option key → translated text, in the order of the WOLF data.

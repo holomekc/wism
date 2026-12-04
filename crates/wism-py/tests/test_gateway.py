@@ -550,16 +550,61 @@ async def test_start_needs_an_installation_of_this_gateway(
     await second.close()
 
 
-async def test_settings_sampling_fits_the_protocol(
+async def test_sampling_intervals_are_at_least_ten_seconds(
     fake: FakeGateway, catalog: wism.Catalog
 ) -> None:
     gw = await connect(fake)
     installation = await gw.detect(catalog, language="en", expert=False)
-    for seconds in (0, -1, 65536):
+    for name in ("fast_sampling", "measured_sampling", "slow_sampling"):
+        for seconds in (9, 0, -1, 65536):
+            interval: dict[str, Any] = {name: seconds}
+            with pytest.raises(wism.InvalidValueError):
+                await gw.start(installation, **interval)
+    for overrides in ({"cgb_2_1/180005": "quick"}, {"180005": "fast"}):
         with pytest.raises(wism.InvalidValueError):
-            await gw.start(installation, settings_sampling=seconds)
-    await gw.start(installation, settings_sampling=900)
+            await gw.start(installation, overrides=overrides)
+    await gw.start(installation, fast_sampling=10, measured_sampling=30, slow_sampling=900)
     await asyncio.wait_for(anext(gw.changes()), 5)
+    await gw.close()
+
+
+# Read addresses of the reference installation's devices.
+BUS_ADDRESS = {"cgb_2_1": 0x08, "mm_1": 0x51}
+
+
+def telegram(catalog: wism.Catalog, device: str, key: str) -> tuple[int, int]:
+    """Bus address and info number of a single-telegram value."""
+    parameter = catalog.describe(int(key), language="en")
+    assert parameter is not None
+    assert len(parameter.telegrams) == 1
+    return BUS_ADDRESS[device], parameter.telegrams[0]
+
+
+async def test_values_are_sampled_by_class_and_overrides(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
+    gw = await connect(fake)
+    installation = await gw.detect(catalog, language="en", expert=True)
+    classes = {(d.slug, e.key): e.sampling for d in installation.devices for e in d.entities}
+    assert classes[("cgb_2_1", "180005")] == "fast"  # boiler temperature
+    assert classes[("mm_1", "40027")] == "fast"  # mixer flow temperature
+    assert classes[("cgb_2_1", "180141")] == "measured"  # boiler type
+    assert classes[("cgb_2_1", "180113")] == "slow"  # a setting (HG01)
+    await gw.start(
+        installation,
+        fast_sampling=10,
+        measured_sampling=30,
+        slow_sampling=900,
+        overrides={"mm_1/40027": "slow", "cgb_2_1/180141": "fast", "xx_9/1": "fast"},
+    )
+    await asyncio.wait_for(anext(gw.changes()), 5)
+    sampling = fake.sampling()
+    assert sampling[telegram(catalog, "cgb_2_1", "180005")] == 10
+    assert sampling[telegram(catalog, "mm_1", "40027")] == 900
+    assert sampling[telegram(catalog, "cgb_2_1", "180141")] == 10
+    assert sampling[telegram(catalog, "cgb_2_1", "180113")] == 900
+    # the entities keep the class wism gave them
+    assert installation.devices[0].entities[0].sampling in ("fast", "measured", "slow")
     await gw.close()
 
 

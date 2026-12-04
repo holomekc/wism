@@ -17,28 +17,8 @@ use wism_proto::bundle::{EntryState, RequestEntry, ResponseEntry};
 
 use crate::command::Target;
 use crate::entities::{Device, Entity};
+use crate::sampling::{HIGH_LOAD, Overrides, Sampling, SamplingClass, bus_load};
 use crate::values::{Change, Point, State, ValueTracker};
-
-/// How often the gateway samples the subscribed values on the bus, in seconds. It pushes a value
-/// only when it changed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Sampling {
-    /// Measured values and states ([`Served::measured`]).
-    pub measured_secs: u16,
-    /// Settings and counters ([`Served::settings`]).
-    pub settings_secs: u16,
-}
-
-impl Default for Sampling {
-    /// Measured values every minute, as the official client subscribes; settings and counters
-    /// every five minutes.
-    fn default() -> Self {
-        Self {
-            measured_secs: 60,
-            settings_secs: 300,
-        }
-    }
-}
 
 /// The gateway as the serving loop needs it.
 pub trait Gateway: Send {
@@ -186,11 +166,8 @@ pub struct GatewayError(pub String);
 #[derive(Debug, Clone, PartialEq)]
 pub struct Served {
     pub devices: Vec<ServedDevice>,
+    /// Every served value, with its sampling class.
     pub points: Vec<Point>,
-    /// Measured values and states (read-only), subscribed with [`Sampling::measured_secs`].
-    pub measured: Vec<ReadItem>,
-    /// Settings (writable) and counters, subscribed with [`Sampling::settings_secs`].
-    pub settings: Vec<ReadItem>,
     /// Writable values by (device, key).
     pub targets: HashMap<(String, String), Target>,
     /// Facts about the gateway and the data (published to `bridge/info` by MQTT).
@@ -202,6 +179,43 @@ pub struct Served {
     /// the official client treats `ER` like busy: a refusal that comes and goes changes what is
     /// detected, so consumers compare this set between detections.
     pub refused_reads: BTreeSet<ReadAddress>,
+}
+
+impl Served {
+    /// What to read for the values of a sampling class.
+    pub fn reads(&self, class: SamplingClass) -> Vec<ReadItem> {
+        self.points
+            .iter()
+            .filter(|p| p.sampling == class)
+            .map(Point::read_item)
+            .collect()
+    }
+
+    /// Number of values per sampling class, fastest first.
+    pub fn counts(&self) -> [usize; 3] {
+        SamplingClass::ALL.map(|class| self.points.iter().filter(|p| p.sampling == class).count())
+    }
+
+    /// Moves values to the class an override names. Returns the overridden values that are
+    /// not served (`device/key`).
+    pub fn override_sampling(&mut self, overrides: &Overrides) -> Vec<String> {
+        let mut unknown = vec![];
+        for ((device, key), class) in &overrides.0 {
+            let mut found = false;
+            for p in self
+                .points
+                .iter_mut()
+                .filter(|p| p.device == *device && p.key == *key)
+            {
+                p.sampling = *class;
+                found = true;
+            }
+            if !found {
+                unknown.push(format!("{device}/{key}"));
+            }
+        }
+        unknown
+    }
 }
 
 /// A telegram read from a bus device.
@@ -260,8 +274,12 @@ pub async fn serve<G: Gateway, S: Sink>(
     sink: &S,
     inputs: &mut mpsc::Receiver<Input>,
     shutdown: &mut watch::Receiver<bool>,
-    sampling: Sampling,
+    sampling: &Sampling,
 ) -> End {
+    let mut served = served;
+    for value in served.override_sampling(&sampling.overrides) {
+        warn!(%value, "sampling override for a value that is not served; ignored");
+    }
     let mut session = Serving {
         tracker: ValueTracker::new(served.points.clone()),
         served: Arc::new(served),
@@ -287,7 +305,7 @@ impl<S: Sink> Serving<'_, S> {
         gateway: &mut G,
         inputs: &mut mpsc::Receiver<Input>,
         shutdown: &mut watch::Receiver<bool>,
-        sampling: Sampling,
+        sampling: &Sampling,
     ) -> End {
         self.announce().await;
         let failed = |e: GatewayError, shutdown: &watch::Receiver<bool>| {
@@ -297,11 +315,16 @@ impl<S: Sink> Serving<'_, S> {
                 End::Failed(e.to_string())
             }
         };
-        // Everything is subscribed; the subscription answers with the current values.
-        let subscription = sampled_entries(&[
-            (&self.served.measured, sampling.measured_secs),
-            (&self.served.settings, sampling.settings_secs),
-        ]);
+        // Everything is subscribed; the subscription answers with the current values. A
+        // telegram that several classes need is sampled with the fastest.
+        let reads =
+            SamplingClass::ALL.map(|class| (self.served.reads(class), sampling.secs(class)));
+        let classes: Vec<(&[ReadItem], u16)> = reads
+            .iter()
+            .map(|(items, secs)| (items.as_slice(), *secs))
+            .collect();
+        let subscription = sampled_entries(&classes);
+        log_load(&self.served, sampling, &subscription);
         if !subscription.is_empty() {
             match gateway.subscribe(subscription).await {
                 Ok(values) => self.apply(&values).await,
@@ -333,7 +356,7 @@ impl<S: Sink> Serving<'_, S> {
                     // Pushes were dropped: read the subscribed values again.
                     Some(Event::Overflow) => {
                         let all: Vec<ReadItem> =
-                            self.served.measured.iter().chain(&self.served.settings).cloned().collect();
+                            self.served.points.iter().map(Point::read_item).collect();
                         match gateway.pull(read_entries(&all, None)).await {
                             Ok(values) => self.apply(&values).await,
                             Err(e) => return failed(e, shutdown),
@@ -431,11 +454,7 @@ impl<S: Sink> Serving<'_, S> {
             .points
             .iter()
             .filter(|p| p.device == device && p.key == key)
-            .map(|p| ReadItem {
-                bus_address: p.source.0,
-                telegrams: p.telegrams.clone(),
-                service: p.source.1,
-            })
+            .map(Point::read_item)
             .collect();
         let values = match gateway.pull(read_entries(&read_back, None)).await {
             Ok(values) => values,
@@ -457,6 +476,22 @@ impl<S: Sink> Serving<'_, S> {
 
     async fn report(&self, command: &Command, error: WriteError) {
         report(self.sink, command, error).await;
+    }
+}
+
+/// Logs the values per class and the bus load of the subscription.
+fn log_load(served: &Served, sampling: &Sampling, subscription: &[RequestEntry]) {
+    let [fast, measured, slow] = served.counts();
+    let load = bus_load(subscription);
+    info!(
+        "sampling: {fast} fast @{} s, {measured} measured @{} s, {slow} slow @{} s ≈ {load:.1} reads/s",
+        sampling.fast_secs, sampling.measured_secs, sampling.slow_secs
+    );
+    if load > HIGH_LOAD {
+        warn!(
+            "sampling loads the eBus with {load:.1} reads/s (it manages about 6): values arrive \
+             late; sample less often"
+        );
     }
 }
 

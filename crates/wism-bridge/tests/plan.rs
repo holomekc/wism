@@ -6,6 +6,7 @@ use wism_bridge::command::Rule;
 use wism_bridge::entities::Access;
 use wism_bridge::entities::EntityKind;
 use wism_bridge::plan::{DetectedDevice, DetectedParameter, plan};
+use wism_bridge::sampling::SamplingClass;
 use wism_gateway::plan::ReadItem;
 use wism_model::catalog::Catalog;
 
@@ -152,8 +153,8 @@ fn describes_devices_and_their_displayable_parameters() {
     assert!(!d.entities[2].enabled_by_default);
 }
 
-/// Everything is subscribed. Measured values and states (expert ones too) are sampled every
-/// minute; settings and counters, which change seldom, less often.
+/// Everything is read from the read address, in sampling classes (see `tests/sampling.rs`):
+/// settings and counters, which change seldom, are slow.
 #[test]
 fn reads_from_the_read_address_and_samples_settings_and_counters_less_often() {
     let served = plan(
@@ -175,9 +176,14 @@ fn reads_from_the_read_address_and_samples_settings_and_counters_less_often() {
         telegrams: telegrams.to_vec(),
         service,
     };
-    assert_eq!(served.measured, [item(&[5], None), item(&[7], Some(42))]);
+    // without WOLF data on the template, a temperature users see is fast
+    assert_eq!(served.reads(SamplingClass::Fast), [item(&[5], None)]);
     assert_eq!(
-        served.settings,
+        served.reads(SamplingClass::Measured),
+        [item(&[7], Some(42))]
+    );
+    assert_eq!(
+        served.reads(SamplingClass::Slow),
         [item(&[8], None), item(&[20, 21], None), item(&[30], None)]
     );
 }

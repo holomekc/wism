@@ -5,6 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use serde_json::json;
 use wism_bridge::entities::{Device, Entity, EntityKind};
+use wism_bridge::sampling::SamplingClass;
 use wism_bridge::serve::{DetectionGap, ReadAddress, Served, ServedDevice};
 use wism_mqtt::inventory::{Inventory, NotCounted, Reconciled, Rules};
 
@@ -35,6 +36,7 @@ fn device(slug: &str, entities: &[(&str, EntityKind)]) -> ServedDevice {
                 kind: kind.clone(),
                 category: None,
                 enabled_by_default: true,
+                sampling: SamplingClass::Measured,
             })
             .collect(),
     }
@@ -44,8 +46,6 @@ fn served(devices: Vec<ServedDevice>) -> Served {
     Served {
         devices,
         points: vec![],
-        measured: vec![],
-        settings: vec![],
         targets: HashMap::new(),
         info: json!({}),
         gaps: vec![],
