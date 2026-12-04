@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use anyhow::Context;
 use clap::Args;
-use wism_model::catalog::Catalog;
+use wism_model::catalog::{Catalog, Languages};
 
 #[derive(Args, Clone, Debug, Default)]
 pub(crate) struct CatalogArgs {
@@ -14,15 +14,17 @@ pub(crate) struct CatalogArgs {
 }
 
 impl CatalogArgs {
-    /// Loads the catalog and checks that it has the language.
+    /// Loads the catalog with the texts of `language` only and checks that it has them.
     pub(crate) fn load(&self, language: &str) -> anyhow::Result<Catalog> {
+        let languages = Languages::Preferred(&[language]);
         let catalog = match &self.catalog {
             Some(path) => {
-                let json = std::fs::read_to_string(path)
+                let file = std::fs::File::open(path)
                     .with_context(|| format!("reading the catalog {}", path.display()))?;
-                Catalog::from_json(&json).context("loading the catalog")?
+                Catalog::from_reader(std::io::BufReader::new(file), languages)
+                    .context("loading the catalog")?
             }
-            None => wism_data::catalog()?,
+            None => wism_data::catalog_with(languages)?,
         };
         anyhow::ensure!(
             catalog.languages().contains(&language),
@@ -49,6 +51,27 @@ mod tests {
     fn uses_the_built_in_catalog_by_default() {
         let catalog = CatalogArgs::default().load("de").unwrap();
         assert_eq!(catalog.source(), "WOLF Smartset 4.0.7");
+    }
+
+    #[test]
+    fn keeps_only_the_configured_language() {
+        let catalog = CatalogArgs::default().load("fr").unwrap();
+        assert_eq!(catalog.language(), Some("fr"));
+        let path = file(
+            "one.json",
+            &TINY.replace(
+                r#""texts":{}"#,
+                r#""texts":{"Aus":{"en":"Off","fr":"Arrêt"}}"#,
+            ),
+        );
+        let catalog = CatalogArgs {
+            catalog: Some(path.clone()),
+        }
+        .load("en")
+        .unwrap();
+        std::fs::remove_file(path).unwrap();
+        assert_eq!(catalog.language(), Some("en"));
+        assert_eq!(catalog.languages(), ["de", "en", "fr"]);
     }
 
     #[test]
