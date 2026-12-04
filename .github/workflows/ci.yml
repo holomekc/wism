@@ -22,11 +22,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
         with:
-          components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+          components: rustfmt,clippy
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo doc --workspace --no-deps --locked
@@ -36,36 +35,34 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
       - run: cargo test --workspace --locked
 
   # The oldest Rust that builds the workspace: `rust-version` in Cargo.toml (keep in step).
   msrv:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      # A version tag here would be "updated" by Dependabot; the input keeps the MSRV.
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
         with:
           toolchain: "1.88"
-      - uses: Swatinem/rust-cache@v2
       - run: cargo check --workspace --all-targets --locked
 
   # Advisories (RustSec), licenses, bans and sources, see deny.toml.
   deny:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
 
   # Workflow files (release.yml only runs on main, so its mistakes would show up too late).
+  # The image is pinned by digest; Dependabot does not see it, update by hand.
   actionlint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
 
   build:
     runs-on: ubuntu-latest
@@ -82,12 +79,12 @@ jobs:
           - target: arm-unknown-linux-musleabihf
             asset: wism-linux-arm-v6
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/build-binary
         with:
           target: ${{ matrix.target }}
           asset: ${{ matrix.asset }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
@@ -96,10 +93,9 @@ jobs:
   python:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: maturin develop + pytest
         working-directory: crates/wism-py
         run: |
@@ -123,7 +119,7 @@ jobs:
   wheel:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/build-wheel
         with:
           target: x86_64-unknown-linux-musl
@@ -137,7 +133,7 @@ jobs:
               PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider tests
             '
           done
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Build the sdist
         working-directory: crates/wism-py
         run: |
@@ -151,10 +147,9 @@ jobs:
   integration:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Test environment with the wism library
         run: |
           uv venv -p 3.14 .venv-ha
@@ -174,14 +169,14 @@ jobs:
   home-assistant:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - if: hashFiles('custom_components/wism/manifest.json') != ''
-        uses: home-assistant/actions/hassfest@master
+        uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c # 2026.11.0
       # HACS validates through the GitHub API and expects a public repository with a
       # description and topics; it may fail while the repository is private. Not blocking
       # until then. `brands`: the domain is not in home-assistant/brands yet.
       - if: hashFiles('custom_components/wism/manifest.json') != ''
-        uses: hacs/action@main
+        uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main; the last release is from 2022
         continue-on-error: true
         with:
           category: integration
@@ -199,8 +194,8 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: wism-linux-*
           path: dist
@@ -210,15 +205,19 @@ jobs:
           tags: type=edge,branch=main
           token: ${{ secrets.GITHUB_TOKEN }}
 
+  # The squash commit takes the PR title, so it must be a conventional commit.
   pr-title:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    permissions:
-      pull-requests: read
     steps:
-      - uses: amannn/action-semantic-pull-request@v6
+      - run: |
+          types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+          if ! grep -qE "^($types)(\([a-z0-9._/-]+\))?!?: [^ ]" <<<"$TITLE"; then
+            echo "::error::PR title is not a conventional commit (type(scope): subject)"
+            exit 1
+          fi
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: ${{ github.event.pull_request.title }}
 
   # Dependabot PRs are merged once every check above is green; major updates are left for
   # review. A merge with the GITHUB_TOKEN starts no workflow, so CI and Release on main are
@@ -238,7 +237,7 @@ jobs:
       pull-requests: write
     steps:
       - id: meta
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       - if: steps.meta.outputs.update-type != 'version-update:semver-major'
         run: |
           gh pr merge --squash --delete-branch "$PR_URL"

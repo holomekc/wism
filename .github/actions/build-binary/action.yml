@@ -14,18 +14,17 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: dtolnay/rust-toolchain@stable
+    - uses: ./.github/actions/rust
       with:
         targets: ${{ inputs.target }}
-    - uses: Swatinem/rust-cache@v2
-      with:
-        key: ${{ inputs.target }}
+        cache-key: ${{ inputs.target }}
     # Zig from PyPI (pinned): cargo-zigbuild finds it as `python3 -m ziglang`. The
     # setup-zig action fetches from ziglang.org mirrors, which failed repeatedly in CI.
     - shell: bash
       run: python3 -m pip install --user --break-system-packages --disable-pip-version-check ziglang==0.17.1
+    # Pinned like zig; Dependabot does not see either, update by hand.
     - shell: bash
-      run: cargo install --locked cargo-zigbuild
+      run: cargo install --locked cargo-zigbuild --version 0.24.1
     - shell: bash
       run: cargo zigbuild --release --locked --bin wism --target "$TARGET"
       env:

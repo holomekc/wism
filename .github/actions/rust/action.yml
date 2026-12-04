@@ -1,0 +1,56 @@
+name: Rust toolchain and cache
+description: >
+  Installs a Rust toolchain with rustup (preinstalled on the runners) and caches the cargo
+  registry and the job's target directory.
+inputs:
+  toolchain:
+    description: Toolchain to install and use, e.g. stable or 1.88
+    default: stable
+  components:
+    description: Extra components, comma-separated (e.g. rustfmt,clippy)
+    default: ""
+  targets:
+    description: Extra targets, comma-separated
+    default: ""
+  cache-key:
+    description: Distinguishes target caches of one job (e.g. per matrix target)
+    default: ""
+  cache:
+    description: Whether to cache (false for jobs that build nothing)
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - id: toolchain
+      shell: bash
+      run: |
+        args=(--profile minimal --no-self-update)
+        [ -n "$COMPONENTS" ] && args+=(--component "$COMPONENTS")
+        [ -n "$TARGETS" ] && args+=(--target "$TARGETS")
+        rustup toolchain install "$TOOLCHAIN" "${args[@]}"
+        rustup default "$TOOLCHAIN"
+        rustc -V
+        echo "rustc=$(rustc -V | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+        # Incremental artifacts only bloat the cache in CI.
+        echo CARGO_INCREMENTAL=0 >> "$GITHUB_ENV"
+      env:
+        TOOLCHAIN: ${{ inputs.toolchain }}
+        COMPONENTS: ${{ inputs.components }}
+        TARGETS: ${{ inputs.targets }}
+    # Downloaded crates, shared by all jobs; older entries are fine, cargo fetches what is new.
+    - if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          ~/.cargo/git/db
+        key: cargo-home-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
+        restore-keys: cargo-home-${{ runner.os }}-
+    # Build output per job, toolchain and lock file. No fallback key: an older target
+    # directory would carry stale dependency builds into every new cache.
+    - if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: target
+        key: target-${{ runner.os }}-${{ github.job }}-${{ inputs.cache-key }}-${{ steps.toolchain.outputs.rustc }}-${{ hashFiles('**/Cargo.lock') }}
