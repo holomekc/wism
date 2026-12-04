@@ -33,6 +33,8 @@ async def async_setup_entry(
 class WismSwitch(WismEntity, SwitchEntity):
     """A writable WOLF on/off parameter."""
 
+    _platform = Platform.SWITCH
+
     @property
     def is_on(self) -> bool | None:
         """On, off or unknown."""

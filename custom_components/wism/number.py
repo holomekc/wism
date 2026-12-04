@@ -40,6 +40,8 @@ class WismNumber(WismEntity, NumberEntity):
     (70 °F would be written as 21.11 °C), and the gateway refuses values off the step.
     """
 
+    _platform = Platform.NUMBER
+
     _attr_mode = NumberMode.BOX
 
     def __init__(

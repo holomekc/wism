@@ -21,9 +21,11 @@ from homeassistant.helpers import (
     device_registry as dr,
     entity_registry as er,
     issue_registry as ir,
+    translation,
 )
 
 from .const import (
+    CATALOG_LANGUAGE,
     CONF_EXPERT,
     CONF_FAST_SAMPLING,
     CONF_LANGUAGE,
@@ -38,7 +40,7 @@ from .const import (
     DEFAULT_READ_ONLY,
     DEFAULT_SLOW_SAMPLING,
     DOMAIN,
-    FALLBACK_LANGUAGE,
+    ENTITY_ID_LANGUAGE,
     MANUFACTURER,
     PLATFORMS,
 )
@@ -51,7 +53,7 @@ from .gateway import (
     WismError,
     async_connect,
     async_get_catalog,
-    async_release_catalogs,
+    async_release_catalog,
 )
 from .helpers import (
     already_connected_issue_id,
@@ -61,17 +63,17 @@ from .helpers import (
     async_delete_wrong_gateway_issue,
     async_remember_identities,
     is_same_gateway,
-    preferred_languages,
 )
 from .hub import WismConfigEntry, WismHub, WismRuntime
 
 if TYPE_CHECKING:
     from homeassistant.core import Event, HomeAssistant
 
-    from .gateway import Gateway, Installation
+    from .gateway import Device, Gateway, Installation
 
 __all__ = [
     "WismConfigEntry",
+    "async_migrate_entry",
     "async_remove_config_entry_device",
     "async_remove_entry",
     "async_setup_entry",
@@ -81,20 +83,37 @@ __all__ = [
 _LOGGER = logging.getLogger(__name__)
 
 
+_USING_CATALOG = frozenset(
+    {
+        ConfigEntryState.LOADED,
+        ConfigEntryState.SETUP_IN_PROGRESS,
+        ConfigEntryState.SETUP_RETRY,
+    }
+)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool:
+    """1.2: the language option is gone, names follow Home Assistant's language."""
+    if entry.version > 1:
+        # A downgrade from a future version.
+        return False
+    if entry.minor_version < 2:
+        options = {k: v for k, v in entry.options.items() if k != CONF_LANGUAGE}
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool:
     """Connect, detect and start serving."""
     try:
-        catalog = await async_get_catalog(
-            hass,
-            preferred_languages(entry.options.get(CONF_LANGUAGE), hass.config.language),
-        )
+        catalog = await async_get_catalog(hass)
     except CatalogError as err:
         raise ConfigEntryError(
             translation_domain=DOMAIN,
             translation_key="catalog_error",
             translation_placeholders={"error": str(err)},
         ) from err
-    language = catalog.language or FALLBACK_LANGUAGE
+    english = await _async_english_names(hass)
     gateway = await _async_connect(hass, entry)
     hub = WismHub(hass, entry, gateway)
     try:
@@ -109,7 +128,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool
         async_remember_identities(hass, entry, gateway.info)
         installation = await gateway.detect(
             catalog,
-            language=language,
+            language=CATALOG_LANGUAGE,
             expert=entry.options.get(CONF_EXPERT, DEFAULT_EXPERT),
         )
         entry.runtime_data = WismRuntime(
@@ -117,7 +136,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WismConfigEntry) -> bool
             catalog=catalog,
             installation=installation,
             hub=hub,
-            language=language,
+            english=english,
             read_only=entry.options.get(CONF_READ_ONLY, DEFAULT_READ_ONLY),
         )
         detected = _async_register_devices(hass, entry, gateway, installation)
@@ -152,14 +171,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: WismConfigEntry) -> boo
     if unloaded:
         entry.runtime_data.hub.async_closing()
         await async_close_quietly(entry.runtime_data.gateway)
-        # A catalog left over from another language would stay in memory otherwise.
-        async_release_catalogs(
-            hass,
-            (
-                loaded.runtime_data.catalog
-                for loaded in hass.config_entries.async_loaded_entries(DOMAIN)
-            ),
-        )
+        # Kept while another entry uses it or is about to.
+        if not any(
+            other.entry_id != entry.entry_id and other.state in _USING_CATALOG
+            for other in hass.config_entries.async_entries(DOMAIN)
+        ):
+            async_release_catalog(hass)
     return unloaded
 
 
@@ -185,6 +202,25 @@ async def async_remove_config_entry_device(
 async def async_remove_entry(hass: HomeAssistant, entry: WismConfigEntry) -> None:
     """The entry is deleted: its repair issues go with it."""
     async_delete_issues(hass, entry)
+
+
+async def _async_english_names(hass: HomeAssistant) -> dict[str, str]:
+    """The English entity and device names, which entity ids are made from.
+
+    Also loads the device names in Home Assistant's language, which the device registry
+    takes from the cache.
+    """
+    await translation.async_get_translations(
+        hass, hass.config.language, "device", {DOMAIN}
+    )
+    return {
+        **await translation.async_get_translations(
+            hass, ENTITY_ID_LANGUAGE, "entity", {DOMAIN}
+        ),
+        **await translation.async_get_translations(
+            hass, ENTITY_ID_LANGUAGE, "device", {DOMAIN}
+        ),
+    }
 
 
 async def _async_start(
@@ -278,14 +314,7 @@ def _async_register_devices(
         sw_version=gateway.info.firmware,
     )
     ids = {
-        wolf.slug: registry.async_get_or_create(
-            config_entry_id=entry.entry_id,
-            identifiers={(DOMAIN, device_identifier(entry, wolf.slug))},
-            manufacturer=MANUFACTURER,
-            model=wolf.model,
-            name=wolf.name,
-            sw_version=wolf.sw_version,
-        ).id
+        wolf.slug: _async_register_device(registry, entry, wolf).id
         for wolf in installation.devices
     }
     # `via` is set by the library (a mixer circuit under its mixer module, hot water under
@@ -294,6 +323,35 @@ def _async_register_devices(
         parent = ids.get(wolf.via, hub.id) if wolf.via else hub.id
         registry.async_update_device(ids[wolf.slug], via_device_id=parent)
     return set(ids.values())
+
+
+def _async_register_device(
+    registry: dr.DeviceRegistry, entry: WismConfigEntry, wolf: Device
+) -> dr.DeviceEntry:
+    """A WOLF device, named in Home Assistant's language.
+
+    Names without a translation key (template names such as `SM1`) read the same in every
+    language: they are taken from the catalog.
+    """
+    identifiers = {(DOMAIN, device_identifier(entry, wolf.slug))}
+    if wolf.translation_key is None:
+        return registry.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers=identifiers,
+            manufacturer=MANUFACTURER,
+            model=wolf.model,
+            name=wolf.name,
+            sw_version=wolf.sw_version,
+        )
+    return registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers=identifiers,
+        manufacturer=MANUFACTURER,
+        model=wolf.model,
+        sw_version=wolf.sw_version,
+        translation_key=wolf.translation_key,
+        translation_placeholders=wolf.translation_placeholders,
+    )
 
 
 def _async_remove_stale_entities(

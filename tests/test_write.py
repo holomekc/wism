@@ -77,12 +77,12 @@ async def test_select_writes_option_key(
     await hass.services.async_call(
         "select",
         SERVICE_SELECT_OPTION,
-        {ATTR_ENTITY_ID: PROGRAM, ATTR_OPTION: "Permanent"},
+        {ATTR_ENTITY_ID: PROGRAM, ATTR_OPTION: "permanent"},
         blocking=True,
     )
 
     assert [(i, v) for _, i, v in written(fake_gateway)] == [(DHW_PROGRAM[1], 2)]
-    assert state_of(hass, PROGRAM) == "Permanent"
+    assert state_of(hass, PROGRAM) == "permanent"
 
 
 @pytest.mark.parametrize(

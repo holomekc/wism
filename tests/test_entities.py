@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
+    ATTR_FRIENDLY_NAME,
     ATTR_UNIT_OF_MEASUREMENT,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -59,9 +60,10 @@ async def test_initial_states(
 
     status = hass.states.get(STATUS)
     assert status is not None
-    assert status.state == "ON"
+    # Option lists show keys; Home Assistant labels them in its language.
+    assert status.state == "on"
     assert status.attributes[ATTR_DEVICE_CLASS] == "enum"
-    assert status.attributes["options"][:3] == ["OFF", "NC contact", "Pre-flush"]
+    assert status.attributes["options"][:3] == ["off", "nc_contact", "pre_flush"]
 
     assert state_of(hass, BURNER_ON) == "on"
     assert state_of(hass, ONE_TIME) == "off"
@@ -77,8 +79,8 @@ async def test_initial_states(
 
     program = hass.states.get(PROGRAM)
     assert program is not None
-    assert program.state == "Auto"
-    assert program.attributes["options"] == ["Standby", "Auto", "Permanent"]
+    assert program.state == "auto"
+    assert program.attributes["options"] == ["standby", "auto", "permanent"]
 
     # Served, but the fake has no value for it.
     assert state_of(hass, MIXER) == STATE_UNKNOWN
@@ -97,7 +99,7 @@ async def test_numbers_have_no_device_class(
         assert ATTR_DEVICE_CLASS not in state.attributes, state.entity_id
 
 
-async def test_repeated_option_texts_stay_distinct(
+async def test_repeated_option_texts_get_distinct_keys(
     hass: HomeAssistant,
     fake_gateway: FakeGateway,
     setup_integration: SetupIntegration,
@@ -109,13 +111,13 @@ async def test_repeated_option_texts_stay_distinct(
     assert status is not None
     options = status.attributes["options"]
     assert len(options) == len(set(options))
-    assert "ON (5)" in options
-    assert "ON (10)" in options
-    assert "Standby" in options
-    assert status.state == "Ready, no charge (6)"
+    assert "on_5" in options
+    assert "on_10" in options
+    assert "standby" in options
+    assert status.state == "ready_no_charge_6"
 
     fake_gateway.set_value(*DHW_STATUS, 10)
-    await until(hass, lambda: state_of(hass, DHW_STATE) == "ON (10)")
+    await until(hass, lambda: state_of(hass, DHW_STATE) == "on_10")
 
 
 async def test_entity_registry_metadata(
@@ -129,7 +131,7 @@ async def test_entity_registry_metadata(
     assert setpoint is not None
     assert setpoint.unique_id == f"{IDENTITY}_wwsystem_bm_2_0_350009"
     assert setpoint.original_name == "Set DHW temperature, adjusted"
-    assert setpoint.translation_key is None
+    assert setpoint.translation_key == "set_dhw_temperature_adjusted"
     assert setpoint.disabled_by is None
 
     # Installer parameters: configuration or diagnostic, disabled by default.
@@ -152,15 +154,48 @@ async def test_entity_registry_metadata(
     assert flue_gas.disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
 
-async def test_names_in_configured_language(
-    hass: HomeAssistant, setup_integration: SetupIntegration
+async def test_entity_ids_are_english_and_names_follow_home_assistant(
+    hass: HomeAssistant,
+    setup_integration: SetupIntegration,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
 ) -> None:
-    await setup_integration(language="de")
+    """Entity ids stay the same in every language, so automations keep working."""
+    hass.config.language = "de"
+    entry = await setup_integration(expert=True)
 
-    assert state_of(hass, "sensor.heizgerat_kesseltemperatur") == "45.3"
-    party = hass.states.get("select.bedienmodul_bm_2_0_partymodus")
+    water = hass.states.get(WATER)
+    assert water is not None
+    assert water.attributes[ATTR_FRIENDLY_NAME] == "Heizgerät Kesseltemperatur"
+    party = hass.states.get("select.bm_2_programming_unit_0_party_mode")
     assert party is not None
-    assert party.attributes["options"] == ["Deaktiviert", "Aktiviert"]
+    assert party.attributes[ATTR_FRIENDLY_NAME] == "Bedienmodul BM-2 0 Partymodus"
+    assert party.attributes["options"] == ["deactivated", "activated"]
+    # Installer parameters show their service code in every language.
+    hysteresis = entity_registry.async_get(
+        "number.heating_appliance_burner_switching_differential_hg01"
+    )
+    assert hysteresis is not None
+    assert hysteresis.unique_id == f"{IDENTITY}_cgb_2_1_180113"
+    assert hysteresis.original_name == "Schaltdifferenz Brenner (HG01)"
+    assert hysteresis.translation_key == "burner_switching_differential_code"
+    device = device_registry.async_get(hysteresis.device_id or "")
+    assert device is not None
+    assert device.name == "Heizgerät"
+
+    # Home Assistant's language changed: names follow on the next reload, ids stay.
+    hass.config.language = "en"
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await until(hass, lambda: entry.runtime_data.hub.online)
+    water = hass.states.get(WATER)
+    assert water is not None
+    assert (
+        water.attributes[ATTR_FRIENDLY_NAME]
+        == "Heating appliance Boiler water temperature"
+    )
+    device = device_registry.async_get(hysteresis.device_id or "")
+    assert device is not None
+    assert device.name == "Heating appliance"
 
 
 async def test_push_updates_reach_entities(
@@ -184,7 +219,7 @@ async def test_push_updates_reach_entities(
                 state_of(hass, BURNER_ON),
                 state_of(hass, ONE_TIME),
             )
-            == ("47", "OFF", "off", "on")
+            == ("47", "off", "off", "on")
         ),
     )
 
@@ -288,6 +323,6 @@ async def test_read_only_mode_uses_read_only_platforms(
     assert "state_class" not in setpoint.attributes
     program = hass.states.get("sensor.dhw_prog_select")
     assert program is not None
-    assert program.state == "Auto"
-    assert program.attributes["options"] == ["Standby", "Auto", "Permanent"]
+    assert program.state == "auto"
+    assert program.attributes["options"] == ["standby", "auto", "permanent"]
     assert state_of(hass, "binary_sensor.bm_2_programming_unit_0_1x_dhw") == "off"
