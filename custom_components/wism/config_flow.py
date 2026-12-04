@@ -17,9 +17,14 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT
 from homeassistant.core import callback
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -31,16 +36,27 @@ import probatio as vol
 
 from .const import (
     CONF_EXPERT,
+    CONF_FAST_SAMPLING,
     CONF_IDENTITIES,
     CONF_LANGUAGE,
+    CONF_MEASURED_SAMPLING,
     CONF_READ_ONLY,
+    CONF_SAMPLING_OVERRIDES,
+    CONF_SLOW_SAMPLING,
     CONNECT_TIMEOUT,
     DEFAULT_EXPERT,
+    DEFAULT_FAST_SAMPLING,
+    DEFAULT_MEASURED_SAMPLING,
     DEFAULT_PORT,
     DEFAULT_READ_ONLY,
+    DEFAULT_SLOW_SAMPLING,
     DOMAIN,
     LANGUAGE_HOME_ASSISTANT,
+    MAX_SAMPLING,
+    MIN_SAMPLING,
+    SAMPLING_CLASSES,
 )
+from .entity import gateway_identifier
 from .gateway import (
     REASON_BUSY,
     REASON_INVALID_CREDENTIALS,
@@ -67,6 +83,20 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 _PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+_SAMPLING_SELECTOR = NumberSelector(
+    NumberSelectorConfig(
+        min=MIN_SAMPLING,
+        max=MAX_SAMPLING,
+        step=1,
+        unit_of_measurement="s",
+        mode=NumberSelectorMode.BOX,
+    )
+)
+_SAMPLING = (
+    (CONF_FAST_SAMPLING, DEFAULT_FAST_SAMPLING),
+    (CONF_MEASURED_SAMPLING, DEFAULT_MEASURED_SAMPLING),
+    (CONF_SLOW_SAMPLING, DEFAULT_SLOW_SAMPLING),
+)
 
 
 _USER_SCHEMA = vol.Schema(
@@ -312,14 +342,22 @@ class WismConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class WismOptionsFlow(OptionsFlowWithReload):
-    """Language, installer parameters and read-only mode."""
+    """Language, installer parameters, read-only mode and sampling."""
+
+    def __init__(self) -> None:
+        """Start with nothing chosen."""
+        self._options: dict[str, Any] = {}
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show and store the options; the entry reloads afterwards."""
+        """Show the options; the sampling overrides follow."""
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            self._options = {
+                **user_input,
+                **{key: int(user_input[key]) for key, _ in _SAMPLING},
+            }
+            return await self.async_step_sampling_overrides()
         options = self.config_entry.options
         configured = options.get(CONF_LANGUAGE, LANGUAGE_HOME_ASSISTANT)
         try:
@@ -345,6 +383,76 @@ class WismOptionsFlow(OptionsFlowWithReload):
                     CONF_READ_ONLY,
                     default=options.get(CONF_READ_ONLY, DEFAULT_READ_ONLY),
                 ): BooleanSelector(),
+                **{
+                    vol.Required(key, default=options.get(key, default)): (
+                        _SAMPLING_SELECTOR
+                    )
+                    for key, default in _SAMPLING
+                },
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
+
+    async def async_step_sampling_overrides(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Entities to sample in another class than wism chose.
+
+        Stored by device and parameter id, so they survive renamed entity ids. The entry
+        reloads afterwards.
+        """
+        values = self._override_keys()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            chosen = [
+                (entity_id, sampling)
+                for sampling in SAMPLING_CLASSES
+                for entity_id in user_input.get(sampling, [])
+            ]
+            if len({entity_id for entity_id, _ in chosen}) < len(chosen):
+                errors["base"] = "sampling_overlap"
+            else:
+                overrides = {
+                    values[entity_id]: sampling
+                    for entity_id, sampling in chosen
+                    if entity_id in values
+                }
+                return self.async_create_entry(
+                    data={**self._options, CONF_SAMPLING_OVERRIDES: overrides}
+                )
+        entity_ids = {value: entity_id for entity_id, value in values.items()}
+        stored = self.config_entry.options.get(CONF_SAMPLING_OVERRIDES, {})
+        suggested = user_input or {
+            sampling: [
+                entity_ids[value]
+                for value, chosen in stored.items()
+                if chosen == sampling and value in entity_ids
+            ]
+            for sampling in SAMPLING_CLASSES
+        }
+        selector = EntitySelector(
+            EntitySelectorConfig(
+                integration=DOMAIN, multiple=True, include_entities=list(values)
+            )
+        )
+        schema = vol.Schema(
+            {vol.Optional(sampling): selector for sampling in SAMPLING_CLASSES}
+        )
+        return self.async_show_form(
+            step_id="sampling_overrides",
+            data_schema=self.add_suggested_values_to_schema(schema, suggested),
+            errors=errors,
+        )
+
+    def _override_keys(self) -> dict[str, str]:
+        """Entity id → `device/parameter id` of this entry's entities."""
+        prefix = f"{gateway_identifier(self.config_entry)}_"
+        registry = er.async_get(self.hass)
+        keys = {}
+        for registered in er.async_entries_for_config_entry(
+            registry, self.config_entry.entry_id
+        ):
+            device, _, key = registered.unique_id.removeprefix(prefix).rpartition("_")
+            if registered.unique_id.startswith(prefix) and device and key:
+                keys[registered.entity_id] = f"{device}/{key}"
+        return keys

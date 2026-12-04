@@ -30,8 +30,12 @@ from custom_components.wism import (
     async_setup_entry,
 )
 from custom_components.wism.const import (
+    CONF_FAST_SAMPLING,
     CONF_IDENTITIES,
     CONF_LANGUAGE,
+    CONF_MEASURED_SAMPLING,
+    CONF_SAMPLING_OVERRIDES,
+    CONF_SLOW_SAMPLING,
     DOMAIN,
     LANGUAGE_HOME_ASSISTANT,
 )
@@ -43,6 +47,7 @@ from custom_components.wism.helpers import (
 
 from .conftest import (
     BOILER_WATER_TEMPERATURE,
+    DHW_SET_POINT,
     ENTRY_DATA,
     HOST,
     IDENTITY,
@@ -114,6 +119,36 @@ async def test_setup_and_unload(
     assert entry.state is ConfigEntryState.NOT_LOADED
     await until(hass, closed(fake_gateway))
     assert fake_gateway.stats()["clean_closes"] == 1
+
+
+async def test_sampling_options_reach_the_gateway(
+    fake_gateway: FakeGateway, setup_integration: SetupIntegration
+) -> None:
+    """Intervals per class and overrides by device and parameter id.
+
+    Overrides of values that are not served are ignored.
+    """
+    await setup_integration(
+        **{
+            CONF_FAST_SAMPLING: 10,
+            CONF_MEASURED_SAMPLING: 30,
+            CONF_SLOW_SAMPLING: 900,
+            CONF_SAMPLING_OVERRIDES: {"mk_bm_2_1/360011": "slow", "gone_1/1": "fast"},
+        }
+    )
+    sampling = fake_gateway.sampling()
+    assert sampling[BOILER_WATER_TEMPERATURE] == 10
+    assert sampling[MIXER_FLOW_TEMPERATURE] == 900
+    assert sampling[DHW_SET_POINT] == 900
+
+
+async def test_sampling_defaults(
+    fake_gateway: FakeGateway, setup_integration: SetupIntegration
+) -> None:
+    await setup_integration()
+    sampling = fake_gateway.sampling()
+    assert sampling[BOILER_WATER_TEMPERATURE] == 60
+    assert sampling[DHW_SET_POINT] == 300
 
 
 @pytest.mark.parametrize(

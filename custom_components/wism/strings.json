@@ -63,14 +63,37 @@
         "data": {
           "language": "Language of names and options",
           "expert": "Installer parameters",
-          "read_only": "Read-only mode"
+          "read_only": "Read-only mode",
+          "fast_sampling": "Sampling of important live values",
+          "measured_sampling": "Sampling of other live values",
+          "slow_sampling": "Sampling of settings and counters"
         },
         "data_description": {
           "language": "Entity names, option texts and device names come from the WOLF data in this language. Home Assistant language follows Home Assistant's language setting (English if the WOLF data lacks it). Changing it does not change entity IDs.",
           "expert": "Also create the parameters meant for heating installers. They are disabled by default.",
-          "read_only": "Never write to the heating system: writable parameters become sensors."
+          "read_only": "Never write to the heating system: writable parameters become sensors.",
+          "fast_sampling": "How often the gateway reads temperatures, burner, pumps, modulation and operating state from the heating bus, in seconds. It reports a value only when it changed.",
+          "measured_sampling": "How often it reads the other live values, in seconds.",
+          "slow_sampling": "How often it reads settings, counters and static information such as the firmware, in seconds.\n\nThe heating bus manages about 6 reads per second. Keep the total well below that: values per class divided by its interval, added up."
+        }
+      },
+      "sampling_overrides": {
+        "title": "Sampling of single entities",
+        "description": "wism chooses the class of each entity. Move single entities to another class here; leave the fields empty to keep wism's choice.",
+        "data": {
+          "fast": "Fast",
+          "measured": "Other live values",
+          "slow": "Slow"
+        },
+        "data_description": {
+          "fast": "Sampled with the interval of important live values.",
+          "measured": "Sampled with the interval of other live values.",
+          "slow": "Sampled with the interval of settings and counters."
         }
       }
+    },
+    "error": {
+      "sampling_overlap": "An entity can be in one class only."
     },
     "abort": {
       "catalog_error": "The WOLF data built into wism cannot be loaded. Reinstall the integration."
