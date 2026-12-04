@@ -8,6 +8,7 @@ import asyncio
 import gc
 import os
 import pickle
+import re
 import ssl
 import subprocess
 import sys
@@ -266,6 +267,42 @@ async def test_installer_parameters_and_language(fake: FakeGateway, catalog: wis
     assert hidden
     assert {e.entity_category for e in hidden} <= {"config", "diagnostic"}
     assert expert.devices[0].name != ""
+
+
+async def test_devices_and_entities_carry_translation_keys(fake: FakeGateway) -> None:
+    # Home Assistant names them from its translation files: no texts need to be loaded.
+    catalog = wism.Catalog.default(languages=["de"])
+    gw = await connect(fake)
+    installation = await gw.detect(catalog, language="de", expert=True)
+    await gw.close()
+    keys = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
+    for device in installation.devices:
+        assert device.translation_key is not None
+        assert keys.match(device.translation_key), device.translation_key
+        assert isinstance(device.translation_placeholders, dict)
+        for e in device.entities:
+            assert e.translation_key is not None, e
+            assert keys.match(e.translation_key), e.translation_key
+            if e.options is None:
+                assert e.state_keys is None
+                continue
+            # one state key per option, in the same order, unique within the entity
+            assert e.state_keys is not None
+            assert list(e.state_keys) == list(e.options)
+            states = list(e.state_keys.values())
+            assert len(set(states)) == len(states)
+            assert all(keys.match(state) for state in states)
+
+    # installer parameters show their service code through a placeholder
+    coded = [
+        e
+        for d in installation.devices
+        for e in d.entities
+        if e.translation_key.endswith("_code")  # type: ignore[union-attr]
+    ]
+    assert coded
+    assert all(set(e.translation_placeholders) == {"code"} for e in coded)
+    assert all(e.entity_category is not None for e in coded)
 
 
 async def test_refuses_to_detect_in_a_language_the_catalog_did_not_load(

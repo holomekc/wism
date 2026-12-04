@@ -11,7 +11,9 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
-use wism_model::catalog::{ListOption, ParameterDescriptor};
+use wism_model::catalog::{Catalog, ListOption, ParameterDescriptor};
+
+use crate::entities::{Entity, EntityKind};
 
 /// Version of the registry file.
 pub const FORMAT: u32 = 1;
@@ -251,6 +253,30 @@ impl Registry {
             Section::States => &mut self.states,
         }
     }
+}
+
+/// The name of an entity the planner served, and the state keys if it is an option list.
+/// Installer parameters are the entities with a category.
+pub fn entity(
+    registry: &Registry,
+    catalog: &Catalog,
+    entity: &Entity,
+) -> (Translation, Option<Vec<StateKey>>) {
+    let Some(parameter) = entity
+        .key
+        .parse()
+        .ok()
+        .and_then(|ptid| catalog.parameter(ptid))
+    else {
+        return (Translation::default(), None);
+    };
+    let name = registry.entity_name(parameter, entity.category.is_some());
+    let states = matches!(
+        entity.kind,
+        EntityKind::Enum { .. } | EntityKind::Select { .. }
+    )
+    .then(|| registry.states(&parameter.options));
+    (name, states)
 }
 
 /// The text an entity name is registered and translated by: the parameter name, with

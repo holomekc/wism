@@ -2,10 +2,13 @@
 
 #![allow(clippy::unwrap_used)]
 
+use wism_bridge::entities::{Category, Entity, EntityKind, Options};
+use wism_bridge::sampling::SamplingClass;
 use wism_bridge::translation::{
-    Registry, RegistryError, Section, StateKey, Translation, derive, device_source, name_source,
+    Registry, RegistryError, Section, StateKey, Translation, derive, device_source, entity,
+    name_source,
 };
-use wism_model::catalog::{ListOption, ParameterDescriptor};
+use wism_model::catalog::{Catalog, ListOption, ParameterDescriptor};
 
 #[test]
 fn keys_are_lowercase_words_joined_by_underscores() {
@@ -265,4 +268,69 @@ fn a_repeated_state_never_takes_the_key_of_another_state_in_its_list() {
         .map(|s| s.key)
         .collect();
     assert_eq!(keys, ["on_1", "on_1_1", "on_2"]);
+}
+
+fn served(key: &str, kind: EntityKind, category: Option<Category>) -> Entity {
+    Entity {
+        key: key.to_owned(),
+        unique_id: format!("x_{key}"),
+        name: String::new(),
+        kind,
+        category,
+        enabled_by_default: category.is_none(),
+        sampling: SamplingClass::Slow,
+    }
+}
+
+#[test]
+fn served_entities_are_named_by_their_parameter() {
+    let catalog = Catalog::from_json(
+        r#"{
+      "format": 1, "source": "test", "devices": [], "views": [], "conditions": {},
+      "converters": [],
+      "parameters": [
+        { "ptid": 7, "kind": "list", "name": "Betriebsart", "service_code": "HG07",
+          "control": "ComboBoxText", "remove_condition": "False",
+          "read_only_condition": "False", "inactive_condition": "False",
+          "options": [ { "value": 0, "text": "Standby" }, { "value": 2, "text": "Ein" } ] }
+      ]
+    }"#,
+    )
+    .unwrap();
+    let mut registry = Registry::default();
+    registry.assign(Section::Names, "Betriebsart", "Operating mode");
+    registry.assign(
+        Section::Names,
+        "Betriebsart ({code})",
+        "Operating mode ({code})",
+    );
+    registry.assign(Section::States, "Standby", "Standby");
+    registry.assign(Section::States, "Ein", "On");
+    let select = EntityKind::Select {
+        options: Options(vec![(0, "Standby".into()), (2, "On".into())]),
+    };
+
+    let (name, states) = entity(&registry, &catalog, &served("7", select.clone(), None));
+    assert_eq!(name.key.as_deref(), Some("operating_mode"));
+    let keys: Vec<_> = states
+        .unwrap()
+        .into_iter()
+        .map(|s| (s.value, s.key))
+        .collect();
+    assert_eq!(keys, [(0, "standby".to_owned()), (2, "on".to_owned())]);
+
+    // Installer parameters (they have a category) show their service code.
+    let (name, _) = entity(
+        &registry,
+        &catalog,
+        &served("7", select, Some(Category::Config)),
+    );
+    assert_eq!(name.key.as_deref(), Some("operating_mode_code"));
+    assert_eq!(name.placeholders, [("code", "HG07".to_owned())]);
+
+    // Not an option list: no states. Unknown parameter: nothing.
+    let (_, states) = entity(&registry, &catalog, &served("7", EntityKind::Switch, None));
+    assert_eq!(states, None);
+    let (name, states) = entity(&registry, &catalog, &served("8", EntityKind::Switch, None));
+    assert_eq!((name, states), (Translation::default(), None));
 }
