@@ -16,7 +16,8 @@ pub(crate) struct CatalogArgs {
 impl CatalogArgs {
     /// Loads the catalog with the texts of `language` only and checks that it has them.
     pub(crate) fn load(&self, language: &str) -> anyhow::Result<Catalog> {
-        let languages = Languages::Preferred(&[language]);
+        let preferred = [language];
+        let languages = Languages::Preferred(&preferred);
         let catalog = match &self.catalog {
             Some(path) => {
                 let file = std::fs::File::open(path)
