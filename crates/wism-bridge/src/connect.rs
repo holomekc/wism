@@ -1,6 +1,7 @@
 //! Opening a gateway session: TLS, logon, system configuration, device detection and the
 //! serving plan. Shared by the MQTT bridge and the Python bindings.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use tokio::io::{AsyncRead, AsyncWrite};
@@ -12,10 +13,11 @@ use wism_model::catalog::Catalog;
 use wism_model::detect::Installation;
 use wism_proto::bundle::{RequestEntry, ResponseEntry};
 use wism_proto::logon::LogonResponse;
+use wism_proto::system_config::SystemConfig;
 
-use crate::detection;
-use crate::plan::plan;
-use crate::serve::{Gateway, GatewayError, Served};
+use crate::detection::{self, Detected};
+use crate::plan;
+use crate::serve::{Gateway, GatewayError, ReadAddress, Served};
 use crate::supervise::{ConnectError, Connector};
 
 /// How to reach and log on to a gateway.
@@ -38,7 +40,7 @@ pub struct Opened {
     /// Detection reads the gateway left unanswered, see [`detection::Detected`].
     pub unanswered_reads: usize,
     /// Detection reads the gateway refused, see [`detection::Detected`].
-    pub refused_reads: std::collections::BTreeSet<crate::serve::ReadAddress>,
+    pub refused_reads: BTreeSet<ReadAddress>,
 }
 
 /// Connects, logs on and detects. On failure the session is closed cleanly.
@@ -67,18 +69,51 @@ pub async fn open_stream<S>(
 where
     S: AsyncRead + AsyncWrite + Send + 'static,
 {
-    let (mut session, events) = Session::start(stream, SessionConfig::default());
-    // Long reads stop between bundles on shutdown, so the session can still close cleanly.
-    session.stop_on(shutdown.clone());
-    let mut gateway = SessionGateway::new(session, events);
-    match logon_and_detect(&mut gateway, password, catalog, shutdown).await {
-        Ok((logon, bus_type, detected)) => Ok(Opened {
-            gateway,
-            logon,
-            bus_type,
+    let mut logged_on = log_on(stream, password, shutdown).await?;
+    match logged_on.detect(catalog, shutdown).await {
+        Ok(detected) => Ok(Opened {
+            bus_type: logged_on.system.bus_type,
+            gateway: logged_on.gateway,
+            logon: logged_on.logon,
             installation: detected.installation,
             unanswered_reads: detected.unanswered_reads,
             refused_reads: detected.refused_reads,
+        }),
+        Err(e) => {
+            logged_on.gateway.close().await;
+            Err(e)
+        }
+    }
+}
+
+/// A logged-on session with the gateway's system configuration, not yet detected.
+pub struct LoggedOn {
+    pub gateway: SessionGateway,
+    pub logon: LogonResponse,
+    pub system: SystemConfig,
+}
+
+/// Logs on and reads the system configuration. On failure the session is closed cleanly.
+///
+/// Not cancel-safe, like [`open`]. The session stops between requests once `shutdown` turns
+/// true, also later in [`LoggedOn::detect`] and while serving.
+pub async fn log_on<S>(
+    stream: S,
+    password: &str,
+    shutdown: &watch::Receiver<bool>,
+) -> Result<LoggedOn, ConnectError>
+where
+    S: AsyncRead + AsyncWrite + Send + 'static,
+{
+    let (mut session, events) = Session::start(stream, SessionConfig::default());
+    // Long reads stop between bundles on shutdown, so the session can still close cleanly.
+    session.stop_on(shutdown.clone());
+    let gateway = SessionGateway::new(session, events);
+    match logon_and_configuration(&gateway, password, shutdown).await {
+        Ok((logon, system)) => Ok(LoggedOn {
+            gateway,
+            logon,
+            system,
         }),
         Err(e) => {
             gateway.close().await;
@@ -87,25 +122,25 @@ where
     }
 }
 
-async fn logon_and_detect(
-    gateway: &mut SessionGateway,
+fn stopping(shutdown: &watch::Receiver<bool>) -> Result<(), ConnectError> {
+    if *shutdown.borrow() {
+        Err(ConnectError::Failed("shutting down".into()))
+    } else {
+        Ok(())
+    }
+}
+
+async fn logon_and_configuration(
+    gateway: &SessionGateway,
     password: &str,
-    catalog: &Catalog,
     shutdown: &watch::Receiver<bool>,
-) -> Result<(LogonResponse, Option<String>, detection::Detected), ConnectError> {
-    let stopping = || {
-        if *shutdown.borrow() {
-            Err(ConnectError::Failed("shutting down".into()))
-        } else {
-            Ok(())
-        }
-    };
+) -> Result<(LogonResponse, SystemConfig), ConnectError> {
     let logon = gateway.session.logon(password).await.map_err(|e| match e {
         SessionError::LogonRefused(state) => ConnectError::LogonRefused(state),
         other => ConnectError::Unreachable(other.to_string()),
     })?;
     info!(software = ?logon.software_version, "logged on");
-    stopping()?;
+    stopping(shutdown)?;
     let system = gateway
         .session
         .system_config()
@@ -114,28 +149,121 @@ async fn logon_and_detect(
     if let Some(e) = &system.error_message {
         info!(error = %e, "gateway reports");
     }
-    stopping()?;
-    let config = detection::system_config(&system, logon.software_version.as_deref());
-    let detected = detection::detect(gateway, &config, catalog)
-        .await
-        .map_err(|e| ConnectError::Failed(format!("detecting the devices: {e}")))?;
-    info!(
-        devices = detected.installation.devices.len(),
-        parameters = detected.installation.parameters.len(),
-        "detected"
-    );
-    Ok((logon, system.bus_type, detected))
+    stopping(shutdown)?;
+    Ok((logon, system))
 }
 
-/// What to serve for an opened session, with entity unique ids `{unique_id_prefix}_{slug}_{ptid}`.
+impl LoggedOn {
+    /// What tells this gateway apart from others, normalized (alphanumerics, upper case): the
+    /// serial number of the logon answer, else the LAN MAC address of the ISM configuration
+    /// (read only then). `None` if the gateway reports neither.
+    pub async fn hardware_id(&self) -> Result<Option<String>, ConnectError> {
+        match self.serial_number() {
+            Some(serial) => Ok(Some(serial)),
+            None => self.mac_address().await,
+        }
+    }
+
+    /// The serial number of the logon answer, normalized.
+    pub fn serial_number(&self) -> Option<String> {
+        self.logon.serial_number.as_deref().and_then(normalize_id)
+    }
+
+    /// The LAN MAC address of the ISM configuration (one request), normalized.
+    pub async fn mac_address(&self) -> Result<Option<String>, ConnectError> {
+        let config = self
+            .gateway
+            .session
+            .ism_config()
+            .await
+            .map_err(|e| ConnectError::Failed(format!("reading the ISM configuration: {e}")))?;
+        Ok(config.mac_address_lan.as_deref().and_then(normalize_id))
+    }
+
+    /// Detects the devices (three read phases, as the official client). The session stays
+    /// open on failure; close it.
+    pub async fn detect(
+        &mut self,
+        catalog: &Catalog,
+        shutdown: &watch::Receiver<bool>,
+    ) -> Result<Detected, ConnectError> {
+        stopping(shutdown)?;
+        let config = detection::system_config(&self.system, self.logon.software_version.as_deref());
+        let detected = detection::detect(&mut self.gateway, &config, catalog)
+            .await
+            .map_err(|e| ConnectError::Failed(format!("detecting the devices: {e}")))?;
+        info!(
+            devices = detected.installation.devices.len(),
+            parameters = detected.installation.parameters.len(),
+            "detected"
+        );
+        Ok(detected)
+    }
+}
+
+/// How to present a detected installation.
+#[derive(Debug, Clone, Copy)]
+pub struct PlanOptions<'a> {
+    /// Language of names and options (ISO 639-1).
+    pub language: &'a str,
+    /// Entity unique ids are `{unique_id_prefix}_{slug}_{ptid}`.
+    pub unique_id_prefix: &'a str,
+    /// Serve installer parameters (as config/diagnostic entities, disabled by default).
+    pub expert: bool,
+}
+
+/// What to serve for an opened session, with entity unique ids `{unique_id_prefix}_{slug}_{ptid}`
+/// and installer parameters included.
 pub fn serving_plan(
     catalog: &Catalog,
     opened: &Opened,
     language: &str,
     unique_id_prefix: &str,
 ) -> Served {
-    let logon = &opened.logon;
-    let devices = detection::detected_devices(&opened.installation);
+    let options = PlanOptions {
+        language,
+        unique_id_prefix,
+        expert: true,
+    };
+    plan(
+        catalog,
+        &opened.logon,
+        &opened.installation,
+        (opened.unanswered_reads, &opened.refused_reads),
+        &options,
+    )
+}
+
+/// What to serve for a detected installation.
+pub fn plan_detected(
+    catalog: &Catalog,
+    logon: &LogonResponse,
+    detected: &Detected,
+    options: &PlanOptions<'_>,
+) -> Served {
+    plan(
+        catalog,
+        logon,
+        &detected.installation,
+        (detected.unanswered_reads, &detected.refused_reads),
+        options,
+    )
+}
+
+fn plan(
+    catalog: &Catalog,
+    logon: &LogonResponse,
+    installation: &Installation,
+    (unanswered_reads, refused_reads): (usize, &BTreeSet<ReadAddress>),
+    options: &PlanOptions<'_>,
+) -> Served {
+    let mut devices = detection::detected_devices(installation);
+    if !options.expert {
+        // After naming: device names may come from installer menus.
+        for device in &mut devices {
+            device.parameters.retain(|p| !p.access.expert);
+        }
+    }
     let info = serde_json::json!({
         "version": env!("CARGO_PKG_VERSION"),
         "catalog": catalog.source(),
@@ -144,12 +272,18 @@ pub fn serving_plan(
             "software": logon.software_version,
             "hardware": logon.hardware_version,
         },
-        "language": language,
+        "language": options.language,
         "devices": devices.iter().map(|d| &d.template).collect::<Vec<_>>(),
     });
-    let mut served = plan(catalog, &devices, unique_id_prefix, language, info);
-    served.gaps = detection::gaps(&opened.installation, opened.unanswered_reads);
-    served.refused_reads = opened.refused_reads.clone();
+    let mut served = plan::plan(
+        catalog,
+        &devices,
+        options.unique_id_prefix,
+        options.language,
+        info,
+    );
+    served.gaps = detection::gaps(installation, unanswered_reads);
+    served.refused_reads = refused_reads.clone();
     info!(
         devices = served.devices.len(),
         values = served.points.len(),
@@ -248,4 +382,14 @@ impl Gateway for SessionGateway {
             warn!(error = %e, "closing the gateway session failed");
         }
     }
+}
+
+/// Alphanumerics in upper case; `None` if nothing is left.
+fn normalize_id(id: &str) -> Option<String> {
+    let id: String = id
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    (!id.is_empty()).then_some(id)
 }

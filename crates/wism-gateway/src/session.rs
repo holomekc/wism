@@ -13,6 +13,7 @@ use tokio_util::codec::Framed;
 use tracing::{debug, warn};
 use wism_proto::ProtoError;
 use wism_proto::bundle::{BundleKind, BundleRequest, BundleResponse, RequestEntry, ResponseEntry};
+use wism_proto::ism_config::{self, IsmConfig};
 use wism_proto::keep_alive;
 use wism_proto::logon::{self, LogonResponse, LogonState};
 use wism_proto::message_type::MessageType;
@@ -249,6 +250,20 @@ impl Session {
             )
             .await?;
         Ok(system_config::parse_response(&text(&frame))?)
+    }
+
+    /// The gateway's own network settings (LAN MAC address).
+    pub async fn ism_config(&self) -> Result<IsmConfig, SessionError> {
+        let _guard = self.request_lock.lock().await;
+        let xml = ism_config::request_xml(self.config.gateway_id);
+        let frame = self
+            .request(
+                MessageType::IsmConfigRequest,
+                xml,
+                Expect::Type(MessageType::IsmConfigResponse),
+            )
+            .await?;
+        Ok(ism_config::parse_response(&text(&frame))?)
     }
 
     /// Reads values once.

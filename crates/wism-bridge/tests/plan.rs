@@ -57,6 +57,7 @@ fn boiler() -> DetectedDevice {
         read_address: 0x08,
         write_address: 0x08,
         sw_version: Some("1.40".into()),
+        host: None,
         parameters: vec![
             param(1, false, false, true),
             param(2, true, false, true),
@@ -76,8 +77,44 @@ fn mixer(index: u8) -> DetectedDevice {
         read_address: 0x51 + index,
         write_address: 0x41 + index,
         sw_version: None,
+        host: None,
         parameters: vec![param(2, true, false, true)],
     }
+}
+
+#[test]
+fn hosted_devices_are_served_via_their_host() {
+    let circuit = |host: (&str, u8)| DetectedDevice {
+        template: "MK_MM".into(),
+        index: host.1,
+        host: Some((host.0.into(), host.1)),
+        ..mixer(host.1)
+    };
+    // the second circuit's host is not served; a module may name itself as host
+    let mut module = mixer(2);
+    module.host = Some(("MM".into(), 2));
+    let devices = [boiler(), circuit(("CGB-2", 0)), circuit(("MM", 1)), module];
+    let served = plan(
+        &catalog(),
+        &devices,
+        "wism_ism7",
+        "en",
+        serde_json::json!({}),
+    );
+    let via: Vec<_> = served
+        .devices
+        .iter()
+        .map(|d| (d.device.slug.as_str(), d.device.via.as_deref()))
+        .collect();
+    assert_eq!(
+        via,
+        [
+            ("cgb_2_0", None),
+            ("mk_mm_0", Some("cgb_2_0")),
+            ("mk_mm_1", None),
+            ("mm_2", None)
+        ]
+    );
 }
 
 #[test]

@@ -23,6 +23,9 @@ pub struct DetectedDevice {
     /// Differs from the read address for some modules.
     pub write_address: u8,
     pub sw_version: Option<String>,
+    /// Template and index of the device this one belongs to (a mixer circuit to its mixer
+    /// module); `None` for devices on their own.
+    pub host: Option<(String, u8)>,
     pub parameters: Vec<DetectedParameter>,
 }
 
@@ -56,7 +59,13 @@ pub fn plan(
     for detected in devices {
         // Devices of the same name (e.g. two heat generators) get their index.
         let shared = devices.iter().filter(|d| d.name == detected.name).count() > 1;
+        let via = detected
+            .host
+            .as_ref()
+            .map(|(template, index)| format!("{}_{index}", slug(template)));
         let slug = format!("{}_{}", slug(&detected.template), detected.index);
+        // Some modules name themselves as host.
+        let via = via.filter(|via| *via != slug);
         let mut name = catalog.translate(&detected.name, language).to_owned();
         if shared {
             name = format!("{name} {}", detected.index);
@@ -91,10 +100,19 @@ pub fn plan(
                 name,
                 model: detected.template.clone(),
                 sw_version: detected.sw_version.clone(),
-                via: None,
+                via,
             },
             entities,
         });
+    }
+    // A host without entities is not served.
+    let slugs: HashSet<String> = served
+        .devices
+        .iter()
+        .map(|d| d.device.slug.clone())
+        .collect();
+    for d in &mut served.devices {
+        d.device.via = d.device.via.take().filter(|via| slugs.contains(via));
     }
     served
 }

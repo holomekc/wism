@@ -1,6 +1,6 @@
 # Native Home Assistant integration (design record)
 
-Status: **accepted** (decisions below, 2026-12-03), with a feasibility spike (`crates/wism-py`).
+Status: **accepted** (decisions below, 2026-12-03), with the Python API implemented in `crates/wism-py`.
 The catalog and the client certificate ship with wism; Python wheels are built on release. Not
 on PyPI or HACS yet.
 
@@ -57,8 +57,9 @@ WOLF-specific is decided in Rust. HACS is the target; core acceptance is not a n
   (checked with `nm -D`), so the two do not clash. The spike tests run both in one process: Python's `ssl` as the
   server, wism's OpenSSL as the client. Security updates of OpenSSL require a wism release
   (dependabot on `openssl-src`).
-- **Async**: `pyo3-async-runtimes` with tokio. One tokio runtime per process, created on
-  first use. It should be small (one or two worker threads) because a home server is small.
+- **Async**: `pyo3-async-runtimes` with tokio. One tokio runtime per process, configured when
+  `wism._core` is imported: two worker threads (named `wism-runtime`), because a home server
+  is small and the work is I/O.
   Rust futures complete on Home Assistant's event loop through `call_soon_threadsafe`. The
   event loop is never blocked; a test proves this by running a server on the same loop while
   Rust waits.
@@ -67,15 +68,20 @@ WOLF-specific is decided in Rust. HACS is the target; core acceptance is not a n
   gateway session mid-request is exactly the unclean disconnect that can lock a gateway.
   Rule: **gateway work always runs in a spawned tokio task owned by the Rust object; Python
   only awaits a handle.** A cancelled await stops the waiting, not the session. Closing is
-  explicit (`await gw.close()`) and bounded (`close_timeout`). The spike follows the rule and
+  explicit (`await gw.close()`) and bounded (`close(timeout=…)`). The spike follows the rule and
   tests it (`test_cancelling_does_not_drop_the_connection`).
 - **Blocking work** (loading a multi-megabyte catalog) releases the GIL. Home Assistant calls
   it through `hass.async_add_executor_job`.
 
-## Proposed Python API
+## Python API (implemented)
 
 Package `wism` (import name), Rust extension `wism._core`, typed (`py.typed`, `_core.pyi`).
-All errors derive from `wism.WismError`.
+All errors derive from `wism.WismError`, which has `retry_after: float | None` (seconds,
+wism's reconnect delay, when the error carries one). Wrong use of the API raises
+`wism.UsageError` (also a `RuntimeError`), a bad argument `wism.InvalidValueError` (also a
+`ValueError`). The exceptions are Python classes (`wism._errors`); Rust hands over their
+arguments and Python builds the exception when it is raised, so errors made on tokio workers
+need no GIL.
 
 ```python
 import wism
@@ -85,64 +91,136 @@ catalog = wism.Catalog.default()                # built in; or Catalog.load(path
 catalog.source                                   # "WOLF Smartset 4.0.7"
 catalog.languages                                # ["cs", "de", "en", ...]
 
-# Connect: TCP + TLS + logon + system configuration. Raises
-#   wism.GatewayUnreachable, wism.LogonRefused(reason="invalid_credentials"|"busy"|...),
-#   wism.TlsError (certificate unreadable or wrong password).
-gw = await wism.Gateway.connect(host, password, port=9092)
+# Connect: lease, TCP, TLS (built-in client certificate), logon, system configuration, all
+# within `timeout`. Raises
+#   wism.GatewayUnreachable  TCP failed, or timed out while connecting or logging on (the
+#                            timeout counts as a failed attempt; retry_after: wism's backoff),
+#                            or an earlier session of this process to the same gateway was
+#                            still open or closing when the timeout passed, or the host name
+#                            did not resolve in time (retry_after None)
+#   wism.LogonRefused        reason="invalid_credentials" | "busy" | "pending" | "error" | ...
+#   wism.TlsError            certificate unreadable, wrong certificate password, handshake failed
+#   wism.GatewayError        system configuration unreadable, neither serial number nor MAC
+gw = await wism.Gateway.connect(host, password, port=9092, timeout=30.0)
 #   cert= / cert_password= replace the built-in client certificate.
-gw.info                  # GatewayInfo(type="ISM7", firmware="...", bus_type="...")
+gw.info.identity         # stable id: SHA-256 of the serial number (or MAC), 24 hex digits
+gw.info.type             # "ISM7", "Link", ...
+gw.info.firmware         # "4.50"
 
-# Detection: three read phases, as the official client (wism-model detect).
+# Detection on the session `connect` opened (no reconnect): three read phases, as the
+# official client. Without `expert`, installer parameters are left out; with it they are
+# config/diagnostic entities, disabled by default.
 installation = await gw.detect(catalog, language="de", expert=False)
-for device in installation.devices:      # Device(slug, name, model, sw_version, via)
-    for entity in device.entities:      # Entity: key, unique_id, platform, name, unit,
-        ...                              #   device_class, state_class, min/max/step,
-                                         #   options {key: text}, entity_category,
+for device in installation.devices:      # Device: slug, name, model, sw_version, via
+    for entity in device.entities:      # Entity: key, platform, name, unit, device_class,
+        ...                              #   state_class, min, max, step, options {key: text}
+                                         #   (display order), entity_category,
                                          #   enabled_by_default, display_precision
 
-# Serving: first read, push subscriptions, polling; the session runs in Rust.
+# Serving: the session runs in Rust; start returns once serving has begun.
 await gw.start(installation, poll_interval=60)
 async for changes in gw.changes():       # list[Change(device, key, state)]
     ...                                  # state: Decimal | int (option key) | bool | str | None
-gw.online                                # False while reconnecting (supervised in Rust)
+gw.online                                # True from the first read until the session ends
 
 # Writes: validated against the WOLF data, written, read back.
-state = await gw.write(device="cgb_2_0", key="5112", payload="21.5")
-#   raises wism.CommandError (read-only, out of range, step, unknown option) before
-#   anything is sent, wism.GatewayError if the gateway rejects it or is offline.
+state = await gw.write(device="bm_2_0", key="5112", payload="21.5")
+#   wism.CommandError before anything is sent (read-only, unknown, out of range, step,
+#   unknown option); wism.GatewayError if the gateway rejects it, is offline or still
+#   reading the first values, or the session ends while writing.
 
-await gw.close()         # removes subscriptions, closes TLS cleanly, bounded by a timeout
-
-# Heating check (later): findings from wism-analysis, never applied automatically.
-findings = gw.findings()                 # list[Finding(rule, severity, device, evidence)]
+await gw.close(timeout=10.0)   # removes subscriptions, closes TLS cleanly; idempotent
 ```
 
-Notes on the shape:
+How it behaves:
 
+- **One task per session.** `connect` spawns a tokio task that takes the per-host lease,
+  connects and logs on, then owns the session and the lease until the session is closed.
+  `detect`, `start` and `write` are requests to that task; Python only awaits answers. A
+  cancelled await (or the connect timeout) stops the waiting, never the session: an
+  abandoned connect stops between requests and closes cleanly, a cancelled `detect` still
+  completes, and a cancelled `write` may still be carried out. A `Gateway` that is
+  garbage-collected without `close` closes its session as well. The lease is released only
+  after the session is closed, so a reload's `connect` waits for the previous `close`.
+- **`close`** stops the session (subscriptions removed, TLS closed) and waits at most
+  `timeout` seconds; if the gateway is slow the close finishes in the background, still
+  holding the lease.
+- **`changes()`** can be consumed once. Values are buffered from `start` on, at most one
+  pending change per entity, so nothing is lost before the first iteration. The first
+  batch is the first read (all served values, `None` for values the devices do not have),
+  delivered with `online` turning true (`SessionEvent::Ready`); a consumer that arrives
+  while the first read is still running waits for all of it. While offline, changes wait
+  for the next first read (pending ones are still delivered before the iterator ends).
+  Afterwards: pushes, polls,
+  write read-backs, and a batch (possibly empty) whenever `online` flips. The iterator ends
+  after `close()`. It raises `LogonRefused(reason="invalid_credentials")` when a reconnect
+  is refused for the password, and `GatewayError` when a different gateway (other serial
+  number) answers at the address or the gateway no longer reports a serial number or MAC
+  address: supervision gives up then; everything else is retried.
+- **Supervision stays in Rust**: after `start`, the session opened by `connect` is handed to
+  `supervise`; later sessions are opened by the task itself (same password, catalog,
+  language, `expert`), with the existing backoff (30 s up to 10 min, 5 min when the gateway
+  is busy). A reconnect detects again; if the devices changed, the integration sees
+  changes for entities it does not know (a reload picks them up).
+- **Backoff and the guard**: failed connects (including a failed identification) are
+  recorded in the process-wide guard per gateway address, and their error carries the delay
+  as `retry_after` for
+  `ConfigEntryNotReady(retry_after=…)`. `connect` itself does not wait out a recorded delay
+  (Home Assistant's retries honour `retry_after`; a user who fixed a password must not wait
+  an hour); a successful connect clears it, so serving starts at once.
+  The host name is resolved once per attempt (IPv4 preferred); that address is both the
+  guard's key and where the connection goes, so a name and its address share the lease.
+- **Identity**: the logon answer's serial number (often the MAC address); if it has none, the
+  LAN MAC address of the ISM configuration (`<ism-config-request>`, read only then).
+  `identity` is the first 96 bits of SHA-256 over `wism-gateway:` + that id (alphanumerics,
+  upper case), in hex, so the id is not shown in clear text; it is no secret, since MAC
+  addresses are few enough to try them all. It is stable across addresses and firmware, and
+  a serial number that is the MAC address gives the same identity as the MAC address. A
+  gateway that reports neither is refused (`GatewayError`). A reconnect checks the id the
+  gateway was known by: a gateway known by its MAC address is read for it again, so a
+  firmware update that adds a serial number keeps it the same gateway (and `identity`).
 - **States are typed and ready for Home Assistant**: numbers are `decimal.Decimal`
   (exact, like the official client), on/off values `bool`, option lists the option key
-  (`int`), dates/times/programs `str`, no value `None`. The MQTT bridge renders the same
-  states as text. The mapping is in Rust (`State::of`, see the refactoring), not in the bindings.
-- **Push**: an async iterator (`gw.changes()`) is the simplest contract. Home Assistant runs
-  one background task per entry that consumes it, which avoids calling into Python from
-  tokio threads. A callback API (`gw.on_change(cb)` via `loop.call_soon_threadsafe`) is the
-  alternative if the iterator turns out to be awkward.
-- **Supervision stays in Rust**: reconnects, backoff (30 s up to 10 min, 5 min when the
-  gateway is busy, 1 h after invalid credentials) and "never replay a write" are the
-  existing `supervise` rules. When the first connect fails, Home Assistant retries the setup
-  itself. In 2026.12 it waits 5 s, doubling up to 10 min, and honours
-  `ConfigEntryNotReady(retry_after=…)`. The integration passes wism's backoff delay as
-  `retry_after`, so the gateway's limits win. On top of that, `Gateway.connect` consults a
-  **process-wide guard per host**. The guard allows only one connection per gateway at a time;
-  a reload waits for the previous `close`. It also remembers the backoff across entry reloads.
-- What the spike exposes today (`crates/wism-py`): `Catalog.default/from_json/load`, `source`,
-  `languages`, `translate`, `describe(ptid, writable=, expert=, language=)` → `Entity` with
-  the Home Assistant hints, `Entity.decode(raw)` → state, `Entity.encode(payload)` → telegram
-  words (validated), `read_service`/`write_service`, `load_identity(pkcs12, password)`,
-  `default_client_cert()` (the built-in certificate and its password), `openssl_version()`,
-  and `await handshake(host, port, pkcs12, password)` as the async/TLS probe. `describe`, `decode` and `encode` are building blocks. The integration will
-  normally use `detect` / `changes` / `write`, which keep bus addresses and service numbers
-  inside Rust.
+  (`int`), dates/times/programs `str`, no value `None`. The mapping is in Rust
+  (`State::of`).
+- **Building blocks**: `Catalog.describe(ptid, writable=, expert=, language=)` →
+  `Parameter` (the entity hints plus `decode(raw)`, `encode(payload)`, services and
+  telegrams), `load_identity`, `default_client_cert()`, `openssl_version()` and
+  `await handshake(...)`. The integration uses `detect` / `changes` / `write`, which keep bus
+  addresses and service numbers inside Rust.
+
+### Testing against a fake gateway
+
+`wism.testing.FakeGateway` (Rust: `wism_bridge::testing`, feature `testing`) speaks the
+gateway protocol in memory. It registers under a host and port, and `wism.Gateway.connect`
+to that address talks to it, so the real session, detection, serving, supervision and
+guard run in tests (with their own guard and `reconnect_delay`, 50 ms by default).
+
+```python
+from wism.testing import FakeGateway
+
+fake = FakeGateway.reference(password="secret")   # CGB-2, BM-2, MM (docs/research); or
+                                                  # FakeGateway(...) + add_bus_device(...)
+gw = await wism.Gateway.connect(fake.host, "secret", port=fake.port)
+fake.set_value(0x08, 3101, 452)      # raw telegram word; subscribers get a push
+fake.subscribed()                    # [(bus_address, infonumber), ...]
+fake.writes()                        # [{"bus_address", "infonumber", "value", "service"}]
+fake.refuse_logon("busy")            # or "invalid_credentials", ...; None to accept again
+fake.set_password("new"); fake.set_unreachable(True); fake.reject_writes(True)
+fake.pause(True)                     # requests are received but not answered
+fake.hold_subscriptions(True)        # push subscriptions are not answered (others are)
+fake.set_identity(serial_number=None, mac_address="02:00:00:00:00:09")  # from the next logon
+fake.disconnect()                    # drop every connection
+fake.stats()                         # connections, open, max_open, logons, subscriptions,
+                                     # clean_closes
+```
+
+`host` defaults to a unique `fake-gateway-N.invalid`; pass `host=`/`port=` to use fixed
+values (a later fake replaces an earlier one at the same address). Hosts must end in
+`.invalid`, so a fake can never stand in for a real gateway. `fake.close()`, or dropping
+the fake, removes it from its address again (a successor at the address stays). `serial_number`,
+`gateway_type` and `firmware` set what the logon reports, `mac_address` what the ISM
+configuration does.
 
 ## Rust refactoring (done)
 
@@ -165,7 +243,8 @@ with the existing tests as the safety net:
    old payloads for every kind. An on/off value that is neither 0 nor 1 stays a `Number`
    (MQTT published it as the number before; Home Assistant should treat it as unknown).
 3. **Sink-agnostic serving loop** — done. `wism_bridge::serve::serve` emits `SessionEvent`s
-   (`Announce(Arc<Served>)`, `Online`, `Changed(Vec<Change>)`, `Refused(Refused)`, `Offline`)
+   (`Announce(Arc<Served>)`, `Online`, `Changed(Vec<Change>)`, `Ready` after the first
+   reads, `Refused(Refused)`, `Offline`)
    to a `Sink` and takes `Input::Command(Command)` / `Input::Resync`. A `Command` has an
    optional oneshot reply with `Result<Option<State>, WriteError>`: the value read back, or
    `Invalid`, `NotWritable`, `Starting`, `Offline`, `Rejected` (not acknowledged) or `Failed`
@@ -186,9 +265,12 @@ with the existing tests as the safety net:
    unique id must be stable and not private-by-design in the repo: use the gateway's identity,
    never the IP.
 
-Left for the Python API: a `Sink` that forwards events to Python, a `Connector` that hands the
-session already opened by `Gateway.connect` to `supervise` before reconnecting on its own,
-and `Gateway.write` on top of `Command::with_reply`.
+For the Python API (done): `SessionEvent::Ready` after the first reads, `connect::log_on` →
+`LoggedOn::detect` → `plan_detected(.., PlanOptions { expert, .. })` as separate steps,
+`HostLease::succeeded`, `Backoff::uniform` and the fake gateway (`wism_bridge::testing`). The
+Python side adds a `Sink` that feeds `changes()`, a `Connector` that hands the session opened
+by `Gateway.connect` to `supervise` before reconnecting on its own, and `Gateway.write` on top
+of `Command::with_reply`.
 
 ## Home Assistant side
 

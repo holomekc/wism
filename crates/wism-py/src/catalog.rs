@@ -6,16 +6,17 @@ use std::sync::Arc;
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyDict};
 use wism_bridge::command::{Rule, Target};
-use wism_bridge::entities::{Access, Category, Described, EntityKind, Options, describe};
+use wism_bridge::entities::{Access, Described, describe};
 use wism_bridge::values::State;
 use wism_proto::bundle::RequestEntry;
 
 use crate::errors::{CatalogError, CommandError, ConvertError};
+use crate::kind;
 
 /// The WOLF data set generated from the official client (`wism-datagen`).
 #[pyclass(frozen, module = "wism")]
 pub struct Catalog {
-    inner: Arc<wism_model::catalog::Catalog>,
+    pub(crate) inner: Arc<wism_model::catalog::Catalog>,
 }
 
 #[pymethods]
@@ -69,20 +70,27 @@ impl Catalog {
     /// How a parameter appears in Home Assistant; `None` if the official client hides it or
     /// wism cannot decode it.
     #[pyo3(signature = (ptid, *, writable = false, expert = false, language = "de"))]
-    fn describe(&self, ptid: u32, writable: bool, expert: bool, language: &str) -> Option<Entity> {
+    fn describe(
+        &self,
+        ptid: u32,
+        writable: bool,
+        expert: bool,
+        language: &str,
+    ) -> Option<Parameter> {
         let access = Access { writable, expert };
-        describe(&self.inner, ptid, access, language).map(|described| Entity { described })
+        describe(&self.inner, ptid, access, language).map(|described| Parameter { described })
     }
 }
 
-/// A WOLF parameter as a Home Assistant entity, with its decoder and write rules.
+/// A WOLF parameter as a Home Assistant entity would show it, with its decoder and write rules
+/// (a building block; the integration uses `Gateway.detect`).
 #[pyclass(frozen, module = "wism")]
-pub struct Entity {
+pub struct Parameter {
     described: Described,
 }
 
 #[pymethods]
-impl Entity {
+impl Parameter {
     /// Home Assistant platform: `sensor`, `binary_sensor`, `number`, `select` or `switch`.
     #[getter]
     fn platform(&self) -> &'static str {
@@ -97,81 +105,50 @@ impl Entity {
 
     #[getter]
     fn unit(&self) -> Option<&str> {
-        match &self.described.kind {
-            EntityKind::Sensor { unit, .. } | EntityKind::Number { unit, .. } => unit.as_deref(),
-            _ => None,
-        }
+        kind::unit(&self.described.kind)
     }
 
     #[getter]
     fn device_class(&self) -> Option<&str> {
-        match &self.described.kind {
-            EntityKind::Sensor { device_class, .. } | EntityKind::Number { device_class, .. } => {
-                device_class.as_deref()
-            }
-            EntityKind::Enum { .. } => Some("enum"),
-            _ => None,
-        }
+        kind::device_class(&self.described.kind)
     }
 
     #[getter]
     fn state_class(&self) -> Option<&str> {
-        match &self.described.kind {
-            EntityKind::Sensor { state_class, .. } => state_class.as_deref(),
-            _ => None,
-        }
+        kind::state_class(&self.described.kind)
     }
 
     /// Digits after the decimal point to show (`suggested_display_precision`).
     #[getter]
     fn display_precision(&self) -> Option<u32> {
-        match &self.described.kind {
-            EntityKind::Sensor { decimals, .. } | EntityKind::Number { decimals, .. } => *decimals,
-            _ => None,
-        }
+        kind::display_precision(&self.described.kind)
     }
 
     #[getter]
     fn min(&self) -> Option<f64> {
-        self.number().map(|(min, _, _)| min)
+        kind::number(&self.described.kind).map(|(min, _, _)| min)
     }
 
     #[getter]
     fn max(&self) -> Option<f64> {
-        self.number().map(|(_, max, _)| max)
+        kind::number(&self.described.kind).map(|(_, max, _)| max)
     }
 
     #[getter]
     fn step(&self) -> Option<f64> {
-        self.number().map(|(_, _, step)| step)
+        kind::number(&self.described.kind).map(|(_, _, step)| step)
     }
 
     /// Option key → translated text, in the order of the WOLF data.
     #[getter]
     fn options<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyDict>>> {
-        let (EntityKind::Enum {
-            options: Options(options),
-        }
-        | EntityKind::Select {
-            options: Options(options),
-        }) = &self.described.kind
-        else {
-            return Ok(None);
-        };
-        let dict = PyDict::new(py);
-        for (key, text) in options {
-            dict.set_item(key, text)?;
-        }
-        Ok(Some(dict))
+        kind::options(py, &self.described.kind)
     }
 
     /// `config`, `diagnostic` or `None`.
     #[getter]
     fn entity_category(&self) -> Option<&'static str> {
-        self.described.category.map(|c| match c {
-            Category::Config => "config",
-            Category::Diagnostic => "diagnostic",
-        })
+        kind::category(self.described.category)
     }
 
     #[getter]
@@ -217,7 +194,7 @@ impl Entity {
     }
 
     /// Validates a write against the WOLF data and returns the `(info number, word)` pairs to
-    /// send with [`Entity.write_service`]. Accepts numbers, option keys or texts, and
+    /// send with [`Parameter.write_service`]. Accepts numbers, option keys or texts, and
     /// `on`/`off`.
     fn encode(&self, payload: &str) -> PyResult<Vec<(u16, u16)>> {
         let target = Target {
@@ -243,19 +220,10 @@ impl Entity {
 
     fn __repr__(&self) -> String {
         format!(
-            "Entity(platform={:?}, name={:?})",
+            "Parameter(platform={:?}, name={:?})",
             self.platform(),
             self.described.name
         )
-    }
-}
-
-impl Entity {
-    fn number(&self) -> Option<(f64, f64, f64)> {
-        match self.described.kind {
-            EntityKind::Number { min, max, step, .. } => Some((min, max, step)),
-            _ => None,
-        }
     }
 }
 

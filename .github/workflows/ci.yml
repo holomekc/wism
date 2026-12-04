@@ -75,9 +75,19 @@ jobs:
         working-directory: crates/wism-py
         run: |
           uv venv -p 3.13 .venv
-          uv pip install -p .venv maturin pytest pytest-asyncio
+          uv pip install -p .venv maturin --group test --group lint
           .venv/bin/maturin develop --locked
           .venv/bin/pytest
+      - name: Stubs match the extension, types check
+        working-directory: crates/wism-py
+        run: |
+          .venv/bin/python -m mypy.stubtest wism
+          .venv/bin/mypy
+      - name: ruff
+        working-directory: crates/wism-py
+        run: |
+          .venv/bin/ruff format --check
+          .venv/bin/ruff check
 
   # One wheel as in the release (release.yml builds all of them), tested on Alpine like Home
   # Assistant OS, plus the sdist, which must carry the built-in data (data/).
@@ -91,11 +101,13 @@ jobs:
           compatibility: musllinux_1_2
       - name: Test the wheel on Alpine
         run: |
-          docker run --rm -v "$PWD:/src:ro" -w /src/crates/wism-py python:3.13-alpine sh -euc '
-            apk add --no-cache openssl >/dev/null
-            pip install --quiet --root-user-action=ignore pytest pytest-asyncio /src/dist/*.whl
-            PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider tests
-          '
+          for python in 3.13 3.14; do
+            docker run --rm -v "$PWD:/src:ro" -w /src/crates/wism-py "python:$python-alpine" sh -euc '
+              apk add --no-cache openssl >/dev/null
+              pip install --quiet --root-user-action=ignore --group test /src/dist/*.whl
+              PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider tests
+            '
+          done
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Build the sdist
         working-directory: crates/wism-py
@@ -103,6 +115,7 @@ jobs:
           uvx maturin sdist --out ../../dist
           tar tzf ../../dist/*.tar.gz | grep -q '/data/catalog.json$'
           tar tzf ../../dist/*.tar.gz | grep -q '/data/client.pfx$'
+          tar tzf ../../dist/*.tar.gz | grep -q '/crates/wism-py/LICENSE$'
 
   # The Home Assistant integration (custom_components/wism), once it exists.
   home-assistant:
