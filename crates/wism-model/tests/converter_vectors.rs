@@ -34,6 +34,13 @@ const STRICTER_THAN_OFFICIAL: &[(&str, &str)] = &[
     ("UnicodeTextConverter", "0123456789ABCDEFG"),
 ];
 
+/// Raw values that wism decodes differently from the official client:
+/// - `0x80008000` in a 32-bit value is "no value" (the 16-bit marker 0x8000 in both
+///   telegrams). Devices report it for counters they do not keep, e.g. the energy statistics
+///   of a boiler without extended statistics; the official client shows 2147516416, but uses
+///   the same value as "no value" for serial numbers (`BusconfigWriter`).
+const DECODED_DIFFERENTLY: &[(&str, &str)] = &[("NumericConverter32Template", "80008000")];
+
 fn converter_for(v: &Vector) -> Option<Converter> {
     let cfg = v.config.clone().unwrap_or_default();
     let text = |k: &str| {
@@ -97,6 +104,19 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 #[test]
+fn a_32_bit_value_of_two_not_available_telegrams_is_no_value() {
+    assert_eq!(
+        Converter::Numeric32.decode(&bytes("80008000")).unwrap(),
+        None
+    );
+    // one marker alone can be a real value: the low word of a counter passes 0x8000
+    for (raw, value) in [("00008000", "32768"), ("80000000", "2147483648")] {
+        let got = Converter::Numeric32.decode(&bytes(raw)).unwrap();
+        assert_eq!(got.map(|v| v.to_string()).as_deref(), Some(value), "{raw}");
+    }
+}
+
+#[test]
 fn all_vectors_match_the_official_client() {
     let vectors: Vec<Vector> =
         serde_json::from_str(include_str!("fixtures/converter-vectors.json")).unwrap();
@@ -119,6 +139,12 @@ fn all_vectors_match_the_official_client() {
             v.converter, v.config, v.direction, v.hex, v.value
         );
         if v.direction.as_str() == "decode" {
+            if DECODED_DIFFERENTLY
+                .iter()
+                .any(|(c, h)| *c == v.converter && Some(*h) == v.hex.as_deref())
+            {
+                continue;
+            }
             let got = conv.decode(&bytes(v.hex.as_deref().unwrap_or_default()));
             match (&got, v.error) {
                 (Err(_), true) => {}

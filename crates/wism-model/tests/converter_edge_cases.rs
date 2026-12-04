@@ -30,6 +30,18 @@ fn numeric16_refuses_values_that_do_not_fit_instead_of_wrapping() {
 }
 
 #[test]
+fn numeric32_refuses_the_no_value_marker() {
+    assert!(
+        enc(Converter::Numeric32, "2147516416").is_err(),
+        "0x80008000"
+    );
+    assert_eq!(
+        enc(Converter::Numeric32, "2147516417").unwrap(),
+        vec![0x80, 0x00, 0x80, 0x01]
+    );
+}
+
+#[test]
 fn numbers_must_be_plain_decimal_notation() {
     for bad in ["2_1.5", "+5", " 5", "5 ", "1e2", "21,5", "", "-", "."] {
         assert!(

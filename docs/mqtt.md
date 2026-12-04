@@ -24,8 +24,10 @@ the WOLF parameter id; it is stable across releases of the WOLF data.
   on the language. Home Assistant shows the translated text via discovery.
 - On/off values: `1` / `0`.
 - Dates and times: ISO 8601 (`2026-12-03`, `14:30`).
-- No value known: the topic is cleared (empty retained message) instead of publishing a fake
-  `0`.
+- No value known: the topic is cleared (empty retained message; `mosquitto_sub` shows it as
+  `(null)`) instead of publishing a fake `0`. Discovery maps the empty payload to `None`, so
+  Home Assistant shows the entity as unknown. Devices mark a missing value with `0x8000` in a
+  telegram, `0x80008000` in a 32-bit value.
 
 Values are published when they change. Values that span several telegrams (32-bit counters
 such as burner starts, dates) are assembled from the last known telegrams, so a push that

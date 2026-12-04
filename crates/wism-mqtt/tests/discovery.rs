@@ -104,6 +104,7 @@ fn read_only_numbers_are_sensors() {
             "unique_id": "wism_ism7_cgb_2_1_180012",
             "name": "Parameter 180012",
             "state_topic": "wism/cgb_2_1/180012",
+            "value_template": "{{ 'None' if value == '' else value }}",
             "unit_of_measurement": "°C",
             "device_class": "temperature",
             "state_class": "measurement",
@@ -190,7 +191,7 @@ fn option_lists_map_keys_to_translated_texts() {
     assert_eq!(c["options"], json!(["Off", "On", "Auto"]));
     assert_eq!(
         c["value_template"],
-        r#"{{ {"0": "Off", "1": "On", "2": "Auto"}.get(value, value) }}"#
+        r#"{{ 'None' if value == '' else {"0": "Off", "1": "On", "2": "Auto"}.get(value, value) }}"#
     );
 
     let select = topics().device_discovery(
@@ -217,8 +218,58 @@ fn quotes_in_option_texts_are_escaped() {
     );
     assert_eq!(
         component(&msg, "1")["value_template"],
-        r#"{{ {"0": "VL/RL \"Max\""}.get(value, value) }}"#
+        r#"{{ 'None' if value == '' else {"0": "VL/RL \"Max\""}.get(value, value) }}"#
     );
+}
+
+/// A value that is not known clears its retained topic: Home Assistant gets an empty payload.
+/// It would keep the last state (or show an empty text), so every entity turns an empty
+/// payload into `None`, which Home Assistant shows as unknown.
+#[test]
+fn an_empty_payload_is_unknown() {
+    let options = Options(vec![(0, "Off".into())]);
+    let number = EntityKind::Number {
+        unit: None,
+        device_class: None,
+        min: 0.0,
+        max: 1.0,
+        step: 1.0,
+        decimals: None,
+    };
+    let sensor = EntityKind::Sensor {
+        unit: None,
+        device_class: None,
+        state_class: None,
+        decimals: None,
+    };
+    let entities = [
+        entity("1", sensor),
+        entity("2", number),
+        entity("3", EntityKind::BinarySensor),
+        entity("4", EntityKind::Switch),
+        entity(
+            "5",
+            EntityKind::Enum {
+                options: options.clone(),
+            },
+        ),
+        entity("6", EntityKind::Select { options }),
+    ];
+    let msg = topics().device_discovery(&boiler(), &entities, "0.2.0");
+    for key in ["1", "2", "3", "4"] {
+        assert_eq!(
+            component(&msg, key)["value_template"],
+            "{{ 'None' if value == '' else value }}",
+            "{key}"
+        );
+    }
+    for key in ["5", "6"] {
+        let template = component(&msg, key)["value_template"].as_str().unwrap();
+        assert!(
+            template.starts_with("{{ 'None' if value == '' else {"),
+            "{template}"
+        );
+    }
 }
 
 #[test]
