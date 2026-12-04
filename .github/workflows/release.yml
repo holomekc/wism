@@ -94,6 +94,24 @@ jobs:
           ASSET: ${{ matrix.asset }}
           TAG: ${{ needs.release-please.outputs.tag }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Trusted Publishing (OIDC): PyPI trusts this repository, this workflow file and the
+  # `pypi` environment; no token is stored.
+  pypi:
+    needs: [release-please, wheels, sdist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/wism
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: python-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
@@ -143,9 +161,7 @@ jobs:
           name: python-sdist
           path: dist/*.tar.gz
 
-  # Wheels and sdist go to the GitHub release. Publishing to PyPI comes later as one more job
-  # with the same artifacts: `environment: pypi`, `permissions: id-token: write` (Trusted
-  # Publishing) and `pypa/gh-action-pypi-publish@release/v1`.
+  # Wheels and sdist go to the GitHub release and to PyPI.
   python-release:
     needs: [release-please, wheels, sdist]
     runs-on: ubuntu-latest
@@ -160,6 +176,24 @@ jobs:
         env:
           TAG: ${{ needs.release-please.outputs.tag }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Trusted Publishing (OIDC): PyPI trusts this repository, this workflow file and the `pypi`
+  # environment; no token is stored.
+  pypi:
+    needs: [release-please, wheels, sdist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/wism
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: python-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
 
   image:
     needs: [release-please, binaries]
