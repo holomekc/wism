@@ -10,6 +10,7 @@ __all__ = [
     "ConvertError",
     "GatewayError",
     "GatewayUnreachable",
+    "InstallationChanged",
     "InvalidValueError",
     "LogonRefused",
     "TlsError",
@@ -74,3 +75,10 @@ class UsageError(WismError, RuntimeError):
 
 class InvalidValueError(WismError, ValueError):
     """An argument is out of range or does not belong to this gateway."""
+
+
+class InstallationChanged(WismError):
+    """A reconnect detected other devices or parameters than `detect` did; detect again.
+
+    Raised by `changes()`; serving has stopped then.
+    """

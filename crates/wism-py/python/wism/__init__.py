@@ -19,6 +19,7 @@ from wism._errors import CommandError as CommandError
 from wism._errors import ConvertError as ConvertError
 from wism._errors import GatewayError as GatewayError
 from wism._errors import GatewayUnreachable as GatewayUnreachable
+from wism._errors import InstallationChanged as InstallationChanged
 from wism._errors import InvalidValueError as InvalidValueError
 from wism._errors import LogonRefused as LogonRefused
 from wism._errors import TlsError as TlsError
@@ -40,6 +41,7 @@ __all__ = [
     "GatewayInfo",
     "GatewayUnreachable",
     "Installation",
+    "InstallationChanged",
     "InvalidValueError",
     "LogonRefused",
     "Parameter",

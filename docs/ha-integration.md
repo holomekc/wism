@@ -104,6 +104,7 @@ catalog.languages                                # ["cs", "de", "en", ...]
 gw = await wism.Gateway.connect(host, password, port=9092, timeout=30.0)
 #   cert= / cert_password= replace the built-in client certificate.
 gw.info.identity         # stable id: SHA-256 of the serial number (or MAC), 24 hex digits
+gw.info.identities       # [identity, the other id]: serial number and MAC address, hashed
 gw.info.type             # "ISM7", "Link", ...
 gw.info.firmware         # "4.50"
 
@@ -156,12 +157,14 @@ How it behaves:
   after `close()`. It raises `LogonRefused(reason="invalid_credentials")` when a reconnect
   is refused for the password, and `GatewayError` when a different gateway (other serial
   number) answers at the address or the gateway no longer reports a serial number or MAC
-  address: supervision gives up then; everything else is retried.
+  address, and `InstallationChanged` when a reconnect detected other devices or parameters
+  than `detect` (a module went missing or was added): supervision gives up then; everything
+  else is retried.
 - **Supervision stays in Rust**: after `start`, the session opened by `connect` is handed to
   `supervise`; later sessions are opened by the task itself (same password, catalog,
   language, `expert`), with the existing backoff (30 s up to 10 min, 5 min when the gateway
-  is busy). A reconnect detects again; if the devices changed, the integration sees
-  changes for entities it does not know (a reload picks them up).
+  is busy). A reconnect detects again; if the devices or parameters changed, `changes()`
+  raises `InstallationChanged` and the consumer detects again (the integration reloads).
 - **Backoff and the guard**: failed connects (including a failed identification) are
   recorded in the process-wide guard per gateway address, and their error carries the delay
   as `retry_after` for
@@ -170,15 +173,17 @@ How it behaves:
   an hour); a successful connect clears it, so serving starts at once.
   The host name is resolved once per attempt (IPv4 preferred); that address is both the
   guard's key and where the connection goes, so a name and its address share the lease.
-- **Identity**: the logon answer's serial number (often the MAC address); if it has none, the
-  LAN MAC address of the ISM configuration (`<ism-config-request>`, read only then).
-  `identity` is the first 96 bits of SHA-256 over `wism-gateway:` + that id (alphanumerics,
-  upper case), in hex, so the id is not shown in clear text; it is no secret, since MAC
-  addresses are few enough to try them all. It is stable across addresses and firmware, and
-  a serial number that is the MAC address gives the same identity as the MAC address. A
-  gateway that reports neither is refused (`GatewayError`). A reconnect checks the id the
-  gateway was known by: a gateway known by its MAC address is read for it again, so a
-  firmware update that adds a serial number keeps it the same gateway (and `identity`).
+- **Identity**: the logon answer's serial number (often the MAC address) and the LAN MAC
+  address of the ISM configuration (`<ism-config-request>`; required only when there is no
+  serial number). Each id is hashed: the first 96 bits of SHA-256 over `wism-gateway:` +
+  the id (alphanumerics, upper case), in hex, so it is not shown in clear text; it is no
+  secret, since MAC addresses are few enough to try them all. `identities` holds both
+  (deduplicated: a serial number that is the MAC address gives the same id), `identity` is
+  the first: the serial number's, else the MAC address's. Both are stable across addresses.
+  `identity` is **not** stable across a firmware update that adds a serial number, but the
+  MAC address's id stays in `identities`; consumers that store an identity match any of
+  `identities` (the integration does). A gateway that reports neither is refused
+  (`GatewayError`). A reconnect accepts the gateway if any id it was known by matches.
 - **States are typed and ready for Home Assistant**: numbers are `decimal.Decimal`
   (exact, like the official client), on/off values `bool`, option lists the option key
   (`int`), dates/times/programs `str`, no value `None`. The mapping is in Rust
@@ -210,6 +215,7 @@ fake.set_password("new"); fake.set_unreachable(True); fake.reject_writes(True)
 fake.pause(True)                     # requests are received but not answered
 fake.hold_subscriptions(True)        # push subscriptions are not answered (others are)
 fake.set_identity(serial_number=None, mac_address="02:00:00:00:00:09")  # from the next logon
+fake.remove_bus_device(0x51)        # the next detection misses it
 fake.disconnect()                    # drop every connection
 fake.stats()                         # connections, open, max_open, logons, subscriptions,
                                      # clean_closes

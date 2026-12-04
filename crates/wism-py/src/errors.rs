@@ -17,6 +17,7 @@ import_exception!(wism._errors, LogonRefused);
 import_exception!(wism._errors, GatewayError);
 import_exception!(wism._errors, UsageError);
 import_exception!(wism._errors, InvalidValueError);
+import_exception!(wism._errors, InstallationChanged);
 
 /// A failure of the gateway API, turned into the matching Python exception.
 #[derive(Debug, Clone)]
@@ -41,6 +42,8 @@ pub enum Error {
     Usage(String),
     /// A bad argument (`InvalidValueError`, a `ValueError`).
     Value(String),
+    /// A reconnect detected other devices or parameters than `detect` did.
+    InstallationChanged(String),
 }
 
 impl From<Error> for PyErr {
@@ -64,6 +67,7 @@ impl From<Error> for PyErr {
             Error::Gateway(message) => GatewayError::new_err(message),
             Error::Usage(message) => UsageError::new_err(message),
             Error::Value(message) => InvalidValueError::new_err(message),
+            Error::InstallationChanged(message) => InstallationChanged::new_err(message),
         }
     }
 }

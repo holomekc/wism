@@ -56,9 +56,14 @@ impl std::fmt::Debug for Gateway {
 #[pyclass(frozen, module = "wism")]
 #[derive(Debug, Clone)]
 pub struct GatewayInfo {
-    /// Stable per gateway, never the address: a hash of its serial number.
+    /// Stable per gateway, never the address: a hash of its serial number (else of its MAC
+    /// address).
     #[pyo3(get)]
     identity: String,
+    /// Every id the gateway can be recognized by (serial number and MAC address, hashed),
+    /// `identity` first.
+    #[pyo3(get)]
+    identities: Vec<String>,
     /// Gateway type, e.g. `ISM7` or `Link`.
     #[pyo3(get, name = "type")]
     gateway_type: String,
@@ -346,7 +351,8 @@ fn identity(hardware_id: &str) -> String {
 #[derive(Clone)]
 struct Known {
     serial: Option<String>,
-    /// Read only if the logon answer had no serial number.
+    /// Read at connect as well (best effort when there is a serial number), so a gateway stays
+    /// recognizable when a firmware update adds a serial number.
     mac: Option<String>,
 }
 
@@ -354,22 +360,24 @@ struct Known {
 enum Sameness {
     Same,
     Different,
-    /// Nothing to compare: the id it was known by is gone.
+    /// Nothing to compare: the ids it was known by are gone.
     Unknown,
 }
 
 impl Known {
-    /// The serial number, else the MAC address; `None` if the gateway reports neither.
+    /// The serial number and the MAC address; `None` if the gateway reports neither.
     async fn of(logged_on: &LoggedOn) -> Result<Option<Self>, ConnectError> {
         let serial = logged_on.serial_number().map(|s| identity(&s));
         let mac = match serial {
-            Some(_) => None,
-            None => logged_on.mac_address().await?.map(|m| identity(&m)),
-        };
+            // Only an extra id here: a gateway that cannot tell it is still identified.
+            Some(_) => logged_on.mac_address().await.ok().flatten(),
+            None => logged_on.mac_address().await?,
+        }
+        .map(|m| identity(&m));
         Ok((serial.is_some() || mac.is_some()).then_some(Self { serial, mac }))
     }
 
-    /// `GatewayInfo.identity`: stays what it was at connect.
+    /// `GatewayInfo.identity`: the serial number's, else the MAC address's.
     fn identity(&self) -> &str {
         self.serial
             .as_deref()
@@ -377,24 +385,31 @@ impl Known {
             .unwrap_or_default()
     }
 
-    /// Either id it was known by must match: a gateway known by its MAC address stays the same
+    /// `GatewayInfo.identities`: every id the gateway can be recognized by, preferred first.
+    fn identities(&self) -> Vec<String> {
+        let mut ids: Vec<String> = self.serial.iter().chain(&self.mac).cloned().collect();
+        ids.dedup();
+        ids
+    }
+
+    /// Any id it was known by may match: a gateway known by its MAC address stays the same
     /// when a firmware update adds a serial number.
     async fn compare(&self, logged_on: &LoggedOn) -> Result<Sameness, ConnectError> {
         let serial = logged_on.serial_number().map(|s| identity(&s));
-        if let (Some(known), Some(now)) = (&self.serial, &serial) {
-            return Ok(if known == now {
-                Sameness::Same
-            } else {
-                Sameness::Different
-            });
+        if self.serial.is_some() && self.serial == serial {
+            return Ok(Sameness::Same);
         }
-        let Some(known) = &self.mac else {
-            return Ok(Sameness::Unknown);
+        // Both report a serial number, and it differs.
+        let serial_differs = self.serial.is_some() && serial.is_some();
+        let mac = match &self.mac {
+            Some(_) => logged_on.mac_address().await?.map(|m| identity(&m)),
+            None => None,
         };
-        Ok(match logged_on.mac_address().await?.map(|m| identity(&m)) {
-            Some(now) if now == *known => Sameness::Same,
-            Some(_) => Sameness::Different,
-            None => Sameness::Unknown,
+        Ok(match (&self.mac, mac) {
+            (Some(known), Some(now)) if *known == now => Sameness::Same,
+            (Some(_), Some(_)) => Sameness::Different,
+            _ if serial_differs => Sameness::Different,
+            _ => Sameness::Unknown,
         })
     }
 }
@@ -403,6 +418,7 @@ fn gateway_info(logged_on: &LoggedOn, known: &Known) -> GatewayInfo {
     let system = logged_on.system.gateway.as_ref();
     GatewayInfo {
         identity: known.identity().to_owned(),
+        identities: known.identities(),
         gateway_type: logged_on
             .logon
             .gateway_type
@@ -900,6 +916,7 @@ impl Session {
             return;
         };
 
+        let served = detected.served.clone();
         let (inputs, mut inputs_rx) = mpsc::channel(16);
         *shared.inputs() = Some(inputs);
         let _ = reply.send(Ok(()));
@@ -911,7 +928,10 @@ impl Session {
             detected,
             shared: shared.clone(),
         };
-        let sink = FeedSink(shared.clone());
+        let sink = FeedSink {
+            shared: shared.clone(),
+            detected: served,
+        };
         {
             let supervising = supervise(
                 connector,
@@ -1172,15 +1192,27 @@ impl Shared {
 }
 
 /// Session events into the feed of `changes()`.
-struct FeedSink(Arc<Shared>);
+struct FeedSink {
+    shared: Arc<Shared>,
+    /// What `detect` found, which the consumer serves.
+    detected: Arc<Served>,
+}
 
 impl Sink for FeedSink {
     async fn emit(&self, event: SessionEvent) {
         match event {
-            SessionEvent::Ready => self.0.set_online(true),
-            SessionEvent::Offline => self.0.set_online(false),
-            SessionEvent::Changed(changes) => self.0.add(changes),
-            // Detection result and writes are answered directly; online counts from Ready.
+            SessionEvent::Ready => self.shared.set_online(true),
+            SessionEvent::Offline => self.shared.set_online(false),
+            SessionEvent::Changed(changes) => self.shared.add(changes),
+            // A reconnect detects again. Other devices or parameters than the consumer serves:
+            // it has to start over (detect again), or it would show values of a device that
+            // is gone and never the new ones.
+            SessionEvent::Announce(served) if served.devices != self.detected.devices => {
+                self.shared.give_up(Error::InstallationChanged(
+                    "a reconnect detected other devices or parameters".into(),
+                ));
+            }
+            // Writes are answered directly; online counts from Ready.
             SessionEvent::Announce(_) | SessionEvent::Online | SessionEvent::Refused(_) => {}
         }
     }

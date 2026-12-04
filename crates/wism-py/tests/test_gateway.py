@@ -631,3 +631,118 @@ def test_wism_runs_on_two_worker_threads() -> None:
         [sys.executable, "-c", THREADS], capture_output=True, text=True, check=True
     )
     assert out.stdout.strip() == "2"
+
+
+# Identities
+
+
+async def test_identities_hold_the_serial_number_and_the_mac_address() -> None:
+    fake = FakeGateway.reference(
+        password=PASSWORD, serial_number="FAKE00000001", mac_address="02:00:00:00:00:01"
+    )
+    gw = await connect(fake)
+    identities = gw.info.identities
+    await gw.close()
+    assert len(identities) == 2
+    assert identities[0] == gw.info.identity
+
+    by_mac = FakeGateway.reference(
+        password=PASSWORD, serial_number=None, mac_address="02:00:00:00:00:01"
+    )
+    gw = await connect(by_mac)
+    assert gw.info.identities == [gw.info.identity]
+    assert gw.info.identity == identities[1]
+    await gw.close()
+
+
+async def test_a_serial_number_that_is_the_mac_address_gives_one_identity() -> None:
+    fake = FakeGateway.reference(
+        password=PASSWORD, serial_number="020000000001", mac_address="02:00:00:00:00:01"
+    )
+    gw = await connect(fake)
+    assert gw.info.identities == [gw.info.identity]
+    await gw.close()
+
+
+async def test_a_firmware_update_that_adds_a_serial_number_keeps_an_identity() -> None:
+    """`identity` changes then, but the MAC address's id stays among the identities."""
+    fake = FakeGateway.reference(
+        password=PASSWORD, serial_number=None, mac_address="02:00:00:00:00:01"
+    )
+    gw = await connect(fake)
+    before = gw.info.identity
+    await gw.close()
+    fake.set_identity(serial_number="FAKE00000009", mac_address="02:00:00:00:00:01")
+    gw = await connect(fake)
+    assert gw.info.identity != before
+    assert before in gw.info.identities
+    await gw.close()
+
+
+async def test_a_reconnect_accepts_any_known_identity(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
+    gw, _ = await started(fake, catalog)
+    changes = gw.changes()
+    await anext(changes)
+    # Same MAC address, other serial number: still this gateway.
+    fake.set_identity(serial_number="FAKE00000009", mac_address="02:00:00:00:00:01")
+    fake.disconnect()
+    while gw.online:
+        await asyncio.wait_for(anext(changes), 5)
+    while not gw.online:
+        await asyncio.wait_for(anext(changes), 5)
+    assert fake.stats()["logons"] == 2
+    await gw.close()
+
+
+# Another installation after a reconnect
+
+
+async def test_a_module_missing_after_a_reconnect_ends_the_changes(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
+    gw, _ = await started(fake, catalog)
+    changes = gw.changes()
+    await anext(changes)
+    fake.remove_bus_device(0x51)
+    fake.disconnect()
+    with pytest.raises(wism.InstallationChanged):
+        async for _ in changes:
+            pass
+    assert not gw.online
+    await gw.close()
+    await eventually(lambda: fake.stats()["open"] == 0)
+
+
+async def test_a_new_module_after_a_reconnect_ends_the_changes(
+    catalog: wism.Catalog,
+) -> None:
+    fake = FakeGateway.reference(password=PASSWORD)
+    fake.remove_bus_device(0x51)
+    gw, installation = await started(fake, catalog)
+    assert "mm_1" not in {d.slug for d in installation.devices}
+    changes = gw.changes()
+    await anext(changes)
+    fake.add_bus_device(
+        bus_address=0x51, device_id=0x14, software_version=0x02, software_revision=0x08, config=0x10
+    )
+    fake.disconnect()
+    with pytest.raises(wism.InstallationChanged):
+        async for _ in changes:
+            pass
+    await gw.close()
+
+
+async def test_the_same_installation_after_a_reconnect_goes_on(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
+    gw, _ = await started(fake, catalog)
+    changes = gw.changes()
+    await anext(changes)
+    fake.disconnect()
+    while gw.online:
+        await asyncio.wait_for(anext(changes), 5)
+    while not gw.online:
+        await asyncio.wait_for(anext(changes), 5)
+    await gw.close()

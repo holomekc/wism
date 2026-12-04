@@ -107,3 +107,12 @@ async def test_a_trailing_dot_names_the_same_fake() -> None:
     gw = await wism.Gateway.connect("Dot.invalid.", "x", timeout=5)
     await gw.close()
     fake.close()
+
+
+async def test_a_removed_bus_device_is_not_detected() -> None:
+    fake = FakeGateway.reference(password="x")
+    fake.remove_bus_device(0x51)
+    gw = await wism.Gateway.connect(fake.host, "x", port=fake.port)
+    installation = await gw.detect(wism.Catalog.default(), language="en", expert=False)
+    assert "MM" not in {d.model for d in installation.devices}
+    await gw.close()
