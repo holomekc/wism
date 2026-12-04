@@ -3,8 +3,15 @@ name = "wism-gateway"
 description = "Connection to a WOLF ISM7 / WOLF Link gateway: TLS, session, keep-alive, requests"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+publish.workspace = true
+
+[features]
+# Build OpenSSL from source and link it statically. The binary and wism-py enable it by
+# default (feature `vendored-openssl`); distro builds can link the system OpenSSL instead.
+vendored = ["openssl/vendored"]
 
 [dependencies]
 bytes.workspace = true
@@ -15,7 +22,7 @@ tokio.workspace = true
 tokio-openssl.workspace = true
 tokio-util.workspace = true
 tracing.workspace = true
-wism-proto = { path = "../wism-proto" }
+wism-proto.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

@@ -19,7 +19,7 @@ jobs:
       pr_branch: ${{ steps.rp.outputs.pr && fromJSON(steps.rp.outputs.pr).headBranchName || '' }}
     steps:
       - id: rp
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
 
   # release-please bumps the version in Cargo.toml and the integration's manifest.json, but
   # not Cargo.lock nor the `wism==` pin in the manifest's requirements. Sync both on the
@@ -30,7 +30,7 @@ jobs:
     if: needs.release-please.outputs.pr_branch != ''
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.release-please.outputs.pr_branch }}
       - uses: dtolnay/rust-toolchain@stable
@@ -80,7 +80,7 @@ jobs:
           - target: arm-unknown-linux-musleabihf
             asset: wism-linux-arm-v6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/build-binary
         with:
           target: ${{ matrix.target }}
@@ -94,7 +94,7 @@ jobs:
           ASSET: ${{ matrix.asset }}
           TAG: ${{ needs.release-please.outputs.tag }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
@@ -117,12 +117,12 @@ jobs:
           - target: aarch64-unknown-linux-gnu
             compatibility: manylinux_2_17
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/build-wheel
         with:
           target: ${{ matrix.target }}
           compatibility: ${{ matrix.compatibility }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: python-wheel-${{ matrix.target }}
           path: dist/*.whl
@@ -132,13 +132,13 @@ jobs:
     if: needs.release-please.outputs.created == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: PyO3/maturin-action@v1
         with:
           command: sdist
           working-directory: crates/wism-py
           args: --out ../../dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: python-sdist
           path: dist/*.tar.gz
@@ -150,7 +150,7 @@ jobs:
     needs: [release-please, wheels, sdist]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: python-*
           path: dist
@@ -165,8 +165,8 @@ jobs:
     needs: [release-please, binaries]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: wism-linux-*
           path: dist

@@ -1,3 +1,5 @@
+# Minor and patch updates are grouped per ecosystem and merged by the `automerge` job in
+# ci.yml once CI is green; major updates come as single PRs and are left for review.
 version: 2
 updates:
   - package-ecosystem: cargo
@@ -10,14 +12,26 @@ updates:
       cargo-minor-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
-    directory: /
+    # "/" covers .github/workflows; the composite actions need their own directories.
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
     commit-message:
       prefix: "ci(deps)"
     groups:
-      actions:
-        patterns: ["*"]
+      actions-minor-patch:
+        update-types: [minor, patch]
+  # The Python package (build backend bound in pyproject.toml). Add the integration's
+  # requirements (requirements_test.txt in the repository root) once it is on main.
+  - package-ecosystem: pip
+    directory: /crates/wism-py
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
   - package-ecosystem: docker
     directory: /docker
     schedule:

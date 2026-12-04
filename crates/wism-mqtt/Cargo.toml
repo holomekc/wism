@@ -3,20 +3,22 @@ name = "wism-mqtt"
 description = "MQTT topics, Home Assistant discovery and commands for wism"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+publish.workspace = true
 
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-rumqttc = { version = "0.25", default-features = false }
+rumqttc.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-wism-bridge = { path = "../wism-bridge" }
+wism-bridge.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
-wism-gateway = { path = "../wism-gateway" }
-wism-model = { path = "../wism-model" }
-wism-proto = { path = "../wism-proto" }
+wism-gateway.workspace = true
+wism-model.workspace = true
+wism-proto.workspace = true

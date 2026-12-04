@@ -3,9 +3,10 @@ name = "wism-py"
 description = "Python bindings of the wism core for the Home Assistant integration"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-publish = false
+publish.workspace = true
 
 [lib]
 name = "_core"
@@ -14,14 +15,18 @@ crate-type = ["cdylib"]
 test = false
 doctest = false
 
+[features]
+default = ["vendored-openssl"]
+vendored-openssl = ["wism-gateway/vendored"]
+
 [dependencies]
 openssl.workspace = true
-pyo3 = { version = "0.30", features = ["abi3-py313", "rust_decimal"] }
-pyo3-async-runtimes = { version = "0.30", features = ["tokio-runtime"] }
+pyo3 = { workspace = true, features = ["abi3-py313", "rust_decimal"] }
+pyo3-async-runtimes = { workspace = true, features = ["tokio-runtime"] }
 rust_decimal.workspace = true
-tokio.workspace = true
-wism-bridge = { path = "../wism-bridge", features = ["testing"] }
-wism-data = { path = "../../data" }
-wism-gateway = { path = "../wism-gateway" }
-wism-model = { path = "../wism-model" }
-wism-proto = { path = "../wism-proto" }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+wism-bridge = { workspace = true, features = ["testing"] }
+wism-data.workspace = true
+wism-gateway.workspace = true
+wism-model.workspace = true
+wism-proto.workspace = true

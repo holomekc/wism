@@ -3,8 +3,10 @@ name = "wism-bridge"
 description = "Application layer of wism: detection, reading, publishing, writing"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+publish.workspace = true
 
 [features]
 # A scripted fake gateway (`wism_bridge::testing`) for tests of this crate and its users.
@@ -19,9 +21,9 @@ thiserror.workspace = true
 tokio.workspace = true
 tokio-util = { workspace = true, optional = true }
 tracing.workspace = true
-wism-gateway = { path = "../wism-gateway" }
-wism-model = { path = "../wism-model" }
-wism-proto = { path = "../wism-proto" }
+wism-gateway.workspace = true
+wism-model.workspace = true
+wism-proto.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
