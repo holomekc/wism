@@ -14,6 +14,10 @@ pub const CLIENT_CERT: &[u8] = include_bytes!("../client.pfx");
 /// Password of [`CLIENT_CERT`]: the published copy is stored without one.
 pub const CLIENT_CERT_PASSWORD: &str = "";
 
+/// The root CA of the gateway certificates (`data/gateway-root.pem`, PEM), which the official
+/// client verifies them against.
+pub const GATEWAY_ROOT: &[u8] = include_bytes!("../gateway-root.pem");
+
 #[derive(Debug, thiserror::Error)]
 pub enum DataError {
     #[error("the built-in catalog is corrupt: {0}")]

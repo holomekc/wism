@@ -378,7 +378,7 @@ async fn close_stops_waiting_for_the_gateway_after_the_close_timeout() {
     session.close().await.unwrap();
     let took = started.elapsed();
     assert!(
-        (Duration::from_secs(5)..Duration::from_secs(6)).contains(&took),
+        (Duration::from_secs(10)..Duration::from_secs(11)).contains(&took),
         "{took:?}"
     );
     assert!(matches!(

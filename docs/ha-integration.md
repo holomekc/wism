@@ -99,10 +99,12 @@ catalog.languages                                # ["cs", "de", "en", ...]
 #                            still open or closing when the timeout passed, or the host name
 #                            did not resolve in time (retry_after None)
 #   wism.LogonRefused        reason="invalid_credentials" | "busy" | "pending" | "error" | ...
-#   wism.TlsError            certificate unreadable, wrong certificate password, handshake failed
+#   wism.TlsError            certificate unreadable, wrong certificate password, handshake failed,
+#                            gateway certificate not trusted (retry_after: wism's backoff)
 #   wism.GatewayError        system configuration unreadable, neither serial number nor MAC
 gw = await wism.Gateway.connect(host, password, port=9092, timeout=30.0)
-#   cert= / cert_password= replace the built-in client certificate.
+#   cert= / cert_password= replace the built-in client certificate; verify_certificate=False
+#   skips verifying the gateway certificate (see architecture.md, TLS).
 gw.info.identity         # stable id: SHA-256 of the serial number (or MAC), 24 hex digits
 gw.info.identities       # [identity, the other id]: serial number and MAC address, hashed
 gw.info.type             # "ISM7", "Link", ...

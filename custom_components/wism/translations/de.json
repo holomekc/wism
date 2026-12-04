@@ -44,7 +44,7 @@
       "cannot_connect": "Verbindung zum Gateway fehlgeschlagen. Prüfe Host und Port.",
       "invalid_auth": "Das Gateway hat das Passwort abgelehnt.",
       "already_connected": "Ein anderer Client ist mit dem Gateway verbunden. Beende ihn und versuche es erneut.",
-      "tls_error": "Die sichere Verbindung zum Gateway ist fehlgeschlagen. Ist das ein WOLF-ISM7- oder WOLF-Link-Gateway?",
+      "tls_error": "Die sichere Verbindung zum Gateway ist fehlgeschlagen oder sein Zertifikat ist nicht vertrauenswürdig. Ist das ein WOLF-ISM7- oder WOLF-Link-Gateway, und stimmt die Systemzeit?",
       "wrong_gateway": "Unter dieser Adresse antwortet ein anderes Gateway.",
       "unknown": "Unerwarteter Fehler"
     },

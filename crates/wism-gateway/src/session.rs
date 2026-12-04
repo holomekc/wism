@@ -33,7 +33,8 @@ pub struct SessionConfig {
     pub response_timeout: Duration,
     /// Entries per telegram bundle, as in the official client.
     pub max_entries_per_bundle: usize,
-    /// How long `close` waits for the gateway to confirm each removal.
+    /// How long `close` waits for the gateway to confirm each removal, and then for it to close
+    /// its side of the connection (gateways were seen to take almost 5 s for that).
     pub close_timeout: Duration,
 }
 
@@ -45,7 +46,7 @@ impl Default for SessionConfig {
             silent_limit: Duration::from_secs(240),
             response_timeout: Duration::from_secs(240),
             max_entries_per_bundle: 20,
-            close_timeout: Duration::from_secs(5),
+            close_timeout: Duration::from_secs(10),
         }
     }
 }

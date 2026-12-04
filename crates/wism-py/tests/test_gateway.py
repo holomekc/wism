@@ -8,6 +8,7 @@ import asyncio
 import gc
 import os
 import pickle
+import ssl
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
@@ -746,3 +747,32 @@ async def test_the_same_installation_after_a_reconnect_goes_on(
     while not gw.online:
         await asyncio.wait_for(anext(changes), 5)
     await gw.close()
+
+
+async def test_the_gateway_certificate_is_verified_by_default(
+    gateway_like_server: ssl.SSLContext,
+) -> None:
+    server = await asyncio.start_server(
+        lambda _r, w: w.close(), "127.0.0.1", 0, ssl=gateway_like_server
+    )
+    port = server.sockets[0].getsockname()[1]
+    async with server:
+        with pytest.raises(wism.TlsError, match="not trusted") as err:
+            await wism.Gateway.connect("127.0.0.1", PASSWORD, port=port, timeout=5)
+    assert err.value.retry_after == 30.0
+
+
+async def test_verifying_the_gateway_certificate_can_be_turned_off(
+    gateway_like_server: ssl.SSLContext,
+) -> None:
+    server = await asyncio.start_server(
+        lambda _r, w: w.close(), "127.0.0.1", 0, ssl=gateway_like_server
+    )
+    port = server.sockets[0].getsockname()[1]
+    async with server:
+        # The handshake passes; the server hangs up before the logon.
+        with pytest.raises(wism.WismError) as err:
+            await wism.Gateway.connect(
+                "127.0.0.1", PASSWORD, port=port, timeout=5, verify_certificate=False
+            )
+    assert not isinstance(err.value, wism.TlsError), err.value
