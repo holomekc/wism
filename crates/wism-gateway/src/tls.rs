@@ -10,7 +10,8 @@ use std::time::Duration;
 use openssl::pkcs12::Pkcs12;
 use openssl::pkey::{PKey, Private};
 use openssl::ssl::{SslConnector, SslMethod, SslVerifyMode, SslVersion};
-use openssl::x509::X509;
+use openssl::x509::store::X509StoreBuilder;
+use openssl::x509::{X509, X509VerifyResult};
 use tokio::net::TcpStream;
 use tokio_openssl::SslStream;
 
@@ -58,12 +59,17 @@ impl std::fmt::Debug for ClientIdentity {
     }
 }
 
+/// Name the gateway certificates are issued for. The official client connects by address and
+/// expects this name, whatever the host is called.
+pub const SERVER_NAME: &str = "ism7.server";
+
 #[derive(Debug, Clone)]
 pub struct TlsConfig {
     pub identity: ClientIdentity,
-    /// Name the gateway certificate is issued for (`ism7.server`), also sent as SNI.
+    /// Name the gateway certificate must be issued for ([`SERVER_NAME`]), also sent as SNI.
     pub server_name: String,
-    /// Root CA the gateway certificate must chain to; `None` disables verification.
+    /// Root CA (PEM) the gateway certificate must chain to, the only one trusted; `None`
+    /// disables verification. Revocation is not checked, as in the official client.
     pub trusted_root_pem: Option<Vec<u8>>,
 }
 
@@ -79,6 +85,12 @@ pub enum TlsError {
     Handshake(#[from] openssl::ssl::Error),
     #[error("client certificate has no {0}")]
     Identity(&'static str),
+    /// Not issued by the trusted root, for another name, expired or not valid yet (a wrong
+    /// clock, e.g. on a device without a real-time clock right after boot).
+    #[error("gateway certificate not trusted: {0}")]
+    Untrusted(X509VerifyResult),
+    #[error("the gateway root CA contains no certificate")]
+    NoRoot,
 }
 
 /// Timeout for TCP connect and TLS handshake each, as in the official client.
@@ -99,9 +111,19 @@ pub async fn connect(
     ssl.set_verify_hostname(config.trusted_root_pem.is_some());
     let ssl = ssl.into_ssl(&config.server_name)?;
     let mut stream = SslStream::new(ssl, tcp)?;
-    tokio::time::timeout(CONNECT_TIMEOUT, Pin::new(&mut stream).connect())
+    let handshake = tokio::time::timeout(CONNECT_TIMEOUT, Pin::new(&mut stream).connect())
         .await
-        .map_err(|_| TlsError::ConnectTimeout)??;
+        .map_err(|_| TlsError::ConnectTimeout)?;
+    if let Err(e) = handshake {
+        let verified = stream.ssl().verify_result();
+        return Err(
+            if config.trusted_root_pem.is_some() && verified != X509VerifyResult::OK {
+                TlsError::Untrusted(verified)
+            } else {
+                e.into()
+            },
+        );
+    }
     Ok(stream)
 }
 
@@ -121,10 +143,18 @@ fn connector(config: &TlsConfig) -> Result<SslConnector, TlsError> {
 
     match &config.trusted_root_pem {
         Some(pem) => {
-            let store = b.cert_store_mut();
-            for root in X509::stack_from_pem(pem)? {
+            // Only this root: a fresh store instead of the system one the builder loaded.
+            // The security level of the cipher list (0) applies to the chain as well, so old
+            // keys and signatures of the gateway's certificate still verify.
+            let roots = X509::stack_from_pem(pem)?;
+            if roots.is_empty() {
+                return Err(TlsError::NoRoot);
+            }
+            let mut store = X509StoreBuilder::new()?;
+            for root in roots {
                 store.add_cert(root)?;
             }
+            b.set_cert_store(store.build());
             b.set_verify(SslVerifyMode::PEER);
         }
         None => b.set_verify(SslVerifyMode::NONE),

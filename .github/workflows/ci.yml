@@ -137,6 +137,7 @@ jobs:
           uvx maturin sdist --out ../../dist
           tar tzf ../../dist/*.tar.gz | grep -q '/data/catalog.json$'
           tar tzf ../../dist/*.tar.gz | grep -q '/data/client.pfx$'
+          tar tzf ../../dist/*.tar.gz | grep -q '/data/gateway-root.pem$'
           tar tzf ../../dist/*.tar.gz | grep -q '/crates/wism-py/LICENSE$'
 
   # The integration's own checks, against the real wism library built from this commit.

@@ -113,6 +113,10 @@ async def test_user_flow_errors_then_recovers(
     ("error", "expected"),
     [
         (wism.TlsError("handshake failed"), "tls_error"),
+        (
+            wism.TlsError("gateway certificate not trusted: hostname mismatch"),
+            "tls_error",
+        ),
         (RuntimeError("bug"), "unknown"),
     ],
 )

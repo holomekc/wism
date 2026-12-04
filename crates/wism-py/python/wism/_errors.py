@@ -43,7 +43,8 @@ class CommandError(WismError):
 
 
 class TlsError(WismError):
-    """Connecting to the gateway or reading the client certificate failed."""
+    """The TLS connection to the gateway failed (also: its certificate is not trusted), or
+    the client certificate cannot be read."""
 
 
 class GatewayUnreachable(WismError):

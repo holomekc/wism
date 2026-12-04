@@ -27,7 +27,7 @@ use wism_bridge::serve::{Command, Gateway as _, Input, Served, SessionEvent, Sin
 use wism_bridge::supervise::{ConnectError, Connector, supervise};
 use wism_bridge::values;
 use wism_gateway::backoff::Outcome;
-use wism_gateway::tls::{self, ClientIdentity, TlsConfig};
+use wism_gateway::tls::{self, ClientIdentity, SERVER_NAME, TlsConfig};
 use wism_model::catalog::Catalog as CatalogData;
 use wism_proto::logon::LogonState;
 
@@ -35,7 +35,6 @@ use crate::catalog::Catalog;
 use crate::errors::Error;
 use crate::installation::{Change, Installation, PyState};
 use crate::testing;
-use crate::tls::SERVER_NAME;
 
 /// A connected gateway session.
 #[pyclass(frozen, module = "wism")]
@@ -85,9 +84,15 @@ impl GatewayInfo {
 impl Gateway {
     /// Connects (TCP, TLS with the built-in client certificate unless `cert` is given), logs
     /// on and reads the system configuration, all within `timeout` seconds. Waits for an
-    /// earlier connection to the same gateway in this process to close first.
+    /// earlier connection to the same gateway in this process to close first. The gateway
+    /// certificate is verified against the WOLF root built into wism unless
+    /// `verify_certificate` is false.
     #[staticmethod]
-    #[pyo3(signature = (host, password, *, port = 9092, timeout = 30.0, cert = None, cert_password = None))]
+    #[pyo3(signature = (host, password, *, port = 9092, timeout = 30.0, cert = None, cert_password = None, verify_certificate = true))]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "keyword arguments of the Python API"
+    )]
     fn connect(
         py: Python<'_>,
         host: String,
@@ -96,6 +101,7 @@ impl Gateway {
         timeout: f64,
         cert: Option<Vec<u8>>,
         cert_password: Option<String>,
+        verify_certificate: bool,
     ) -> PyResult<Bound<'_, PyAny>> {
         let timeout = seconds(timeout, "timeout")?;
         let (dialer, guard) = match testing::route(&host, port) {
@@ -104,7 +110,7 @@ impl Gateway {
                 Dialer::Tls {
                     host: host.clone(),
                     port,
-                    tls: tls_config(cert, cert_password)?,
+                    tls: tls_config(cert, cert_password, verify_certificate)?,
                 },
                 Guard::Global,
             ),
@@ -312,7 +318,11 @@ fn seconds(value: f64, name: &str) -> PyResult<Duration> {
         .map_err(|_| Error::Value(format!("{name} must be a non-negative number")).into())
 }
 
-fn tls_config(cert: Option<Vec<u8>>, cert_password: Option<String>) -> PyResult<TlsConfig> {
+fn tls_config(
+    cert: Option<Vec<u8>>,
+    cert_password: Option<String>,
+    verify_certificate: bool,
+) -> PyResult<TlsConfig> {
     let identity = match cert {
         Some(pkcs12_der) => ClientIdentity {
             pkcs12_der,
@@ -332,7 +342,7 @@ fn tls_config(cert: Option<Vec<u8>>, cert_password: Option<String>) -> PyResult<
     Ok(TlsConfig {
         identity,
         server_name: SERVER_NAME.to_owned(),
-        trusted_root_pem: None,
+        trusted_root_pem: verify_certificate.then(|| wism_data::GATEWAY_ROOT.to_vec()),
     })
 }
 

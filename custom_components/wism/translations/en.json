@@ -44,7 +44,7 @@
       "cannot_connect": "Failed to connect to the gateway. Check the host and port.",
       "invalid_auth": "The gateway refused the password.",
       "already_connected": "Another client is connected to the gateway. Stop it and try again.",
-      "tls_error": "The secure connection to the gateway failed. Is this a WOLF ISM7 or WOLF Link gateway?",
+      "tls_error": "The secure connection to the gateway failed or its certificate is not trusted. Is this a WOLF ISM7 or WOLF Link gateway, and is the system clock correct?",
       "wrong_gateway": "A different gateway answers at this address.",
       "unknown": "Unexpected error"
     },

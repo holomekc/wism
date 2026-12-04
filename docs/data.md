@@ -2,7 +2,8 @@
 
 wism knows devices, parameters, value conversion, visibility rules and translations from a
 **catalog** generated from the data files of the WOLF Smartset PC software. The catalog and the
-client certificate are built in (see [data/README.md](../data/README.md)).
+client certificate are built in, as is the root CA of the gateway certificates (see
+[data/README.md](../data/README.md)).
 
 `--catalog` / `WISM_CATALOG` replaces the built-in catalog, for example with one generated from
 a newer WOLF release.

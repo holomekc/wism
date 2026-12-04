@@ -37,13 +37,28 @@ tested without network; thin adapter crates do I/O.
 |---|---|---|
 | `wism-proto` | frame codec, message types, request/response XML | none |
 | `wism-model` | WOLF data set (generated from the official app), device templates, parameters, value conversion raw ↔ value, device detection, parameter availability | none |
-| `wism-data` (in `data/`) | the WOLF catalog and the official client certificate, built in (see [data.md](data.md)) | none |
+| `wism-data` (in `data/`) | the WOLF catalog, the client certificate and the gateway root CA, built in (see [data.md](data.md)) | none |
 | `wism-gateway` | TLS connection, login, keep-alive, clean shutdown, request correlation, read scheduling (push + chunked poll), reconnect backoff | network |
 | `wism-analysis` | KPIs and heating-check rules over time series | none |
 | `wism-bridge` | application layer, independent of MQTT: entity vocabulary (`entities`), typed states (`values`), write validation (`command`), the session engine (`serve`), supervision (`supervise`), one connection per gateway (`guard`), connecting and detection (`connect`, `detection`, `plan`) | through the traits below |
 | `wism-mqtt` | topic schema, Home Assistant discovery JSON, the inventory of announced entities (removal of vanished ones), the MQTT `Sink`, the MQTT client | network |
 | `wism-py` | Python bindings (PyO3) for the native Home Assistant integration, see [ha-integration.md](ha-integration.md) | via the crates it wraps |
 | `wism` | configuration, wiring, health endpoint, graceful shutdown | process |
+
+## TLS
+
+The gateways speak TLS 1.2 with static RSA only (`AES256-SHA256`) and require the client
+certificate, so `wism_gateway::tls` uses OpenSSL at security level 0. It verifies the gateway
+certificate as the WOLF client does:
+
+- the chain leads to the built-in root `LuCon Root CA (direct)`, the only trusted one;
+- the name is `ism7.server`, whatever host or address is configured (also sent as SNI);
+- it is valid now; revocation is not checked.
+
+A failure is `TlsError::Untrusted` ("gateway certificate not trusted: hostname mismatch", or
+"… not yet valid" after booting with a wrong clock) and is retried with the reconnect backoff.
+`WISM_GATEWAY_ROOT` replaces the root, `WISM_GATEWAY_VERIFY=false` (Python:
+`verify_certificate=False`) turns verification off.
 
 ## Serving a gateway
 

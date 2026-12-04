@@ -183,9 +183,11 @@ class Gateway:
         timeout: float = 30.0,
         cert: bytes | None = None,
         cert_password: str | None = None,
+        verify_certificate: bool = True,
     ) -> Gateway:
         """TCP, TLS, logon and system configuration within `timeout`; one connection per
-        gateway and process at a time."""
+        gateway and process at a time. The gateway certificate is verified against the
+        built-in WOLF root unless `verify_certificate` is false."""
     @property
     def info(self) -> GatewayInfo: ...
     @property

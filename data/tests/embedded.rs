@@ -41,3 +41,24 @@ fn the_built_in_client_certificate_loads_with_its_password() {
         .find_map(|e| e.data().to_string().ok());
     assert_eq!(cn.as_deref(), Some("pcapp-client-2017"));
 }
+
+#[test]
+fn the_built_in_gateway_root_is_the_self_signed_lucon_root() {
+    let roots = openssl::x509::X509::stack_from_pem(wism_data::GATEWAY_ROOT).expect("PEM");
+    let [root] = roots.as_slice() else {
+        panic!("expected one certificate, got {}", roots.len());
+    };
+    let cn = |name: &openssl::x509::X509NameRef| {
+        name.entries_by_nid(Nid::COMMONNAME)
+            .find_map(|e| e.data().to_string().ok())
+    };
+    assert_eq!(
+        cn(root.subject_name()).as_deref(),
+        Some("LuCon Root CA (direct)")
+    );
+    assert_eq!(cn(root.issuer_name()), cn(root.subject_name()));
+    let key = root.public_key().expect("public key");
+    assert!(root.verify(&key).expect("signature"), "not self-signed");
+    let until = openssl::asn1::Asn1Time::from_str("20350413000000Z").expect("time");
+    assert!(root.not_after() > until, "{}", root.not_after());
+}

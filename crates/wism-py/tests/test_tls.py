@@ -1,10 +1,7 @@
 """The OpenSSL bundled in the extension: legacy PKCS#12 and the gateway's TLS settings."""
 
 import asyncio
-import shutil
 import ssl
-import subprocess
-from pathlib import Path
 
 import pytest
 import wism
@@ -46,41 +43,6 @@ async def test_refused_connections_raise(legacy_pkcs12: bytes) -> None:
     await server.wait_closed()
     with pytest.raises(wism.TlsError, match="connect"):
         await wism.handshake("127.0.0.1", port, legacy_pkcs12, "test")
-
-
-@pytest.fixture
-def gateway_like_server(tmp_path: Path) -> ssl.SSLContext:
-    """A TLS 1.2 server that only offers static RSA with AES256-SHA256, like the gateways."""
-    if shutil.which("openssl") is None:
-        pytest.skip("openssl command not available")
-    key, cert = tmp_path / "key.pem", tmp_path / "cert.pem"
-    subprocess.run(
-        [
-            "openssl",
-            "req",
-            "-x509",
-            "-newkey",
-            "rsa:2048",
-            "-nodes",
-            "-days",
-            "1",
-            "-subj",
-            "/CN=ism7.server",
-            "-keyout",
-            str(key),
-            "-out",
-            str(cert),
-        ],
-        check=True,
-        capture_output=True,
-    )
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_2
-    context.set_ciphers("AES256-SHA256:@SECLEVEL=0")
-    context.load_cert_chain(cert, key)
-    # The gateway checks the client certificate; this test only needs the cipher.
-    context.verify_mode = ssl.CERT_NONE
-    return context
 
 
 async def test_negotiates_the_gateway_cipher(

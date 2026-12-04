@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use anyhow::Context;
 use clap::Args;
 use wism_bridge::connect::GatewayConfig;
-use wism_gateway::tls::{ClientIdentity, TlsConfig};
+use wism_gateway::tls::{ClientIdentity, SERVER_NAME, TlsConfig};
 
 #[derive(Args, Clone)]
 pub(crate) struct GatewayArgs {
@@ -29,9 +29,20 @@ pub(crate) struct GatewayArgs {
         requires = "client_cert"
     )]
     pub client_cert_password: Option<String>,
-    /// Root CA (PEM) the gateway certificate must chain to; omit to skip verification.
+    /// Root CA (PEM) the gateway certificate must chain to; default: the WOLF root built
+    /// into wism.
     #[arg(long, env = "WISM_GATEWAY_ROOT")]
     pub gateway_root: Option<PathBuf>,
+    /// Verify the gateway certificate (`true` / `false`): issued by the root for
+    /// `ism7.server` and valid now.
+    #[arg(
+        long,
+        env = "WISM_GATEWAY_VERIFY",
+        default_value_t = true,
+        action = clap::ArgAction::Set,
+        value_parser = clap::builder::BoolishValueParser::new(),
+    )]
+    pub gateway_verify: bool,
 }
 
 impl GatewayArgs {
@@ -45,18 +56,25 @@ impl GatewayArgs {
         })
     }
 
-    /// The client certificate and the optional gateway root.
+    /// The client certificate and the gateway root, unless verification is off.
     pub(crate) fn tls_config(&self) -> anyhow::Result<TlsConfig> {
         Ok(TlsConfig {
             identity: self.client_identity()?,
-            server_name: "ism7.server".into(),
-            trusted_root_pem: self
-                .gateway_root
-                .as_ref()
-                .map(std::fs::read)
-                .transpose()
-                .context("reading root CA")?,
+            server_name: SERVER_NAME.into(),
+            trusted_root_pem: self.gateway_root()?,
         })
+    }
+
+    fn gateway_root(&self) -> anyhow::Result<Option<Vec<u8>>> {
+        if !self.gateway_verify {
+            tracing::warn!("the gateway certificate is not verified (WISM_GATEWAY_VERIFY=false)");
+            return Ok(None);
+        }
+        Ok(Some(match &self.gateway_root {
+            Some(path) => std::fs::read(path)
+                .with_context(|| format!("reading the gateway root CA {}", path.display()))?,
+            None => wism_data::GATEWAY_ROOT.to_vec(),
+        }))
     }
 
     fn client_identity(&self) -> anyhow::Result<ClientIdentity> {
@@ -141,5 +159,38 @@ mod tests {
             format!("{error:#}").contains("/nonexistent/client.p12"),
             "{error:#}"
         );
+    }
+
+    #[test]
+    fn verifies_the_gateway_with_the_built_in_root_by_default() {
+        let tls = parse(&[]).unwrap().tls_config().unwrap();
+        assert_eq!(tls.server_name, "ism7.server");
+        assert_eq!(
+            tls.trusted_root_pem.as_deref(),
+            Some(wism_data::GATEWAY_ROOT)
+        );
+    }
+
+    #[test]
+    fn a_root_file_replaces_the_built_in_root() {
+        let path = std::env::temp_dir().join(format!("wism-{}-root.pem", std::process::id()));
+        std::fs::write(&path, b"root").unwrap();
+        let args = parse(&["--gateway-root", path.to_str().unwrap()]).unwrap();
+        let tls = args.tls_config().unwrap();
+        std::fs::remove_file(path).unwrap();
+        assert_eq!(tls.trusted_root_pem.as_deref(), Some(&b"root"[..]));
+    }
+
+    #[test]
+    fn gateway_verification_can_be_turned_off() {
+        for off in [
+            &["--gateway-verify", "false"][..],
+            &["--gateway-verify=off"],
+        ] {
+            let tls = parse(off).unwrap().tls_config().unwrap();
+            assert_eq!(tls.trusted_root_pem, None, "{off:?}");
+        }
+        let on = parse(&["--gateway-verify", "true"]).unwrap();
+        assert!(on.tls_config().unwrap().trusted_root_pem.is_some());
     }
 }
