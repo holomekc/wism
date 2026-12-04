@@ -158,6 +158,11 @@ impl FakeGateway {
         });
     }
 
+    /// Removes a device from the system configuration; the next detection misses it.
+    fn remove_bus_device(&self, bus_address: u8) {
+        self.fake.remove_bus_device(bus_address);
+    }
+
     /// Sets the raw word of a telegram (`None`: no value); subscribers get a push.
     fn set_value(&self, bus_address: u8, infonumber: u16, value: Option<u16>) {
         self.fake.set_value(bus_address, infonumber, value);

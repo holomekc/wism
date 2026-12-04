@@ -232,6 +232,14 @@ impl FakeGateway {
         state.devices.push(device);
     }
 
+    /// Removes a device from the system configuration, e.g. a module that stopped answering;
+    /// the next detection does not find it. Its values stay.
+    pub fn remove_bus_device(&self, bus_address: u8) {
+        let mut state = self.state();
+        state.devices.retain(|d| d.bus_address != bus_address);
+        state.aliases.retain(|_, read| *read != bus_address);
+    }
+
     /// Sets (or with `None` removes) the raw word of a telegram; subscribers get a push when
     /// it changed.
     pub fn set_value(&self, bus_address: u8, infonumber: u16, value: Option<u16>) {

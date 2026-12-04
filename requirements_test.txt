@@ -1,0 +1,8 @@
+# Test environment of the Home Assistant integration (custom_components/wism).
+# The tests run the real wism library (crates/wism-py) against `wism.testing.FakeGateway`;
+# build it into the same environment first (`maturin develop` in crates/wism-py).
+# Keep the harness in step with the Home Assistant version in hacs.json: 0.13.375
+# (Home Assistant 2026.10.4) is the newest release; hacs.json asks for 2026.12.0.
+pytest-homeassistant-custom-component==0.13.375
+ruff==0.17.6
+mypy==2.4.1

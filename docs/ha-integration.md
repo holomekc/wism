@@ -104,6 +104,7 @@ catalog.languages                                # ["cs", "de", "en", ...]
 gw = await wism.Gateway.connect(host, password, port=9092, timeout=30.0)
 #   cert= / cert_password= replace the built-in client certificate.
 gw.info.identity         # stable id: SHA-256 of the serial number (or MAC), 24 hex digits
+gw.info.identities       # [identity, the other id]: serial number and MAC address, hashed
 gw.info.type             # "ISM7", "Link", ...
 gw.info.firmware         # "4.50"
 
@@ -156,12 +157,14 @@ How it behaves:
   after `close()`. It raises `LogonRefused(reason="invalid_credentials")` when a reconnect
   is refused for the password, and `GatewayError` when a different gateway (other serial
   number) answers at the address or the gateway no longer reports a serial number or MAC
-  address: supervision gives up then; everything else is retried.
+  address, and `InstallationChanged` when a reconnect detected other devices or parameters
+  than `detect` (a module went missing or was added): supervision gives up then; everything
+  else is retried.
 - **Supervision stays in Rust**: after `start`, the session opened by `connect` is handed to
   `supervise`; later sessions are opened by the task itself (same password, catalog,
   language, `expert`), with the existing backoff (30 s up to 10 min, 5 min when the gateway
-  is busy). A reconnect detects again; if the devices changed, the integration sees
-  changes for entities it does not know (a reload picks them up).
+  is busy). A reconnect detects again; if the devices or parameters changed, `changes()`
+  raises `InstallationChanged` and the consumer detects again (the integration reloads).
 - **Backoff and the guard**: failed connects (including a failed identification) are
   recorded in the process-wide guard per gateway address, and their error carries the delay
   as `retry_after` for
@@ -170,15 +173,17 @@ How it behaves:
   an hour); a successful connect clears it, so serving starts at once.
   The host name is resolved once per attempt (IPv4 preferred); that address is both the
   guard's key and where the connection goes, so a name and its address share the lease.
-- **Identity**: the logon answer's serial number (often the MAC address); if it has none, the
-  LAN MAC address of the ISM configuration (`<ism-config-request>`, read only then).
-  `identity` is the first 96 bits of SHA-256 over `wism-gateway:` + that id (alphanumerics,
-  upper case), in hex, so the id is not shown in clear text; it is no secret, since MAC
-  addresses are few enough to try them all. It is stable across addresses and firmware, and
-  a serial number that is the MAC address gives the same identity as the MAC address. A
-  gateway that reports neither is refused (`GatewayError`). A reconnect checks the id the
-  gateway was known by: a gateway known by its MAC address is read for it again, so a
-  firmware update that adds a serial number keeps it the same gateway (and `identity`).
+- **Identity**: the logon answer's serial number (often the MAC address) and the LAN MAC
+  address of the ISM configuration (`<ism-config-request>`; required only when there is no
+  serial number). Each id is hashed: the first 96 bits of SHA-256 over `wism-gateway:` +
+  the id (alphanumerics, upper case), in hex, so it is not shown in clear text; it is no
+  secret, since MAC addresses are few enough to try them all. `identities` holds both
+  (deduplicated: a serial number that is the MAC address gives the same id), `identity` is
+  the first: the serial number's, else the MAC address's. Both are stable across addresses.
+  `identity` is **not** stable across a firmware update that adds a serial number, but the
+  MAC address's id stays in `identities`; consumers that store an identity match any of
+  `identities` (the integration does). A gateway that reports neither is refused
+  (`GatewayError`). A reconnect accepts the gateway if any id it was known by matches.
 - **States are typed and ready for Home Assistant**: numbers are `decimal.Decimal`
   (exact, like the official client), on/off values `bool`, option lists the option key
   (`int`), dates/times/programs `str`, no value `None`. The mapping is in Rust
@@ -210,6 +215,7 @@ fake.set_password("new"); fake.set_unreachable(True); fake.reject_writes(True)
 fake.pause(True)                     # requests are received but not answered
 fake.hold_subscriptions(True)        # push subscriptions are not answered (others are)
 fake.set_identity(serial_number=None, mac_address="02:00:00:00:00:09")  # from the next logon
+fake.remove_bus_device(0x51)        # the next detection misses it
 fake.disconnect()                    # drop every connection
 fake.stats()                         # connections, open, max_open, logons, subscriptions,
                                      # clean_closes
@@ -368,9 +374,10 @@ hacs.json
   belongs in the other crates, where Rust tests cover it.
 - **CI**: `python` runs `maturin develop` + `pytest` (Python 3.13 via `astral-sh/setup-uv`);
   `wheel` builds the musllinux x86_64 wheel as in a release and runs the tests with it on
-  `python:3.13-alpine`, and builds the sdist (it must carry `data/`); `home-assistant` runs
-  hassfest and the HACS validation once `custom_components/wism` exists (HACS is not blocking
-  while the repository is private).
+  `python:3.13-alpine`, and builds the sdist (it must carry `data/`); `integration` builds
+  the library into a Python 3.14 environment and runs the integration's ruff, mypy and
+  pytest (`requirements_test.txt`); `home-assistant` runs hassfest and the HACS validation
+  (HACS is not blocking while the repository is private).
 - **Release** (`release.yml`): a wheel matrix with `PyO3/maturin-action`
   (`musllinux_1_2` and `manylinux_2_17` × x86_64/aarch64, `--zig`) plus the sdist, attached to
   the GitHub release. PyPI comes later as one more job on the same artifacts (Trusted
@@ -426,3 +433,73 @@ hacs.json
 
 Still open: defaults for writes (enabled or read-only) and installer parameters (hidden, as
 with MQTT).
+
+## Integration (`custom_components/wism`)
+
+User documentation is in the [README](../README.md#home-assistant-integration). The rules of
+the quality scale and their status are in `custom_components/wism/quality_scale.yaml`.
+
+- `gateway.py` is the only module that imports `wism`; the integration is type-checked
+  against the library's stubs (`mypy --strict`, no override for `wism`).
+- The config entry's unique id is `GatewayInfo.identity` at setup, and it never changes;
+  devices and entities use `{unique id}_{device_slug}` and `{unique id}_{device_slug}_{key}`.
+  The entry also stores every identity the gateway was recognized by (`identities` in the
+  entry data). A gateway is the entry's if any of `GatewayInfo.identities` matches any of
+  them, so a firmware update that adds a serial number (and so changes `identity`) keeps
+  the entry; new identities are added to the data.
+- The user step refuses a host and port that is already configured without connecting
+  (the gateway accepts one client), also when the host is another name for a configured
+  address (the library's lease is per resolved address, so the check would wait for the
+  entry). A gateway that matches an entry by any identity updates that entry's address.
+- Reconfigure changes host, port and optionally the password (empty keeps the stored
+  one). It unloads the entry while it holds the gateway or may take it (loaded, setting
+  up, waiting to retry) and reloads it when the flow ends: finished, aborted, closed, or
+  cancelled while checking. Further attempts in the same flow find the gateway free.
+- Setup: catalog (once per instance, in the executor, behind a lock), connect, identity
+  check, detection, device registration (`via_device` from `Device.via`), `start`, then a
+  background task that consumes `changes()`. `ConfigEntryNotReady` carries the library's
+  `retry_after`. A different gateway at the address raises a `wrong_gateway` repair issue
+  and fails setup instead of retrying; another client at the gateway raises
+  `already_connected` and retries. A successful setup deletes `wrong_gateway`; deleting the
+  entry deletes both issues.
+- The hub keeps the states and calls per-entity listeners; a failing listener is logged
+  and the stream goes on. Availability follows `Gateway.online` (logged once when lost and
+  once when back). When supervision gives up, `LogonRefused` starts reauth and
+  `GatewayError` raises the `wrong_gateway` issue; both close the session.
+  `InstallationChanged` (a reconnect found other devices or parameters) reloads the entry
+  at once: a module that no longer answers goes unavailable instead of showing its last
+  values, and new modules appear. Any other end of the stream (not expected from the
+  library) reloads the entry after the error's `retry_after`, at least 60 s.
+- Entities: numbers never get a device class (see step 1 of the refactoring above), and
+  float noise is removed before writing (`1.1 * 50` is written as `55`), while a real step
+  violation (`55.5` on a step of 1) is still refused rather than rounded;
+  on/off states that are not `bool` are unknown; option texts that repeat within one list
+  get their key appended (`ON (10)`), since Home Assistant identifies options by text.
+  Read-only mode maps writable parameters to read-only platforms (number and select become
+  sensors without a state class, switch becomes binary sensor). Entities that a detected
+  device no longer serves are removed from the entity registry; those of devices missing
+  from one detection are kept, and such devices can be removed by the user.
+
+### Tests
+
+`tests/` at the repository root holds the integration tests
+(`pytest-homeassistant-custom-component`). They run the real library against
+`wism.testing.FakeGateway` (reference installation, raw telegram words), so the session,
+detection, serving, supervision and write validation are the real ones. Only paths the
+library never takes (a change stream that ends without `close()` or fails unexpectedly) and
+errors the fake cannot produce (TLS) are forced with patches. Tool settings are in the root
+`pyproject.toml` (not a package; the library's own `pyproject.toml` is in `crates/wism-py`).
+
+```sh
+uv venv -p 3.14 .venv-ha
+uv pip install -p .venv-ha/bin/python -r requirements_test.txt maturin
+(cd crates/wism-py && VIRTUAL_ENV=$PWD/../../.venv-ha ../../.venv-ha/bin/maturin develop --locked)
+.venv-ha/bin/ruff format --check custom_components tests
+.venv-ha/bin/ruff check custom_components tests
+.venv-ha/bin/mypy
+.venv-ha/bin/pytest
+```
+
+The newest test harness (0.13.375) is on Home Assistant 2026.10.4, while `hacs.json` asks for
+2026.12.0; `ConfigEntryNotReady(retry_after=…)` therefore sets the attribute instead of the
+2026.12 argument until a newer harness exists.

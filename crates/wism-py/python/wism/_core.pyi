@@ -93,6 +93,11 @@ class GatewayInfo:
     def identity(self) -> str:
         """Stable per gateway and never its address: a hash of its serial number."""
     @property
+    def identities(self) -> list[str]:
+        """Every id the gateway can be recognized by (serial number and MAC address,
+        hashed), `identity` first. A firmware update that adds a serial number changes
+        `identity`, but the MAC address's id stays among these."""
+    @property
     def type(self) -> str:
         """E.g. `ISM7` or `Link`."""
     @property
@@ -191,7 +196,8 @@ class Gateway:
     def changes(self) -> ChangeStream:
         """Consumed once: batches of changes, the whole first read first; a batch whenever
         `online` flips; ends after `close()`. When supervision gives up it raises
-        `LogonRefused` (the password changed) or `GatewayError` (a different gateway answers)."""
+        `LogonRefused` (the password changed), `GatewayError` (a different gateway answers)
+        or `InstallationChanged` (a reconnect detected other devices or parameters)."""
     async def write(self, *, device: str, key: str, payload: str) -> State | None:
         """Validates, writes and returns the state read back."""
     async def close(self, *, timeout: float = 10.0) -> None:
@@ -238,6 +244,8 @@ class FakeGateway:
         software_revision: int,
         config: int,
     ) -> None: ...
+    def remove_bus_device(self, bus_address: int) -> None:
+        """Removes a device from the system configuration; the next detection misses it."""
     def set_value(self, bus_address: int, infonumber: int, value: int | None) -> None: ...
     def value(self, bus_address: int, infonumber: int) -> int | None: ...
     def subscribed(self) -> list[tuple[int, int]]: ...

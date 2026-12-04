@@ -1,0 +1,114 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit dem WOLF-Gateway verbinden",
+        "description": "Das Gateway (ISM7 oder WOLF Link) akzeptiert nur einen lokalen Client. Beende jeden anderen Client, der mit ihm verbunden ist, bevor du fortfährst.\n\nBereitgestellt wie besehen, ohne Gewährleistung. Du änderst Heizungseinstellungen auf eigenes Risiko.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "password": "Gateway-Passwort"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Gateways in deinem Netzwerk.",
+          "port": "TCP-Port des Gateways. Belasse ihn bei 9092, sofern du ihn nicht weiterleitest.",
+          "password": "Das Passwort vom Aufkleber des Gateways oder aus seiner Weboberfläche."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Gateway-Passwort",
+        "description": "Das Gateway unter {host} hat das gespeicherte Passwort abgelehnt. Gib das aktuelle ein.",
+        "data": {
+          "password": "Gateway-Passwort"
+        },
+        "data_description": {
+          "password": "Das Passwort vom Aufkleber des Gateways oder aus seiner Weboberfläche."
+        }
+      },
+      "reconfigure": {
+        "title": "Adresse des Gateways ändern",
+        "description": "Während die neue Adresse geprüft wird, ist die Verbindung zum Gateway getrennt.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "password": "Gateway-Passwort"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Gateways in deinem Netzwerk.",
+          "port": "TCP-Port des Gateways. Belasse ihn bei 9092, sofern du ihn nicht weiterleitest.",
+          "password": "Leer lassen, um das gespeicherte Passwort zu behalten."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Gateway fehlgeschlagen. Prüfe Host und Port.",
+      "invalid_auth": "Das Gateway hat das Passwort abgelehnt.",
+      "already_connected": "Ein anderer Client ist mit dem Gateway verbunden. Beende ihn und versuche es erneut.",
+      "tls_error": "Die sichere Verbindung zum Gateway ist fehlgeschlagen. Ist das ein WOLF-ISM7- oder WOLF-Link-Gateway?",
+      "wrong_gateway": "Unter dieser Adresse antwortet ein anderes Gateway.",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "abort": {
+      "already_configured": "Dieses Gateway ist bereits eingerichtet.",
+      "reauth_successful": "Das neue Passwort funktioniert.",
+      "reconfigure_successful": "Die neue Adresse funktioniert.",
+      "wrong_gateway": "Unter der Adresse antwortet jetzt ein anderes Gateway.",
+      "catalog_error": "Die in wism eingebauten WOLF-Daten können nicht geladen werden. Installiere die Integration neu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen des WOLF-Gateways",
+        "data": {
+          "language": "Sprache für Namen und Optionen",
+          "poll_interval": "Abfrageintervall",
+          "expert": "Fachmann-Parameter",
+          "read_only": "Nur lesen"
+        },
+        "data_description": {
+          "language": "Entitätsnamen, Optionstexte und Gerätenamen stammen aus den WOLF-Daten in dieser Sprache. Ein Wechsel ändert die Entitäts-IDs nicht.",
+          "poll_interval": "Wie oft Werte ohne Push-Aktualisierung gelesen werden.",
+          "expert": "Auch die Parameter für Heizungsfachleute anlegen. Sie sind standardmäßig deaktiviert.",
+          "read_only": "Niemals in die Heizung schreiben: schreibbare Parameter werden zu Sensoren."
+        }
+      }
+    },
+    "abort": {
+      "catalog_error": "Die in wism eingebauten WOLF-Daten können nicht geladen werden. Installiere die Integration neu."
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Keine Verbindung zum Gateway: {error}"
+    },
+    "already_connected": {
+      "message": "Ein anderer Client ist mit dem Gateway verbunden: {error}"
+    },
+    "invalid_auth": {
+      "message": "Das Gateway hat das Passwort abgelehnt."
+    },
+    "wrong_gateway": {
+      "message": "Unter der eingerichteten Adresse antwortet ein anderes Gateway."
+    },
+    "catalog_error": {
+      "message": "Die in wism eingebauten WOLF-Daten können nicht geladen werden: {error}"
+    },
+    "command_rejected": {
+      "message": "Der Wert wurde nicht geschrieben: {error}"
+    },
+    "write_failed": {
+      "message": "Schreiben in die Heizung fehlgeschlagen: {error}"
+    }
+  },
+  "issues": {
+    "already_connected": {
+      "title": "Ein anderer Client ist mit {title} verbunden",
+      "description": "Das WOLF-Gateway akzeptiert nur einen lokalen Client, und ein anderer (zum Beispiel die wism-MQTT-Bridge oder ein zweites Home Assistant) ist verbunden. Home Assistant versucht es weiter. Beende den anderen Client, um das zu beheben."
+    },
+    "wrong_gateway": {
+      "title": "{title} antwortet mit einem anderen Gateway",
+      "description": "Unter {host} antwortet ein anderes WOLF-Gateway (oder das Gateway meldet nicht mehr, welches es ist), daher wird {title} nicht bedient. Wenn das Gateway eine neue Adresse hat, öffne den Integrationseintrag und wähle **Neu konfigurieren**, um sie einzugeben."
+    }
+  }
+}

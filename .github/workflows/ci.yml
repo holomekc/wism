@@ -139,7 +139,30 @@ jobs:
           tar tzf ../../dist/*.tar.gz | grep -q '/data/client.pfx$'
           tar tzf ../../dist/*.tar.gz | grep -q '/crates/wism-py/LICENSE$'
 
-  # The Home Assistant integration (custom_components/wism), once it exists.
+  # The integration's own checks, against the real wism library built from this commit.
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Test environment with the wism library
+        run: |
+          uv venv -p 3.14 .venv-ha
+          uv pip install -p .venv-ha -r requirements_test.txt 'maturin>=1.9.4,<2'
+          cd crates/wism-py
+          VIRTUAL_ENV="$GITHUB_WORKSPACE/.venv-ha" ../../.venv-ha/bin/maturin develop --locked
+      - name: ruff
+        run: |
+          .venv-ha/bin/ruff format --check custom_components tests
+          .venv-ha/bin/ruff check custom_components tests
+      - name: mypy
+        run: .venv-ha/bin/mypy
+      - name: pytest
+        run: .venv-ha/bin/pytest
+
+  # hassfest and HACS validation of the integration.
   home-assistant:
     runs-on: ubuntu-latest
     steps:
@@ -191,7 +214,7 @@ jobs:
   # Dependabot PRs are merged once every check above is green (no branch protection on
   # this plan, so the gate is the `needs` list). Major updates are left for review.
   automerge:
-    needs: [lint, test, msrv, deny, build, python, wheel, home-assistant, pr-title]
+    needs: [lint, test, msrv, deny, build, python, wheel, integration, home-assistant, pr-title]
     if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
