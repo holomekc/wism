@@ -51,7 +51,7 @@ async def started(
     installation = await gw.detect(
         catalog, language=detect.get("language", "en"), expert=detect.get("expert", False)
     )
-    await gw.start(installation, poll_interval=60)
+    await gw.start(installation)
     return gw, installation
 
 
@@ -307,7 +307,7 @@ async def test_the_first_read_is_the_first_batch(fake: FakeGateway, catalog: wis
 async def test_a_late_consumer_gets_the_whole_first_read(
     fake: FakeGateway, catalog: wism.Catalog
 ) -> None:
-    # The polled values are read, the push subscription is not answered yet.
+    # The subscription, which reads the first values, is not answered yet.
     fake.hold_subscriptions(True)
     gw, _ = await started(fake, catalog, expert=True)
     await asyncio.sleep(0.3)
@@ -533,8 +533,21 @@ async def test_start_needs_an_installation_of_this_gateway(
     await first.close()
     second = await connect(fake)
     with pytest.raises(wism.InvalidValueError):
-        await second.start(installation, poll_interval=60)
+        await second.start(installation)
     await second.close()
+
+
+async def test_settings_sampling_fits_the_protocol(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
+    gw = await connect(fake)
+    installation = await gw.detect(catalog, language="en", expert=False)
+    for seconds in (0, -1, 65536):
+        with pytest.raises(wism.InvalidValueError):
+            await gw.start(installation, settings_sampling=seconds)
+    await gw.start(installation, settings_sampling=900)
+    await asyncio.wait_for(anext(gw.changes()), 5)
+    await gw.close()
 
 
 # Real TLS path (local servers only, never a heating gateway)

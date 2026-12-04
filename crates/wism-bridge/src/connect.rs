@@ -307,8 +307,8 @@ fn plan(
     info!(
         devices = served.devices.len(),
         values = served.points.len(),
-        pushed = served.push.len(),
-        polled = served.poll.len(),
+        measured = served.measured.len(),
+        settings = served.settings.len(),
         "serving"
     );
     served

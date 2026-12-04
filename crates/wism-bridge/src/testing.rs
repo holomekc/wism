@@ -305,7 +305,7 @@ impl FakeGateway {
     }
 
     /// While held, push subscription requests are received but not answered; other requests
-    /// are. Shows a session between its first poll and its subscription.
+    /// are. Shows a session that is still reading its first values.
     pub fn hold_subscriptions(&self, held: bool) {
         self.inner.held.send_replace(held);
     }

@@ -1,4 +1,4 @@
-//! Serving one gateway session: announcement, availability, values, pushes, polls and writes.
+//! Serving one gateway session: announcement, availability, values, pushes and writes.
 //!
 //! The session engine ([`serve`]) knows nothing about MQTT or Home Assistant. It reports what
 //! happens as [`SessionEvent`]s to a [`Sink`] and takes [`Input`]s (writes and resyncs) from a
@@ -8,11 +8,10 @@
 use std::collections::{BTreeSet, HashMap};
 use std::future::Future;
 use std::sync::Arc;
-use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use tracing::{info, warn};
-use wism_gateway::plan::{ReadItem, read_entries};
+use wism_gateway::plan::{ReadItem, read_entries, sampled_entries};
 use wism_gateway::session::{CloseReason, Event};
 use wism_proto::bundle::{EntryState, RequestEntry, ResponseEntry};
 
@@ -20,8 +19,26 @@ use crate::command::Target;
 use crate::entities::{Device, Entity};
 use crate::values::{Change, Point, State, ValueTracker};
 
-/// Sampling interval requested for push subscriptions, as the official client does.
-const PUSH_SAMPLING_SECS: u16 = 60;
+/// How often the gateway samples the subscribed values on the bus, in seconds. It pushes a value
+/// only when it changed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Sampling {
+    /// Measured values and states ([`Served::measured`]).
+    pub measured_secs: u16,
+    /// Settings and counters ([`Served::settings`]).
+    pub settings_secs: u16,
+}
+
+impl Default for Sampling {
+    /// Measured values every minute, as the official client subscribes; settings and counters
+    /// every five minutes.
+    fn default() -> Self {
+        Self {
+            measured_secs: 60,
+            settings_secs: 300,
+        }
+    }
+}
 
 /// The gateway as the serving loop needs it.
 pub trait Gateway: Send {
@@ -170,10 +187,10 @@ pub struct GatewayError(pub String);
 pub struct Served {
     pub devices: Vec<ServedDevice>,
     pub points: Vec<Point>,
-    /// Read once, then subscribed.
-    pub push: Vec<ReadItem>,
-    /// Read once, then polled.
-    pub poll: Vec<ReadItem>,
+    /// Measured values and states (read-only), subscribed with [`Sampling::measured_secs`].
+    pub measured: Vec<ReadItem>,
+    /// Settings (writable) and counters, subscribed with [`Sampling::settings_secs`].
+    pub settings: Vec<ReadItem>,
     /// Writable values by (device, key).
     pub targets: HashMap<(String, String), Target>,
     /// Facts about the gateway and the data (published to `bridge/info` by MQTT).
@@ -243,16 +260,14 @@ pub async fn serve<G: Gateway, S: Sink>(
     sink: &S,
     inputs: &mut mpsc::Receiver<Input>,
     shutdown: &mut watch::Receiver<bool>,
-    poll_interval: Duration,
+    sampling: Sampling,
 ) -> End {
     let mut session = Serving {
         tracker: ValueTracker::new(served.points.clone()),
         served: Arc::new(served),
         sink,
     };
-    let end = session
-        .run(&mut gateway, inputs, shutdown, poll_interval)
-        .await;
+    let end = session.run(&mut gateway, inputs, shutdown, sampling).await;
     // Close first: a slow consumer must not eat the time the gateway needs for a clean close.
     gateway.close().await;
     sink.emit(SessionEvent::Offline).await;
@@ -272,10 +287,9 @@ impl<S: Sink> Serving<'_, S> {
         gateway: &mut G,
         inputs: &mut mpsc::Receiver<Input>,
         shutdown: &mut watch::Receiver<bool>,
-        poll_interval: Duration,
+        sampling: Sampling,
     ) -> End {
         self.announce().await;
-        // The subscription answers with the current values, so only polled values are pulled.
         let failed = |e: GatewayError, shutdown: &watch::Receiver<bool>| {
             if *shutdown.borrow() {
                 End::Shutdown
@@ -283,16 +297,13 @@ impl<S: Sink> Serving<'_, S> {
                 End::Failed(e.to_string())
             }
         };
-        let poll = read_entries(&self.served.poll, None);
-        if !poll.is_empty() {
-            match gateway.pull(poll.clone()).await {
-                Ok(values) => self.apply(&values).await,
-                Err(e) => return failed(e, shutdown),
-            }
-        }
-        let push = read_entries(&self.served.push, Some(PUSH_SAMPLING_SECS));
-        if !push.is_empty() {
-            match gateway.subscribe(push).await {
+        // Everything is subscribed; the subscription answers with the current values.
+        let subscription = sampled_entries(&[
+            (&self.served.measured, sampling.measured_secs),
+            (&self.served.settings, sampling.settings_secs),
+        ]);
+        if !subscription.is_empty() {
+            match gateway.subscribe(subscription).await {
                 Ok(values) => self.apply(&values).await,
                 Err(e) => return failed(e, shutdown),
             }
@@ -310,10 +321,6 @@ impl<S: Sink> Serving<'_, S> {
             }
         }
 
-        let polling = !poll.is_empty() && !poll_interval.is_zero();
-        let period = poll_interval.max(Duration::from_secs(1));
-        let mut ticker = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
-        ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
             tokio::select! {
                 changed = shutdown.changed() => {
@@ -323,20 +330,17 @@ impl<S: Sink> Serving<'_, S> {
                 }
                 event = gateway.next_event() => match event {
                     Some(Event::Push(values)) => self.apply(&values).await,
-                    // Pushes were dropped: read the pushed values again.
+                    // Pushes were dropped: read the subscribed values again.
                     Some(Event::Overflow) => {
-                        let push = read_entries(&self.served.push, None);
-                        match gateway.pull(push).await {
+                        let all: Vec<ReadItem> =
+                            self.served.measured.iter().chain(&self.served.settings).cloned().collect();
+                        match gateway.pull(read_entries(&all, None)).await {
                             Ok(values) => self.apply(&values).await,
                             Err(e) => return failed(e, shutdown),
                         }
                     }
                     Some(Event::Closed(reason)) => return End::Gateway(reason),
                     None => return End::Failed("gateway events ended".into()),
-                },
-                _ = ticker.tick(), if polling => match gateway.pull(poll.clone()).await {
-                    Ok(values) => self.apply(&values).await,
-                    Err(e) => return failed(e, shutdown),
                 },
                 input = inputs.recv() => match input {
                     Some(Input::Resync) => self.resync().await,

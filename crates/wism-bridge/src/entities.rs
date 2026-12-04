@@ -80,6 +80,11 @@ impl EntityKind {
         }
     }
 
+    /// A sensor that only counts up: operating hours, energy, burner starts.
+    pub fn is_counter(&self) -> bool {
+        matches!(self, Self::Sensor { state_class: Some(c), .. } if c == "total_increasing")
+    }
+
     /// The state type an entity of this kind expects.
     pub fn state_kind(&self) -> StateKind {
         match self {

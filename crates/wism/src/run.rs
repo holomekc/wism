@@ -1,7 +1,6 @@
 //! `wism run`: the bridge between the gateway and MQTT / Home Assistant.
 
 use std::sync::Arc;
-use std::time::Duration;
 
 use anyhow::Context;
 use clap::Args;
@@ -9,6 +8,7 @@ use tokio::sync::watch;
 use tracing::info;
 use wism_bridge::connect::GatewayConnector;
 use wism_bridge::guard::HostGuard;
+use wism_bridge::serve::Sampling;
 use wism_bridge::supervise::supervise;
 use wism_mqtt::client::{Client, MqttConfig};
 use wism_mqtt::inventory::Rules;
@@ -28,9 +28,9 @@ pub(crate) struct RunArgs {
     /// Language of names and options in Home Assistant (ISO 639-1, e.g. `en`, `de`).
     #[arg(long, env = "WISM_LANGUAGE", default_value = "en")]
     language: String,
-    /// Read values that the gateway does not push this often.
-    #[arg(long, env = "WISM_POLL_SECS", default_value_t = 300, value_parser = clap::value_parser!(u64).range(1..))]
-    poll_secs: u64,
+    /// How often the gateway samples settings and counters (seconds); measured values: 60.
+    #[arg(long, env = "WISM_SETTINGS_SAMPLING_SECS", default_value_t = 300, value_parser = clap::value_parser!(u16).range(1..))]
+    settings_sampling_secs: u16,
     #[arg(long, env = "WISM_MQTT_HOST", default_value = "localhost")]
     mqtt_host: String,
     #[arg(long, env = "WISM_MQTT_PORT", default_value_t = 1883)]
@@ -126,7 +126,10 @@ pub(crate) async fn run(args: RunArgs) -> anyhow::Result<()> {
         &sink,
         &mut commands,
         &mut shutdown,
-        Duration::from_secs(args.poll_secs),
+        Sampling {
+            settings_secs: args.settings_sampling_secs,
+            ..Sampling::default()
+        },
         lease,
     )
     .await;
@@ -193,6 +196,15 @@ mod tests {
         }
         let args = parse(&["--discovery-cleanup", "true"]).unwrap();
         assert!(matches!(args.cleanup(), Cleanup::On(_)));
+    }
+
+    #[test]
+    fn settings_and_counters_are_sampled_every_five_minutes_by_default() {
+        assert_eq!(parse(&[]).unwrap().settings_sampling_secs, 300);
+        let args = parse(&["--settings-sampling-secs", "900"]).unwrap();
+        assert_eq!(args.settings_sampling_secs, 900);
+        assert!(parse(&["--settings-sampling-secs", "0"]).is_err());
+        assert!(parse(&["--settings-sampling-secs", "65536"]).is_err());
     }
 
     #[test]

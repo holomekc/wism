@@ -22,7 +22,6 @@ from custom_components.wism.const import (
     CONF_EXPERT,
     CONF_IDENTITIES,
     CONF_LANGUAGE,
-    CONF_POLL_INTERVAL,
     CONF_READ_ONLY,
     DOMAIN,
 )
@@ -519,7 +518,6 @@ async def test_options_flow(
     defaults = {str(key): key.default() for key in schema}
     assert defaults == {
         CONF_LANGUAGE: "de",
-        CONF_POLL_INTERVAL: 60,
         CONF_EXPERT: False,
         CONF_READ_ONLY: False,
     }
@@ -528,7 +526,6 @@ async def test_options_flow(
         result["flow_id"],
         {
             CONF_LANGUAGE: "en",
-            CONF_POLL_INTERVAL: 120.0,
             CONF_EXPERT: True,
             CONF_READ_ONLY: True,
         },
@@ -538,7 +535,6 @@ async def test_options_flow(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert config_entry.options == {
         CONF_LANGUAGE: "en",
-        CONF_POLL_INTERVAL: 120,
         CONF_EXPERT: True,
         CONF_READ_ONLY: True,
     }

@@ -44,8 +44,8 @@ fn served(devices: Vec<ServedDevice>) -> Served {
     Served {
         devices,
         points: vec![],
-        push: vec![],
-        poll: vec![],
+        measured: vec![],
+        settings: vec![],
         targets: HashMap::new(),
         info: json!({}),
         gaps: vec![],

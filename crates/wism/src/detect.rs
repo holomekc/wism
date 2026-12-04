@@ -94,18 +94,23 @@ pub(crate) async fn run(args: DetectArgs) -> anyhow::Result<()> {
         );
     }
     println!(
-        "\nserved: {} devices, {} values ({} pushed, {} polled), {} writable",
+        "\nserved: {} devices, {} values ({} measured, {} settings and counters), {} writable",
         served.devices.len(),
         served.points.len(),
-        served.push.len(),
-        served.poll.len(),
+        served.measured.len(),
+        served.settings.len(),
         served.targets.len()
     );
 
     let outcome = async {
         let mut current = std::collections::HashMap::new();
         if args.values {
-            let items: Vec<ReadItem> = served.push.iter().chain(&served.poll).cloned().collect();
+            let items: Vec<ReadItem> = served
+                .measured
+                .iter()
+                .chain(&served.settings)
+                .cloned()
+                .collect();
             let t = Instant::now();
             let answers = gateway.pull(read_entries(&items, None)).await?;
             println!("read {} answers in {:?}", answers.len(), t.elapsed());

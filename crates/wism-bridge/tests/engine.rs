@@ -12,8 +12,8 @@ use rust_decimal::Decimal;
 use tokio::sync::{mpsc, oneshot, watch};
 use wism_bridge::command::{Rule, Target};
 use wism_bridge::serve::{
-    Command, End, Gateway, GatewayError, Input, Reply, Served, SessionEvent, Sink, WriteError,
-    serve,
+    Command, End, Gateway, GatewayError, Input, Reply, Sampling, Served, SessionEvent, Sink,
+    WriteError, serve,
 };
 use wism_bridge::values::{Change, Point, State, StateKind};
 use wism_gateway::plan::ReadItem;
@@ -39,6 +39,24 @@ struct FakeGateway {
     /// Pulls see a shutdown being requested and stop, as a stopped session does.
     stop_during_pulls: Arc<AtomicBool>,
     shutdown: Arc<watch::Sender<bool>>,
+    requests: Requests,
+}
+
+/// `(request kind, [(info number, sampling)])` of every request.
+type Requests = Arc<Mutex<Vec<(&'static str, Vec<(u16, Option<u16>)>)>>>;
+
+fn sampled(entries: &[RequestEntry]) -> Vec<(u16, Option<u16>)> {
+    entries
+        .iter()
+        .filter_map(|e| match e {
+            RequestEntry::Read {
+                infonumbers,
+                sampling_secs,
+                ..
+            } => Some((infonumbers[0], *sampling_secs)),
+            RequestEntry::Write { .. } => None,
+        })
+        .collect()
 }
 
 fn resp(n: u16, value: Option<u16>, kind: EntryKind, state: EntryState) -> ResponseEntry {
@@ -74,6 +92,7 @@ impl FakeGateway {
 impl Gateway for FakeGateway {
     async fn pull(&mut self, e: Vec<RequestEntry>) -> Result<Vec<ResponseEntry>, GatewayError> {
         self.log.lock().unwrap().push("pull".into());
+        self.requests.lock().unwrap().push(("pull", sampled(&e)));
         if self.stop_during_pulls.load(Ordering::SeqCst) {
             let _ = self.shutdown.send(true);
             return Err(GatewayError("stopped for shutdown".into()));
@@ -85,6 +104,10 @@ impl Gateway for FakeGateway {
         e: Vec<RequestEntry>,
     ) -> Result<Vec<ResponseEntry>, GatewayError> {
         self.log.lock().unwrap().push("subscribe".into());
+        self.requests
+            .lock()
+            .unwrap()
+            .push(("subscribe", sampled(&e)));
         Ok(self.read(&e))
     }
     async fn write(&mut self, e: Vec<RequestEntry>) -> Result<Vec<ResponseEntry>, GatewayError> {
@@ -152,7 +175,7 @@ impl Recorder {
     }
 }
 
-/// `bm_2_0`: `1` measured (pushed), `2` a writable setpoint (pushed), `3` polled.
+/// `bm_2_0`: `1` measured, `2` a writable setpoint, `3` an expert value (measured).
 fn served() -> Served {
     let point = |key: &str, telegram| Point {
         device: "bm_2_0".into(),
@@ -170,8 +193,8 @@ fn served() -> Served {
     Served {
         devices: vec![],
         points: vec![point("1", 10), point("2", 20), point("3", 30)],
-        push: vec![item(10), item(20)],
-        poll: vec![item(30)],
+        measured: vec![item(10), item(30)],
+        settings: vec![item(20)],
         targets: HashMap::from([(
             ("bm_2_0".to_owned(), "2".to_owned()),
             Target {
@@ -199,17 +222,24 @@ struct Harness {
     stop_during_pulls: Arc<AtomicBool>,
     sink: Recorder,
     log: Arc<Mutex<Vec<String>>>,
+    requests: Requests,
     task: tokio::task::JoinHandle<End>,
 }
 
 fn start(writes: Writes) -> Harness {
+    start_with(writes, Sampling::default())
+}
+
+fn start_with(writes: Writes, sampling: Sampling) -> Harness {
     let (events_tx, events) = mpsc::channel(8);
     let (inputs, mut inputs_rx) = mpsc::channel(8);
     let (shutdown, mut shutdown_rx) = watch::channel(false);
     let shutdown = Arc::new(shutdown);
     let stop_during_pulls = Arc::new(AtomicBool::new(false));
     let log = Arc::new(Mutex::new(vec![]));
+    let requests = Arc::new(Mutex::new(vec![]));
     let gateway = FakeGateway {
+        requests: requests.clone(),
         values: HashMap::from([(10, 215), (20, 200), (30, 7)]),
         writes,
         events,
@@ -229,7 +259,7 @@ fn start(writes: Writes) -> Harness {
             &recorder,
             &mut inputs_rx,
             &mut shutdown_rx,
-            Duration::from_secs(600),
+            sampling,
         )
         .await
     });
@@ -240,6 +270,7 @@ fn start(writes: Writes) -> Harness {
         stop_during_pulls,
         sink,
         log,
+        requests,
         task,
     }
 }
@@ -281,10 +312,58 @@ async fn announces_goes_online_then_reports_the_first_values_then_ready() {
         events[1..],
         [
             SessionEvent::Online,
-            SessionEvent::Changed(vec![change("3", "0.7")]),
-            SessionEvent::Changed(vec![change("1", "21.5"), change("2", "20")]),
+            SessionEvent::Changed(vec![
+                change("1", "21.5"),
+                change("2", "20"),
+                change("3", "0.7")
+            ]),
             SessionEvent::Ready,
         ]
+    );
+}
+
+/// Everything is subscribed, which also reads the first values: measured values sampled every
+/// minute, settings and counters every five minutes.
+#[tokio::test]
+async fn subscribes_everything_with_a_sampling_per_class() {
+    let h = start(Writes::Accept);
+    settle().await;
+    assert_eq!(
+        *h.requests.lock().unwrap(),
+        [(
+            "subscribe",
+            vec![(10, Some(60)), (30, Some(60)), (20, Some(300))]
+        )]
+    );
+    let h = start_with(
+        Writes::Accept,
+        Sampling {
+            measured_secs: 60,
+            settings_secs: 900,
+        },
+    );
+    settle().await;
+    assert_eq!(h.requests.lock().unwrap()[0].1[2], (20, Some(900)));
+}
+
+#[tokio::test(start_paused = true)]
+async fn nothing_is_polled() {
+    let h = start(Writes::Accept);
+    settle().await;
+    tokio::time::sleep(Duration::from_secs(24 * 3600)).await;
+    assert_eq!(h.requests.lock().unwrap().len(), 1);
+    assert!(!h.task.is_finished());
+}
+
+/// A setting changes seldom and is sampled slowly, so it is read again right after writing.
+#[tokio::test]
+async fn a_written_value_is_read_again_at_once() {
+    let h = start(Writes::Accept);
+    settle().await;
+    h.write("2", "22.5").await.await.unwrap().unwrap();
+    assert_eq!(
+        h.requests.lock().unwrap().last(),
+        Some(&("pull", vec![(20, None)]))
     );
 }
 
@@ -447,6 +526,11 @@ async fn dropped_pushes_are_read_again() {
     );
     let log = h.log.lock().unwrap();
     assert_eq!(log[log.len() - 2..], ["pull", "changed"]);
+    // every subscribed value, settings too
+    assert_eq!(
+        h.requests.lock().unwrap().last(),
+        Some(&("pull", vec![(10, None), (30, None), (20, None)]))
+    );
     assert!(!h.task.is_finished());
 }
 
@@ -456,14 +540,5 @@ async fn a_shutdown_during_the_reread_after_an_overflow_is_not_a_failure() {
     settle().await;
     h.stop_during_pulls.store(true, Ordering::SeqCst);
     h.events.send(Event::Overflow).await.unwrap();
-    assert_eq!(h.task.await.unwrap(), End::Shutdown);
-}
-
-#[tokio::test(start_paused = true)]
-async fn a_shutdown_during_a_poll_is_not_a_failure() {
-    let h = start(Writes::Accept);
-    settle().await;
-    h.stop_during_pulls.store(true, Ordering::SeqCst);
-    // the next poll is due in ten minutes
     assert_eq!(h.task.await.unwrap(), End::Shutdown);
 }

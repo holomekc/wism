@@ -2,7 +2,7 @@
 
 #![allow(clippy::panic)]
 
-use wism_gateway::plan::{ReadItem, read_entries};
+use wism_gateway::plan::{ReadItem, read_entries, sampled_entries};
 use wism_proto::bundle::RequestEntry;
 
 fn item(ba: u8, telegrams: &[u16], service: Option<u16>) -> ReadItem {
@@ -109,4 +109,33 @@ fn sequence_ids_are_unique() {
         })
         .collect();
     assert_eq!(seqs, vec!["A;0", "A;1"]);
+}
+
+#[test]
+fn several_sampling_classes_share_numbering_and_reads() {
+    let fast = [item(0x08, &[1], None), item(0x08, &[3, 2], None)];
+    let slow = [item(0x08, &[2], None), item(0x08, &[4], None)];
+    let e = sampled_entries(&[(&fast, 60), (&slow, 300)]);
+    let got: Vec<(Vec<u16>, &str, Option<u16>)> = e
+        .iter()
+        .map(|e| match e {
+            RequestEntry::Read {
+                infonumbers,
+                seq,
+                sampling_secs,
+                ..
+            } => (infonumbers.clone(), seq.as_str(), *sampling_secs),
+            RequestEntry::Write { .. } => panic!("write"),
+        })
+        .collect();
+    // telegram 2 is read once, in the first class that has it
+    assert_eq!(
+        got,
+        [
+            (vec![1], "A;0", Some(60)),
+            (vec![2], "C;1;2;3", Some(60)),
+            (vec![3], "C;1;2;3", Some(60)),
+            (vec![4], "A;2", Some(300)),
+        ]
+    );
 }

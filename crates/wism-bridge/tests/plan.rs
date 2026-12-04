@@ -22,6 +22,10 @@ const CATALOG: &str = r#"{
     { "ptid": 10, "kind": "numeric", "name": "Modbus", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
     { "ptid": 12, "kind": "numeric", "name": "Volumenstrom", "unit": "l/min", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+    { "ptid": 14, "kind": "numeric", "name": "Brennerstarts", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+    { "ptid": 15, "kind": "numeric", "name": "Energiemenge", "unit": "kWh", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" }
   ],
   "converters": [
@@ -29,7 +33,9 @@ const CATALOG: &str = r#"{
     { "ctid": 2, "kind": "numeric16", "telegram": 8, "format": "SS10" },
     { "ctid": 5, "kind": "numeric16", "telegram": 11, "format": "US" },
     { "ctid": 10, "kind": "unsupported", "template": "ModbusNumericConverterTemplate" },
-    { "ctid": 12, "kind": "numeric16", "telegram": 7, "format": "US", "service_read": 42 }
+    { "ctid": 12, "kind": "numeric16", "telegram": 7, "format": "US", "service_read": 42 },
+    { "ctid": 14, "kind": "numeric32", "low": 21, "high": 20 },
+    { "ctid": 15, "kind": "numeric16", "telegram": 30, "format": "US" }
   ],
   "texts": {
     "Kesseltemperatur": { "en": "Boiler temperature" },
@@ -43,11 +49,10 @@ fn catalog() -> Catalog {
     Catalog::from_json(CATALOG).unwrap()
 }
 
-fn param(ptid: u32, writable: bool, expert: bool, push: bool) -> DetectedParameter {
+fn param(ptid: u32, writable: bool, expert: bool) -> DetectedParameter {
     DetectedParameter {
         ptid,
         access: Access { writable, expert },
-        push,
     }
 }
 
@@ -61,12 +66,14 @@ fn boiler() -> DetectedDevice {
         sw_version: Some("1.40".into()),
         host: None,
         parameters: vec![
-            param(1, false, false, true),
-            param(2, true, false, true),
-            param(5, false, false, true),
-            param(10, false, false, true),
-            param(12, false, true, false),
-            param(1, false, false, true),
+            param(1, false, false),
+            param(2, true, false),
+            param(5, false, false),
+            param(10, false, false),
+            param(12, false, true),
+            param(14, false, true),
+            param(15, false, false),
+            param(1, false, false),
         ],
     }
 }
@@ -80,7 +87,7 @@ fn mixer(index: u8) -> DetectedDevice {
         write_address: 0x41 + index,
         sw_version: None,
         host: None,
-        parameters: vec![param(2, true, false, true)],
+        parameters: vec![param(2, true, false)],
     }
 }
 
@@ -137,7 +144,7 @@ fn describes_devices_and_their_displayable_parameters() {
 
     // NO_DISPLAY and undecodable parameters are left out, duplicates appear once
     let keys: Vec<&str> = d.entities.iter().map(|e| e.key.as_str()).collect();
-    assert_eq!(keys, ["1", "2", "12"]);
+    assert_eq!(keys, ["1", "2", "12", "14", "15"]);
     assert_eq!(d.entities[0].unique_id, "wism_ism7_cgb_2_0_1");
     assert_eq!(d.entities[0].name, "Boiler temperature");
     assert!(matches!(d.entities[1].kind, EntityKind::Number { .. }));
@@ -145,8 +152,10 @@ fn describes_devices_and_their_displayable_parameters() {
     assert!(!d.entities[2].enabled_by_default);
 }
 
+/// Everything is subscribed. Measured values and states (expert ones too) are sampled every
+/// minute; settings and counters, which change seldom, less often.
 #[test]
-fn reads_from_the_read_address_and_splits_push_and_poll() {
+fn reads_from_the_read_address_and_samples_settings_and_counters_less_often() {
     let served = plan(
         &catalog(),
         &[boiler()],
@@ -154,20 +163,23 @@ fn reads_from_the_read_address_and_splits_push_and_poll() {
         "en",
         serde_json::json!({}),
     );
-    assert_eq!(served.points.len(), 3);
+    assert_eq!(served.points.len(), 5);
     let p = served.points.iter().find(|p| p.key == "12").unwrap();
     assert_eq!(
         (p.device.as_str(), p.source, p.telegrams.clone()),
         ("cgb_2_0", (0x08, Some(42)), vec![7])
     );
 
-    let item = |telegram, service| ReadItem {
+    let item = |telegrams: &[u16], service| ReadItem {
         bus_address: 0x08,
-        telegrams: vec![telegram],
+        telegrams: telegrams.to_vec(),
         service,
     };
-    assert_eq!(served.push, [item(5, None), item(8, None)]);
-    assert_eq!(served.poll, [item(7, Some(42))]);
+    assert_eq!(served.measured, [item(&[5], None), item(&[7], Some(42))]);
+    assert_eq!(
+        served.settings,
+        [item(&[8], None), item(&[20, 21], None), item(&[30], None)]
+    );
 }
 
 #[test]
@@ -223,7 +235,7 @@ fn numbers_devices_that_share_a_name() {
 #[test]
 fn leaves_out_devices_without_parameters_to_show() {
     let mut empty = boiler();
-    empty.parameters = vec![param(5, false, false, true)];
+    empty.parameters = vec![param(5, false, false)];
     let served = plan(
         &catalog(),
         &[empty],
@@ -254,7 +266,9 @@ fn unique_ids_start_with_the_given_prefix() {
         [
             "entry42_cgb_2_0_1",
             "entry42_cgb_2_0_2",
-            "entry42_cgb_2_0_12"
+            "entry42_cgb_2_0_12",
+            "entry42_cgb_2_0_14",
+            "entry42_cgb_2_0_15"
         ]
     );
 }

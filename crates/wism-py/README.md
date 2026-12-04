@@ -9,7 +9,7 @@ import wism
 catalog = wism.Catalog.default()
 gw = await wism.Gateway.connect(host, password)
 installation = await gw.detect(catalog, language="en", expert=False)
-await gw.start(installation, poll_interval=60)
+await gw.start(installation)
 async for changes in gw.changes():
     ...
 await gw.close()

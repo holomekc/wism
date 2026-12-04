@@ -62,13 +62,11 @@
         "title": "Optionen des WOLF-Gateways",
         "data": {
           "language": "Sprache für Namen und Optionen",
-          "poll_interval": "Abfrageintervall",
           "expert": "Fachmann-Parameter",
           "read_only": "Nur lesen"
         },
         "data_description": {
           "language": "Entitätsnamen, Optionstexte und Gerätenamen stammen aus den WOLF-Daten in dieser Sprache. Ein Wechsel ändert die Entitäts-IDs nicht.",
-          "poll_interval": "Wie oft Werte ohne Push-Aktualisierung gelesen werden.",
           "expert": "Auch die Parameter für Heizungsfachleute anlegen. Sie sind standardmäßig deaktiviert.",
           "read_only": "Niemals in die Heizung schreiben: schreibbare Parameter werden zu Sensoren."
         }

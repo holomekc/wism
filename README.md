@@ -57,14 +57,12 @@ restart Home Assistant.
 
 **Configure**: *Settings → Devices & services → Add integration → WOLF ISM7 (local)*. Enter
 the gateway's host, port (9092) and password. The integration finds the WOLF devices and
-creates their entities. Values are pushed by the gateway; the rest is read at the poll
-interval. Entities are unavailable while the gateway is offline. If the gateway gets a new
+creates their entities. Values are pushed by the gateway; nothing is polled. Entities are unavailable while the gateway is offline. If the gateway gets a new
 address or password, use *Reconfigure* on the entry.
 
 **Options** (*Configure* on the entry):
 
 - *Language* of entity, device and option names (default: Home Assistant's).
-- *Poll interval* for values the gateway does not push (default 60 s).
 - *Installer parameters*: also create them, disabled by default.
 - *Read-only mode*: never write; writable parameters become sensors.
 

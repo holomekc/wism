@@ -29,9 +29,12 @@ the WOLF parameter id; it is stable across releases of the WOLF data.
   Home Assistant shows the entity as unknown. Devices mark a missing value with `0x8000` in a
   telegram, `0x80008000` in a 32-bit value.
 
-Values are published when they change. Values that span several telegrams (32-bit counters
-such as burner starts, dates) are assembled from the last known telegrams, so a push that
-carries only the changed half no longer produces a wrong value.
+Values are published when they change. Every value is subscribed: the gateway samples
+measured values and states every 60 s, settings (writable values) and counters (energy,
+hours, starts) every 5 minutes (`WISM_SETTINGS_SAMPLING_SECS`), and pushes changes. Values
+that span several telegrams (32-bit counters such as burner starts, dates) are assembled
+from the last known telegrams, so a push that carries only the changed half no longer
+produces a wrong value.
 
 ## Writing
 

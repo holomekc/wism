@@ -213,17 +213,12 @@ fn devices_carry_their_parameters_and_the_names_of_the_official_client() {
     assert_eq!((m.read_address, m.write_address), (0x51, 0x41));
     assert_eq!(m.sw_version.as_deref(), Some("208"));
     // parameters that are not read on their own are left out
-    let params: Vec<_> = m
-        .parameters
-        .iter()
-        .map(|p| (p.ptid, p.push, p.access))
-        .collect();
+    let params: Vec<_> = m.parameters.iter().map(|p| (p.ptid, p.access)).collect();
     assert_eq!(
         params,
         [
             (
                 10001,
-                true,
                 Access {
                     writable: false,
                     expert: false
@@ -231,7 +226,6 @@ fn devices_carry_their_parameters_and_the_names_of_the_official_client() {
             ),
             (
                 10002,
-                false,
                 Access {
                     writable: true,
                     expert: true

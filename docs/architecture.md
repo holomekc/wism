@@ -38,7 +38,7 @@ tested without network; thin adapter crates do I/O.
 | `wism-proto` | frame codec, message types, request/response XML | none |
 | `wism-model` | WOLF data set (generated from the official app), device templates, parameters, value conversion raw ↔ value, device detection, parameter availability | none |
 | `wism-data` (in `data/`) | the WOLF catalog, the client certificate and the gateway root CA, built in (see [data.md](data.md)) | none |
-| `wism-gateway` | TLS connection, login, keep-alive, clean shutdown, request correlation, read scheduling (push + chunked poll), reconnect backoff | network |
+| `wism-gateway` | TLS connection, login, keep-alive, clean shutdown, request correlation, read scheduling (chunked subscriptions and reads), reconnect backoff | network |
 | `wism-analysis` | KPIs and heating-check rules over time series | none |
 | `wism-bridge` | application layer, independent of MQTT: entity vocabulary (`entities`), typed states (`values`), write validation (`command`), the session engine (`serve`), supervision (`supervise`), one connection per gateway (`guard`), connecting and detection (`connect`, `detection`, `plan`) | through the traits below |
 | `wism-mqtt` | topic schema, Home Assistant discovery JSON, the inventory of announced entities (removal of vanished ones), the MQTT `Sink`, the MQTT client | network |
@@ -62,8 +62,8 @@ A failure is `TlsError::Untrusted` ("gateway certificate not trusted: hostname m
 
 ## Serving a gateway
 
-`wism_bridge::serve::serve` is the session engine. It reads the first values, subscribes,
-polls, validates and writes, and reports what happens as neutral `SessionEvent`s to a
+`wism_bridge::serve::serve` is the session engine. It subscribes every value (which reads the
+first values), validates and writes, and reports what happens as neutral `SessionEvent`s to a
 `Sink`:
 
 - `Announce(Arc<Served>)` (devices and entities, and the gaps of an incomplete detection),

@@ -286,7 +286,6 @@ pub fn detected_devices(installation: &Installation) -> Vec<DetectedDevice> {
                             writable: p.writable,
                             expert: p.expert_only,
                         },
-                        push: p.refresh == Refresh::Push,
                     })
                     .collect(),
             }

@@ -19,10 +19,25 @@ pub struct ReadItem {
 /// or values built from overlapping telegrams) are read once; the telegram cache serves all of
 /// them.
 pub fn read_entries(items: &[ReadItem], sampling_secs: Option<u16>) -> Vec<RequestEntry> {
+    entries(items.iter().map(|item| (item, sampling_secs)))
+}
+
+/// Subscription entries for several sampling classes (items, eBus sampling interval in
+/// seconds), numbered and deduplicated as one [`read_entries`]: a telegram is subscribed once,
+/// with the sampling of the first class that needs it.
+pub fn sampled_entries(classes: &[(&[ReadItem], u16)]) -> Vec<RequestEntry> {
+    entries(
+        classes
+            .iter()
+            .flat_map(|(items, secs)| items.iter().map(move |item| (item, Some(*secs)))),
+    )
+}
+
+fn entries<'a>(items: impl Iterator<Item = (&'a ReadItem, Option<u16>)>) -> Vec<RequestEntry> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     let mut values = 0;
-    for item in items {
+    for (item, sampling_secs) in items {
         let mut all = item.telegrams.clone();
         all.sort_unstable();
         all.dedup();

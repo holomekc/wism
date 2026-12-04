@@ -313,7 +313,7 @@ pub enum Unsupported {
     #[error("the boiler rules are calibrated for boilers, not heat pumps")]
     HeatPump,
     /// Boiler rules: no data rather than an idle burner (e.g. an expert-only burner signal
-    /// not polled).
+    /// that is not served).
     #[error("no samples of the burner signal")]
     NoBurnerSamples,
     /// Hygiene rules: the template has no DHW storage temperature (control modules, solar
