@@ -60,7 +60,7 @@ pub use identify::{
 };
 pub use preload::{DecodeError, build_topology, decode_preflight, decode_preload};
 pub use reader::{Context, PTID_BM_2_SMART_HOME_SYSTEM, ParameterValues};
-pub use select::{INSTALLER, finish};
+pub use select::{INSTALLER, finish, id_slot};
 pub use template::DeviceType;
 pub use topology::{Topology, TopologyDevice};
 pub use values::PreflightValues;

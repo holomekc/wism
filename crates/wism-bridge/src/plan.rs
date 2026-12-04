@@ -100,6 +100,8 @@ pub fn plan(
             device: Device {
                 slug,
                 name,
+                german_name: detected.name.clone(),
+                name_index: shared.then_some(detected.index),
                 model: detected.template.clone(),
                 sw_version: detected.sw_version.clone(),
                 via,

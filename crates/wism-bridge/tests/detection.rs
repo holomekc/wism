@@ -2,10 +2,10 @@
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 
-use wism_bridge::detection::{detect, detected_devices, gaps, system_config};
+use wism_bridge::detection::{detect, detected_devices, device_names, gaps, system_config};
 use wism_bridge::entities::Access;
 use wism_bridge::serve::{DetectionGap, Gateway, GatewayError, ReadAddress};
 use wism_gateway::session::Event;
@@ -483,4 +483,53 @@ fn reference_config() -> wism_model::detect::SystemConfig {
         .unwrap(),
         Some("4.50"),
     )
+}
+
+/// The names devices can get, as texts the catalog translates: the sources of the device
+/// names in Home Assistant's translation files.
+#[test]
+fn device_names_are_the_translated_texts_of_the_naming_views() {
+    let catalog = Catalog::from_json(
+        r#"{
+      "format": 1, "source": "test", "conditions": {}, "parameters": [], "converters": [],
+      "devices": [ { "dtid": 1, "name": "MM", "parameters": [] } ],
+      "views": [
+        { "id": "a", "tab": "t", "group": "Mischerkreis #X#", "menu": "Benutzer", "sort": 0,
+          "refs": [ { "ptid": 1, "dtid": 1, "choose": "True", "read_only": "True" } ] },
+        { "id": "b", "tab": "t", "group": "Gemeinsame Einstellungen", "menu": "Benutzer", "sort": 0,
+          "refs": [ { "ptid": 2, "dtid": 1, "choose": "True", "read_only": "True" } ] },
+        { "id": "c", "tab": "t", "group": "Anzeigewerte", "menu": "Fachmann",
+          "sub_menu": "Mischermodul MM#X#/Anzeige", "sort": 0,
+          "refs": [ { "ptid": 3, "dtid": 1, "choose": "True", "read_only": "True" } ] },
+        { "id": "d", "tab": "t", "group": "Warmwasser", "menu": "Benutzer", "sort": 0,
+          "refs": [ { "ptid": 4, "dtid": 1, "choose": "True", "read_only": "True" } ] },
+        { "id": "e", "tab": "t", "group": "Solar", "menu": "Benutzer", "sort": 0,
+          "refs": [ { "ptid": 5, "dtid": 2, "choose": "True", "read_only": "True" } ] }
+      ]
+    }"#,
+    )
+    .unwrap();
+    let texts: BTreeSet<String> = [
+        "Mischerkreis 1",
+        "Mischerkreis 12",
+        "Mischerkreis Status",
+        "Mischerkreis",
+        "Mischermodul MM2",
+        "Gemeinsame Einstellungen",
+        "Warmwasser",
+        "Solar",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    let names: Vec<_> = device_names(&catalog, &texts).into_iter().collect();
+    assert_eq!(
+        names,
+        [
+            "Mischerkreis 1",
+            "Mischerkreis 12",
+            "Mischermodul MM2",
+            "Warmwasser"
+        ]
+    );
 }

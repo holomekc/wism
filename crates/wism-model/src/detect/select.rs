@@ -191,15 +191,20 @@ fn sorted_visible(topology: &Topology) -> Vec<usize> {
 /// `MenuEntryCreator.ReplaceId`: `Regex.Replace(name, "#.*X.*#", id)`. The greedy match runs
 /// from the first `#` that is followed by an `X` and another `#` to the last `#`.
 pub(crate) fn replace_id(name: &str, id: i64) -> String {
-    let Some(last) = name.rfind('#') else {
-        return name.to_owned();
-    };
-    for (start, _) in name[..last].match_indices('#') {
-        if name[start + 1..last].contains('X') {
-            return format!("{}{id}{}", &name[..start], &name[last + 1..]);
-        }
+    match id_slot(name) {
+        Some((before, after)) => format!("{before}{id}{after}"),
+        None => name.to_owned(),
     }
-    name.to_owned()
+}
+
+/// The text before and after the device index placeholder of a view name (see
+/// `replace_id`); `None` if it has none.
+pub fn id_slot(name: &str) -> Option<(&str, &str)> {
+    let last = name.rfind('#')?;
+    name[..last]
+        .match_indices('#')
+        .find(|(start, _)| name[start + 1..last].contains('X'))
+        .map(|(start, _)| (&name[..start], &name[last + 1..]))
 }
 
 /// `GetBundleTypeFlags`: how the parameter is refreshed and whether it counts as expert
@@ -299,12 +304,7 @@ impl<'a> Selector<'a, '_> {
                         ptid: descriptor.ptid,
                     });
                 }
-                // `ExpertOnly` defaults to true when the template does not list the parameter.
-                let expert_only = template
-                    .parameters
-                    .iter()
-                    .find(|p| p.ptid == descriptor.ptid)
-                    .is_none_or(|p| p.expert_only);
+                let expert_only = template.expert_only(descriptor.ptid);
                 let (refresh, expert_only) = bundle_flags(descriptor, converter, expert_only);
                 let writable = !self.met(&descriptor.read_only_condition, &installer)
                     && self.editable_for_installer(device.dtid, r, &installer);
@@ -490,6 +490,10 @@ mod tests {
         assert_eq!(replace_id("Mischer #MM-X# Wert", 1), "Mischer 1 Wert");
         assert_eq!(replace_id("#a# #X#", 3), "3");
         assert_eq!(replace_id("#X# und #Y#", 4), "4");
+        assert_eq!(id_slot("WRS-K <#X#>"), Some(("WRS-K <", ">")));
+        assert_eq!(id_slot("Mischermodul MM#X#"), Some(("Mischermodul MM", "")));
+        assert_eq!(id_slot("Heizgerät"), None);
+        assert_eq!(id_slot("#a#"), None);
         assert_eq!(replace_id("ohne", 5), "ohne");
         assert_eq!(replace_id("#Y#", 5), "#Y#");
         assert_eq!(replace_id("X#", 5), "X#");

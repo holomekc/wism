@@ -16,6 +16,7 @@ testing = ["dep:futures", "dep:quick-xml", "dep:tokio-util"]
 futures = { workspace = true, optional = true }
 quick-xml = { workspace = true, optional = true }
 rust_decimal.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tokio.workspace = true

@@ -56,6 +56,10 @@ fn loads_and_indexes_the_data() {
     assert!(device.parameters[1].expert_only && device.parameters[1].preload);
     // Schematic (shown in the plant schematic) defaults to false
     assert!(device.parameters[0].schematic && !device.parameters[1].schematic);
+    // A parameter the template does not list counts as installer parameter
+    assert!(!device.expert_only(180001));
+    assert!(device.expert_only(180002));
+    assert!(device.expert_only(180003));
 
     let p = catalog.parameter(180001).unwrap();
     assert_eq!(p.kind, DescriptorKind::Numeric);

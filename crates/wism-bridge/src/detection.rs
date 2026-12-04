@@ -2,13 +2,14 @@
 //! the planner.
 
 use std::collections::{BTreeSet, HashMap};
+use std::ops::Bound;
 
 use tracing::{debug, warn};
 use wism_gateway::plan::{ReadItem, read_entries};
 use wism_model::catalog::Catalog;
 use wism_model::detect::{
     self, Installation, PreflightValues, PreloadValues, Refresh, build_topology, decode_preflight,
-    decode_preload, finish, identify,
+    decode_preload, finish, id_slot, identify,
 };
 use wism_proto::bundle::{EntryState, ResponseEntry};
 use wism_proto::system_config as proto;
@@ -298,22 +299,63 @@ pub fn detected_devices(installation: &Installation) -> Vec<DetectedDevice> {
 /// in the user menu (`Mischerkreis 1`). Else the template name.
 fn name(device: &detect::Device, parameters: &[&detect::SelectedParameter]) -> String {
     let views = || parameters.iter().filter_map(|p| p.view.as_ref());
-    let installer = || {
-        views()
-            .filter(|v| v.menu == "Fachmann")
-            .find_map(|v| v.sub_menu.as_deref())
-            .and_then(|s| s.split('/').next())
-    };
-    let user = || {
-        views()
-            .filter(|v| v.menu == "Benutzer" && v.group != SHARED_GROUP)
-            .map(|v| v.group.as_str())
-            .next()
-    };
+    let installer = || views().find_map(|v| installer_name(&v.menu, v.sub_menu.as_deref()));
+    let user = || views().find_map(|v| user_name(&v.menu, &v.group));
     let found = if device.source.is_some() {
         installer().or_else(user)
     } else {
         user().or_else(installer)
     };
     found.unwrap_or(&device.template).to_owned()
+}
+
+/// The device an installer menu entry is for: the first part of its sub menu.
+fn installer_name<'a>(menu: &str, sub_menu: Option<&'a str>) -> Option<&'a str> {
+    (menu == "Fachmann")
+        .then_some(sub_menu)
+        .flatten()
+        .and_then(|s| s.split('/').next())
+}
+
+/// The device a user menu group is for, unless it is shared by several devices.
+fn user_name<'a>(menu: &str, group: &'a str) -> Option<&'a str> {
+    (menu == "Benutzer" && group != SHARED_GROUP).then_some(group)
+}
+
+/// The names devices can get (see `name`) among `texts`, the texts the catalog translates:
+/// the sources of the device names in Home Assistant's translation files. Template names
+/// and names without translations are left out; they read the same in every language.
+pub fn device_names<'t>(catalog: &Catalog, texts: &'t BTreeSet<String>) -> BTreeSet<&'t str> {
+    let mut names = BTreeSet::new();
+    for template in catalog.devices() {
+        for view in catalog.views_for(template.dtid) {
+            let candidates = [
+                installer_name(&view.menu, view.sub_menu.as_deref()),
+                user_name(&view.menu, &view.group),
+            ];
+            for pattern in candidates.into_iter().flatten() {
+                names.extend(matching(pattern, texts));
+            }
+        }
+    }
+    names
+}
+
+/// The texts a view name stands for: itself, or with any index in its placeholder.
+fn matching<'t>(pattern: &str, texts: &'t BTreeSet<String>) -> Vec<&'t str> {
+    let Some((before, after)) = id_slot(pattern) else {
+        return texts.get(pattern).map(String::as_str).into_iter().collect();
+    };
+    texts
+        .range::<str, _>((Bound::Included(before), Bound::Unbounded))
+        .take_while(|t| t.starts_with(before))
+        .filter(|t| {
+            t.len() > before.len() + after.len()
+                && t.ends_with(after)
+                && t[before.len()..t.len() - after.len()]
+                    .bytes()
+                    .all(|b| b.is_ascii_digit())
+        })
+        .map(String::as_str)
+        .collect()
 }

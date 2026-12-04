@@ -47,6 +47,17 @@ pub struct DeviceTemplate {
     pub parameters: Vec<ParameterRef>,
 }
 
+impl DeviceTemplate {
+    /// Whether a parameter is for installers only (`ExpertOnly`); true for parameters the
+    /// template does not list, as in the official client.
+    pub fn expert_only(&self, ptid: u32) -> bool {
+        self.parameters
+            .iter()
+            .find(|p| p.ptid == ptid)
+            .is_none_or(|p| p.expert_only)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[expect(
     clippy::struct_excessive_bools,
