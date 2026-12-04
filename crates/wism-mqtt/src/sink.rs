@@ -175,8 +175,8 @@ impl<P: Publisher> MqttSink<P> {
         let reconciled = inventory.reconcile(served, (self.clock)(), rules);
         match reconciled.not_counted {
             None => {}
-            // Expected at the first detection, and whenever a device starts or stops refusing.
-            Some(why @ NotCounted::RefusedReadsChanged) => {
+            // Expected whenever a device starts or stops refusing, and after an update.
+            Some(why @ (NotCounted::RefusedReadsChanged | NotCounted::RefusedReadsUnknown)) => {
                 info!(reason = %why, "this detection does not count; no entity counts as gone");
             }
             Some(why) => {

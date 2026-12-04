@@ -242,6 +242,21 @@ fn a_detection_counts_only_with_the_refused_reads_of_the_one_before() {
     assert_eq!(removed(&r), REMOVED);
 }
 
+/// A new inventory has no entity that could count as gone, so there is nothing to compare the
+/// refusals with: the first detection counts, whatever the gateway refused.
+#[test]
+fn the_first_detection_of_a_new_inventory_counts() {
+    for refused in [BTreeSet::new(), BTreeSet::from([read(10033)])] {
+        let mut first = all();
+        first.refused_reads = refused.clone();
+        let r = Inventory::default().reconcile(&first, T0, RULES);
+        assert_eq!(r.not_counted, None, "{refused:?}");
+        // and the refusals are recorded for the next one
+        let r = r.inventory.reconcile(&first, T0 + 1, RULES);
+        assert_eq!(r.not_counted, None, "{refused:?}");
+    }
+}
+
 #[test]
 fn the_first_refused_reads_are_only_recorded() {
     // an inventory that never saw a complete detection
@@ -251,7 +266,7 @@ fn the_first_refused_reads_are_only_recorded() {
     )
     .unwrap();
     let r = unknown.reconcile(&without_2(), T0 + DAY, RULES);
-    assert_eq!(r.not_counted, Some(NotCounted::RefusedReadsChanged));
+    assert_eq!(r.not_counted, Some(NotCounted::RefusedReadsUnknown));
     assert!(r.removed.is_empty());
     let r = r.inventory.reconcile(&without_2(), T0 + DAY + 1, RULES);
     assert_eq!(removed(&r), REMOVED);

@@ -8,7 +8,9 @@
 //! "tombstone") until the next counted detection, then forgotten.
 //!
 //! A detection counts only when it is complete and the gateway refused the same reads as at
-//! the detection before: a refusal that comes and goes changes what is selected. A device
+//! the detection before: a refusal that comes and goes changes what is selected. The first
+//! detection of a new inventory counts: it has nothing to compare with, and nothing that could
+//! count as gone. A device
 //! that is not served at all keeps its entities: a bus device that did not answer at startup
 //! must not wipe the entities and their customisations in Home Assistant.
 
@@ -92,9 +94,11 @@ pub struct Reconciled {
 pub enum NotCounted {
     /// The detection had gaps ([`Served::gaps`]).
     Incomplete,
-    /// The gateway refused other reads than at the detection before (or that one is not
-    /// known yet).
+    /// The gateway refused other reads than at the detection before.
     RefusedReadsChanged,
+    /// The inventory has entities, but no complete detection recorded what the gateway
+    /// refused (e.g. stored by an older version).
+    RefusedReadsUnknown,
     /// The system clock is not set, so the age of a miss is unknown.
     ClockNotSet,
 }
@@ -104,6 +108,7 @@ impl std::fmt::Display for NotCounted {
         f.write_str(match self {
             Self::Incomplete => "the detection is incomplete",
             Self::RefusedReadsChanged => "the gateway refused other reads than before",
+            Self::RefusedReadsUnknown => "the reads the gateway refused before are not known",
             Self::ClockNotSet => "the system clock is not set",
         })
     }
@@ -160,8 +165,8 @@ impl Inventory {
         let otherwise_complete = served.gaps.is_empty();
         let not_counted = if !otherwise_complete {
             Some(NotCounted::Incomplete)
-        } else if self.refused_reads.as_ref() != Some(&served.refused_reads) {
-            Some(NotCounted::RefusedReadsChanged)
+        } else if let Some(reason) = self.refusals_differ(served) {
+            Some(reason)
         } else if now < PLAUSIBLE_TIME {
             Some(NotCounted::ClockNotSet)
         } else {
@@ -243,6 +248,17 @@ impl Inventory {
             missing_devices,
             replaced,
             not_counted,
+        }
+    }
+
+    /// Whether the refused reads keep the detection from counting.
+    fn refusals_differ(&self, served: &Served) -> Option<NotCounted> {
+        match &self.refused_reads {
+            Some(before) if *before == served.refused_reads => None,
+            Some(_) => Some(NotCounted::RefusedReadsChanged),
+            // A new inventory: no entity of it can count as gone.
+            None if self.devices.is_empty() => None,
+            None => Some(NotCounted::RefusedReadsUnknown),
         }
     }
 
