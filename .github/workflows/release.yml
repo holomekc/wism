@@ -3,6 +3,9 @@ name: Release
 on:
   push:
     branches: [main]
+  # Merges made by CI (release PR, Dependabot) push with the GITHUB_TOKEN, which starts no
+  # workflow; ci.yml dispatches this one after them.
+  workflow_dispatch:
 
 permissions:
   contents: write
