@@ -65,6 +65,10 @@ address or password, use *Reconfigure* on the entry.
 - *Language* of entity, device and option names (default: Home Assistant's).
 - *Installer parameters*: also create them, disabled by default.
 - *Read-only mode*: never write; writable parameters become sensors.
+- *Sampling*: how often the gateway reads the important live values, the other live values,
+  and settings and counters (60 / 60 / 300 s, at least 10 s), and a second step that moves
+  single entities to another class. See [docs/running.md](docs/running.md#sampling) for the
+  bus load.
 
 **Remove**: *Settings → Devices & services → WOLF ISM7 (local) → ⋮ → Delete*, then remove
 the integration in HACS.

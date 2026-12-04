@@ -121,10 +121,14 @@ for device in installation.devices:      # Device: slug, name, model, sw_version
     for entity in device.entities:      # Entity: key, platform, name, unit, device_class,
         ...                              #   state_class, min, max, step, options {key: text}
                                          #   (display order), entity_category,
-                                         #   enabled_by_default, display_precision
+                                         #   enabled_by_default, display_precision,
+                                         #   sampling ("fast" | "measured" | "slow")
 
 # Serving: the session runs in Rust; start returns once serving has begun.
-await gw.start(installation)            # settings_sampling=300 (seconds) by default
+# Sampling intervals in seconds (at least 10, else InvalidValueError); overrides map
+# "device/key" to a class, unknown keys are logged and ignored.
+await gw.start(installation, fast_sampling=60, measured_sampling=60, slow_sampling=300,
+               overrides={"cgb_2_1/180005": "fast"})
 async for changes in gw.changes():       # list[Change(device, key, state)]
     ...                                  # state: Decimal | int (option key) | bool | str | None
 gw.online                                # True from the first read until the session ends
@@ -214,6 +218,7 @@ fake = FakeGateway.reference(password="secret")   # CGB-2, BM-2, MM (docs/resear
 gw = await wism.Gateway.connect(fake.host, "secret", port=fake.port)
 fake.set_value(0x08, 3101, 452)      # raw telegram word; subscribers get a push
 fake.subscribed()                    # [(bus_address, infonumber), ...]
+fake.sampling()                      # {(bus_address, infonumber): seconds}
 fake.writes()                        # [{"bus_address", "infonumber", "value", "service"}]
 fake.refuse_logon("busy")            # or "invalid_credentials", ...; None to accept again
 fake.set_password("new"); fake.set_unreachable(True); fake.reject_writes(True)
@@ -303,7 +308,8 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
   - **Options flow**: language (default "Home Assistant language": Home Assistant's language,
     de-CH as de, English if the catalog lacks it; the catalog is loaded with that language only),
     installer parameters on/off, writes on/off (read-only mode for cautious
-    users).
+    users), the three sampling intervals, and a second step that moves single entities to
+    another sampling class.
 - **Updates**: push, not polling from Home Assistant. A plain `DataUpdateCoordinator` notifies
   every entity on every update; with several hundred entities and frequent pushes that is
   wasteful. Proposed: a small hub that consumes `gw.changes()` and calls per-entity callbacks,
@@ -485,6 +491,10 @@ the quality scale and their status are in `custom_components/wism/quality_scale.
   sensors without a state class, switch becomes binary sensor). Entities that a detected
   device no longer serves are removed from the entity registry; those of devices missing
   from one detection are kept, and such devices can be removed by the user.
+- Sampling: the options hold the three intervals and the overrides as
+  `{"device_slug/key": class}`, taken from the entity's unique id, so they survive a renamed
+  `entity_id`. Changing the options reloads the entry; overrides of entities that are no
+  longer served are dropped before `start`.
 
 ### Tests
 

@@ -4,7 +4,7 @@
 //! The gateway reads a subscribed value from the bus every interval and pushes it only when
 //! it changed. The eBus manages about six reads per second, so the important live values are
 //! sampled fast and the rest less often. Which values are important comes from the WOLF data,
-//! see [`classify`] and docs/architecture.md.
+//! see `Classifier::classify` and docs/architecture.md.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
