@@ -471,7 +471,8 @@ the quality scale and their status are in `custom_components/wism/quality_scale.
   values, and new modules appear. Any other end of the stream (not expected from the
   library) reloads the entry after the error's `retry_after`, at least 60 s.
 - Entities: numbers never get a device class (see step 1 of the refactoring above), and
-  written values are rounded to the step's decimals first (`1.1 * 50` is written as `55`);
+  float noise is removed before writing (`1.1 * 50` is written as `55`), while a real step
+  violation (`55.5` on a step of 1) is still refused rather than rounded;
   on/off states that are not `bool` are unknown; option texts that repeat within one list
   get their key appended (`ON (10)`), since Home Assistant identifies options by text.
   Read-only mode maps writable parameters to read-only platforms (number and select become

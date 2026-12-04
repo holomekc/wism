@@ -68,15 +68,22 @@ class WismNumber(WismEntity, NumberEntity):
         await self._async_write(format_number(value, self._description.step))
 
 
+# Digits kept past the step's decimals; float noise sits around the 15th significant digit.
+_NOISE_DIGITS = 6
+
+
 def format_number(value: float, step: float | None) -> str:
     """Plain decimal text without float noise: 22.0 -> "22", 22.5 -> "22.5".
 
     Arithmetic in automations leaves noise (1.1 * 50 = 55.00000000000001) that the library
-    would refuse as off the step, so the value is first rounded to the step's decimals.
+    would refuse as off the step. Rounding to a few digits past the step's decimals removes
+    the noise only: 55.5 on a step of 1 stays 55.5, and the library refuses it.
     """
     number = Decimal(repr(value))
     if step is not None:
         exponent = Decimal(repr(step)).normalize().as_tuple().exponent
         if isinstance(exponent, int):
-            number = number.quantize(Decimal(1).scaleb(min(exponent, 0)))
+            number = number.quantize(
+                Decimal(1).scaleb(min(exponent, 0) - _NOISE_DIGITS)
+            )
     return f"{number.normalize():f}"

@@ -156,6 +156,26 @@ async def test_step_violation_from_the_service_is_refused(
     assert fake_gateway.writes() == []
 
 
+async def test_half_step_on_a_whole_number_is_refused_not_rounded(
+    hass: HomeAssistant,
+    fake_gateway: FakeGateway,
+    setup_integration: SetupIntegration,
+) -> None:
+    """55.5 on a step-1 set point is a real violation: never write 56 instead."""
+    await setup_integration()
+
+    with pytest.raises(HomeAssistantError) as raised:
+        await hass.services.async_call(
+            "number",
+            SERVICE_SET_VALUE,
+            {ATTR_ENTITY_ID: SETPOINT, ATTR_VALUE: 55.5},
+            blocking=True,
+        )
+
+    assert raised.value.translation_key == "command_rejected"
+    assert fake_gateway.writes() == []
+
+
 async def test_write_the_gateway_rejects(
     hass: HomeAssistant,
     fake_gateway: FakeGateway,
@@ -203,6 +223,8 @@ async def test_number_writes_without_float_noise(
         (55.00000000000001, 1.0, "55"),
         (-1.4999999999999998, 0.5, "-1.5"),
         (0.30000000000000004, 0.1, "0.3"),
+        (55.5, 1.0, "55.5"),
+        (1.3, 0.5, "1.3"),
         (22.0, None, "22"),
         (22.5, None, "22.5"),
     ],
