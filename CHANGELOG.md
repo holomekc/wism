@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/holomekc/wism/compare/v0.3.0...v0.4.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ha:** option lists (enum sensors and selects) report state keys such as `on`, `auto` or `ready_no_charge_6` instead of the translated texts; automations and templates comparing states with texts must use the keys. The language option is removed: names follow Home Assistant's language, and entries carrying the option are migrated (config entry 1.2). New entities get English entity ids; ids already in the entity registry and unique ids do not change.
+
+### Features
+
+* **ha:** translated entity, state and device names with English entity ids ([#37](https://github.com/holomekc/wism/issues/37)) ([8f24ec3](https://github.com/holomekc/wism/commit/8f24ec35a5903aa2db43a05a6393c7b90dc118b2))
+
 ## [0.3.0](https://github.com/holomekc/wism/compare/v0.2.0...v0.3.0) (2026-12-04)
 
 
