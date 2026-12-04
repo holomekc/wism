@@ -16,6 +16,7 @@ updates:
       cargo-minor-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
+    # Actions are pinned to commits; Dependabot moves the commit and its version comment.
     # "/" covers .github/workflows; the composite actions need their own directories.
     directories: ["/", "/.github/actions/*"]
     schedule:

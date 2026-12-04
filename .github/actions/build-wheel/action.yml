@@ -12,13 +12,11 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: dtolnay/rust-toolchain@stable
+    - uses: ./.github/actions/rust
       with:
         targets: ${{ inputs.target }}
-    - uses: Swatinem/rust-cache@v2
-      with:
-        key: wheel-${{ inputs.target }}
-    - uses: PyO3/maturin-action@v1
+        cache-key: wheel-${{ inputs.target }}
+    - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
       with:
         command: build
         target: ${{ inputs.target }}
