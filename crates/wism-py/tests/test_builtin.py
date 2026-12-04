@@ -10,6 +10,12 @@ def test_has_the_wolf_catalog_built_in() -> None:
     assert {"de", "en"} <= set(catalog.languages)
 
 
+def test_loads_the_built_in_catalog_with_one_language() -> None:
+    catalog = wism.Catalog.default(languages=["fr"])
+    assert catalog.language == "fr"
+    assert catalog.languages == wism.Catalog.default().languages
+
+
 def test_the_built_in_catalog_describes_wolf_parameters() -> None:
     entity = wism.Catalog.default().describe(90001, language="en")
     assert entity is not None

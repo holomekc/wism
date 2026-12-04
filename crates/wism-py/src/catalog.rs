@@ -8,6 +8,7 @@ use pyo3::types::{PyBool, PyDict};
 use wism_bridge::command::{Rule, Target};
 use wism_bridge::entities::{Access, Described, describe};
 use wism_bridge::values::State;
+use wism_model::catalog::Languages;
 use wism_proto::bundle::RequestEntry;
 
 use crate::errors::{CatalogError, CommandError, ConvertError};
@@ -20,35 +21,60 @@ pub struct Catalog {
     pub(crate) inner: Arc<wism_model::catalog::Catalog>,
 }
 
+/// `languages=None`: every language; otherwise the first of them the catalog has.
+fn with_languages<T>(languages: Option<&[String]>, load: impl FnOnce(Languages<'_>) -> T) -> T {
+    let preferred: Vec<&str> = languages
+        .unwrap_or_default()
+        .iter()
+        .map(String::as_str)
+        .collect();
+    load(if languages.is_some() {
+        Languages::Preferred(&preferred)
+    } else {
+        Languages::All
+    })
+}
+
+fn catalog(
+    result: Result<wism_model::catalog::Catalog, impl std::fmt::Display>,
+) -> PyResult<Catalog> {
+    let inner = result.map_err(|e| CatalogError::new_err(e.to_string()))?;
+    Ok(Catalog {
+        inner: Arc::new(inner),
+    })
+}
+
 #[pymethods]
 impl Catalog {
+    /// Loads a catalog from JSON, with every language or only the first of `languages` it has.
     #[staticmethod]
-    fn from_json(py: Python<'_>, json: &str) -> PyResult<Self> {
-        let inner = py
-            .detach(|| wism_model::catalog::Catalog::from_json(json))
-            .map_err(|e| CatalogError::new_err(e.to_string()))?;
-        Ok(Self {
-            inner: Arc::new(inner),
-        })
+    #[pyo3(signature = (json, *, languages = None))]
+    fn from_json(py: Python<'_>, json: &str, languages: Option<Vec<String>>) -> PyResult<Self> {
+        catalog(py.detach(|| {
+            with_languages(languages.as_deref(), |languages| {
+                wism_model::catalog::Catalog::from_json_with(json, languages)
+            })
+        }))
     }
 
-    /// Reads and indexes a catalog file. Blocking: call it in an executor.
+    /// Reads and indexes a catalog file, see `from_json`. Blocking: call it in an executor.
     #[staticmethod]
-    fn load(py: Python<'_>, path: PathBuf) -> PyResult<Self> {
-        let json = py.detach(|| std::fs::read_to_string(path))?;
-        Self::from_json(py, &json)
+    #[pyo3(signature = (path, *, languages = None))]
+    fn load(py: Python<'_>, path: PathBuf, languages: Option<Vec<String>>) -> PyResult<Self> {
+        let file = std::fs::File::open(path)?;
+        catalog(py.detach(|| {
+            with_languages(languages.as_deref(), |languages| {
+                wism_model::catalog::Catalog::from_reader(std::io::BufReader::new(file), languages)
+            })
+        }))
     }
 
     /// The catalog built into wism, generated from the official WOLF client (see
-    /// `data/README.md`). Blocking: call it in an executor.
+    /// `data/README.md`), see `from_json`. Blocking: call it in an executor.
     #[staticmethod]
-    fn default(py: Python<'_>) -> PyResult<Self> {
-        let inner = py
-            .detach(wism_data::catalog)
-            .map_err(|e| CatalogError::new_err(e.to_string()))?;
-        Ok(Self {
-            inner: Arc::new(inner),
-        })
+    #[pyo3(signature = (*, languages = None))]
+    fn default(py: Python<'_>, languages: Option<Vec<String>>) -> PyResult<Self> {
+        catalog(py.detach(|| with_languages(languages.as_deref(), wism_data::catalog_with)))
     }
 
     /// Where the data comes from, e.g. `WOLF Smartset 4.0.7`.
@@ -57,13 +83,20 @@ impl Catalog {
         self.inner.source()
     }
 
-    /// Languages (ISO 639-1) with translations, plus German.
+    /// Languages (ISO 639-1) with translations, plus German; also those not loaded.
     #[getter]
     fn languages(&self) -> Vec<&str> {
         self.inner.languages()
     }
 
-    /// Translation of a German catalog text; falls back to German.
+    /// The one language loaded (`languages=`); `None` if all are.
+    #[getter]
+    fn language(&self) -> Option<&str> {
+        self.inner.language()
+    }
+
+    /// Translation of a German catalog text; falls back to German, also for languages that
+    /// are not loaded.
     fn translate(&self, german: &str, language: &str) -> String {
         self.inner.translate(german, language).to_owned()
     }
