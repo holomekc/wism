@@ -214,7 +214,8 @@ impl Classifier {
     /// - fast: read-only values in the plant schematic, the time series of the heating check,
     ///   and the values the official client records in its history that users see (not
     ///   installer-only). A template without a schematic or recorded values falls back to the
-    ///   temperatures, percentages and on/off states users see;
+    ///   temperatures, percentages and on/off states users see. Set points, averaged values
+    ///   and pressures are never fast (see [`follows_slowly`]);
     /// - measured: the other read-only values.
     pub(crate) fn classify(
         &self,
@@ -230,11 +231,11 @@ impl Classifier {
             && user
             && (matches!(p.unit.as_deref(), Some("°C" | "%"))
                 || matches!(kind, EntityKind::BinarySensor));
-        if self.schematic.contains(&p.ptid)
+        let live = self.schematic.contains(&p.ptid)
             || self.series.contains(&p.ptid)
             || (p.protocol && user)
-            || fallback
-        {
+            || fallback;
+        if live && !follows_slowly(p) {
             return SamplingClass::Fast;
         }
         let unitless_number = p.kind == DescriptorKind::Numeric
@@ -245,4 +246,13 @@ impl Classifier {
         }
         SamplingClass::Measured
     }
+}
+
+/// Read-only values that follow others or move slowly, so they are not fast even when the
+/// WOLF data marks them as live: set points (`…soll…`, `Sollwert …`), averaged values
+/// (`Gemittelte …`, `… gemittelt`) and pressures (bar). The WOLF data has no flag for them;
+/// its parameter names (German) are consistent across templates.
+fn follows_slowly(p: &ParameterDescriptor) -> bool {
+    let name = p.name.to_lowercase();
+    name.contains("soll") || name.contains("gemittelt") || p.unit.as_deref() == Some("bar")
 }

@@ -61,7 +61,7 @@ and pushes it when it changed. wism sorts the values into three classes:
 | Class | Default | Values |
 |---|---|---|
 | fast | 60 s | important live values: boiler, flow, return, hot water, outside and flue gas temperatures, modulation, burner, pumps, operating state |
-| measured | 60 s | the other read-only live values |
+| measured | 60 s | the other read-only live values, including set points, averaged values and pressure |
 | slow | 300 s | settings (writable), counters, static information (firmware, production date) |
 
 `wism detect --entities` shows the class of every entity. How the classes are chosen is
@@ -70,7 +70,7 @@ described in [architecture.md](architecture.md#sampling-classes).
 The eBus manages about 6 reads per second through the gateway, and every subscribed telegram
 is one read per interval: the load is Σ telegrams / interval. Keep it well below 6/s, since
 writes and other bus participants need the bus too. wism logs the load at startup and warns
-above 4/s. For example, `fast = 10`, `measured = 30`, `slow = 300` gives about 3.5 reads/s
+above 4/s. For example, `fast = 10`, `measured = 30`, `slow = 300` gives about 3.2 reads/s
 for a boiler with a control module and a mixer module (about 140 values).
 
 A flag wins over its environment variable, which wins over the file, which wins over the

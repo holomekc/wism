@@ -293,7 +293,8 @@ async fn the_hardware_id_is_the_serial_number_else_the_lan_mac_address() {
 
 /// The fast class of the reference installation: the values in the plant schematics, the
 /// time series of the heating check, and what the official client records in its history
-/// for users. On a reference installation these were the values that changed most often:
+/// for users, without set points, averaged values and pressure. On a reference installation
+/// these were the values that changed most often:
 /// boiler, return, DHW, mixer flow and outside temperatures, modulation, flue gas, pump speed,
 /// burner status and operating state.
 #[tokio::test]
@@ -318,17 +319,14 @@ async fn the_reference_installation_samples_its_live_values_fast() {
         [
             "cgb_2_1/180142",   // operating mode
             "cgb_2_1/180143",   // burner status
-            "cgb_2_1/180154",   // boiler setpoint
             "cgb_2_1/180005",   // boiler (flow) temperature
             "cgb_2_1/180016",   // burner on/off
             "cgb_2_1/180012",   // modulation
             "cgb_2_1/180110",   // pump speed
             "cgb_2_1/180028",   // DHW charging pump
             "cgb_2_1/180026",   // 3-way valve
-            "cgb_2_1/180051",   // system pressure
             "cgb_2_1/180145",   // outside temperature
             "cgb_2_1/180008",   // return temperature
-            "cgb_2_1/180155",   // DHW setpoint
             "cgb_2_1/180006",   // DHW temperature
             "cgb_2_1/180050",   // DHW outlet temperature
             "cgb_2_1/180010",   // DHW flow rate
@@ -338,11 +336,10 @@ async fn the_reference_installation_samples_its_live_values_fast() {
             "mm_1/40002",       // mixer motor
             "mm_1/40027",       // mixer flow temperature (sensor)
             "mk_bm_2_1/360000", // room temperature
-            "mk_bm_2_1/360001", // averaged outside temperature
             "mk_bm_2_1/360011", // mixer circuit flow temperature
         ]
     );
-    assert_eq!(served.counts(), [24, 30, 90]);
+    assert_eq!(served.counts(), [20, 34, 90]);
     // entities carry the class too
     let entity = served
         .devices

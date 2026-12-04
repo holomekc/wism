@@ -99,7 +99,10 @@ device template, not from a per-installation list:
 2. **fast**: read-only values at the ports of the plant schematic (`schema_view.xml`), the
    time series of the heating check (`roles`), and the values recorded in the history
    (`protocol`) that are not installer-only. A template with neither a schematic nor
-   recorded values falls back to the temperatures, percentages and on/off states users see;
+   recorded values falls back to the temperatures, percentages and on/off states users see.
+   Set points, averaged values and pressures are never fast: they follow other values or move
+   slowly. The WOLF data has no flag for them; they are recognised by their (German,
+   consistent) names, `soll` and `gemittelt`, and the unit bar;
 3. **measured**: everything else.
 
 On a reference installation (boiler, control module, mixer module), the values that changed

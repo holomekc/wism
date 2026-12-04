@@ -26,7 +26,10 @@ const CATALOG: &str = r#"{
       { "ptid": 6, "expert_only": false },
       { "ptid": 7, "expert_only": false },
       { "ptid": 8 },
-      { "ptid": 9, "expert_only": false }
+      { "ptid": 9, "expert_only": false },
+      { "ptid": 10, "expert_only": false },
+      { "ptid": 11, "expert_only": false },
+      { "ptid": 12, "expert_only": false, "schematic": true }
     ] },
     { "dtid": 2000, "name": "DFB", "parameters": [
       { "ptid": 20, "expert_only": false },
@@ -55,6 +58,12 @@ const CATALOG: &str = r#"{
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False", "protocol": true },
     { "ptid": 9, "kind": "numeric", "name": "Modulationsgrad", "unit": "%", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
+    { "ptid": 10, "kind": "numeric", "name": "Warmwassersolltemperatur", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False", "protocol": true },
+    { "ptid": 11, "kind": "numeric", "name": "Gemittelte Außentemperatur", "unit": "°C", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False", "protocol": true },
+    { "ptid": 12, "kind": "numeric", "name": "Anlagendruck", "unit": "bar", "control": "NumericInput",
+      "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False", "protocol": true },
     { "ptid": 20, "kind": "numeric", "name": "Raumtemperatur", "unit": "°C", "control": "NumericInput",
       "remove_condition": "False", "read_only_condition": "True", "inactive_condition": "False" },
     { "ptid": 21, "kind": "numeric", "name": "Raumtemperatur Fühler", "unit": "°C", "control": "NumericInput",
@@ -76,6 +85,9 @@ const CATALOG: &str = r#"{
     { "ctid": 7, "kind": "numeric16", "telegram": 7, "format": "SS100" },
     { "ctid": 8, "kind": "numeric16", "telegram": 8, "format": "US" },
     { "ctid": 9, "kind": "numeric16", "telegram": 9, "format": "US" },
+    { "ctid": 10, "kind": "numeric16", "telegram": 10, "format": "SS10" },
+    { "ctid": 11, "kind": "numeric16", "telegram": 11, "format": "SS10" },
+    { "ctid": 12, "kind": "numeric16", "telegram": 12, "format": "SS100" },
     { "ctid": 20, "kind": "numeric16", "telegram": 20, "format": "SS10" },
     { "ctid": 21, "kind": "numeric16", "telegram": 21, "format": "SS10" },
     { "ctid": 22, "kind": "numeric16", "telegram": 22, "format": "US" },
@@ -136,6 +148,9 @@ fn classifies_by_the_wolf_data() {
             (7, false, true),
             (8, false, true),
             (9, false, false),
+            (10, false, false),
+            (11, false, false),
+            (12, false, false),
         ],
     );
     let expected: BTreeMap<String, SamplingClass> = [
@@ -157,6 +172,11 @@ fn classifies_by_the_wolf_data() {
         (8, Measured),
         // a time series of the heating check (modulation)
         (9, Fast),
+        // set points, averaged values and pressure follow other values or move slowly, even
+        // when recorded, in the schematic or a time series of the heating check
+        (10, Measured),
+        (11, Measured),
+        (12, Measured),
     ]
     .into_iter()
     .map(|(k, c)| (k.to_string(), c))
