@@ -86,6 +86,22 @@ pub struct Roles {
 }
 
 impl Roles {
+    /// The parameters whose time series the rules analyse (not the settings), ascending.
+    pub fn series(&self) -> Vec<u32> {
+        let switches = self.burner.iter().chain(&self.dhw_charging).map(|s| s.ptid);
+        let values = [
+            self.flow,
+            self.return_temp,
+            self.modulation,
+            self.dhw_setpoint,
+            self.dhw_temp,
+        ];
+        let mut out: Vec<u32> = switches.chain(values.into_iter().flatten()).collect();
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+
     /// Takes the DHW roles that live on the control module (A07, A23) from `controller`
     /// where this template has none. A heat generator and its control module are separate
     /// devices; their samples go into the same map for [`hygiene_inputs`] (ptids are unique).
