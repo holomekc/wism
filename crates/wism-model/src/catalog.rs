@@ -58,6 +58,10 @@ pub struct ParameterRef {
     pub preload: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub dependent: bool,
+    /// Shown in the plant schematic of the official client (a sensor or an actuator of the
+    /// device, in any of its configurations).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub schematic: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

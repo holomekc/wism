@@ -50,6 +50,7 @@ pub fn devices(xml: &str) -> Result<Vec<DeviceTemplate>> {
                         expert_only: attr_bool(r, "ExpertOnly").unwrap_or(true),
                         preload: attr_bool(r, "Preload").unwrap_or(false),
                         dependent: attr_bool(r, "IsDependent").unwrap_or(false),
+                        schematic: false,
                     })
                 })
                 .collect::<Result<_>>()?;
@@ -282,6 +283,42 @@ pub fn views(xml: &str) -> Result<Vec<ViewTemplate>> {
             })
         })
         .collect()
+}
+
+/// The plant schematics (`schema_view.xml`): per device template (DTID), the parameters shown
+/// at the ports of any configuration. Ports without a parameter and those never shown are
+/// left out.
+pub fn schematics(xml: &str) -> Result<BTreeMap<u32, BTreeSet<u32>>> {
+    let doc = parse(xml)?;
+    let mut out: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
+    for view in doc
+        .descendants()
+        .filter(|n| n.has_tag_name("SchemaViewTemplate"))
+    {
+        let dtid = attr_num(view, "DTID")?;
+        for port in view.descendants().filter(|n| n.has_tag_name("PDescDTO")) {
+            if attr(port, "ChooseCondition").unwrap_or("True") == "False" {
+                continue;
+            }
+            let ptid: i64 = child_num(port, "PTID")?.context("PDescDTO without PTID")?;
+            if let Ok(ptid) = u32::try_from(ptid) {
+                out.entry(dtid).or_default().insert(ptid);
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// Marks the template's own parameters (not the dependent ones) that its plant schematic shows.
+pub fn mark_schematic(devices: &mut [DeviceTemplate], schematics: &BTreeMap<u32, BTreeSet<u32>>) {
+    for device in devices {
+        let Some(shown) = schematics.get(&device.dtid) else {
+            continue;
+        };
+        for r in &mut device.parameters {
+            r.schematic = !r.dependent && shown.contains(&r.ptid);
+        }
+    }
 }
 
 pub fn faults(xml: &str) -> Result<Vec<FaultMessage>> {
