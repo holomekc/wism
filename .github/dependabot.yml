@@ -21,10 +21,10 @@ updates:
     groups:
       actions-minor-patch:
         update-types: [minor, patch]
-  # The Python package (build backend bound in pyproject.toml). Add the integration's
-  # requirements (requirements_test.txt in the repository root) once it is on main.
+  # The Python package (build backend bound in pyproject.toml) and the integration's test
+  # environment (requirements_test.txt in the repository root).
   - package-ecosystem: pip
-    directory: /crates/wism-py
+    directories: ["/crates/wism-py", "/"]
     schedule:
       interval: weekly
     commit-message:
