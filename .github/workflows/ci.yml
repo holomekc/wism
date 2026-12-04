@@ -225,7 +225,12 @@ jobs:
   # dispatched explicitly (CI builds the edge image, Release updates the release PR).
   automerge:
     needs: [lint, test, msrv, deny, actionlint, build, python, wheel, integration, home-assistant, pr-title]
-    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    # Only Dependabot's own PRs from this repository, never PRs of other people or forks.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -250,7 +255,8 @@ jobs:
     if: >-
       github.event_name == 'pull_request' &&
       startsWith(github.head_ref, 'release-please--') &&
-      github.event.pull_request.user.login == 'github-actions[bot]'
+      github.event.pull_request.user.login == 'github-actions[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       actions: write
