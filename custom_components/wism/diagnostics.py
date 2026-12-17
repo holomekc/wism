@@ -31,6 +31,11 @@ async def async_get_config_entry_diagnostics(
     """Diagnostics of one gateway."""
     runtime = entry.runtime_data
     info = runtime.gateway.info
+    connection = runtime.hub.connection
+    error = connection.error
+    if error is not None:
+        # Errors may name the host.
+        error = error.replace(entry.data[CONF_HOST], "**REDACTED**")
     devices = []
     for device in runtime.installation.devices:
         platforms = Counter(
@@ -64,6 +69,11 @@ async def async_get_config_entry_diagnostics(
                 "firmware": info.firmware,
                 "identity": info.identity,
                 "online": runtime.hub.online,
+                "connection": {
+                    "reason": connection.reason,
+                    "error": error,
+                    "next_attempt": connection.next_attempt,
+                },
             },
             "catalog": {"source": runtime.catalog.source},
             "read_only": runtime.read_only,

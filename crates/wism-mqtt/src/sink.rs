@@ -234,6 +234,8 @@ impl<P: Publisher> Sink for MqttSink<P> {
             SessionEvent::Announce(served) => self.announce(served).await,
             SessionEvent::Online => p.publish(t.bridge_state(), "online".into(), true).await,
             SessionEvent::Offline => p.publish(t.bridge_state(), "offline".into(), true).await,
+            // The bridge state stays offline; the supervisor logs why.
+            SessionEvent::ConnectFailed { .. } => {}
             // Availability already went online; MQTT has nothing to add.
             SessionEvent::Ready => {}
             SessionEvent::Changed(changes) => {

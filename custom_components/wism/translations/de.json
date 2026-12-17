@@ -7783,6 +7783,10 @@
       "description": "Das WOLF-Gateway akzeptiert nur einen lokalen Client, und ein anderer (zum Beispiel die wism-MQTT-Bridge oder ein zweites Home Assistant) ist verbunden. Home Assistant versucht es weiter. Beende den anderen Client, um das zu beheben.",
       "title": "Ein anderer Client ist mit {title} verbunden"
     },
+    "gateway_offline": {
+      "description": "Home Assistant erreicht das WOLF-Gateway von {title} seit 30 Minuten nicht und versucht es weiter. Seine Werte sind solange nicht verfügbar. Letzter Fehler: {error}",
+      "title": "{title} ist offline"
+    },
     "wrong_gateway": {
       "description": "Unter {host} antwortet ein anderes WOLF-Gateway (oder das Gateway meldet nicht mehr, welches es ist), daher wird {title} nicht bedient. Wenn das Gateway eine neue Adresse hat, öffne den Integrationseintrag und wähle **Neu konfigurieren**, um sie einzugeben.",
       "title": "{title} antwortet mit einem anderen Gateway"

@@ -13,7 +13,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 
-from .const import DOMAIN
+from .const import DOMAIN, OFFLINE_ISSUE_DELAY
 from .gateway import (
     REASON_INVALID_CREDENTIALS,
     CommandError,
@@ -22,13 +22,27 @@ from .gateway import (
     LogonRefused,
     WismError,
 )
-from .helpers import async_close_quietly, async_create_wrong_gateway_issue
+from .helpers import (
+    async_close_quietly,
+    async_create_gateway_offline_issue,
+    async_create_wrong_gateway_issue,
+    async_delete_gateway_offline_issue,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
     from datetime import datetime
 
-    from .gateway import Catalog, Change, Device, Entity, Gateway, Installation, State
+    from .gateway import (
+        Catalog,
+        Change,
+        Connection,
+        Device,
+        Entity,
+        Gateway,
+        Installation,
+        State,
+    )
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -93,9 +107,15 @@ class WismHub:
         self._gateway = gateway
         self._states: dict[EntityKey, State] = {}
         self._listeners: dict[EntityKey, list[CALLBACK_TYPE]] = {}
+        # Called when the connection changes (the gateway's own entities).
+        self._connection_listeners: list[CALLBACK_TYPE] = []
         self._closing = False
         # False until the library has read all values once.
         self.online = gateway.online
+        self.connection: Connection = gateway.connection
+        # Cancels the pending repair issue of an outage.
+        self._cancel_offline_issue: CALLBACK_TYPE | None = None
+        self._offline_issue = False
         # Whether the gateway went offline after serving (logged once, see _set_online).
         self._lost = False
         self.refused_writes: deque[dict[str, str]] = deque(maxlen=REFUSED_WRITES_KEPT)
@@ -123,6 +143,17 @@ class WismHub:
             listeners.remove(update)
             if not listeners:
                 del self._listeners[(device, key)]
+
+        return remove
+
+    @callback
+    def async_add_connection_listener(self, update: CALLBACK_TYPE) -> CALLBACK_TYPE:
+        """Call `update` when the connection changes."""
+        self._connection_listeners.append(update)
+
+        @callback
+        def remove() -> None:
+            self._connection_listeners.remove(update)
 
         return remove
 
@@ -171,6 +202,7 @@ class WismHub:
     def async_closing(self) -> None:
         """The entry closes the session: an ending session is expected now."""
         self._closing = True
+        self._cancel_offline_timer()
 
     async def async_write(self, device: str, key: str, payload: str) -> None:
         """Write a value and show the state read back."""
@@ -197,7 +229,19 @@ class WismHub:
     def _apply(self, batch: Sequence[Change]) -> None:
         for change in batch:
             self._set_state(change.device, change.key, change.state)
-        self._set_online(self._gateway.online)
+        self._set_connection(self._gateway.connection)
+
+    @callback
+    def _set_connection(self, connection: Connection) -> None:
+        details = _details(connection) != _details(self.connection)
+        self.connection = connection
+        if connection.online != self.online:
+            self._set_online(connection.online)
+        elif details:
+            if self._offline_issue:
+                self._raise_offline_issue()
+            for update in list(self._connection_listeners):
+                _call(update)
 
     @callback
     def _set_state(self, device: str, key: str, state: State) -> None:
@@ -213,12 +257,39 @@ class WismHub:
         if not online and not self._closing:
             self._lost = True
             _LOGGER.info("Gateway %s is unavailable", self._entry.title)
-        elif online and self._lost:
-            self._lost = False
-            _LOGGER.info("Gateway %s is available again", self._entry.title)
-        for listeners in list(self._listeners.values()):
+            self._cancel_offline_timer()
+            self._cancel_offline_issue = async_call_later(
+                self._hass, OFFLINE_ISSUE_DELAY, self._offline_for_long
+            )
+        elif online:
+            if self._lost:
+                self._lost = False
+                _LOGGER.info("Gateway %s is available again", self._entry.title)
+            self._cancel_offline_timer()
+            if self._offline_issue:
+                self._offline_issue = False
+                async_delete_gateway_offline_issue(self._hass, self._entry)
+        for listeners in [*self._listeners.values(), self._connection_listeners]:
             for update in list(listeners):
                 _call(update)
+
+    @callback
+    def _offline_for_long(self, _: datetime) -> None:
+        self._cancel_offline_issue = None
+        if not self.online and not self._closing:
+            self._offline_issue = True
+            self._raise_offline_issue()
+
+    @callback
+    def _raise_offline_issue(self) -> None:
+        error = self.connection.error or "the session ended"
+        async_create_gateway_offline_issue(self._hass, self._entry, error)
+
+    @callback
+    def _cancel_offline_timer(self) -> None:
+        if self._cancel_offline_issue is not None:
+            self._cancel_offline_issue()
+            self._cancel_offline_issue = None
 
     @callback
     def _async_restart(self, err: BaseException | None) -> None:
@@ -243,6 +314,10 @@ class WismHub:
                 self._hass.config_entries.async_schedule_reload(self._entry.entry_id)
 
         self._entry.async_on_unload(async_call_later(self._hass, delay, _reload))
+
+
+def _details(connection: Connection) -> tuple[str | None, str | None, float | None]:
+    return connection.reason, connection.error, connection.next_attempt
 
 
 @callback

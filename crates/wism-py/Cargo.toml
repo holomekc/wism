@@ -23,8 +23,12 @@ vendored-openssl = ["wism-gateway/vendored"]
 openssl.workspace = true
 pyo3 = { workspace = true, features = ["abi3-py313", "rust_decimal"] }
 pyo3-async-runtimes = { workspace = true, features = ["tokio-runtime"] }
+pyo3-log.workspace = true
 rust_decimal.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread"] }
+# Without a tracing subscriber, the library's tracing events become `log` records, which
+# pyo3-log hands to Python's logging (logger names as the Rust modules: `wism_bridge.…`).
+tracing = { workspace = true, features = ["log"] }
 wism-bridge = { workspace = true, features = ["testing"] }
 wism-data.workspace = true
 wism-gateway.workspace = true

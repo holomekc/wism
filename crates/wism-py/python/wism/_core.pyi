@@ -94,6 +94,21 @@ class Parameter:
         """`(info number, word)` pairs, to write with `write_service`."""
 
 @final
+class Connection:
+    @property
+    def online(self) -> bool:
+        """A session serves values (after its first read)."""
+    @property
+    def reason(self) -> Literal["unreachable", "tls", "logon_refused", "failed"] | None:
+        """Why the last attempt failed; None while online and until an attempt fails."""
+    @property
+    def error(self) -> str | None:
+        """The error of the last failed attempt."""
+    @property
+    def next_attempt(self) -> float | None:
+        """When the next attempt follows, in seconds since the epoch (as `time.time()`)."""
+
+@final
 class GatewayInfo:
     @property
     def identity(self) -> str:
@@ -223,6 +238,9 @@ class Gateway:
     @property
     def online(self) -> bool:
         """True while serving (after the first read)."""
+    @property
+    def connection(self) -> Connection:
+        """Online, or why connecting fails and when the next attempt follows."""
     async def detect(self, catalog: Catalog, *, language: str, expert: bool) -> Installation:
         """Names and option texts in `language`; translation keys do not need it (load the
         catalog with `languages=["de"]` when only they are used)."""
@@ -241,7 +259,7 @@ class Gateway:
         are not served are ignored."""
     def changes(self) -> ChangeStream:
         """Consumed once: batches of changes, the whole first read first; a batch whenever
-        `online` flips; ends after `close()`. When supervision gives up it raises
+        `online` flips or an attempt to connect fails; ends after `close()`. When supervision gives up it raises
         `LogonRefused` (the password changed), `GatewayError` (a different gateway answers)
         or `InstallationChanged` (a reconnect detected other devices or parameters)."""
     async def write(self, *, device: str, key: str, payload: str) -> State | None:

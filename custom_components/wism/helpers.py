@@ -47,6 +47,32 @@ def async_create_wrong_gateway_issue(hass: HomeAssistant, entry: ConfigEntry) ->
     )
 
 
+def _gateway_offline_issue_id(entry: ConfigEntry) -> str:
+    return f"gateway_offline_{entry.entry_id}"
+
+
+@callback
+def async_create_gateway_offline_issue(
+    hass: HomeAssistant, entry: ConfigEntry, error: str
+) -> None:
+    """The gateway has been offline for a while; `error` says why (updated if it exists)."""
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        _gateway_offline_issue_id(entry),
+        is_fixable=False,
+        severity=ir.IssueSeverity.ERROR,
+        translation_key="gateway_offline",
+        translation_placeholders={"title": entry.title, "error": error},
+    )
+
+
+@callback
+def async_delete_gateway_offline_issue(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """The gateway is online again."""
+    ir.async_delete_issue(hass, DOMAIN, _gateway_offline_issue_id(entry))
+
+
 @callback
 def async_delete_wrong_gateway_issue(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """The entry's address answers with the configured gateway again."""
@@ -88,6 +114,7 @@ def async_delete_issues(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """The entry is gone: so are its repair issues."""
     ir.async_delete_issue(hass, DOMAIN, already_connected_issue_id(entry))
     ir.async_delete_issue(hass, DOMAIN, _wrong_gateway_issue_id(entry))
+    async_delete_gateway_offline_issue(hass, entry)
 
 
 def already_connected_issue_id(entry: ConfigEntry) -> str:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Final
 
 from homeassistant.const import Platform
@@ -15,6 +16,9 @@ CONNECT_TIMEOUT: Final = 30.0
 # How long `Gateway.close()` waits; if the gateway is slower, the library finishes the
 # close in the background.
 CLOSE_TIMEOUT: Final = 10.0
+
+# How long the gateway may be offline before a repair issue says so.
+OFFLINE_ISSUE_DELAY: Final = timedelta(minutes=30)
 
 # Removed option (names follow Home Assistant's language); dropped by the migration to 1.2.
 CONF_LANGUAGE: Final = "language"

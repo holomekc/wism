@@ -30,11 +30,14 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
         .thread_name("wism-runtime")
         .enable_all();
     pyo3_async_runtimes::tokio::init(runtime);
+    // Fails only if another extension of the process installed a `log` logger already.
+    let _ = pyo3_log::try_init();
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_class::<catalog::Catalog>()?;
     m.add_class::<catalog::Parameter>()?;
     m.add_class::<gateway::Gateway>()?;
     m.add_class::<gateway::GatewayInfo>()?;
+    m.add_class::<gateway::Connection>()?;
     m.add_class::<gateway::ChangeStream>()?;
     m.add_class::<installation::Installation>()?;
     m.add_class::<installation::Device>()?;

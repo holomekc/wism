@@ -11,7 +11,7 @@ use wism_proto::logon::LogonState;
 
 use crate::guard::HostLease;
 use crate::sampling::Sampling;
-use crate::serve::{End, Gateway, Input, Served, Sink, WriteError, report, serve};
+use crate::serve::{End, Gateway, Input, Served, SessionEvent, Sink, WriteError, report, serve};
 
 /// Opens a gateway session and detects what to serve.
 ///
@@ -27,9 +27,12 @@ pub trait Connector: Send {
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ConnectError {
-    /// TCP, TLS or the first answer failed.
+    /// TCP or the first answer failed.
     #[error("gateway unreachable: {0}")]
     Unreachable(String),
+    /// The TLS handshake failed or the gateway's certificate is not trusted.
+    #[error("TLS with the gateway failed: {0}")]
+    Tls(String),
     #[error("gateway refused logon: {0:?}")]
     LogonRefused(LogonState),
     /// Logged on, but reading the configuration or detecting the devices failed.
@@ -42,7 +45,7 @@ impl ConnectError {
     pub fn outcome(&self) -> Outcome {
         match self {
             Self::LogonRefused(state) => Outcome::LogonRefused(state.clone()),
-            Self::Unreachable(_) | Self::Failed(_) => Outcome::ConnectFailed,
+            Self::Unreachable(_) | Self::Tls(_) | Self::Failed(_) => Outcome::ConnectFailed,
         }
     }
 }
@@ -71,7 +74,7 @@ pub async fn supervise<C: Connector, S: Sink>(
         if *shutdown.borrow() {
             return;
         }
-        let outcome = match connector.connect(shutdown.clone()).await {
+        let (outcome, failure) = match connector.connect(shutdown.clone()).await {
             Ok((gateway, _)) if *shutdown.borrow() => {
                 gateway.close().await;
                 return;
@@ -82,9 +85,8 @@ pub async fn supervise<C: Connector, S: Sink>(
                     End::Shutdown => return,
                     end => {
                         warn!(?end, "gateway session ended");
-                        Outcome::SessionEnded {
-                            lasted: started.elapsed(),
-                        }
+                        let lasted = started.elapsed();
+                        (Outcome::SessionEnded { lasted }, None)
                     }
                 }
             }
@@ -93,11 +95,16 @@ pub async fn supervise<C: Connector, S: Sink>(
             Err(_) if *shutdown.borrow() => return,
             Err(e) => {
                 warn!(error = %e, "connecting to the gateway failed");
-                e.outcome()
+                (e.outcome(), Some(e))
             }
         };
         let delay = lease.record(outcome);
         info!(?delay, "reconnecting later");
+        if let Some(error) = failure {
+            let retry_in = delay;
+            sink.emit(SessionEvent::ConnectFailed { error, retry_in })
+                .await;
+        }
         if !wait(delay, sink, inputs, shutdown).await {
             return;
         }

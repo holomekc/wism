@@ -57,7 +57,7 @@ restart Home Assistant.
 
 **Configure**: *Settings → Devices & services → Add integration → WOLF ISM7 (local)*. Enter
 the gateway's host, port (9092) and password. The integration finds the WOLF devices and
-creates their entities. Values are pushed by the gateway; nothing is polled. Entities are unavailable while the gateway is offline. Names follow Home Assistant's language; entity ids are English in every language. If the gateway gets a new
+creates their entities. Values are pushed by the gateway; nothing is polled. Entities are unavailable while the gateway is offline; the gateway's *Connectivity* sensor stays available, shows `off` with the reason (unreachable, TLS, logon refused) and when the next attempt follows, and a repair issue appears after 30 minutes offline. Names follow Home Assistant's language; entity ids are English in every language. If the gateway gets a new
 address or password, use *Reconfigure* on the entry.
 
 **Options** (*Configure* on the entry):
