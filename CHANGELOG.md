@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/holomekc/wism/compare/v0.4.0...v0.4.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **tls:** support WOLF Link firmware 5.20 (ECDHE) alongside older firmware ([#42](https://github.com/holomekc/wism/issues/42)) ([525d484](https://github.com/holomekc/wism/commit/525d484247f6c616c806a94878b72ce767d54d4a))
+
 ## [0.4.0](https://github.com/holomekc/wism/compare/v0.3.0...v0.4.0) (2026-12-04)
 
 
