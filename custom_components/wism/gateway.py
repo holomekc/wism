@@ -20,6 +20,9 @@ What the integration relies on:
 - `info.identity` is the preferred id of the gateway (serial number, else MAC address);
   `info.identities` holds every id it can be recognized by. A firmware update that adds a
   serial number changes `identity`, so entries match any of `identities`.
+- `connection` tells whether a session serves values and, if not, why the last attempt
+  failed (`reason`, `error`) and when the next one follows (`next_attempt`, epoch seconds).
+  An attempt that fails yields an (empty) batch too.
 - `write` validates before sending (`CommandError`), writes and returns the state read back.
 - `close(timeout=…)` is idempotent, removes subscriptions and closes TLS cleanly.
 - Errors carry `retry_after` (seconds), the library's backoff for the next attempt.
@@ -39,6 +42,7 @@ from wism import (
     CatalogError,
     Change,
     CommandError,
+    Connection,
     Device,
     Entity,
     Gateway,
@@ -64,6 +68,7 @@ __all__ = [
     "CatalogError",
     "Change",
     "CommandError",
+    "Connection",
     "Device",
     "Entity",
     "Gateway",

@@ -8,6 +8,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::future::Future;
 use std::sync::Arc;
+use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use tracing::{info, warn};
@@ -18,6 +19,7 @@ use wism_proto::bundle::{EntryState, RequestEntry, ResponseEntry};
 use crate::command::Target;
 use crate::entities::{Device, Entity};
 use crate::sampling::{HIGH_LOAD, Overrides, Sampling, SamplingClass, bus_load};
+use crate::supervise::ConnectError;
 use crate::values::{Change, Point, State, ValueTracker};
 
 /// The gateway as the serving loop needs it.
@@ -63,6 +65,11 @@ pub enum SessionEvent {
     Refused(Refused),
     /// The session ended; the gateway connection is closed already.
     Offline,
+    /// Connecting failed (no session); the next attempt follows after `retry_in`.
+    ConnectFailed {
+        error: ConnectError,
+        retry_in: Duration,
+    },
 }
 
 /// A write that was refused, with the payload as it was asked for.

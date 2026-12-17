@@ -136,6 +136,12 @@ await gw.start(installation, fast_sampling=60, measured_sampling=60, slow_sampli
 async for changes in gw.changes():       # list[Change(device, key, state)]
     ...                                  # state: Decimal | int (option key) | bool | str | None
 gw.online                                # True from the first read until the session ends
+gw.connection                            # Connection(online, reason, error, next_attempt):
+                                         #   reason "unreachable" | "tls" | "logon_refused" |
+                                         #   "failed" after a failed attempt, next_attempt in
+                                         #   epoch seconds; a failed attempt yields a batch too
+# The library's log records (tracing) go to Python logging: loggers wism_bridge.*,
+# wism_gateway.*.
 
 # Writes: validated against the WOLF data, written, read back.
 state = await gw.write(device="bm_2_0", key="5112", payload="21.5")
@@ -296,7 +302,7 @@ of `Command::with_reply`.
 
 Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
 `config_flow: true`, `iot_class: local_push`, `integration_type: hub`,
-`requirements: ["wism==<version>"]`, `loggers: ["wism"]`.
+`requirements: ["wism==<version>"]`, `loggers: ["wism", "wism_bridge", "wism_gateway"]`.
 
 - **Config flow**
   Host, port (9092) and gateway password; validated by connecting with a timeout (logon
@@ -327,6 +333,10 @@ Domain **`wism`**. Core already has `wolflink`, which is WOLF's cloud. Manifest:
   Rust and is documented as a deviation.
 - **Devices**: the gateway is the entry's device; every WOLF device is a device with
   `via_device` = gateway, matching the MQTT bridge.
+- **Connection**: the gateway device has a *Connectivity* binary sensor (diagnostic, always
+  available): `off` while no session serves values, with `reason`, `error` and
+  `next_attempt` from `gw.connection`. After 30 minutes offline a repair issue
+  (`gateway_offline`) names the last error; it is deleted when the gateway is back.
 - **Translations**: Home Assistant's own mechanism, see [Translations](#translations).
 - **Diagnostics**: gateway type and firmware, catalog source, detected templates and
   parameter counts, current states, refused writes. Host, passwords, certificate and serial

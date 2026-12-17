@@ -74,8 +74,18 @@ pub async fn open(
 ) -> Result<Opened, ConnectError> {
     let stream = tls::connect(&config.host, config.port, &config.tls)
         .await
-        .map_err(|e| ConnectError::Unreachable(e.to_string()))?;
+        .map_err(|e| dial_error(&e))?;
     open_stream(stream, &config.password, catalog, shutdown).await
+}
+
+/// Not reached (TCP), or reached but no TLS session (handshake, certificate).
+fn dial_error(e: &tls::TlsError) -> ConnectError {
+    match e {
+        tls::TlsError::Connect(_) | tls::TlsError::ConnectTimeout => {
+            ConnectError::Unreachable(e.to_string())
+        }
+        _ => ConnectError::Tls(e.to_string()),
+    }
 }
 
 /// [`open`] on an established stream (TLS, or a test double).

@@ -6,12 +6,14 @@ detection with the built-in catalog, serving, supervision and the per-host guard
 
 import asyncio
 import gc
+import logging
 import os
 import pickle
 import re
 import ssl
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Sequence
 from decimal import Decimal
 from typing import Any
@@ -450,6 +452,71 @@ async def test_reconnects_after_a_lost_connection(fake: FakeGateway, catalog: wi
         await asyncio.wait_for(anext(changes), 5)
     assert fake.stats()["logons"] == 2
     assert fake.stats()["max_open"] == 1
+    await gw.close()
+
+
+async def until(changes: wism.ChangeStream, condition: Callable[[], object]) -> None:
+    """Consumes batches until `condition` holds."""
+    while not condition():
+        await asyncio.wait_for(anext(changes), 5)
+
+
+async def test_the_connection_tells_why_connecting_fails_and_when_it_retries(
+    fake: FakeGateway, catalog: wism.Catalog
+) -> None:
+    gw, _ = await started(fake, catalog)
+    changes = gw.changes()
+    await anext(changes)
+    assert gw.connection.online
+    assert gw.connection.reason is None
+    fake.set_unreachable(True)
+    fake.disconnect()
+    # A batch also when only the connection changes.
+    await until(changes, lambda: gw.connection.reason is not None)
+    connection = gw.connection
+    assert not connection.online
+    assert connection.reason == "unreachable"
+    assert connection.error is not None and "unreachable" in connection.error
+    assert connection.next_attempt is not None
+    assert abs(connection.next_attempt - time.time()) < 5
+    fake.set_unreachable(False)
+    await until(changes, lambda: gw.connection.online)
+    connection = gw.connection
+    assert (connection.reason, connection.error, connection.next_attempt) == (None, None, None)
+    await gw.close()
+
+
+async def test_a_refused_logon_is_the_reason(fake: FakeGateway, catalog: wism.Catalog) -> None:
+    gw, _ = await started(fake, catalog)
+    changes = gw.changes()
+    await anext(changes)
+    fake.refuse_logon("busy")
+    fake.disconnect()
+    await until(changes, lambda: gw.connection.reason is not None)
+    assert gw.connection.reason == "logon_refused"
+    assert "Busy" in (gw.connection.error or "")
+    fake.refuse_logon(None)
+    await until(changes, lambda: gw.connection.online)
+    await gw.close()
+
+
+async def test_the_librarys_log_records_reach_python_logging(
+    fake: FakeGateway, catalog: wism.Catalog, caplog: pytest.LogCaptureFixture
+) -> None:
+    gw, _ = await started(fake, catalog)
+    changes = gw.changes()
+    await anext(changes)
+    fake.set_unreachable(True)
+    fake.disconnect()
+    await until(changes, lambda: gw.connection.reason is not None)
+    await eventually(
+        lambda: any(
+            r.name.startswith("wism_bridge")
+            and r.levelno == logging.WARNING
+            and "connecting to the gateway failed" in r.getMessage()
+            for r in caplog.records
+        )
+    )
     await gw.close()
 
 

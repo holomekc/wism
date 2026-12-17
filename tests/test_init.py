@@ -44,6 +44,7 @@ from custom_components.wism.gateway import (
 )
 from custom_components.wism.helpers import (
     async_close_quietly,
+    async_create_gateway_offline_issue,
     async_create_wrong_gateway_issue,
 )
 
@@ -797,6 +798,7 @@ async def test_removing_the_entry_deletes_its_repair_issues(
     fake_gateway.refuse_logon("busy")
     await hass.config_entries.async_setup(config_entry.entry_id)
     async_create_wrong_gateway_issue(hass, config_entry)
+    async_create_gateway_offline_issue(hass, config_entry, "unreachable")
     assert issue_registry.async_get_issue(
         DOMAIN, f"already_connected_{config_entry.entry_id}"
     )

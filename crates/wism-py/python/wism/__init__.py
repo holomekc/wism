@@ -3,6 +3,7 @@
 from wism._core import Catalog as Catalog
 from wism._core import Change as Change
 from wism._core import ChangeStream as ChangeStream
+from wism._core import Connection as Connection
 from wism._core import Device as Device
 from wism._core import Entity as Entity
 from wism._core import Gateway as Gateway
@@ -33,6 +34,7 @@ __all__ = [
     "Change",
     "ChangeStream",
     "CommandError",
+    "Connection",
     "ConvertError",
     "Device",
     "Entity",

@@ -14,7 +14,7 @@ use std::net::SocketAddr;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use pyo3::exceptions::PyStopAsyncIteration;
 use pyo3::prelude::*;
@@ -77,6 +77,65 @@ impl GatewayInfo {
         format!(
             "GatewayInfo(type={:?}, firmware={:?})",
             self.gateway_type, self.firmware
+        )
+    }
+}
+
+/// The state of the gateway connection: online, or why the last attempt failed and when
+/// the next one follows.
+#[pyclass(frozen, module = "wism")]
+#[derive(Debug, Clone)]
+pub struct Connection {
+    /// A session serves values (after its first read).
+    #[pyo3(get)]
+    online: bool,
+    /// Why the last attempt failed: `unreachable`, `tls`, `logon_refused` or `failed`; None
+    /// while online and until an attempt fails.
+    #[pyo3(get)]
+    reason: Option<String>,
+    /// The error of the last failed attempt.
+    #[pyo3(get)]
+    error: Option<String>,
+    /// When the next attempt follows, in seconds since the epoch (as `time.time()`).
+    #[pyo3(get)]
+    next_attempt: Option<f64>,
+}
+
+impl Connection {
+    fn new(online: bool, failure: Option<&Failure>) -> Self {
+        let Some(failure) = failure.filter(|_| !online) else {
+            return Self {
+                online,
+                reason: None,
+                error: None,
+                next_attempt: None,
+            };
+        };
+        let reason = match failure.error {
+            ConnectError::Unreachable(_) => "unreachable",
+            ConnectError::Tls(_) => "tls",
+            ConnectError::LogonRefused(_) => "logon_refused",
+            ConnectError::Failed(_) => "failed",
+        };
+        Self {
+            online,
+            reason: Some(reason.to_owned()),
+            error: Some(failure.error.to_string()),
+            next_attempt: failure
+                .next_attempt
+                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                .map(|t| t.as_secs_f64()),
+        }
+    }
+}
+
+#[pymethods]
+impl Connection {
+    fn __repr__(&self) -> String {
+        format!(
+            "Connection(online={}, reason={:?})",
+            if self.online { "True" } else { "False" },
+            self.reason
         )
     }
 }
@@ -145,6 +204,13 @@ impl Gateway {
     #[getter]
     fn online(&self) -> bool {
         self.handle.shared.feed().online
+    }
+
+    /// Online, or why connecting fails and when the next attempt follows.
+    #[getter]
+    fn connection(&self) -> Connection {
+        let feed = self.handle.shared.feed();
+        Connection::new(feed.online, feed.failure.as_ref())
     }
 
     /// Detects the devices on the open session, with names in `language`; installer
@@ -246,8 +312,9 @@ impl Gateway {
         })
     }
 
-    /// Batches of changes: the whole first read as the first batch, then pushes,
-    /// and a (possibly empty) batch whenever `online` flips. Ends after `close()`; raises
+    /// Batches of changes: the whole first read as the first batch, then pushes, and a
+    /// (possibly empty) batch whenever `online` flips or an attempt to connect fails. Ends
+    /// after `close()`; raises
     /// `LogonRefused` (the password changed) or `GatewayError` (a different gateway answers)
     /// when supervision gives up. Consumed once.
     fn changes(&self) -> PyResult<ChangeStream> {
@@ -508,6 +575,10 @@ fn connect_error(e: ConnectError, retry_after: Option<Duration>) -> Error {
                 retry_after,
             }
         }
+        ConnectError::Tls(message) => Error::Tls {
+            message,
+            retry_after,
+        },
         ConnectError::Failed(message) => Error::Gateway(message),
     }
 }
@@ -1032,7 +1103,8 @@ impl Connector for Reconnect {
             .dial(&address)
             .await
             .map_err(|e| match e {
-                DialError::Unreachable(m) | DialError::Tls(m) => ConnectError::Unreachable(m),
+                DialError::Unreachable(m) => ConnectError::Unreachable(m),
+                DialError::Tls(m) => ConnectError::Tls(m),
             })?;
         let mut logged_on = match log_on(stream, &self.target.password, &shutdown).await {
             Ok(logged_on) => logged_on,
@@ -1104,10 +1176,17 @@ struct Shared {
 struct Feed {
     changes: Vec<values::Change>,
     index: HashMap<(String, String), usize>,
-    /// `online` changed since the last batch.
+    /// `online` or the connection failure changed since the last batch.
     flipped: bool,
     online: bool,
+    /// The last failed attempt since the gateway was online.
+    failure: Option<Failure>,
     end: Option<Ending>,
+}
+
+struct Failure {
+    error: ConnectError,
+    next_attempt: Option<SystemTime>,
 }
 
 enum Ending {
@@ -1171,6 +1250,24 @@ impl Shared {
             return;
         }
         feed.online = online;
+        if online {
+            feed.failure = None;
+        }
+        feed.flipped = true;
+        drop(feed);
+        self.notify.notify_waiters();
+    }
+
+    /// An attempt to connect failed; the next follows after `retry_in`.
+    fn set_failure(&self, error: ConnectError, retry_in: Duration) {
+        let mut feed = self.feed();
+        if feed.end.is_some() {
+            return;
+        }
+        feed.failure = Some(Failure {
+            error,
+            next_attempt: SystemTime::now().checked_add(retry_in),
+        });
         feed.flipped = true;
         drop(feed);
         self.notify.notify_waiters();
@@ -1246,6 +1343,9 @@ impl Sink for FeedSink {
         match event {
             SessionEvent::Ready => self.shared.set_online(true),
             SessionEvent::Offline => self.shared.set_online(false),
+            SessionEvent::ConnectFailed { error, retry_in } => {
+                self.shared.set_failure(error, retry_in);
+            }
             SessionEvent::Changed(changes) => self.shared.add(changes),
             // A reconnect detects again. Other devices or parameters than the consumer serves:
             // it has to start over (detect again), or it would show values of a device that

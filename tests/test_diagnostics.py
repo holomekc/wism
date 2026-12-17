@@ -38,6 +38,7 @@ async def test_diagnostics(
         "firmware": "4.50",
         "identity": "**REDACTED**",
         "online": True,
+        "connection": {"reason": None, "error": None, "next_attempt": None},
     }
     assert diagnostics["catalog"]["source"].startswith("WOLF")
     boiler = diagnostics["devices"][0]

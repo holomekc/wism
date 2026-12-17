@@ -130,6 +130,16 @@ impl Recorder {
             .collect()
     }
 
+    /// Failed connection attempts, in order.
+    fn connection(&self) -> Vec<SessionEvent> {
+        let events = self.0.lock().unwrap();
+        events
+            .iter()
+            .filter(|e| matches!(e, SessionEvent::ConnectFailed { .. }))
+            .cloned()
+            .collect()
+    }
+
     fn refusals(&self) -> Vec<wism_bridge::serve::Refused> {
         let events = self.0.lock().unwrap();
         events
@@ -390,4 +400,42 @@ async fn only_one_supervisor_connects_to_a_gateway_at_a_time() {
     // plus the pause after a release
     assert_eq!(second.attempt_times(), [102]);
     second.stop().await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn reports_each_failed_connect_with_the_delay_until_the_next_attempt() {
+    let tls = ConnectError::Tls("handshake failure".into());
+    let busy = ConnectError::LogonRefused(LogonState::Busy);
+    let h = start(vec![
+        Attempt::Fail(tls.clone()),
+        Attempt::Fail(busy.clone()),
+    ]);
+    tokio::time::sleep(Duration::from_secs(100)).await;
+    assert_eq!(
+        h.sink.connection(),
+        [
+            SessionEvent::ConnectFailed {
+                error: tls,
+                retry_in: Duration::from_secs(30),
+            },
+            SessionEvent::ConnectFailed {
+                error: busy,
+                retry_in: Duration::from_secs(300),
+            },
+        ]
+    );
+    h.stop().await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_connect_stopped_by_shutdown_reports_no_failure() {
+    let h = start(vec![Attempt::SlowFail(
+        Duration::from_secs(30),
+        ConnectError::Failed("shutting down".into()),
+    )]);
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    let sink = h.sink.clone();
+    h.shutdown.send(true).unwrap();
+    tokio::time::sleep(Duration::from_secs(25)).await;
+    assert!(sink.connection().is_empty());
 }
