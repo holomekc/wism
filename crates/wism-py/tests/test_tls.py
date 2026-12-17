@@ -46,7 +46,7 @@ async def test_refused_connections_raise(legacy_pkcs12: bytes) -> None:
 
 
 async def test_negotiates_the_gateway_cipher(
-    legacy_pkcs12: bytes, gateway_like_server: ssl.SSLContext
+    legacy_pkcs12: bytes, gateway_like_server: ssl.SSLContext, gateway_cipher: str
 ) -> None:
     async def serve(_reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         writer.close()
@@ -55,7 +55,7 @@ async def test_negotiates_the_gateway_cipher(
     port = server.sockets[0].getsockname()[1]
     async with server:
         cipher = await wism.handshake("127.0.0.1", port, legacy_pkcs12, "test")
-    assert cipher == "AES256-SHA256"
+    assert cipher == gateway_cipher
 
 
 async def test_cancelling_does_not_drop_the_connection(legacy_pkcs12: bytes) -> None:

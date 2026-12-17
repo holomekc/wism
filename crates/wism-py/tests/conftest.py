@@ -185,10 +185,24 @@ def legacy_pkcs12() -> bytes:
     return (FIXTURES / "legacy-rc2-client.p12").read_bytes()
 
 
+# The ciphers of the gateways: static RSA only before firmware 5.20, ECDHE only from WOLF Link
+# firmware 5.20 on (its server preference picks ECDHE-RSA-AES128-SHA256).
+GATEWAY_CIPHERS = {
+    "before 5.20": "AES256-SHA256",
+    "5.20": "ECDHE-RSA-AES128-SHA256",
+}
+
+
+@pytest.fixture(params=GATEWAY_CIPHERS.values(), ids=GATEWAY_CIPHERS.keys())
+def gateway_cipher(request: pytest.FixtureRequest) -> str:
+    """The one cipher the gateway-like server offers."""
+    return request.param
+
+
 @pytest.fixture
-def gateway_like_server(tmp_path: Path) -> ssl.SSLContext:
-    """A TLS 1.2 server that only offers static RSA with AES256-SHA256, like the gateways,
-    with a self-signed certificate for `ism7.server` (not from the WOLF root)."""
+def gateway_like_server(tmp_path: Path, gateway_cipher: str) -> ssl.SSLContext:
+    """A TLS 1.2 server that only offers `gateway_cipher`, like the gateways, with a
+    self-signed certificate for `ism7.server` (not from the WOLF root)."""
     if shutil.which("openssl") is None:
         pytest.skip("openssl command not available")
     key, cert = tmp_path / "key.pem", tmp_path / "cert.pem"
@@ -214,7 +228,7 @@ def gateway_like_server(tmp_path: Path) -> ssl.SSLContext:
     )
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_2
-    context.set_ciphers("AES256-SHA256:@SECLEVEL=0")
+    context.set_ciphers(f"{gateway_cipher}:@SECLEVEL=0")
     context.load_cert_chain(cert, key)
     # The gateway checks the client certificate; these tests only need the server side.
     context.verify_mode = ssl.CERT_NONE
