@@ -154,6 +154,7 @@ impl Sink for Recorder {
             SessionEvent::Changed(_) => "changed",
             SessionEvent::Refused(_) => "refused",
             SessionEvent::Offline => "offline",
+            SessionEvent::ConnectFailed { .. } => "connect failed",
         };
         self.log.lock().unwrap().push(name.into());
         self.events.lock().unwrap().push(event);
