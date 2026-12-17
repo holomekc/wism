@@ -193,10 +193,11 @@ GATEWAY_CIPHERS = {
 }
 
 
-@pytest.fixture(params=GATEWAY_CIPHERS.values(), ids=GATEWAY_CIPHERS.keys())
+@pytest.fixture(params=list(GATEWAY_CIPHERS.values()), ids=list(GATEWAY_CIPHERS))
 def gateway_cipher(request: pytest.FixtureRequest) -> str:
     """The one cipher the gateway-like server offers."""
-    return request.param
+    cipher: str = request.param
+    return cipher
 
 
 @pytest.fixture
