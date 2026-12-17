@@ -1,8 +1,9 @@
 //! TLS transport to the gateway.
 //!
-//! ISM7 and WOLF Link gateways only offer TLS 1.2 with static RSA key exchange
-//! (`TLS_RSA_WITH_AES_256_CBC_SHA256`) and require a client certificate. rustls does not
-//! implement static RSA, hence OpenSSL.
+//! ISM7 and WOLF Link gateways speak TLS 1.2 only and require a client certificate. Firmware
+//! before 5.20 offers static RSA key exchange only (`TLS_RSA_WITH_AES_256_CBC_SHA256`); WOLF
+//! Link firmware 5.20 offers ECDHE only. The client offers both, so gateways keep working
+//! across firmware updates. rustls does not implement static RSA, hence OpenSSL.
 
 use std::pin::Pin;
 use std::time::Duration;
@@ -127,12 +128,17 @@ pub async fn connect(
     Ok(stream)
 }
 
+/// ECDHE for WOLF Link firmware 5.20 and later (what it accepts, strongest first), static
+/// RSA for older firmware. Static RSA is below OpenSSL's default security level.
+const CIPHERS: &str = "ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:\
+                       ECDHE-RSA-AES256-SHA384:ECDHE-RSA-AES128-SHA256:\
+                       AES256-SHA256:@SECLEVEL=0";
+
 fn connector(config: &TlsConfig) -> Result<SslConnector, TlsError> {
     let mut b = SslConnector::builder(SslMethod::tls_client())?;
     b.set_min_proto_version(Some(SslVersion::TLS1_2))?;
     b.set_max_proto_version(Some(SslVersion::TLS1_2))?;
-    // Static RSA is below OpenSSL's default security level.
-    b.set_cipher_list("AES256-SHA256:@SECLEVEL=0")?;
+    b.set_cipher_list(CIPHERS)?;
 
     let identity = config.identity.load()?;
     b.set_private_key(&identity.key)?;

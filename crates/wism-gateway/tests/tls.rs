@@ -1,5 +1,6 @@
-//! The TLS client must speak what the gateway speaks: TLS 1.2 with static RSA key exchange
-//! (`AES256-SHA256`) and a client certificate. It verifies the gateway certificate like the
+//! The TLS client must speak what the gateways speak: TLS 1.2 with a client certificate, either
+//! static RSA key exchange (`AES256-SHA256`, firmware before 5.20) or ECDHE (WOLF Link firmware
+//! 5.20 and later). It verifies the gateway certificate like the
 //! official client: chain to the given root, name `ism7.server`, validity period.
 //!
 //! The certificates here come from a test CA generated per test, never the WOLF one.
@@ -134,12 +135,25 @@ struct Seen {
     data: [u8; 4],
 }
 
-/// A server with the gateway's TLS settings on a local port. It requires a client
-/// certificate issued by `client_ca`.
+/// The only cipher of gateways with firmware before 5.20.
+const STATIC_RSA: &str = "AES256-SHA256";
+
+/// The TLS 1.2 ciphers that a WOLF Link with firmware 5.20 accepts (probed on a real gateway);
+/// it no longer accepts [`STATIC_RSA`].
+const FIRMWARE_5_20: [&str; 4] = [
+    "ECDHE-RSA-AES256-GCM-SHA384",
+    "ECDHE-RSA-AES128-GCM-SHA256",
+    "ECDHE-RSA-AES256-SHA384",
+    "ECDHE-RSA-AES128-SHA256",
+];
+
+/// A server with the gateway's TLS settings on a local port, offering only `ciphers`. It
+/// requires a client certificate issued by `client_ca`.
 async fn gateway_like_server(
     cert: X509,
     key: PKey<Private>,
     client_ca: &X509,
+    ciphers: &str,
 ) -> (u16, tokio::task::JoinHandle<Option<Seen>>) {
     let mut acceptor = SslAcceptor::mozilla_intermediate(SslMethod::tls_server()).unwrap();
     // The security level first: it also limits the certificates the server may use.
@@ -150,7 +164,7 @@ async fn gateway_like_server(
         .set_max_proto_version(Some(SslVersion::TLS1_2))
         .unwrap();
     acceptor
-        .set_cipher_list("AES256-SHA256:@SECLEVEL=0")
+        .set_cipher_list(&format!("{ciphers}:@SECLEVEL=0"))
         .unwrap();
     acceptor.set_private_key(&key).unwrap();
     acceptor.set_certificate(&cert).unwrap();
@@ -188,8 +202,19 @@ async fn connect_to(
     server_key: PKey<Private>,
     root: Option<Vec<u8>>,
 ) -> Result<Seen, TlsError> {
+    connect_with_ciphers(issuer, spec, server_key, root, STATIC_RSA).await
+}
+
+/// Like [`connect_to`], to a server that offers only `ciphers`.
+async fn connect_with_ciphers(
+    issuer: &Ca,
+    spec: &Spec<'_>,
+    server_key: PKey<Private>,
+    root: Option<Vec<u8>>,
+    ciphers: &str,
+) -> Result<Seen, TlsError> {
     let server_cert = issuer.issue(spec, &server_key);
-    let (port, server) = gateway_like_server(server_cert, server_key, &issuer.cert).await;
+    let (port, server) = gateway_like_server(server_cert, server_key, &issuer.cert, ciphers).await;
     let mut stream = connect("127.0.0.1", port, &config(client_identity(issuer), root)).await?;
     stream.write_all(b"ping").await.unwrap();
     Ok(server.await.unwrap().unwrap())
@@ -213,9 +238,34 @@ async fn negotiates_tls12_static_rsa_with_a_client_certificate() {
     let seen = connect_to(&ca, &Spec::gateway(), key(2048), Some(ca.pem()))
         .await
         .unwrap();
-    assert_eq!(seen.cipher, "AES256-SHA256");
+    assert_eq!(seen.cipher, STATIC_RSA);
     assert!(seen.client_cert, "client certificate not sent");
     assert_eq!(&seen.data, b"ping");
+}
+
+#[tokio::test]
+async fn negotiates_each_ecdhe_cipher_of_firmware_5_20_with_a_client_certificate() {
+    let ca = Ca::new("test root");
+    for cipher in FIRMWARE_5_20 {
+        let seen = connect_with_ciphers(&ca, &Spec::gateway(), key(2048), Some(ca.pem()), cipher)
+            .await
+            .unwrap_or_else(|e| panic!("{cipher}: {e}"));
+        assert_eq!(seen.cipher, cipher);
+        assert!(seen.client_cert, "{cipher}: client certificate not sent");
+        assert_eq!(&seen.data, b"ping");
+    }
+}
+
+#[tokio::test]
+async fn verifies_old_key_sizes_and_sha1_with_ecdhe_too() {
+    let ca = Ca::new("test root");
+    let spec = Spec {
+        digest: MessageDigest::sha1(),
+        ..Spec::gateway()
+    };
+    connect_with_ciphers(&ca, &spec, key(1024), Some(ca.pem()), FIRMWARE_5_20[3])
+        .await
+        .unwrap();
 }
 
 #[tokio::test]
@@ -276,7 +326,7 @@ async fn rejects_a_self_signed_certificate() {
     let ca = Ca::new("test root");
     let server_key = key(2048);
     let self_signed = cert(&Spec::gateway(), &server_key, None);
-    let (port, _server) = gateway_like_server(self_signed, server_key, &ca.cert).await;
+    let (port, _server) = gateway_like_server(self_signed, server_key, &ca.cert, STATIC_RSA).await;
     let result = connect(
         "127.0.0.1",
         port,

@@ -19,7 +19,8 @@ Constraints:
   Python 3.14.10 on Alpine 3.24 (checked in `ghcr.io/home-assistant/home-assistant:stable`).
   Home Assistant Core installs (venv) run on glibc. 32-bit systems (armv7, i386) are no longer
   supported by Home Assistant.
-- The gateways need TLS 1.2 with static RSA (`AES256-SHA256`, `@SECLEVEL=0`) and a PKCS#12
+- The gateways need TLS 1.2 with static RSA (`AES256-SHA256`, `@SECLEVEL=0`; WOLF Link
+  firmware 5.20 switched to ECDHE) and a PKCS#12
   client certificate that only OpenSSL's legacy provider can decrypt (RC2-40).
 - The WOLF catalog and the client certificate belong to WOLF. Both ship with wism because
   they are already public (see [Catalog distribution](#catalog-distribution)).
