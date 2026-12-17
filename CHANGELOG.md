@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/holomekc/wism/compare/v0.4.1...v0.5.0) (2026-12-17)
+
+
+### Features
+
+* report the gateway connection and forward the library's logs ([#44](https://github.com/holomekc/wism/issues/44)) ([9790f44](https://github.com/holomekc/wism/commit/9790f4485a0e959d7ff6e44cc667221178427bcf))
+
 ## [0.4.1](https://github.com/holomekc/wism/compare/v0.4.0...v0.4.1) (2026-12-17)
 
 
