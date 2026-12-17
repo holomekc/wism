@@ -47,8 +47,9 @@ tested without network; thin adapter crates do I/O.
 
 ## TLS
 
-The gateways speak TLS 1.2 with static RSA only (`AES256-SHA256`) and require the client
-certificate, so `wism_gateway::tls` uses OpenSSL at security level 0. It verifies the gateway
+The gateways speak TLS 1.2 only and require the client certificate. Firmware before 5.20 offers
+static RSA only (`AES256-SHA256`), WOLF Link firmware 5.20 ECDHE only (`ECDHE-RSA-AES*`). The
+client offers both, so `wism_gateway::tls` uses OpenSSL at security level 0. It verifies the gateway
 certificate as the WOLF client does:
 
 - the chain leads to the built-in root `LuCon Root CA (direct)`, the only trusted one;
