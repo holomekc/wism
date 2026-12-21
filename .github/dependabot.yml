@@ -38,6 +38,11 @@ updates:
       default-days: 7
     commit-message:
       prefix: "chore(deps)"
+    # Home Assistant's own pins; they move with pytest-homeassistant-custom-component.
+    ignore:
+      - dependency-name: habluetooth
+      - dependency-name: bluetooth-auto-recovery
+      - dependency-name: bleak
     groups:
       pip-minor-patch:
         update-types: [minor, patch]
