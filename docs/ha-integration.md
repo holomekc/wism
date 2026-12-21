@@ -1,8 +1,8 @@
 # Native Home Assistant integration (design record)
 
 Status: **accepted** (decisions below, 2026-12-03), with the Python API implemented in `crates/wism-py`.
-The catalog and the client certificate ship with wism; Python wheels are built on release. Not
-on PyPI or HACS yet.
+The catalog and the client certificate ship with wism; Python wheels are built on release and
+published on PyPI. The integration installs through HACS as a custom repository.
 
 ## Context
 
