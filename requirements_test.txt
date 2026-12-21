@@ -4,7 +4,7 @@
 # Keep the harness in step with the Home Assistant version in hacs.json: 0.13.375
 # (Home Assistant 2026.10.4) is the newest release; hacs.json asks for 2026.12.0.
 pytest-homeassistant-custom-component==0.13.375
-ruff==0.17.6
+ruff==0.17.7
 mypy==2.4.1
 # Home Assistant 2026.10.4's Bluetooth stack (package_constraints.txt); newer releases break the
 # harness's autouse Bluetooth mocks.
