@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/holomekc/wism/compare/v0.5.0...v0.6.0) (2026-12-21)
+
+
+### Features
+
+* integration icon and tidier README ([#46](https://github.com/holomekc/wism/issues/46)) ([830830c](https://github.com/holomekc/wism/commit/830830cbd0a1c661c0e4816bd2d21e4dde0be315))
+
 ## [0.5.0](https://github.com/holomekc/wism/compare/v0.4.1...v0.5.0) (2026-12-17)
 
 
