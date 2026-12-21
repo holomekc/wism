@@ -20,8 +20,17 @@ runs:
         cache-key: ${{ inputs.target }}
     # Zig from PyPI (pinned): cargo-zigbuild finds it as `python3 -m ziglang`. The
     # setup-zig action fetches from ziglang.org mirrors, which failed repeatedly in CI.
+    # pip does not retry a download that breaks mid-stream (connection reset), so retry the
+    # whole install a few times with a growing pause.
     - shell: bash
-      run: python3 -m pip install --user --break-system-packages --disable-pip-version-check ziglang==0.17.1
+      run: |
+        for attempt in 1 2 3 4; do
+          python3 -m pip install --user --break-system-packages --disable-pip-version-check \
+            --retries 10 --timeout 60 ziglang==0.17.1 && exit 0
+          echo "::warning::ziglang install failed (attempt $attempt), retrying"
+          sleep $((attempt * 15))
+        done
+        exit 1
     # Pinned like zig; Dependabot does not see either, update by hand.
     - shell: bash
       run: cargo install --locked cargo-zigbuild --version 0.24.1
