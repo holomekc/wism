@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/holomekc/wism/main/custom_components/wism/brand/icon@2x.png" alt="wism" width="96" align="right">
+
 # wism (Python)
 
 The core of wism for the native Home Assistant integration: the WOLF ISM7 / WOLF Link gateway

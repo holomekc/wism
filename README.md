@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="custom_components/wism/brand/icon@2x.png" alt="wism" width="128">
+<img src="https://raw.githubusercontent.com/holomekc/wism/main/custom_components/wism/brand/icon@2x.png" alt="wism" width="128">
 
 # wism
 
